@@ -14,6 +14,9 @@ public record OpenAccess(UUID id, String name, String prefix, Map<String,Object>
     public static final String ROOT="/api/open/v1";
     public static final String SALES="sales.order.create", PURCHASE="purchase.order.create";
     public static final Set<String> WRITES=Set.of(SALES,PURCHASE);
+    private static final Map<String,String> ANALYTICS=Map.of(
+        "analytics/sales-trends","sales.order.read","analytics/inventory","inventory.stock.view",
+        "analytics/inventory-movements","inventory.stock.view","analytics/bom-kitting","inventory.stock.view");
     public static final Map<String,String> ROUTES=Map.of(
         "shortage","inventory.stock.view", "analytics/sales","sales.order.read",
         "stock","inventory.stock.view", "materials","master.product.read",
@@ -31,7 +34,7 @@ public record OpenAccess(UUID id, String name, String prefix, Map<String,Object>
         Map.entry("master.customerMaterialPrice.read","客户价格"),
         Map.entry("master.supplierMaterialPrice.read","供应商价格"),
         Map.entry("sales.out.read","销售出库（统计及成交价）"),
-        Map.entry("purchase.in.read","采购成交价"));
+        Map.entry("purchase.in.read","采购入库（统计及成交价）"));
     public static final String ATTRIBUTE=OpenAccess.class.getName();
 
     public static String digest(String input) {
@@ -69,7 +72,9 @@ public record OpenAccess(UUID id, String name, String prefix, Map<String,Object>
     }
 
     public void checkRoute(String path) {
-        String permission=ROUTES.get(path);
+        String permission=ROUTES.getOrDefault(path,ANALYTICS.get(path));
+        if ("analytics/bom-kitting".equals(path)) check("production.task.read");
+        if ("analytics/trade-and-margin".equals(path) && !scopes.contains("sales.out.read")) check("purchase.in.read");
         if (permission!=null) check(permission);
         if ("shortage".equals(path)) check("sales.order.read");
     }
@@ -77,7 +82,7 @@ public record OpenAccess(UUID id, String name, String prefix, Map<String,Object>
     public static boolean allowed(String method,String path) {
         if (!path.startsWith(ROOT+"/")) return false;
         String key=path.substring(ROOT.length()+1);
-        if (Set.of("whoami","openapi.json","prices/history").contains(key)) return method.equals("GET");
+        if (ANALYTICS.containsKey(key) || Set.of("whoami","openapi.json","prices/history","analytics/trade-and-margin").contains(key)) return method.equals("GET");
         return ROUTES.containsKey(key) && method.equals(key.startsWith("drafts/")?"POST":"GET");
     }
 }

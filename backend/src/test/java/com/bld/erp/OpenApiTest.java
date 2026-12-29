@@ -377,10 +377,47 @@ class OpenApiTest {
         assertEquals(1,data.at("/comparison/growingCustomers").size());
     }
 
+    @Test void businessRoutesCheckEveryPermissionAndRejectInvalidInputsBeforeSql() {
+        var tenant=mock(TenantJdbc.class);
+        var service=new OpenAnalytics(tenant,null,null,json);
+        access("master.supplierMaterialPrice.read");
+        for (var route:List.of("sales-trends","inventory","inventory-movements","bom-kitting","trade-and-margin")) {
+            assertFalse(OpenAccess.allowed("POST",OpenAccess.ROOT+"/analytics/"+route));
+            assertEquals(403,assertThrows(ResponseStatusException.class,()->service.query(route,Map.of())).getStatusCode().value());
+        }
+        access("inventory.stock.view","sales.order.read");
+        assertEquals(403,assertThrows(ResponseStatusException.class,()->service.query("bom-kitting",Map.of("mode","PLAN"))).getStatusCode().value());
+        assertEquals(403,assertThrows(ResponseStatusException.class,()->service.query("sales-trends",Map.of("basis","OUTBOUND"))).getStatusCode().value());
+        access("inventory.stock.view","production.task.read","sales.order.read","purchase.in.read");
+        for (var args:List.of(Map.of("productCode","P"),Map.of("mode","PLAN","qty","1"),Map.of("mode","TASK","size","51"),
+                Map.of("productCode","P","qty","1.00001"),Map.of("productCode","P","qty","0")))
+            assertEquals(400,assertThrows(ResponseStatusException.class,()->service.query("bom-kitting",args)).getStatusCode().value());
+        for (var route:List.of("sales-trends","inventory-movements","trade-and-margin"))
+            for (var from:List.of("2026-02-29","0000-01-01","2021-01-01","2026-06-02"))
+                assertEquals(400,assertThrows(ResponseStatusException.class,()->service.query(route,
+                    Map.of("dateFrom",from,"dateTo","2026-06-01"))).getStatusCode().value());
+        for (var args:List.of(Map.of("dormantDays","3651"),Map.of("q","abc\n"),Map.of("accountSetId","X")))
+            assertEquals(400,assertThrows(ResponseStatusException.class,()->service.query("inventory",args)).getStatusCode().value());
+        verifyNoInteractions(tenant);
+    }
+
+    @Test void restrictedInventorySkipsCostQueriesAndCapsUtf8() throws Exception {
+        access("inventory.stock.view");
+        var tenant=mock(TenantJdbc.class);
+        var service=new OpenAnalytics(tenant,null,null,json);
+        var result=json.readTree(service.query("inventory",Map.of()));
+        assertTrue(result.required("referenceValuation").isNull());
+        assertFalse(result.required("valuationIncluded").asBoolean());
+        verify(tenant,never()).queryForList(contains("purchase_in"),any(Object[].class));
+        when(tenant.queryForList(contains("AS \"skuCount\""),any(Object[].class)))
+            .thenReturn(List.of(Map.of("category","汉".repeat(1500000))));
+        assertEquals(413,assertThrows(ResponseStatusException.class,()->service.query("inventory",Map.of())).getStatusCode().value());
+    }
+
     @Test void specAndAllowListAgree() {
         var spec=json.valueToTree(OpenSpec.document());
         assertEquals("3.1.0",spec.path("openapi").asText());
-        assertEquals(12,spec.path("paths").size());
+        assertEquals(17,spec.path("paths").size());
         String fields="/get/responses/200/content/application~1json/schema/properties";
         var shortage=spec.at("/paths/~1shortage"+fields+"/items/items/properties");
         assertTrue(shortage.has("purchaseIncluded") && shortage.has("excludedSupply"));

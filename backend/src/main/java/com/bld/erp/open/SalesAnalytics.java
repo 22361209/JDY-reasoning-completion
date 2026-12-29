@@ -16,7 +16,7 @@ final class SalesAnalytics {
 
     // Short closures reduce the original order. A reversed shipment or a return
     // requiring reshipment changes fulfillment only. Deduct other returns on their bill date.
-    private static final String ORDER="""
+    static final String ORDER="""
         WITH entries AS (
             SELECT h.bill_date AS day,l.id,n.qty,round(l.amount*n.qty/nullif(l.qty,0),2) AS amount,
                    CASE WHEN h.fx_status='KNOWN' AND l.fx_status='KNOWN'
@@ -41,7 +41,7 @@ final class SalesAnalytics {
         FROM entries e JOIN sales_order_line l ON l.id=e.id JOIN sales_order h ON h.id=l.order_id
         JOIN md_product p ON p.id=l.product_id JOIN md_customer b ON b.id=h.customer_id
         """;
-    private static final String OUTBOUND="WITH signed_sales AS ("+SalesReportQuerySpec.SIGNED_SALES_FACT_SQL+"""
+    static final String OUTBOUND="WITH signed_sales AS ("+SalesReportQuerySpec.SIGNED_SALES_FACT_SQL+"""
         )
         SELECT "billDate" AS day,CASE WHEN "documentType"='SALES_OUT' AND qty>0 AND EXISTS (
             SELECT 1 FROM sales_out h WHERE h.bill_no="billNo" AND h.status='AUDITED' AND h.red_source_bill_id IS NULL
@@ -54,7 +54,7 @@ final class SalesAnalytics {
         """;
 
     // Distinct counts need a cross-currency grouping. Money is only summed within one currency.
-    private static final String GROUPS="""
+    static final String FILTER="""
         WITH src AS (%s), matched AS (
             SELECT *,count(positive) OVER part AS positive_count,sum(qty) OVER part AS net_qty,
                    sum(amount) OVER part AS net_amount,coalesce(sum(base_net) OVER part,0) AS net_base
@@ -65,6 +65,10 @@ final class SalesAnalytics {
         ), facts AS (
             SELECT * FROM matched WHERE positive_count>0 OR net_qty<>0 OR net_amount<>0 OR net_base<>0
         )
+        """;
+    static String filtered(String source) { return FILTER.formatted(source); }
+
+    private static final String GROUPS=FILTER+"""
         SELECT pid,cid,max("productCode") AS "productCode",max("productName") AS "productName",
                CASE WHEN count(DISTINCT nullif(spec,''))>1 THEN '多规格' ELSE max(spec) END AS spec,
                CASE WHEN count(DISTINCT unit)>1 THEN '多单位' ELSE max(unit) END AS unit,
@@ -86,7 +90,7 @@ final class SalesAnalytics {
     }
     record Money(String currency,BigDecimal amount,long orderCount,BigDecimal qty) {}
 
-    private static final class Totals {
+    static final class Totals {
         final Map<String,Object> identity=new LinkedHashMap<>();
         final Map<String,Money> currencies=new TreeMap<>();
         BigDecimal qty=ZERO,knownBase=ZERO;
@@ -135,11 +139,17 @@ final class SalesAnalytics {
         }
     }
 
-    private static final class Data {
+    static final class Data {
         final Totals summary=new Totals();
         final Map<Object,Totals> products=new HashMap<>(),customers=new HashMap<>();
         Data(TenantJdbc db,String basis,Period period,String product,String customer,String currency) {
-            String sql=GROUPS.formatted(basis.equals("ORDER")?ORDER:OUTBOUND);
+            String sql=GROUPS.formatted(switch(basis) {
+                case "ORDER" -> ORDER;
+                case "OUTBOUND" -> OUTBOUND;
+                case "PURCHASE" -> TradeAnalytics.PURCHASE;
+                case "RETURNS" -> SalesTrends.RETURNS;
+                default -> throw invalid();
+            });
             for (var row:db.queryForList(sql,period.dateFrom,period.dateTo,currency,currency,product,customer)) {
                 Object pid=row.get("pid"),cid=row.get("cid");
                 var group=pid!=null?products.computeIfAbsent(pid,k->new Totals()):
@@ -149,7 +159,7 @@ final class SalesAnalytics {
         }
     }
 
-    private static List<Map<String,Object>> list(Collection<Totals> groups,Comparator<Totals> order,int limit,boolean rank) {
+    static List<Map<String,Object>> list(Collection<Totals> groups,Comparator<Totals> order,int limit,boolean rank) {
         var result=new ArrayList<Map<String,Object>>();
         for (var totals:groups.stream().sorted(order.thenComparing(Totals::code)).limit(limit).toList()) {
             var row=totals.view(false);
@@ -207,9 +217,10 @@ final class SalesAnalytics {
 
     // Only compare amounts sharing the same unit. Incomplete conversions are
     // disclosed as partial sums and never used as if they covered the full period.
-    private record Measure(String basis,String currency,String note) {
+    record Measure(String basis,String currency,String note) {
         static Measure choose(Totals a,Totals b) {
             var codes=currencies(a,b);
+            if (codes.contains("UNKNOWN")) return new Measure("QUANTITY",null,"存在币种不明的历史单据，仅按数量排序。");
             if (codes.size()==1) return new Measure("ORIGINAL",codes.iterator().next(),"单一币种，按原币不含税金额。");
             if (codes.isEmpty()) return new Measure("QUANTITY",null,"无交易记录。");
             if (a.missingFx+b.missingFx==0)

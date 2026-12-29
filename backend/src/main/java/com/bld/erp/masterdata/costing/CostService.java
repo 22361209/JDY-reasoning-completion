@@ -82,19 +82,26 @@ public class CostService {
     public java.util.function.Function<List<String>,Map<UUID,BigDecimal>> inquiryReference() {
         permissions.requirePermission("sales.inquiry.use");
         if (!permissions.hasPermission(R) && !permissions.hasPermission(M)) return null;
-        return codes -> {
-            var result=new HashMap<UUID,BigDecimal>();
-            var selected=cards.selected(codes,1);
-            if (selected.isEmpty()) return result;
-            var pricing=cards.prices(selected.stream().map(CostCards.Card::productId).toArray(UUID[]::new),null);
-            var cache=new HashMap<UUID,Rates>();
-            for (var card:selected) {
-                var rates=cache.computeIfAbsent(card.geometry().gradeId(),market::rates);
-                var quote=existingQuote(card.geometry(),card.density(),pricing.get(card.productId()),rates.baseKg(),rates.rules());
-                result.put(card.productId(),quote.includedPrice());
-            }
-            return result;
-        };
+        return codes -> targets(codes,true);
+    }
+
+    public Map<UUID,BigDecimal> openTargets(List<String> codes) {
+        com.bld.erp.system.security.OpenAccess.require().check(R);
+        return targets(codes,false);
+    }
+
+    private Map<UUID,BigDecimal> targets(List<String> codes,boolean included) {
+        var result=new HashMap<UUID,BigDecimal>();
+        var selected=cards.selected(codes,1);
+        if (selected.isEmpty()) return result;
+        var pricing=cards.prices(selected.stream().map(CostCards.Card::productId).toArray(UUID[]::new),null);
+        var cache=new HashMap<UUID,Rates>();
+        for (var card:selected) {
+            var rates=cache.computeIfAbsent(card.geometry().gradeId(),market::rates);
+            var quote=existingQuote(card.geometry(),card.density(),pricing.get(card.productId()),rates.baseKg(),rates.rules());
+            result.put(card.productId(),included?quote.includedPrice():quote.excludedPrice());
+        }
+        return result;
     }
 
     private BigDecimal salesTarget(String code,String unit,boolean included) {

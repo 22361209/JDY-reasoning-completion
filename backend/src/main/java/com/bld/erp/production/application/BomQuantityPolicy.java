@@ -78,6 +78,27 @@ public final class BomQuantityPolicy {
             BigInteger.TEN.pow(Math.max(0, value.scale())));
     }
 
+    /** A batch needs variable * quantity + fixed. Sum shared leaves before rounding or comparing stock. */
+    public record Requirement(Fraction variable,Fraction fixed) {
+        static Requirement fromUnit(Fraction qty,Fraction slope) {
+            var constant=new Fraction(qty.numerator.multiply(slope.denominator).subtract(slope.numerator.multiply(qty.denominator)),
+                qty.denominator.multiply(slope.denominator));
+            return new Requirement(slope,constant);
+        }
+        Requirement plus(Requirement other) {
+            return new Requirement(variable.plus(other.variable),fixed.plus(other.fixed));
+        }
+        public BigDecimal required(BigDecimal qty) {
+            return variable.times(of(qty)).plus(fixed).executable();
+        }
+        public BigInteger capacity(BigDecimal available) {
+            var stock=of(available.max(BigDecimal.ZERO));
+            var free=stock.numerator().multiply(fixed.denominator()).subtract(fixed.numerator().multiply(stock.denominator()));
+            return free.max(BigInteger.ZERO).multiply(variable.denominator())
+                .divide(stock.denominator().multiply(fixed.denominator()).multiply(variable.numerator()));
+        }
+    }
+
     public record Usage(Fraction ratio, boolean approximate) {
         public Fraction required(Fraction parent, BigDecimal rate, BigDecimal fixed) {
             var multiplier = of(BigDecimal.ONE).plus(of(rate).times(PERCENT));

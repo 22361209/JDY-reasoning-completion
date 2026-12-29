@@ -16,7 +16,7 @@
 }
 ```
 
-共 11 个工具，包括 9 个只读工具和 2 个草稿工具。重启客户端，先调用 erp_whoami 核对账套和生效权限。用 erp_query_stock、erp_search_materials、erp_query_sales_orders、erp_query_purchase_orders、erp_query_production_tasks、erp_query_price_history 查询。page 从 1 至 200，size 从 1 至 100。客户或供应商价格权允许查相应价目，历史成交另需对应出库或入库读取权。登录后可下载 `/api/open/v1/openapi.json`。
+共 16 个工具，包括 14 个只读工具和 2 个草稿工具。重启客户端，先调用 erp_whoami 核对账套和生效权限。用 erp_query_stock、erp_search_materials、erp_query_sales_orders、erp_query_purchase_orders、erp_query_production_tasks、erp_query_price_history 查询。page 从 1 至 200，size 从 1 至 100。客户或供应商价格权允许查相应价目，历史成交另需对应出库或入库读取权。登录后可下载 `/api/open/v1/openapi.json`。
 
 ## 按型号查供需和订单
 
@@ -41,6 +41,24 @@
 - `products` 和 `customers` 分别最多 50 条。金额榜 `topCustomersByAmount` 与数量榜 `topCustomersByQty` 按 `topN` 取前 1 至 50 名，默认 10。单币种按原币金额，多币种按已知本位币净额 `knownBaseNetAmount` 排名。缺少汇率或本位币净额的行数见 `missingFxCount`。多币种且数据不全时，已知金额仅是部分合计，金额榜为空，客户按数量排序。具体依据见 `rankingBasis`、`rankingNote`。
 - 对比时先取两期全部客户，依据见 `changeBasis`、`changeNote`。多币种缺汇率时按数量增减排序，逐客优先用可比较的原币或本位币金额判断增减，仍无法比较才按数量分类。每个客户的 `changeBasis` 和 `changeCurrency` 给出实际依据。上期无正向单、本期有单计入新客和增长，反之计入流失和下滑。`customerChangeSummary` 为全量计数，`growingCustomers` 和 `decliningCustomers` 各取前 `topN`。
 - MCP 在发送前检查有效日历日期、时间顺序和最长五年跨度，对比日期必须成对提供。所有字符串均拒绝 ASCII 控制字符（包括空字符 NUL 和 DEL），备注中的换行和制表符也不接受。
+
+## 经营分析
+
+以下五项都是只读查询，路径前缀为 `GET /api/open/v1/analytics/`。按密钥与角色的权限交集查询绑定的单一账套。不能指定其他账套。无权限的可选区块返回 null 或空列表，对应的 Included 标志为 false。结果超过 4 MiB 时返回 HTTP 413，请缩小范围。日期区间必须提供真实的起止日期，含首尾，最多五年。比例均为百分数，分母为零时留空。榜单参数 `topN` 默认 10，可选 1 至 50。分页从 1 到 200，每页默认 20，最多 50。
+
+| 工具和路径 | 调用示例 | 读取权限 |
+| --- | --- | --- |
+| `erp_sales_trends` · `sales-trends` | `{"dateFrom":"2026-01-01","dateTo":"2026-12-29","granularity":"QUARTER","basis":"ORDER","comparePreviousYear":true}` | sales.order.read，实际出库、按期交付率和退货另需 sales.out.read |
+| `erp_inventory_analytics` · `inventory` | `{"warehouseCode":"CK-001","q":"控制臂","dormantDays":90,"topN":5}` | inventory.stock.view，参考货值另需 master.supplierMaterialPrice.read |
+| `erp_inventory_movements` · `inventory-movements` | `{"dateFrom":"2026-12-01","dateTo":"2026-12-29","q":"CP-001","warehouseCode":"CK-001","size":20}` | inventory.stock.view |
+| `erp_bom_kitting` · `bom-kitting` | `{"productCode":"CP-001","qty":"20.5"}` 或 `{"mode":"TASK","billNo":"SC001","page":1}` | inventory.stock.view 和 production.task.read，试算在途另需 purchase.order.read |
+| `erp_trade_and_margin` · `trade-and-margin` | `{"dateFrom":"2026-01-01","dateTo":"2026-12-29","currency":"CNY","comparePreviousYear":true}` | sales.out.read 和 purchase.in.read 至少一项，毛利另需销售出库和供应商价格两项权限 |
+
+- 销售和往来可按 `product`、`currency` 筛选，`customer` 仅筛销售，`supplier` 仅筛采购。销售趋势默认按订单和月度（MONTH），可切换 OUTBOUND 和 QUARTER。按有交易的期间列示，去年同期单列。畅销金额榜沿用销售统计的汇率规则。滞销指所选条件下净销量为零的启用、已审可销售物料。分类占比按数量和可比金额分别计算。
+- 逾期按截至今天尚未发完的有效订单统计，不受订单日期限制。按期交付率以区间内截至今日到期且有交付需求的订单行为分母，按交期内有效出库足量的行数计算。报价按报价日入选，转单以同客户已有来源关联的已审订单为准，未成交榜只列仍有效且金额可比较的报价。退货率为已审退货数量除以有效正向出库数量。
+- 库存按启用仓查看。安全库存按仓与物料比较现存量。分类、仓库分布和参考货值统计正结存。无动销天数取所选仓库范围内最近一次正式出入库距今天数，默认 90 天，支持 1 至 3650 天。无流水时日期和天数留空。它不表示库存批次库龄。收发查询按业务日汇总，历史缺日期时按账套时区取记账日，测试和零变动不计。最近 50 条流水覆盖整个筛选范围，不随物料分页变化。
+- 齐套试算只传物料编码和正数数量，最多四位小数。展开当前已审启用的用料清单，汇总底层领用件和固定损耗，按启用仓可用量加获授权的采购在途计算整套产能。遇到循环、失效引用或超限时拒绝试算。子件和瓶颈各最多 100 行，先计算再截断。现单用 PLAN 或 TASK，可按 `billNo`、`q` 和分页查询，按每单无缺口的用料组占比计算齐套率，任务按冻结用料扣净已领，现单不预支在途。
+- 销售出库与采购入库分别扣已审退货，红冲按原单和红单实际日期、符号计入，不含收付款核销。估值和毛利使用当前管板核价卡目标价、最近有效已审入库单价、供应商价目依次取可用的不含税单价，缺价不按零计算。压货榜按币种分列。毛利仅计单位一致且收入和成本均有本位币依据的行，两期用相同的当前参考价，缺失行数见 `missingCostLineCount`。这两项均为经营估算，不能作为财务移动加权成本账。
 
 ## 建草稿
 

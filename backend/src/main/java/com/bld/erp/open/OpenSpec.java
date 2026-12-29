@@ -32,6 +32,7 @@ public final class OpenSpec {
         op.put("responses",Map.of("200",Map.of("description","成功","content",content(response)),
             "400",Map.of("description","参数无效"),"401",Map.of("description","认证失败"),
             "403",Map.of("description","账套或权限不符"),"409",Map.of("description","幂等键冲突或没有审核人"),
+            "413",Map.of("description","结果超过 4 MiB，请缩小筛选范围"),
             "429",Map.of("description","超过分钟限额","headers",Map.of("Retry-After",
                 Map.of("schema",Map.of("type","integer"),"description","重试前等待秒数")))));
         return Map.of(body==null?"get":"post",op);
@@ -60,7 +61,7 @@ public final class OpenSpec {
                      "orderCountDelta","distinctProductCountDelta","growingCount","decliningCount","newCount",
                      "flatCount","churnedCount" -> "integer";
                 case "taxIncluded","linesTruncated","purchaseIncluded","purchaseDetailsIncluded","productionIncluded" -> "boolean";
-                case "totalAmount","defaultSalePrice","inTransit","qty","unitPrice","amount" -> "number";
+                case "qtyOnHandAfter","totalAmount","defaultSalePrice","inTransit","qty","unitPrice","amount" -> "number";
                 default -> field.endsWith("Qty") || field.endsWith("Amount") || field.endsWith("Delta")
                     || field.endsWith("GrowthRate")?"number":"string";
             };
@@ -164,6 +165,82 @@ public final class OpenSpec {
             params,null);
     }
 
+    private static Object nullable(Map<String,Object> props) {
+        return Map.of("type",List.of("object","null"),"properties",props);
+    }
+
+    private static Object analysis(String route,String title,Map<String,Object> response) {
+        var params=new ArrayList<Object>();
+        for (var key:OpenAnalytics.FILTERS.get(route).split(" ")) {
+            if (key.startsWith("date")) {
+                params.add(Map.of("in","query","name",key,"required",true,"schema",DATE,"description","合法日历日期，区间含首尾且最长五年"));
+                continue;
+            }
+            params.add(query(key,switch(key) {
+                case "currency" -> Map.of("type","string","enum",List.of("CNY","USD","EUR","HKD","JPY","GBP"));
+                case "basis" -> Map.of("type","string","enum",BASES,"default","ORDER");
+                case "granularity" -> Map.of("type","string","enum",List.of("MONTH","QUARTER"),"default","MONTH");
+                case "mode" -> Map.of("type","string","enum",List.of("PLAN","TASK"));
+                case "comparePreviousYear" -> BOOL;
+                case "topN","size","page","dormantDays" -> Map.of("type","integer","minimum",1,
+                    "maximum",key.equals("page")?200:key.equals("dormantDays")?3650:50,
+                    "default",key.equals("page")?1:key.equals("dormantDays")?90:key.equals("size")?20:10);
+                case "productCode","warehouseCode" -> WAREHOUSE;
+                case "qty" -> Map.of("type","number","exclusiveMinimum",0,"exclusiveMaximum",1000000000000L,"multipleOf",0.0001);
+                default -> Map.of("type","string","maxLength",100);
+            }));
+        }
+        return operation(title,object(response),params,null);
+    }
+
+    private static void analytics(Map<String,Object> paths) {
+        var money=array(object(fields("currency amount orderCount qty")));
+        var values=fields("period orderCount qty currency amount knownBaseNetAmount missingFxCount");
+        values.put("byCurrency",money);
+        var series=array(object(values));
+        var trends=new LinkedHashMap<String,Object>();
+        trends.put("series",series);
+        trends.put("previousSeries",series);
+        trends.put("categoryShare",array(OBJECT));
+        for (String key:List.of("topProductsByAmount","topProductsByQty","slowMovingProducts","overdueOrders"))
+            trends.put(key,limited(50,OBJECT));
+        trends.put("quotationConversion",object(Map.of("quotationCount",Map.of("type","integer"),
+            "convertedCount",Map.of("type","integer"),"conversionRate",Map.of("type",List.of("number","null")),"topUnconverted",limited(50,OBJECT))));
+        trends.put("overdueOrderCount",Map.of("type","integer"));
+        trends.put("overdueLineCount",Map.of("type","integer"));
+        trends.put("onTimeDeliveryRate",Map.of("type",List.of("number","null")));
+        trends.put("deliveryIncluded",BOOL);
+        trends.put("returnsIncluded",BOOL);
+        trends.put("returnsSummary",nullable(Map.of("byCurrency",money,"returnCount",Map.of("type","integer"),
+            "returnRate",Map.of("type",List.of("number","null")),"topCustomers",limited(50,OBJECT),"topProducts",limited(50,OBJECT))));
+        paths.put("/analytics/sales-trends",analysis("sales-trends","销售趋势需 sales.order.read，出库口径、交付率和退货另需 sales.out.read，比例为百分比",trends));
+        paths.put("/analytics/inventory",analysis("inventory","库存分析需 inventory.stock.view，参考货值另需 master.supplierMaterialPrice.read",
+            Map.of("safetyStockAlerts",object(Map.of("totalAlertCount",Map.of("type","integer"),"belowSafety",limited(50,OBJECT),"aboveMax",limited(50,OBJECT))),
+                "dormantStock",object(Map.of("agingBasis",Map.of("const","LAST_MOVEMENT_DAYS"),"items",limited(50,OBJECT))),
+                "warehouseDistribution",array(OBJECT),"categoryDistribution",array(OBJECT),"valuationIncluded",BOOL,
+                "referenceValuation",nullable(Map.of("costBasis",TEXT,"disclaimer",TEXT,"pricedSkuCount",Map.of("type","integer"),
+                    "missingPriceSkuCount",Map.of("type","integer"),"byCurrency",money,"byCategory",array(OBJECT),"topProducts",array(OBJECT))))));
+        var integer=Map.of("type","integer");
+        paths.put("/analytics/inventory-movements",analysis("inventory-movements","库存收发需 inventory.stock.view，最近流水按整个筛选区间返回",
+            Map.of("page",integer,"size",integer,"items",limited(50,object(fields("code name spec unit openingQty inQty outQty closingQty"))),
+                "recentTxns",limited(50,object(fields("code name spec unit billDate billType billNo warehouseCode qtyDelta qtyOnHandAfter"))),
+                "txnsTruncated",BOOL,"totalTxnCount",integer)));
+        paths.put("/analytics/bom-kitting",analysis("bom-kitting","需 inventory.stock.view 与 production.task.read。只传 productCode 和 qty 试算，采购在途另需 purchase.order.read。或指定 mode 查现单",
+            Map.of("purchaseIncluded",BOOL,"canFulfill",BOOL,"maxProducibleQty",integer,"components",limited(100,OBJECT),
+                "truncated",BOOL,"bottlenecks",limited(100,OBJECT),"items",limited(50,OBJECT))));
+        var sales=nullable(Map.of("basisNote",TEXT,"byCurrency",money,"topCustomers",limited(50,OBJECT),"previousYear",OBJECT));
+        var purchases=nullable(Map.of("basisNote",TEXT,"byCurrency",money,"topSuppliers",limited(50,OBJECT),"previousYear",OBJECT));
+        var margin=fields("costBasis disclaimer currency marginAmount");
+        margin.put("marginRate",Map.of("type",List.of("number","null")));
+        margin.put("pricedLineCount",integer);
+        margin.put("missingCostLineCount",integer);
+        margin.put("previousYear",OBJECT);
+        for (String key:List.of("topProducts","bottomProducts","topCustomers","bottomCustomers")) margin.put(key,limited(50,OBJECT));
+        paths.put("/analytics/trade-and-margin",analysis("trade-and-margin","至少需 sales.out.read 或 purchase.in.read，估算毛利需销售出库和供应商价格读取权",
+            Map.of("salesIncluded",BOOL,"salesOutboundNet",sales,"purchaseIncluded",BOOL,"purchaseInboundNet",purchases,
+                "marginIncluded",BOOL,"referenceMargin",nullable(margin))));
+    }
+
     public static Map<String,Object> document() {
         var paths=new LinkedHashMap<String,Object>();
         paths.put("/openapi.json",operation("接口文档（也可通过登录会话读取）",OBJECT,List.of(),null));
@@ -173,6 +250,7 @@ public final class OpenSpec {
         paths.put("/materials",page("物料资料","code name spec unit category warehouseCode defaultSalePrice","q"));
         paths.put("/shortage",shortage());
         paths.put("/analytics/sales",salesAnalytics());
+        analytics(paths);
         paths.put("/sales-orders",order(true));
         paths.put("/purchase-orders",order(false));
         paths.put("/production-tasks",page("生产进度","billNo lineNo productCode productName spec qty completedQty issuedQty workshop dueDate status","q","status"));

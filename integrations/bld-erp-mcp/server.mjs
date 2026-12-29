@@ -40,7 +40,21 @@ const analytics = schema({
   compareFrom: date, compareTo: date,
   topN: { type: "integer", minimum: 1, maximum: 50, default: 10, description: "客户金额榜、数量榜及增长下滑名单各取前几名" }
 }, ["dateFrom", "dateTo"]);
+const {basis,compareFrom,compareTo,...common}=analytics.properties;
+const ranked={...common,topN:{type:"integer",minimum:1,maximum:50,default:10}};
+const inventory={q:string,warehouseCode:code};
+const smallPage={page:page.page,size:{...page.size,maximum:50,default:20}};
 const tools = new Map([
+  ["erp_sales_trends", ["analytics/sales-trends", "查月季销售走势、畅销滞销型号、报价转化、交期和获授权的退货统计",
+    schema({...ranked,basis,granularity:{type:"string",enum:["MONTH","QUARTER"],default:"MONTH"}},analytics.required)]],
+  ["erp_inventory_analytics", ["analytics/inventory", "查安全库存、无动销库存、分类和仓库分布及获授权的参考货值",
+    schema({...inventory,dormantDays:{type:"integer",minimum:1,maximum:3650,default:90},topN:ranked.topN})]],
+  ["erp_inventory_movements", ["analytics/inventory-movements", "按物料查期初、出入库、期末结存和最近流水",
+    schema({...inventory,dateFrom:date,dateTo:date,...smallPage},analytics.required)]],
+  ["erp_bom_kitting", ["analytics/bom-kitting", "传 productCode 和 qty 试算齐套，或传 mode PLAN/TASK 查计划或任务，可按单号和关键词筛选",
+    schema({productCode:code,qty:line.properties.qty,mode:{type:"string",enum:["PLAN","TASK"]},billNo:string,q:string,...smallPage})]],
+  ["erp_trade_and_margin", ["analytics/trade-and-margin", "查授权范围内的销售出库和采购入库净额、参考估算毛利及同期数据，不含收付款核销",
+    schema({...ranked,supplier:string},analytics.required)]],
   ["erp_whoami", ["whoami", "查看当前密钥、账套、权限及到期时间", schema({})]],
   ["erp_query_stock", ["stock", "按物料关键词和仓库编码查即时、锁定、可用及在途库存", schema({ q: string, warehouseCode: code, ...page })]],
   ["erp_query_shortage", ["shortage", "按编码、名称或规格型号查未交销售订单、现货缺口与扣除获授权的采购在途和生产在制后的净缺口，可分仓", schema({ q: string, warehouseCode: code, ...page })]],
@@ -74,7 +88,7 @@ function validPeriods({dateFrom,dateTo,compareFrom,compareTo}) {
 }
 
 function valid(v, spec) {
-  if (typeof v === "string" && /[\u0000-\u001f\u007f]/.test(v)) return false;
+  if (typeof v === "string" && /[\u0000-\u001f\u007f-\u009f]/.test(v)) return false;
   if (spec.oneOf) {
     const [format,bounds] = spec.oneOf;
     if (typeof v !== "number" && typeof v !== "string" || !valid(String(v),format)) return false;
@@ -212,7 +226,9 @@ for await (const input of lines(process.stdin)) {
   else if (method === "tools/call") {
     const tool = tools.get(params?.name);
     const args = params?.arguments ?? {};
-    if (!tool || !valid(args,tool[2]) || !validPeriods(args)) error(id,-32602,"工具或参数无效");
+    if (!tool || !valid(args,tool[2]) || !validPeriods(args) || (args.comparePreviousYear && args.dateFrom?.startsWith("0001"))
+      || (tool[0]==="analytics/bom-kitting" && (args.mode ? args.qty!==undefined || args.productCode!==undefined
+        : !args.productCode?.trim() || args.qty===undefined || Object.keys(args).length!==2))) error(id,-32602,"工具或参数无效");
     else send({ id,result: await call(tool[0],args) });
   } else error(id,-32601,"方法不存在");
 }

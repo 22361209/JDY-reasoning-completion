@@ -2,6 +2,7 @@ package com.bld.erp.production.application;
 import com.bld.erp.masterdata.application.FitmentReads;
 
 import java.math.*;
+import com.bld.erp.production.application.BomQuantityPolicy.Requirement;
 import com.bld.erp.system.security.CurrentPermissionService;
 import java.util.*;
 import org.springframework.http.HttpStatus;
@@ -136,7 +137,23 @@ public class BomQueryService {
         }
     }
 
+    public Map<String,Requirement> kitRequirements(String code) {
+        BomIntegrity.beginReference(db);
+        var product=resolve("select id from md_product where enabled and audit_status='AUDITED' and code=?",code);
+        var bom=resolve("select b.id from prod_bom b where product_id=?::uuid and "+ACTIVE,product);
+        var walk=new Walk(false,false);
+        walk.kit=true;
+        try {
+            walk.visit(product,bom,"",BomQuantityPolicy.of(BigDecimal.ONE),BomQuantityPolicy.of(BigDecimal.ONE));
+            return walk.requirements;
+        } catch (BomQuantityPolicy.InvalidQuantity e) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,e.getMessage());
+        }
+    }
+
     private final class Walk {
+        boolean kit;
+        final Map<String,Requirement> requirements=new LinkedHashMap<>();
         final boolean reverse, includeHistoricalParents;
         final List<Map<String,Object>> nodes = new ArrayList<>(), direct = new ArrayList<>();
         final Map<String,Map<String,Object>> leaves = new LinkedHashMap<>(), totals = new LinkedHashMap<>();
@@ -149,13 +166,20 @@ public class BomQueryService {
         }
 
         void visit(String product, String bom, String prefix, BomQuantityPolicy.Fraction demand) {
+            visit(product,bom,prefix,demand,null);
+        }
+
+        void visit(String product,String bom,String prefix,BomQuantityPolicy.Fraction demand,BomQuantityPolicy.Fraction variable) {
             // In reverse the target is a material, not a parent BOM level.
             if (reverse && bom == null) path.add(product);
             else BomIntegrity.enter(product, path, count, reverse ? 1 : 0);
             String filter = reverse ? "l.material_id=?::uuid" + (includeHistoricalParents ? "" : " and "+CURRENT_PARENT)
                 + (bom == null ? "" : " and c.id=?::uuid") : "l.bom_id=?::uuid";
             Object[] args = reverse && bom != null ? new Object[]{product,bom} : new Object[]{reverse ? product : bom};
-            for (var row : db.queryForList(EDGES + filter + " order by b.code,b.version_no,b.id,l.line_no limit 501",args)) {
+            if (kit) filter+=" and l.issue_strategy='ISSUE'";
+            var edges=db.queryForList(EDGES + filter + " order by b.code,b.version_no,b.id,l.line_no limit 501",args);
+            if (kit && edges.isEmpty()) throw new ResponseStatusException(HttpStatus.CONFLICT,"BOM 无可领用子件");
+            for (var row : edges) {
                 if (nodes.size() >= BomIntegrity.MAX_NODES) throw new ResponseStatusException(HttpStatus.CONFLICT,"BOM 超过500个节点");
                 String child = (String) row.get("childBomId");
                 boolean explicit = (boolean) row.remove("explicit");
@@ -180,6 +204,16 @@ public class BomQueryService {
                     (BigDecimal) row.get("yield_qty"), usage, (BigDecimal) row.remove("qty_numerator"),
                     (BigDecimal) row.remove("qty_denominator"));
                 var qty = basis.required(demand, loss, fixed);
+                if (kit) {
+                    // Demand at one unit includes all fixed losses. The slope excludes them at every level.
+                    var slope=basis.required(variable,loss,BigDecimal.ZERO);
+                    nodes.add(row);
+                    if (child!=null) visit(next,child,chain,qty,slope);
+                    else {
+                        requirements.merge(next,Requirement.fromUnit(qty,slope),Requirement::plus);
+                    }
+                    continue;
+                }
                 row.put("approximate", basis.approximate());
                 row.put("qtyText",text((BigDecimal) row.remove("amount")));
                 row.put("productQtyText",text((BigDecimal) row.remove("yield_qty")));

@@ -158,7 +158,6 @@ public class ApiTokens {
         rights.retainAll(LABELS.keySet());
         boolean write=Boolean.TRUE.equals(row.get("allow_write_draft"));
         if (!write) rights.removeAll(WRITES);
-        if (!rights.contains("master.supplierMaterialPrice.read")) rights.remove("purchase.in.read");
         if (!rights.contains("sales.order.read")) rights.remove(SALES);
         if (!rights.contains("purchase.order.read")) rights.remove(PURCHASE);
         return new OpenAccess(id,(String)row.get("token_name"),(String)row.get("token_prefix"),Collections.unmodifiableMap(row),

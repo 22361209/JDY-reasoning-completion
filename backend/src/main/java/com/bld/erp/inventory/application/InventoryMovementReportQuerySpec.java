@@ -17,6 +17,24 @@ import org.springframework.context.annotation.Configuration;
 public class InventoryMovementReportQuerySpec {
     static final String REPORT_KEY = "inventory-movement-detail";
 
+    public static final String FORMAL_TXNS = """
+                FROM (
+                    SELECT formal_txn.*,
+                           split_part(formal_txn.source_bill_type, ':', 1) AS normalized_source_type
+                    FROM inv_stock_txn formal_txn
+                    WHERE formal_txn.trace_quality IN ('EXACT', 'CONTROLLED', 'HEADER_ONLY', 'LEGACY')
+                      AND formal_txn.qty_delta <> 0
+                      AND (formal_txn.source_bill_date IS NOT NULL OR formal_txn.trace_quality = 'LEGACY')
+                ) txn
+                """;
+    public static final String BUSINESS_DATE = """
+                       CASE
+                           WHEN txn.trace_quality = 'LEGACY' AND txn.source_bill_date IS NULL
+                               THEN (txn.occurred_at AT TIME ZONE (SELECT default_time_zone FROM sys_business_params WHERE id=1))::date
+                           ELSE txn.source_bill_date
+                       END
+                       """;
+
     @Bean
     public ReportQuerySpec inventoryMovementDetailReportQuerySpec() {
         return ReportQuerySpec.builder(
@@ -24,11 +42,8 @@ public class InventoryMovementReportQuerySpec {
             "inventory.stock.view",
             """
                 SELECT txn.id AS "id",
-                       CASE
-                           WHEN txn.trace_quality = 'LEGACY' AND txn.source_bill_date IS NULL
-                               THEN (txn.occurred_at AT TIME ZONE (SELECT default_time_zone FROM sys_business_params WHERE id=1))::date
-                           ELSE txn.source_bill_date
-                       END AS "businessDate",
+                    """+BUSINESS_DATE+"""
+                       AS "businessDate",
                        CASE
                            WHEN txn.trace_quality = 'LEGACY' AND txn.source_bill_date IS NULL
                                THEN 'POSTING_FALLBACK'
@@ -142,14 +157,7 @@ public class InventoryMovementReportQuerySpec {
                                END
                            ELSE NULL
                        END AS "sourceLineNo"
-                FROM (
-                    SELECT formal_txn.*,
-                           split_part(formal_txn.source_bill_type, ':', 1) AS normalized_source_type
-                    FROM inv_stock_txn formal_txn
-                    WHERE formal_txn.trace_quality IN ('EXACT', 'CONTROLLED', 'HEADER_ONLY', 'LEGACY')
-                      AND formal_txn.qty_delta <> 0
-                      AND (formal_txn.source_bill_date IS NOT NULL OR formal_txn.trace_quality = 'LEGACY')
-                ) txn
+                """+FORMAL_TXNS+"""
                 JOIN md_product product ON product.id = txn.product_id
                 JOIN md_warehouse warehouse ON warehouse.id = txn.warehouse_id
                 LEFT JOIN sales_out sales_out_header

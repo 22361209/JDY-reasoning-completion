@@ -111,8 +111,8 @@ class FilterTest(unittest.TestCase):
                 ProductionHttpTest ProductionPostingTest ProductionPreviewTest RoutingHttpTest
                 SpecConsistencyTest TradeHttpTest WeldLossTest WeldingSopHttpTest
             """),
-            "costing": reporting - names("workbench.WorkbenchTest ArchitectureTest BusinessParamsTest Item401And405BackendUnitTest") | names(
-                "AccountSetModernizationTest CollaborationTest QualityPhase7aTest RoutingHttpTest CostHttpTest masterdata.costing.CostMathTest"),
+            # Open inventory valuation and margin now consume F107 through the same authenticated reads.
+            "costing": home | names("masterdata.costing.CostMathTest"),
             # SalesAnalytics consumes the shared F029 signed sales fact via the open API.
             "reporting": home, "bom": security | transaction_rules | names("BomQuantityPolicyTest"),
             "pricing": security | transaction_rules, "purchase": security | transaction_rules, "posting": security | transaction_rules,

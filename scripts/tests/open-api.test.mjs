@@ -18,7 +18,7 @@ test("密钥搜索、状态过滤和草稿权限联动", () => {
   assert.deepEqual(scopesFor(["sales.order.create","master.product.read"],false),["master.product.read"]);
   assert.deepEqual(scopesFor(["sales.order.create"],true),["sales.order.create","sales.order.read"]);
   assert.deepEqual(scopesFor(["sales.out.read"],false),["sales.out.read"]);
-  assert.deepEqual(scopesFor(["purchase.in.read"],false),["purchase.in.read","master.supplierMaterialPrice.read"]);
+  assert.deepEqual(scopesFor(["purchase.in.read"],false),["purchase.in.read"]);
 });
 
 test("接入示例跟随当前源且不携带真实密钥", () => {
@@ -41,7 +41,7 @@ test("HTTP 复制降级在弹窗内完成且移除明文节点", async t => {
   assert.ok(removed);
 });
 
-test("真实 MCP stdio 初始化、十一工具联调、幂等键与错误脱敏", {timeout:15000}, async t => {
+test("真实 MCP stdio 初始化、十六工具联调、幂等键与错误脱敏", {timeout:15000}, async t => {
   const token="bld_live_"+"1".repeat(64);
   const calls=[];
   const server=createServer(async (req,res)=>{
@@ -106,6 +106,9 @@ test("真实 MCP stdio 初始化、十一工具联调、幂等键与错误脱敏
   assert.deepEqual((await rpc("ping")).result,{});
   for (const tool of tools) assert.equal(tool.annotations.idempotentHint,!tool.name.includes("create"));
   const paths={
+    erp_sales_trends:"analytics/sales-trends",erp_inventory_analytics:"analytics/inventory",
+    erp_inventory_movements:"analytics/inventory-movements",erp_bom_kitting:"analytics/bom-kitting",
+    erp_trade_and_margin:"analytics/trade-and-margin",
     erp_query_shortage:"shortage",erp_sales_analytics:"analytics/sales",
     erp_whoami:"whoami",erp_query_stock:"stock",erp_search_materials:"materials",
     erp_query_sales_orders:"sales-orders",erp_query_purchase_orders:"purchase-orders",
@@ -118,10 +121,17 @@ test("真实 MCP stdio 初始化、十一工具联调、幂等键与错误脱敏
   const stats={...filters,customer:"客户 A",basis:"OUTBOUND",topN:5,comparePreviousYear:true,
     compareFrom:"2025-01-01",compareTo:"2025-12-29"};
   const draft={partnerCode:"S",lines:[{productCode:"P",warehouseCode:"W",qty:1,unitPrice:2,taxRate:13}]};
+  const business={
+    erp_sales_trends:{...dates,basis:"OUTBOUND",granularity:"QUARTER",comparePreviousYear:true,topN:50},
+    erp_inventory_analytics:{q:"物料",warehouseCode:"W",dormantDays:3650,topN:1},
+    erp_inventory_movements:{...dates,q:"物料",warehouseCode:"W",page:200,size:50},
+    erp_bom_kitting:{productCode:"CP-001",qty:"22.1234"},
+    erp_trade_and_margin:{...dates,supplier:"甲",customer:"乙",currency:"USD",comparePreviousYear:false}
+  };
   for (const [name,path] of Object.entries(paths)) {
     const write=path.startsWith("drafts/");
     const args=write?draft:["stock","shortage"].includes(path)?{q:"甲 & 乙",warehouseCode:"WH-1",page:2,size:7}
-      :path.endsWith("-orders")?filters:path==="analytics/sales"?stats:{};
+      :path.endsWith("-orders")?filters:path==="analytics/sales"?stats:business[name]??{};
     assert.equal(tools.find(t=>t.name===name).annotations.readOnlyHint,!write);
     assert.equal(tools.find(t=>t.name===name).annotations.destructiveHint,false);
     const {result}=await rpc("tools/call",{name,arguments:args});
@@ -170,7 +180,22 @@ test("真实 MCP stdio 初始化、十一工具联调、幂等键与错误脱敏
   const sent=new URL(calls.at(-1).url,"http://localhost").searchParams;
   assert.equal(sent.get("comparePreviousYear"),"false");
   assert.equal(sent.get("currency"),"USD");
+  for (const mode of ["TASK","PLAN"])
+    assert.equal((await rpc("tools/call",{name:"erp_bom_kitting",arguments:{mode,billNo:"X",page:2}})).result.isError,false);
   const before=calls.length;
+  for (const [name,args] of Object.entries(business)) {
+    const bad={
+      erp_sales_trends:[{granularity:"WEEK"},{topN:51},{basis:"BAD"},{product:"X\u0085"}],
+      erp_inventory_analytics:[{q:"x\n"},{dormantDays:0},{dormantDays:3651},{topN:1.2}],
+      erp_inventory_movements:[{q:"x\u007f"},{size:51},{page:201}],
+      erp_bom_kitting:[{qty:0},{mode:"TASK"},{qty:"1.00001"},{productCode:" "},{productCode:"X\t"},{qty:undefined}],
+      erp_trade_and_margin:[{supplier:"x\r"},{currency:"ZZZ"},{topN:0},{comparePreviousYear:"true"}]
+    }[name];
+    if (args.dateFrom) bad.push({dateFrom:undefined},{dateTo:"2026-02-29"},{dateFrom:"2020-01-01"},{dateFrom:"2027-01-01"});
+    for (const override of [...bad,{accountSetId:"other"}])
+      assert.equal((await rpc("tools/call",{name,arguments:{...args,...override}})).error.code,-32602);
+  }
+  assert.equal(calls.length,before);
   for (const args of [{q:"\u0000"},{q:"x\u0001"},{warehouseCode:"A\u007f"},{warehouseCode:"x".repeat(81)},
     {page:201},{size:0},{product:"X"}])
     assert.equal((await rpc("tools/call",{name:"erp_query_shortage",arguments:args})).error.code,-32602);

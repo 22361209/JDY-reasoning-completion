@@ -9,7 +9,40 @@ import org.springframework.web.bind.annotation.*;
 public class OpenController {
     private final OpenQueries queries;
     private final OpenDrafts drafts;
-    public OpenController(OpenQueries queries,OpenDrafts drafts) { this.queries=queries; this.drafts=drafts; }
+    private final OpenAnalytics analysis;
+    public OpenController(OpenQueries queries,OpenDrafts drafts,OpenAnalytics analysis) {
+        this.queries=queries; this.drafts=drafts; this.analysis=analysis;
+    }
+
+    @GetMapping(value="/analytics/sales-trends",produces="application/json")
+    @RequirePermission(read=RequirePermission.Read.OPEN)
+    public byte[] salesTrends(@RequestParam Map<String,String> params) {
+        return analysis.query("sales-trends",params);
+    }
+
+    @GetMapping(value="/analytics/inventory",produces="application/json")
+    @RequirePermission(read=RequirePermission.Read.OPEN)
+    public byte[] inventory(@RequestParam Map<String,String> params) {
+        return analysis.query("inventory",params);
+    }
+
+    @GetMapping(value="/analytics/inventory-movements",produces="application/json")
+    @RequirePermission(read=RequirePermission.Read.OPEN)
+    public byte[] inventoryMovements(@RequestParam Map<String,String> params) {
+        return analysis.query("inventory-movements",params);
+    }
+
+    @GetMapping(value="/analytics/bom-kitting",produces="application/json")
+    @RequirePermission(read=RequirePermission.Read.OPEN)
+    public byte[] bomKitting(@RequestParam Map<String,String> params) {
+        return analysis.query("bom-kitting",params);
+    }
+
+    @GetMapping(value="/analytics/trade-and-margin",produces="application/json")
+    @RequirePermission(read=RequirePermission.Read.OPEN)
+    public byte[] tradeAndMargin(@RequestParam Map<String,String> params) {
+        return analysis.query("trade-and-margin",params);
+    }
 
     @GetMapping("/openapi.json")
     @RequirePermission(read=RequirePermission.Read.OPEN)
