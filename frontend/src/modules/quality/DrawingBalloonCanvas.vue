@@ -131,6 +131,7 @@ watch(() => [props.src, props.page.rotation, props.page.naturalHeight, props.pag
         <image :href="src" :width="view.naturalWidth" :height="view.naturalHeight" preserveAspectRatio="none" />
         <g v-for="(m,i) in markers" :key="m.id"
           :transform="'translate('+m.nx*view.naturalWidth+' '+m.ny*view.naturalHeight+') rotate('+(-view.rotation)+') scale('+(1/view.scale)+')'">
+          <circle v-if="selected === m.id" :r="compact ? 11 : 12" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="4 2" />
           <circle v-if="selected === m.id" :r="compact ? 11 : 12" fill="none" stroke="#982700" stroke-width="1.5" stroke-dasharray="4 2" />
           <circle :r="compact ? 8 : 9" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="3" />
           <circle :r="compact ? 8 : 9" fill="none" :stroke="selected === m.id ? '#982700' : '#103d85'" stroke-width="1.5" />

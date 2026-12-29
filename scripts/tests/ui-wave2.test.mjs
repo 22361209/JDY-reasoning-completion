@@ -93,6 +93,10 @@ test("mobile balloon hits stay larger than the artwork and qualitative measureme
   assert.match(canvas, /hitTest\(start.x, start.y, props.markers, view\)/);
   assert.match(canvas, /compact \? 9.5 : 10/);
   assert.match(canvas, /paint-order="stroke"/);
+  const rings=canvas.match(/<circle v-if="selected === m.id"[^>]*stroke-dasharray="4 2"[^>]*>/g)
+  assert.equal(rings.length,2)
+  assert.match(rings[0],/stroke="#fff" stroke-width="3"/)
+  assert.match(rings[1],/stroke="#982700" stroke-width="1.5"/)
   assert.ok(canvas.match(/<circle[^>]+>/g).every(circle=>circle.includes('fill="none"')));
   assert.match(read("modules/quality/QualityWorkbench.vue"), /item.kind === 'QUANTITATIVE' && 'nominal' in item/);
 });

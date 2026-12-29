@@ -202,6 +202,7 @@
             :engineering="entry.id==='quality-drawing'" :target="entry.id==='quality-daily'?qualityLink:undefined"
             :published-product="qualityPublication" @published="id=>qualityPublication={id}"
             @consumed="qualityLink=undefined" @mobile="switchWorkspace('quality')"
+            @writing="value => { const t=partnerTab(entry.id); if(t) t.pendingWrites=Number(value) }"
             @dirty="value => { const t=partnerTab(entry.id); if(t) t.dirty=value }" />
         </template>
         <template v-for="entry in salesEntries" :key="entry.id">

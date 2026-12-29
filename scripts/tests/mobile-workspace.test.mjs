@@ -218,10 +218,11 @@ test("mobile palette has AA contrast, no solid green control, pictographs, nativ
 const turn=()=>new Promise(resolve=>setImmediate(resolve))
 const transferRoot="../inventory/plant-transfer-core/"
 function mountDesk(t,kind,record=false,options={}) {
-  const scope=vue.effectScope(), cleanup=[], requests=[]
+  const scope=vue.effectScope(), cleanup=[], requests=[], events=[]
   const props=vue.reactive({active:true,paused:false,mobile:true,embedded:true,signal:new AbortController().signal,...options})
   const session={accountSetId:vue.ref("A"),masterDataSessionKey:vue.ref("s"),authenticatedUsername:vue.ref("u"),
-    hasPermission:k=>k==="quality.inspection.view" || (record && k===inspection)}
+    userRoleCode:vue.ref("ADMIN"),platformRoleCode:vue.ref("ADMIN"),isPlatformAdmin:vue.ref(true),view:vue.ref(true),
+    hasPermission:k=>k==="quality.inspection.view"?session.view.value:record && k===inspection}
   t.mock.timers.enable({apis:["setTimeout"]})
   globalValue(t,"fetch",(url,{signal,method,body})=>{
     const request=Promise.withResolvers()
@@ -231,7 +232,7 @@ function mountDesk(t,kind,record=false,options={}) {
   function unmount(){cleanup.splice(0).forEach(fn=>fn());scope.stop()}
   t.after(unmount)
   const env={ref:vue.ref,computed:vue.computed,watch:vue.watch,nextTick:vue.nextTick,transferApi,normalizeTicket,TransferError,ScopeConflict,qualityApi,clearOperatorDrafts,
-    defineProps:()=>props,defineEmits:()=>()=>{},defineExpose(){},clientUuid:()=>"id",
+    defineProps:()=>props,defineEmits:()=>(...args)=>events.push(args),defineExpose(){},clientUuid:()=>"id",
     onBeforeUnmount:fn=>cleanup.push(fn),useSessionStore:()=>session}
   function setup(file,names){
     const source=read(file).split("</script>")[0].replace(/^<script setup lang="ts">/,"")
@@ -241,7 +242,7 @@ function mountDesk(t,kind,record=false,options={}) {
   if(kind==="receive")Object.assign(env,setup(transferRoot+"useTransfer.ts","useTransfer,useTransferDirty"))
   const desk=kind==="receive" ? setup(transferRoot+"ReceiveDesk.vue","pending,busy,writing,error,refresh,run,api,readDenied,uncertain,forbidden,recovery,notice,receive,exitRecovery,edited,blocked,reissue")
     : setup("../quality/QualityWorkbench.vue","rows,doc,busy,sheetBusy,goBack,writeBusy,writing,failure,run,list,detail,dirty,sheetDirty,repository,draftKey,show,mode,start,find,product,products,search,changeProduct,fields,openSheet,canRemove,confirmRemoval,deleteConfirm,sheetRemoved")
-  return {...desk,props,requests,unmount,session}
+  return {...desk,props,requests,unmount,session,events}
 }
 
 test("pending receipt GET leaves immediately and ignores a late response after reactivation",async t=>{
@@ -636,4 +637,104 @@ test("草稿列表删除可取消，冲突保留旧行，成功只清本账套�
   assert.equal(page.match(/v-if="canRemove\(row\)"/g).length,2)
   assert.match(page,/:can-delete="canRemove\(doc\)"/)
   assert.match(read("../quality/MobileInspectionSheet.vue"),/canDelete && repository.discard/)
+})
+
+test("慢删等待回执及断网核对期间持续锁定所属页签，缺少回执不清本机草稿",async t=>{
+  const d=mountDesk(t,"quality",true,{mobile:false,embedded:false})
+  const item={id:"d",revision:4,status:"DRAFT",canDelete:true,deleteRequiresReason:false}
+  const key="quality:"+JSON.stringify(["A",JSON.stringify(["u","d","s",4])])
+  const storage={[key]:"未提交",removeItem:k=>delete storage[k]}
+  globalValue(t,"window",{localStorage:storage})
+  d.requests[0].resolve(Response.json([item]))
+  await turn()
+  d.deleteConfirm.value={cancel(){},ask:async()=>"确认"}
+  const locks=()=>d.events.filter(([name])=>name==="writing").map(([,value])=>value)
+  d.confirmRemoval(d.rows.value[0])
+  await turn()
+  t.mock.timers.tick(20000)
+  assert.deepEqual(locks(),[true])
+  assert.equal(d.requests[1].signal.aborted,false)
+  d.requests[1].reject(new TypeError("网络断开"))
+  await turn()
+  assert.match(d.requests[2].url,/inspections\/d$/)
+  d.requests[2].resolve(Response.json({},{status:404}))
+  await turn()
+  assert.match(d.requests[3].url,/inspections\?page=0/)
+  assert.deepEqual(locks(),[true])
+  d.requests[3].resolve(Response.json([]))
+  await turn()
+  assert.deepEqual(locks(),[true,false])
+  assert.equal(d.rows.value.length,0)
+  assert.equal(storage[key],"未提交")
+  assert.match(d.failure.value,/未收到删除回执.*查不到/)
+  assert.match(read("../../app/App.vue"),/<QualityWorkbench[^]*?@writing="value => .*partnerTab\(entry.id\).*pendingWrites=Number\(value\)/)
+})
+
+test("角色切换中止旧查询、关闭确认框并重读删除权限，迟到结果不能恢复入口",async t=>{
+  const d=mountDesk(t,"quality",true,{mobile:false,embedded:false})
+  const item={id:"x",revision:2,status:"FAILED",canDelete:true,deleteRequiresReason:true}
+  d.session.userRoleCode.value="MEMBER"
+  assert.ok(d.requests[0].signal.aborted)
+  await turn()
+  d.requests[1].resolve(Response.json([item]))
+  await turn()
+  const answer=Promise.withResolvers()
+  d.deleteConfirm.value={cancel:()=>answer.resolve(""),ask:()=>answer.promise}
+  d.confirmRemoval(d.rows.value[0])
+  d.session.platformRoleCode.value="MEMBER"
+  d.session.isPlatformAdmin.value=false
+  assert.ok(!d.canRemove(d.rows.value[0]))
+  await turn()
+  assert.equal(d.requests[2].method,"GET")
+  d.requests[2].resolve(Response.json([{...item,canDelete:false,deleteRequiresReason:false}]))
+  d.requests[0].resolve(Response.json([item]))
+  await turn()
+  assert.ok(!d.canRemove(d.rows.value[0]))
+  assert.equal(d.requests.length,3)
+})
+
+test("角色切换只刷新草稿权限，未确认的删除核对后保留当前录入",async t=>{
+  const d=mountDesk(t,"quality",true)
+  const item={id:"x",status:"DRAFT",revision:2,ownDraft:true,snapshot:{specId:"s",pages:[]},photos:[],readings:[],canDelete:true,deleteRequiresReason:false}
+  d.show(item)
+  d.dirty(true)
+  const draft=d.doc.value
+  d.session.isPlatformAdmin.value=false
+  d.session.view.value=false
+  assert.ok(!d.canRemove(draft))
+  await turn()
+  d.requests[0].resolve(Response.json({...item,canDelete:true}))
+  await turn()
+  assert.ok(d.canRemove(draft))
+  const deletion=d.repository.discard("A",d.draftKey.value)
+  d.requests[1].resolve(Response.json({},{status:502}))
+  await turn()
+  assert.match(d.requests[2].url,/inspections\/x$/)
+  d.requests[2].resolve(Response.json({...item,canDelete:false}))
+  await assert.rejects(deletion,/仍可见/)
+  assert.equal(d.doc.value,draft)
+  assert.ok(d.sheetDirty.value && !d.canRemove(draft))
+  assert.equal(d.mode.value,"sheet")
+})
+
+test("角色变化不打断在途删除，拿到回执再用新权限核对列表",async t=>{
+  const d=mountDesk(t,"quality",true,{mobile:false,embedded:false})
+  const item={id:"x",revision:3,status:"FAILED",canDelete:true,deleteRequiresReason:true}
+  d.requests[0].resolve(Response.json([item]))
+  await turn()
+  d.deleteConfirm.value={cancel(){},ask:async()=>"重复开单"}
+  d.confirmRemoval(d.rows.value[0])
+  await turn()
+  d.session.userRoleCode.value="MEMBER"
+  await turn()
+  assert.ok(!d.requests[1].signal.aborted && d.writeBusy.value)
+  d.requests[1].resolve(Response.json({deleted:true}))
+  await turn()
+  assert.ok(d.writeBusy.value)
+  d.requests[2].resolve(Response.json([{...item,id:"y"}]))
+  await turn()
+  assert.equal(d.requests[3].method,"GET")
+  d.requests[3].resolve(Response.json([{...item,id:"y",canDelete:false}]))
+  await turn()
+  assert.ok(!d.canRemove(d.rows.value[0]) && !d.writeBusy.value)
 })

@@ -188,6 +188,9 @@ public class EventPump implements TransactionExecutionListener {
         var ids=db.queryForList("SELECT source_id FROM collab_event WHERE id=? AND kind='QUALITY_FAILED'",UUID.class,event);
         if(ids.isEmpty()) return true;
         var inspection=ids.getFirst();
+        // drain already holds the event lock shared with cancelFailedInspection.
+        if(!db.queryForList("SELECT FROM quality_receipt WHERE payload->>'discardedDraft'=?::text",inspection).isEmpty())
+            return true;
         var recipients=new HashSet<UUID>();
         for(var user:users.values()) {
             if(!user.rights().contains("quality.inspection.view")) continue;

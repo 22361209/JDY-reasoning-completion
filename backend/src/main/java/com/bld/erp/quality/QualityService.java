@@ -1,5 +1,6 @@
 package com.bld.erp.quality;
 
+import com.bld.erp.collaboration.TaskService;
 import com.bld.erp.system.tenant.*;
 import com.bld.erp.shared.application.OperationLogCommand;
 import com.bld.erp.shared.application.OperationLogService;
@@ -21,15 +22,17 @@ public class QualityService {
     private final TenantJdbc db;
     private final PrivateImages images;
     private final OperationLogService logs;
+    private final TaskService tasks;
     private static final ObjectMapper JSON=new ObjectMapper();
 
     private final TransactionTemplate transaction;
 
-    QualityService(TenantJdbc db,PrivateImages images,OperationLogService logs,
+    QualityService(TenantJdbc db,PrivateImages images,OperationLogService logs,TaskService tasks,
                    @Qualifier("tenantTransactionManager") PlatformTransactionManager manager) {
         this.db=db;
         this.images=images;
         this.logs=logs;
+        this.tasks=tasks;
         transaction=new TransactionTemplate(manager);
     }
 
@@ -142,7 +145,9 @@ public class QualityService {
 
         ObjectNode describe(ObjectNode inspection) {
             String status=inspection.path("status").asText();
-            boolean allowed=allowed(status,inspection.path("snapshot").path("openedBy").asText());
+            String creator=inspection.path("snapshot").path("openedBy").asText();
+            if("DRAFT".equals(status)) inspection.put("ownDraft",actor.toString().equals(creator));
+            boolean allowed=allowed(status,creator);
             return inspection.put("canDelete",allowed).put("deleteRequiresReason",allowed && !"DRAFT".equals(status));
         }
 
@@ -196,6 +201,7 @@ public class QualityService {
             VALUES(?,?,jsonb_build_object('discardedDraft',?::text,'revision',?,'originalStatus',?::text,
                 'reason',?::text,'deletedAt',clock_timestamp()),'{"deleted":true}'::jsonb)
             """,access.actor(),UUID.randomUUID(),id,revision,status,reason);
+        if("FAILED".equals(status)) tasks.cancelFailedInspection(id);
         logs.logCurrent(OperationLogCommand.success("QUALITY","DELETE","qualityInspection",id,null,
             OperationLogCommand.state(STATUS,status,VERSION,revision),
             OperationLogCommand.state(STATUS,"DELETED",VOID_REASON,reason)));

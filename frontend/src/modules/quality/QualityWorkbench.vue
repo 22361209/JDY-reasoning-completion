@@ -17,7 +17,7 @@ import { modalLayer } from "../workspace/overlayStack"
 import "./workbench.css"
 
 const props=defineProps<{ paused?:boolean; engineering?:boolean; mobile?:boolean; embedded?:boolean; publishedProduct?:{id:string}; target?:{id:string;summary:string};signal:AbortSignal }>()
-const emit=defineEmits<{ desktop:[];mobile:[];published:[productId:string];logout:[];consumed:[];dirty:[value:boolean] }>()
+const emit=defineEmits<{ desktop:[];mobile:[];published:[productId:string];logout:[];consumed:[];dirty:[value:boolean];writing:[value:boolean] }>()
 const session=useSessionStore()
 const account=session.accountSetId.value,operator=session.authenticatedUsername.value
 const can=(right:string)=>session.hasPermission("quality."+right)
@@ -28,7 +28,7 @@ let api=qualityApi(account,scope.signal)
 const deleteConfirm=ref<InstanceType<typeof ActionConfirm>>()
 const stop=()=>{deleteConfirm.value?.cancel();scope.abort()}
 props.signal.addEventListener("abort",stop,{once:true})
-onBeforeUnmount(()=>{stop();props.signal.removeEventListener("abort",stop)})
+onBeforeUnmount(()=>{stop();props.signal.removeEventListener("abort",stop);emit("writing",false)})
 let refreshHistory=false
 function renew(){
   stop()
@@ -55,6 +55,9 @@ const sheetBusy=ref(false)
 const requestBusy=computed(()=>reading.value || writing.value)
 const busy=computed(()=>requestBusy.value || sheetBusy.value)
 const writeBusy=computed(()=>writing.value || sheetBusy.value)
+watch(writeBusy,value=>emit("writing",value),{flush:"sync"})
+const accessPending=ref(false)
+const mediaEpoch=ref(0)
 function goBack(){
   if(busy.value) return true
   if(mode.value!=="sheet" && mode.value!=="detail") return false
@@ -118,10 +121,11 @@ watch(()=>props.paused,paused=>{
   }
   if(props.signal.aborted)return
   renew()
+  if(accessPending.value)return
   if(refreshHistory || (props.embedded && mode.value==="list"))reloadHistory()
   else if(props.embedded && mode.value==="start")void run(start)
 },{flush:"sync",immediate:props.paused})
-watch([shown,pageNumber,canRead,()=>props.paused],async([drawing,n],_,cleanup)=>{
+watch([shown,pageNumber,canRead,()=>props.paused,mediaEpoch],async([drawing,n],_,cleanup)=>{
   const local=new AbortController()
   let stale=false,url=""
   src.value=""
@@ -133,7 +137,7 @@ watch([shown,pageNumber,canRead,()=>props.paused],async([drawing,n],_,cleanup)=>
     if(!stale)src.value=url=URL.createObjectURL(blob)
   }catch(e){if(!stale)error(e)}
 },{flush:"sync"})
-watch([doc,canView,()=>props.paused],async([d],_,cleanup)=>{
+watch([doc,canView,()=>props.paused,mediaEpoch],async([d],_,cleanup)=>{
   const local=new AbortController()
   let stale=false
   const urls:string[]=[]
@@ -301,13 +305,46 @@ function openSheet(){
 }
 const draftKey=computed(()=>JSON.stringify([operator,doc.value?.id,doc.value?.snapshot.specId,doc.value?.revision]))
 function canRemove(target:InspectionTarget){
-  return !props.signal.aborted && canRecord.value && target.canDelete===true && target.deleteRequiresReason===(target.status!=="DRAFT")
+  return !props.signal.aborted && !accessPending.value && canRecord.value && target.canDelete===true && target.deleteRequiresReason===(target.status!=="DRAFT")
+}
+function httpStatus(e:unknown){
+  return e instanceof Error && "status" in e ? Number(e.status) : 0
+}
+async function recheckRemoval(target:InspectionTarget){
+  // A missing row can also mean lost access. Only a positive receipt may clear local drafts.
+  const signal=scope.signal
+  target.canDelete=false
+  const unknown="删除结果未确认，请刷新检验记录核对"
+  const current=await api.detail(target.id).catch(e=>{
+    if(httpStatus(e)!==404)throw Error(unknown)
+  })
+  signal.throwIfAborted()
+  if(current && current.id===target.id && current.revision===target.revision && current.status===target.status)
+    Object.assign(target,{canDelete:current.canDelete,deleteRequiresReason:current.deleteRequiresReason})
+  if(mode.value==="list" || !current){
+    const records=await historyRows(historyPage.value).catch(()=>{throw Error(unknown)})
+    signal.throwIfAborted()
+    rows.value=records
+    if(!current && !records.some(row=>row.id===target.id)){
+      if(!sheetDirty.value){mode.value="list";resetView()}
+      failure.value="未收到删除回执，当前查不到该记录，请核对"
+      throw Error(failure.value)
+    }
+  }
+  throw Error("未收到删除回执，记录仍可见，请刷新后核对")
 }
 async function deleteInspection(target:InspectionTarget,reason?:string){
   const signal=scope.signal
-  const result=await api.discard(target,reason)
-  signal.throwIfAborted()
-  if(result.deleted!==true)throw Error("删除未确认，请核对记录")
+  try{
+    const result=await api.discard(target,reason)
+    signal.throwIfAborted()
+    if(result.deleted===true)return
+  }catch(e){
+    signal.throwIfAborted()
+    const code=httpStatus(e)
+    if(code>=400 && code<500 && code!==408 && code!==404)throw e
+  }
+  await recheckRemoval(target)
 }
 async function afterRemoval(id:string){
   clearOperatorDrafts(account,operator,id)
@@ -374,10 +411,13 @@ async function detail(id:string,summary=""){
   signal.throwIfAborted()
   show(record,summary)
 }
+function historyRows(n:number){
+  return api.history(n,filterProduct.value ? product.value?.id??"" : "")
+}
 async function list(n=0){
   if(!leave())return
   const signal=scope.signal
-  const records=await api.history(n,filterProduct.value ? product.value?.id??"" : "")
+  const records=await historyRows(n)
   signal.throwIfAborted()
   mode.value="list";resetView();rows.value=records;historyPage.value=n
 }
@@ -398,15 +438,54 @@ function reloadHistory(){
   refreshHistory=!!props.paused
   if(!refreshHistory && !props.signal.aborted && (canView.value || canRecord.value))void run(()=>list())
 }
+// Role changes can alter delete access even when both permission codes stay the same.
+function invalidateAccess(){
+  accessPending.value=true
+  deleteConfirm.value?.cancel()
+  for(const row of rows.value)row.canDelete=false
+  if(doc.value)doc.value.canDelete=false
+  if(!writeBusy.value)scope.abort()
+}
+watch([()=>session.userRoleCode?.value,()=>session.platformRoleCode?.value,()=>session.isPlatformAdmin?.value],()=>{
+  if(!props.engineering)invalidateAccess()
+},{flush:"sync"})
+watch([accessPending,writeBusy,()=>props.paused],([pending,writingNow,paused])=>{
+  if(!pending || writingNow || paused || props.signal.aborted)return
+  renew()
+  accessPending.value=false
+  mediaEpoch.value++
+  if(mode.value==="list"){
+    void run(()=>list(historyPage.value))
+    return
+  }
+  const current=doc.value
+  if(!current)return
+  void run(async()=>{
+    const signal=scope.signal
+    const fresh=await api.detail(current.id)
+    signal.throwIfAborted()
+    if(current!==doc.value)return
+    if(current.revision!==fresh.revision || current.status!==fresh.status)
+      throw Error("版本或状态已变化，请刷新后核对")
+    current.deleteRequiresReason=fresh.deleteRequiresReason
+    current.canDelete=fresh.canDelete
+  })
+})
 watch(canView,allowed=>{
   if(props.engineering)return
   if(allowed && mode.value!=="list")return
+  if(mode.value==="sheet" && canRecord.value && doc.value?.ownDraft){
+    rows.value=[];source.value=""
+    invalidateAccess()
+    return
+  }
   // A view grant controls the lifetime of reads, independently of the local draft lifetime.
-  renew()
+  if(writeBusy.value)invalidateAccess()
+  else {accessPending.value=false;renew()}
   rows.value=[];historyPage.value=0;filterProduct.value=false
   message.value="";failure.value="";mode.value="list"
   resetView()
-  reloadHistory()
+  if(!accessPending.value)reloadHistory()
 },{flush:"sync"})
 watch([()=>props.target,busy,()=>props.paused],([target,pending])=>{
   if(!target||pending||props.paused)return

@@ -10,7 +10,7 @@ export type Spec=Drawing & {specId:string;specVersion:number;items:PointItem[]}
 export type Baseline={activeInspection:Spec|null;latestDrawing:Drawing|null}
 export type Fields={heat:string}
 export type InspectionTarget={id:string;revision:number;status:"DRAFT"|"SUBMITTED"|"PASSED"|"FAILED";canDelete:boolean;deleteRequiresReason:boolean}
-export type Inspection=InspectionTarget & {snapshot:Spec & Fields & {product?:Product;openedAt?:string};readings:(Reading & {passed:boolean})[];photos:string[]}
+export type Inspection=InspectionTarget & {ownDraft?:boolean;snapshot:Spec & Fields & {product?:Product;openedAt?:string};readings:(Reading & {passed:boolean})[];photos:string[]}
 export type Row=Fields & InspectionTarget & {code:string;name:string;version:number;openedAt:string}
 
 export function uploadData(blob:Blob,name:string):Promise<{name:string;mime:string;data:string}> {
@@ -30,10 +30,10 @@ export function qualityApi(account:string,signal:AbortSignal) {
       headers:{"Content-Type":"application/json","X-Account-Set-Id":account},body:JSON.stringify(body)})
     active.throwIfAborted()
     if(response.status===409 && response.headers.get("X-Account-Conflict")==="true")
-      throw Error("账套已切换，请刷新后再操作")
-    if(!response.ok) throw Error(response.status===409?
+      throw Object.assign(Error("账套已切换，请刷新后再操作"),{status:response.status})
+    if(!response.ok) throw Object.assign(Error(response.status===409?
       "版本或状态已变化，请刷新后核对":response.status===403?"权限不足，请联系管理员":
-      (await response.json().catch(()=>null))?.message || "请求未确认，请核对记录后重试")
+      (await response.json().catch(()=>null))?.message || "请求未确认，请核对记录后重试"),{status:response.status})
     return response
   }
   async function json<T>(path:string,body?:unknown,local?:AbortSignal):Promise<T> {

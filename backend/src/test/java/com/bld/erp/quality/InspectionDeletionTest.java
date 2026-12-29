@@ -1,5 +1,6 @@
 package com.bld.erp.quality;
 
+import com.bld.erp.collaboration.TaskService;
 import com.bld.erp.shared.application.OperationLogCommand;
 import com.bld.erp.shared.application.OperationLogService;
 import com.bld.erp.system.security.CurrentPermissionService;
@@ -25,7 +26,8 @@ class InspectionDeletionTest {
     private final OperationLogService logs=mock(OperationLogService.class);
     private final CurrentPermissionService permissions=mock(CurrentPermissionService.class);
     private final CurrentSessionService session=mock(CurrentSessionService.class);
-    private final QualityService service=new QualityService(db,null,logs,mock(PlatformTransactionManager.class));
+    private final TaskService tasks=mock(TaskService.class);
+    private final QualityService service=new QualityService(db,null,logs,tasks,mock(PlatformTransactionManager.class));
     private final QualityController controller=new QualityController(service,session,db,permissions);
     private final ObjectNode body=new ObjectMapper().createObjectNode().put("expectedVersion",4);
 
@@ -49,13 +51,15 @@ class InspectionDeletionTest {
             assertThat(e.getStatusCode().value()).isEqualTo(code);
             if(reason!=null) assertThat(e.getReason()).contains(reason);
         });
-        verifyNoInteractions(logs);
+        verifyNoInteractions(logs,tasks);
         verify(db,never()).update(anyString(),any(Object[].class));
     }
 
     private void deleted(String status,String reason) {
         assertThat(controller.discard(id,body)).containsEntry("deleted",true);
         verify(db).update(contains("clock_timestamp()"),eq(actor),any(UUID.class),eq(id),eq(4),eq(status),eq(reason));
+        if("FAILED".equals(status)) verify(tasks).cancelFailedInspection(id);
+        else verifyNoInteractions(tasks);
         var command=ArgumentCaptor.forClass(OperationLogCommand.class);
         verify(logs).logCurrent(command.capture());
         var audit=command.getValue();
@@ -129,7 +133,7 @@ class InspectionDeletionTest {
         body.put("reason","  错误开单　");
         deleted("FAILED","错误开单");
         when(db.queryForList(contains("discardedDraft"),eq(id))).thenReturn(List.of(Map.of()));
-        clearInvocations(db,logs);
+        clearInvocations(db,logs,tasks);
         denied(404,null);
     }
 

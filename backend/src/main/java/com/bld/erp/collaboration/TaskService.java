@@ -89,6 +89,26 @@ public class TaskService {
         signals.notifyAfterCommit(targets);
         return ids;
     }
+    @TenantTransactional(propagation=org.springframework.transaction.annotation.Propagation.MANDATORY)
+    public void cancelFailedInspection(UUID inspection) {
+        // Share the pump's event lock, including on replay. The subsequent task update
+        // sees any delivery that committed while we waited for that lock.
+        db.queryForList("""
+            SELECT id FROM collab_event WHERE kind='QUALITY_FAILED' AND source_id=? ORDER BY seq FOR UPDATE
+            """,inspection);
+        db.update("""
+            UPDATE collab_event SET processed_at=clock_timestamp(),next_retry_at=NULL,error_code=NULL,version=version+1
+            WHERE kind='QUALITY_FAILED' AND source_id=? AND processed_at IS NULL
+            """,inspection);
+        var recipients=db.queryForList("""
+            UPDATE collab_task SET status='CANCELLED',completion_reason='INVALIDATED',
+                completed_at=clock_timestamp(),updated_at=clock_timestamp(),version=version+1
+            WHERE status='OPEN' AND summary_code='QUALITY_FAILED' AND summary_params->>'link'=?
+            RETURNING assignee_user_id
+            """,UUID.class,"/api/quality/inspections/"+inspection);
+        signals.notifyAfterCommit(new HashSet<>(recipients));
+    }
+
     private void audit(String action,UUID id) {
         log.logCurrent(OperationLogCommand.success("COLLAB","TASK_"+action,"collab_task",id,null,Map.of(),Map.of()));
     }
@@ -136,7 +156,10 @@ public class TaskService {
             case "AUDIT" -> "请审核单据";
             default -> "请处理待办";
         };
-        if("QUALITY_FAILED".equals(r.get("summaryCode"))) summary="日常检验不合格，请复核";
+        if("QUALITY_FAILED".equals(r.get("summaryCode"))) {
+            summary="日常检验不合格，请复核";
+            if("INVALIDATED".equals(r.get("completionReason"))) r.remove("deepLink");
+        }
         if("TRANSFER_SHORT".equals(r.get("summaryCode"))) summary="在途短少，请核实";
         if("RELAY_READY".equals(r.get("summaryCode"))) summary="齐套接力，可开工";
         if("SALES_BOOKING".equals(r.get("summaryCode"))) summary="打包回报，请约物流提货";

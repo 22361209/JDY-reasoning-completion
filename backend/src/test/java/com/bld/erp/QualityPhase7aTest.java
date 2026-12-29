@@ -263,8 +263,7 @@ class QualityPhase7aTest extends HttpSecurityFixture {
         assertThat(done.path("status").asText()).isEqualTo("FAILED");
         assertThat(done.get("snapshot")).isEqualTo(old.get("snapshot"));
         send(path+"/measure",reading(5,2,"42.005"),409);
-        TenantContext.setTenant(account);
-        try { context.getBean(EventPump.class).drain(); } finally { TenantContext.clear(); }
+        drainEvents();
         String task=raw.queryForObject("SELECT id::text FROM collab_task WHERE summary_code='QUALITY_FAILED' AND assignee_user_id=?",
             String.class,platform.queryForObject("SELECT id FROM sys_user WHERE username=?",UUID.class,owner));
         purchasePost("/api/collaboration/tasks/"+task+"/complete","{\"expectedVersion\":0}",200);
@@ -507,5 +506,75 @@ class QualityPhase7aTest extends HttpSecurityFixture {
               AND r.payload->>'originalStatus'='PASSED' AND r.payload->>'reason'='重复开单'
               AND r.payload->>'deletedAt' IS NOT NULL
             """,Integer.class,draft.path("id").asText())).isOne();
+        failedDeletion(open,foreign);
+    }
+
+    private void drainEvents() {
+        TenantContext.setTenant(account);
+        try { context.getBean(EventPump.class).drain(); } finally { TenantContext.clear(); }
+    }
+
+    private void failedDeletion(ObjectNode open,UUID foreign) throws Exception {
+        var draft=send("inspections",open.deepCopy().put("requestId",UUID.randomUUID().toString()),200);
+        assertThat(draft.path("ownDraft").asBoolean()).isTrue();
+        var inspection=UUID.fromString(draft.get("id").asText());
+        var path="inspections/"+inspection;
+        var batch=cmd(0);
+        batch.putArray("readings").add(reading(0,0,"43")).add(reading(0,0,"42").put("sample",2));
+        assertThat(send(path+"/submit",batch,200).path("status").asText()).isEqualTo("FAILED");
+        drainEvents();
+        var link=API+path;
+        var tasks="SELECT count(*) FROM collab_task WHERE summary_code='QUALITY_FAILED' AND summary_params->>'link'=?";
+        var count=raw.queryForObject(tasks+" AND status='OPEN'",Integer.class,link);
+        assertThat(count).isPositive();
+        var events=" WHERE kind='QUALITY_FAILED' AND source_id=?";
+        assertThat(raw.update("""
+            UPDATE collab_event SET processed_at=NULL,error_code='NO_QUALITY_RECIPIENT',next_retry_at=NULL,version=version+1
+            """+events,inspection)).isOne();
+        var deletion=json.createObjectNode().put("expectedVersion",1).put("reason","误录读数");
+        send(path+"/discard",deletion,409);
+        deletion.put("expectedVersion",2);
+        // A newly eligible recipient has no existing dedup key to mask an erroneous replay.
+        var admin=session;
+        try {
+            session=loginRecorder();
+            assertThat(read(path).path("canDelete").asBoolean()).isFalse();
+            send(path+"/discard",deletion,403);
+            assertThat(read("inspections/"+foreign).get("ownDraft").asBoolean()).isFalse();
+            send("inspections/"+foreign+"/discard",cmd(0),403);
+        } finally { session=admin; }
+        assertThat(raw.queryForObject(tasks+" AND status='OPEN'",Integer.class,link)).isEqualTo(count);
+        send(path+"/discard",deletion,200);
+        mvc.perform(get(API+path).session(session).header(HEADER,id)).andExpect(status().isNotFound());
+        assertThat(raw.queryForObject(tasks+" AND status='CANCELLED' AND completion_reason='INVALIDATED' AND completed_at IS NOT NULL",
+            Integer.class,link)).isEqualTo(count);
+        var closed="SELECT processed_at IS NOT NULL AND error_code IS NULL AND next_retry_at IS NULL FROM collab_event"+events;
+        assertThat(raw.queryForObject(closed,Boolean.class,inspection)).isTrue();
+        raw.update("UPDATE collab_event SET processed_at=NULL,error_code='NO_QUALITY_RECIPIENT',version=version+1"+events,inspection);
+        purchasePost("/api/collaboration/events/replay","{}",200);
+        drainEvents();
+        assertThat(raw.queryForObject(closed,Boolean.class,inspection)).isTrue();
+        assertThat(raw.queryForObject(tasks,Integer.class,link)).isEqualTo(count);
+        assertThat(raw.queryForObject(tasks+" AND status='OPEN'",Integer.class,link)).isZero();
+    }
+
+    private org.springframework.mock.web.MockHttpSession loginRecorder() throws Exception {
+        var code="QC"+UUID.randomUUID().toString().substring(0,8).toUpperCase(Locale.ROOT);
+        var role=platform.queryForObject("INSERT INTO sys_role(code,name) VALUES(?,?) RETURNING id",UUID.class,code,code);
+        platform.update("""
+            INSERT INTO sys_permission(id,role_id,permission_code,enabled)
+            SELECT gen_random_uuid(),?,permission_code,true FROM sys_permission_catalog
+            WHERE permission_code IN ('quality.inspection.record','quality.inspection.view')
+            """,role);
+        var user=platform.queryForObject("""
+            INSERT INTO sys_user(username,display_name,password_hash)
+            SELECT ?,'普通检验员',password_hash FROM sys_user WHERE username=? RETURNING id
+            """,UUID.class,code,owner);
+        platform.update("INSERT INTO sys_user_role(user_id,role_id) VALUES(?,?)",user,role);
+        platform.update("INSERT INTO sys_user_account_set(user_id,account_set_id,role_id,role_code) VALUES(?,?::uuid,?,'MEMBER')",user,id,role);
+        var login=Map.of("username",code,"password",System.getenv("BLD_BOOTSTRAP_PASSWORD"),"accountSetCode",account.get("code"));
+        return (org.springframework.mock.web.MockHttpSession)mvc.perform(post("/api/system/login")
+            .contentType("application/json").content(json.writeValueAsString(login)))
+            .andExpect(status().isOk()).andReturn().getRequest().getSession(false);
     }
 }
