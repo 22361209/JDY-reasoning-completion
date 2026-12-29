@@ -15758,7 +15758,7 @@
     "backend/src/test/java/com/bld/erp/RoutingHttpTest.java": "091c72e3436a8fa64dd54a911147d07df0a0d3f0641f5a2122dc5a9a355141d3",
     "backend/src/test/java/com/bld/erp/quality/InspectionDeletionTest.java": "55fbe4e7fca92e0450ce23f320e126eca8db70485a71b94c1ae7baf68d54140d",
     "backend/src/test/java/com/bld/erp/StockSnapshotQueryTest.java": "9d82f6c7bc2720c09e361d09edb78458d226aad6da99eec337b9a08d77c63098",
-    "backend/src/test/java/com/bld/erp/OpenApiHttpTest.java": "8f1a644fe33395a472a261d864454485dde51c79e8a7503c6959e6d350ff88e7",
+    "backend/src/test/java/com/bld/erp/OpenApiHttpTest.java": "f51abff23aa8af879e68c38f60dfc06158be38d8be8046e7bc7737f91eff9712",
     "backend/src/test/java/com/bld/erp/OpenApiTest.java": "33dc05df4efd6dd28e6b8e235dd2331fb17f7668789c18e75166d11e5b150df6",
     "backend/src/test/java/com/bld/erp/reports/application/PrintLayoutValidatorTest.java": "75b2e101cb200e52eb903d00ab4146a38f87ce3f393b105a57d9e07b6dc649c4"
   },

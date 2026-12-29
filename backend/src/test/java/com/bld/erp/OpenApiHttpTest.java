@@ -283,6 +283,7 @@ class OpenApiHttpTest extends HttpSecurityFixture {
         raw.update("""
             INSERT INTO inv_safety_stock_setting(product_id,warehouse_id,safety_qty)
             SELECT p.id,w.id,7 FROM md_product p,md_warehouse w WHERE p.code='CP-001' AND w.code='CK-001'
+            ON CONFLICT(product_id,warehouse_id) DO UPDATE SET safety_qty=EXCLUDED.safety_qty,max_qty=NULL
             """);
         var inv=read("analytics/inventory","q","CP-001","warehouseCode","CK-001");
         number(inv,"/safetyStockAlerts/belowSafety/0/onHandQty","8");
