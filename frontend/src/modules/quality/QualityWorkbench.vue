@@ -30,7 +30,7 @@ let api=qualityApi(account,readScope.signal)
 let readSeq=0
 const latestRead=new Map<string,number>()
 const accessKey=()=>JSON.stringify([session.accountSetId.value,session.authenticatedUsername.value,session.loginEpoch?.value,
-  session.userRoleCode?.value,session.platformRoleCode?.value,session.isPlatformAdmin?.value,canView.value,canRecord.value,canRead.value])
+  session.userRoleCode?.value,session.platformRoleCode?.value,session.isPlatformAdmin?.value,canView.value,canRecord.value,canRead.value,canSpec.value])
 // Media, materials and the inspection list/detail may load independently.
 function readGuard(channel="inspection"){
   const seq=++readSeq,key=accessKey(),signal=readScope.signal
@@ -175,10 +175,11 @@ watch([doc,canView,()=>props.paused,mediaEpoch],async([d],_,cleanup)=>{
     }
   }catch(e){if(!stale)error(e)}
 },{flush:"sync"})
-async function run(work:()=>Promise<void>,lock=reading){
+async function run(work:()=>Promise<void>,lock=reading,preserveFailure=false){
   if(props.paused || busy.value)return
   const owner=scope
-  lock.value=true;message.value="";failure.value=""
+  lock.value=true;message.value=""
+  if(!preserveFailure)failure.value=""
   try{await work()}catch(e){if(owner===scope)error(e)}finally{if(owner===scope)lock.value=false}
 }
 function resetView(){
@@ -332,15 +333,15 @@ function canRemove(target:InspectionTarget){
 function httpStatus(e:unknown){
   return e instanceof Error && "status" in e ? Number(e.status) : 0
 }
+const deletionUnconfirmed="删除结果未确认，请刷新检验记录核对"
 async function recheckRemoval(target:InspectionTarget){
   // A missing row can also mean lost access. Only a positive receipt may clear local drafts.
   const check=readGuard()
   target.canDelete=false
-  const unknown="删除结果未确认，请刷新检验记录核对"
   const current=await api.detail(target.id).catch(e=>{
     if(httpStatus(e)===409)throw e
     check()
-    if(httpStatus(e)!==404)throw Error(unknown)
+    if(httpStatus(e)!==404)throw Error(deletionUnconfirmed)
   })
   check()
   if(current && current.id===target.id && current.revision===target.revision && current.status===target.status)
@@ -349,7 +350,7 @@ async function recheckRemoval(target:InspectionTarget){
     const records=await historyRows(historyPage.value).catch(e=>{
       if(httpStatus(e)===409)throw e
       check()
-      throw Error(unknown)
+      throw Error(deletionUnconfirmed)
     })
     check()
     rows.value=records
@@ -362,7 +363,7 @@ async function recheckRemoval(target:InspectionTarget){
   throw Error("未收到删除回执，记录仍可见，请刷新后核对")
 }
 async function deleteInspection(target:InspectionTarget,reason?:string){
-  const signal=scope.signal,fromSheet=mode.value==="sheet"
+  const owner=scope,signal=owner.signal,fromSheet=mode.value==="sheet"
   let deleted=false
   writing.value=true
   try{
@@ -373,13 +374,17 @@ async function deleteInspection(target:InspectionTarget,reason?:string){
     signal.throwIfAborted()
     const code=httpStatus(e)
     if(code>=400 && code<500 && code!==408 && code!==404)throw e
-  }finally{writing.value=false}
+  }finally{if(owner===scope)writing.value=false}
   if(deleted){
     // The sheet first clears its saved draft and then emits discarded.
     if(!fromSheet)await afterRemoval(target.id)
     return
   }
-  if(accessPending.value)throw Error("删除结果未确认，请刷新检验记录核对")
+  if(accessPending.value){
+    // The queued access refresh can replace the scope before run catches this rejection.
+    failure.value=deletionUnconfirmed
+    throw Error(deletionUnconfirmed)
+  }
   sheetBusy.value=false
   await recheckRemoval(target)
 }
@@ -390,7 +395,8 @@ async function afterRemoval(id:string){
   resetView()
   message.value="检验记录已删除"
   const page=rows.value.length?historyPage.value:Math.max(0,historyPage.value-1)
-  if(!accessPending.value)await list(page)
+  if(accessPending.value)historyPage.value=page
+  else await list(page)
 }
 function confirmRemoval(target:Row|Inspection){
   if(!canRemove(target))return
@@ -419,6 +425,9 @@ const repository:InspectionRepository={
     reading.value=true
     try {
       await deleteInspection(doc.value)
+    } catch(e) {
+      if(!props.signal.aborted && e instanceof Error && e.name==="AbortError")throw new Error(deletionUnconfirmed)
+      throw e
     } finally { if(owner===scope)reading.value=false }
   },
   async submit(tenant,key,data,files){
@@ -491,7 +500,7 @@ watch([accessPending,writeBusy,()=>props.paused],([pending,writingNow,paused])=>
   accessPending.value=false
   mediaEpoch.value++
   if(mode.value==="list"){
-    void run(()=>list(historyPage.value))
+    void run(()=>list(historyPage.value),reading,true)
     return
   }
   const current=doc.value
@@ -506,7 +515,7 @@ watch([accessPending,writeBusy,()=>props.paused],([pending,writingNow,paused])=>
       throw Error("版本或状态已变化，请刷新后核对")
     current.deleteRequiresReason=fresh.deleteRequiresReason
     current.canDelete=fresh.canDelete
-  })
+  },reading,true)
 })
 watch(canView,allowed=>{
   if(props.engineering)return

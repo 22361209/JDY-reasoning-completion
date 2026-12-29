@@ -241,7 +241,7 @@ function mountDesk(t,kind,record=false,options={}) {
   }
   if(kind==="receive")Object.assign(env,setup(transferRoot+"useTransfer.ts","useTransfer,useTransferDirty"))
   const desk=kind==="receive" ? setup(transferRoot+"ReceiveDesk.vue","pending,busy,writing,error,refresh,run,api,readDenied,uncertain,forbidden,recovery,notice,receive,exitRecovery,edited,blocked,reissue")
-    : setup("../quality/QualityWorkbench.vue","rows,doc,busy,sheetBusy,goBack,writeBusy,writing,failure,run,list,detail,dirty,sheetDirty,repository,draftKey,show,mode,start,find,product,products,search,changeProduct,fields,openSheet,canRemove,confirmRemoval,deleteConfirm,sheetRemoved")
+    : setup("../quality/QualityWorkbench.vue","rows,historyPage,doc,busy,sheetBusy,goBack,writeBusy,writing,failure,run,list,detail,dirty,sheetDirty,repository,draftKey,show,mode,start,find,product,products,search,changeProduct,fields,openSheet,canRemove,confirmRemoval,deleteConfirm,sheetRemoved")
   return {...desk,props,requests,unmount,session,events}
 }
 
@@ -732,6 +732,7 @@ test("角色变化不打断在途删除，拿到回执再用新权限核对列�
   const item={id:"x",revision:3,status:"FAILED",canDelete:true,deleteRequiresReason:true}
   d.requests[0].resolve(Response.json([item]))
   await turn()
+  d.historyPage.value=2
   d.deleteConfirm.value={cancel(){},ask:async()=>"重复开单"}
   d.confirmRemoval(d.rows.value[0])
   await turn()
@@ -742,6 +743,7 @@ test("角色变化不打断在途删除，拿到回执再用新权限核对列�
   await turn()
   assert.ok(!d.writeBusy.value && d.busy.value)
   assert.equal(d.requests[2].method,"GET")
+  assert.match(d.requests[2].url,/inspections\?page=1$/)
   d.requests[2].resolve(Response.json([{...item,id:"y",canDelete:false}]))
   await turn()
   assert.ok(!d.canRemove(d.rows.value[0]) && !d.writeBusy.value)
@@ -797,5 +799,48 @@ test("断网核对中管理员降级，新查询失败后迟到详情不能恢�
   await turn()
   assert.equal(d.failure.value,"详情读取失败")
   assert.ok(!d.doc.value.canDelete && !d.canRemove(d.doc.value))
+  assert.ok(!d.busy.value && !d.writeBusy.value)
+})
+
+test("草稿删除核对时切换角色或暂停页面，提示中文未确认并释放读写锁",async t=>{
+  const d=mountDesk(t,"quality",true)
+  const draft={id:"x",status:"DRAFT",revision:2,ownDraft:true,snapshot:{specId:"s",pages:[]},photos:[],readings:[],canDelete:true,deleteRequiresReason:false}
+  d.show({...draft})
+  d.dirty(true)
+  for(const pause of [false,true]){
+    d.sheetBusy.value=true
+    const deletion=d.repository.discard("A",d.draftKey.value)
+    d.requests.at(-1).reject(new TypeError("网络中断"))
+    await turn()
+    const check=d.requests.at(-1)
+    assert.match(check.url,/inspections\/x$/)
+    if(pause)d.props.paused=true
+    else d.session.userRoleCode.value="MEMBER"
+    assert.ok(check.signal.aborted && !d.props.signal.aborted)
+    await assert.rejects(deletion,{name:"Error",message:"删除结果未确认，请刷新检验记录核对"})
+    if(!pause)d.requests.at(-1).resolve(Response.json(draft))
+    await turn()
+    assert.ok(!d.busy.value && !d.writeBusy.value && d.sheetDirty.value)
+  }
+})
+
+test("删除在途切换角色后断网，自动重查成功仍保留未确认告警并释放读写锁",async t=>{
+  const d=mountDesk(t,"quality",true,{mobile:false,embedded:false})
+  const item={id:"x",revision:3,status:"FAILED",canDelete:true,deleteRequiresReason:true}
+  d.requests[0].resolve(Response.json([item]))
+  await turn()
+  d.deleteConfirm.value={cancel(){},ask:async()=>"重复开单"}
+  d.confirmRemoval(d.rows.value[0])
+  await turn()
+  assert.match(d.requests[1].url,/\/discard$/)
+  d.session.userRoleCode.value="MEMBER"
+  await turn()
+  assert.ok(d.writeBusy.value && !d.requests[1].signal.aborted)
+  d.requests[1].reject(new TypeError("网络中断"))
+  await turn()
+  assert.match(d.requests[2].url,/inspections\?page=0/)
+  d.requests[2].resolve(Response.json([]))
+  await turn()
+  assert.equal(d.failure.value,"删除结果未确认，请刷新检验记录核对")
   assert.ok(!d.busy.value && !d.writeBusy.value)
 })

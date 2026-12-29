@@ -79429,8 +79429,8 @@
       "sha256": "514ad0c939fc9c54a0a95183e105879aeed88d2818f3b4e392a0bccef495f18c"
     },
     "scripts/tests/mobile-workspace.test.mjs": {
-      "count": 36,
-      "sha256": "0304554a9cc7fe100dfb72bb87df5ce198de7c2d24a8786b1eb1cb003937b5d6"
+      "count": 38,
+      "sha256": "70ce170694ab3275acdda6990db521cdfbecc927812eae1662b405184181a43b"
     },
     "scripts/tests/multi-parent-task-core.test.mjs": {
       "count": 27,
