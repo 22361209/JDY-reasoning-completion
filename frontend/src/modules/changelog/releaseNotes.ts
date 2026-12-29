@@ -13,6 +13,14 @@ export type ReleaseNote = {
 // 新版本排在最前。同一天多次发布时，末尾序号越大越新。
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    version: "2026.12.29-13",
+    date: "2026-12-29",
+    title: "可以让 AI 助理查库存、查订单和开草稿了",
+    items: [
+      { tag: "feature", module: "系统设置", text: "系统管理员可以在“开放接口”里给外部工具发密钥。每把密钥只管一个账套，默认只能查。单独授权后，助理可以建销售和采购订单草稿，系统会提醒同事审核。密钥不用了可随时吊销。" }
+    ]
+  },
+  {
     version: "2026.12.29-12",
     date: "2026-12-29",
     title: "检验报告可以边看图边录数，多张报告来回对照",

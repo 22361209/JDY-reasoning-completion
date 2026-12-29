@@ -46,6 +46,7 @@ class ArchitectureTest {
     @Test
     void channels() throws Exception {
         var platform = java.util.Set.of(
+            "com.bld.erp.system.application.ApiTokens",
             "com.bld.erp.system.api.SystemShellController",
             "com.bld.erp.system.api.UserManagementController",
             "com.bld.erp.system.api.RolePermissionController",
@@ -224,7 +225,11 @@ class ArchitectureTest {
                     if (version.matches()) assertNull(versions.put(Integer.parseInt(version.group(1)), path), path.toString());
                 }
             }
-            assertEquals(channel.equals("platform") ? 15 : 35, versions.size());
+            assertEquals(channel.equals("platform") ? 16 : 35, versions.size());
+            var field = com.bld.erp.system.tenant.AccountLifecycle.class.getDeclaredField(
+                channel.equals("platform") ? "PLATFORM_VERSION" : "TENANT_VERSION");
+            field.setAccessible(true);
+            assertEquals(versions.lastKey().toString(), field.get(null), channel);
             if (channel.equals("tenant")) {
                 var v35 = directory.resolve("V35__inspection_report_lifecycle.sql");
                 assertEquals(v35, versions.get(35));
@@ -240,6 +245,10 @@ class ArchitectureTest {
                     HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(v33))));
             }
             if (channel.equals("platform")) {
+                var v16 = directory.resolve("V16__api_tokens.sql");
+                assertEquals(v16, versions.get(16));
+                assertEquals("4271732689f9aa54b87b82e41973b9ec25e138cd48e4f3417cbc17f711dc57d6",
+                    HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(v16))));
                 var v15 = directory.resolve("V15__production_routing_permissions.sql");
                 assertEquals(v15, versions.get(15));
                 assertEquals("b178b3e67054f4f378982be4f90ac27e02d91ec2003dd2422c8bb9860d361ea9",

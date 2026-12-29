@@ -10,8 +10,8 @@ function execute(source, env, names) {
   return Function(...Object.keys(env), stripTypeScriptTypes(source) + "\nreturn {" + names + "}")(...Object.values(env));
 }
 
-test("all 36 pages retry once, then offer refresh, with a separate timeout and loading state", () => {
-  for (const [source, count] of [[app, 30], [read("src/modules/mobile/MobileWorkspace.vue"), 6]]) {
+test("all 37 pages retry once, then offer refresh, with a separate timeout and loading state", () => {
+  for (const [source, count] of [[app, 31], [read("src/modules/mobile/MobileWorkspace.vue"), 6]]) {
     assert.equal(source.match(/asyncPage\(\(\) => import\(/g).length, count);
     assert.doesNotMatch(source, /defineAsyncComponent/);
   }

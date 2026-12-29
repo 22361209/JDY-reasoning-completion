@@ -15,7 +15,7 @@ export const auditLabels = {
     PRINT:"打印", DELETE_DRAFT:"删除草稿", REVERSE_AUDIT:"反审核", AUDIT:"审核", REVERSE:"反审核", RED_REVERSE:"红冲", ISSUE:"领料", REVERSE_ISSUE:"领料反审核",
     RED_REVERSE_ISSUE:"领料红冲", COMPLETE:"完工", REVERSE_COMPLETE:"完工反审核",
     RED_REVERSE_COMPLETE:"完工红冲", CREATE_TASK:"创建任务", SAVE_BOM:"保存物料清单", RECEIVE:"收款", PAY:"付款",
-    SAVE:"保存", CREATE:"创建", UPDATE:"修改", DELETE:"删除", CLOSE:"关闭", REOPEN:"重新打开",
+    API_CREATE_DRAFT:"接口建草稿", REVOKE:"吊销密钥", SAVE:"保存", CREATE:"创建", UPDATE:"修改", DELETE:"删除", CLOSE:"关闭", REOPEN:"重新打开",
     UNCLOSE:"反关闭", LINE_CLOSE:"行关闭", LINE_UNCLOSE:"行反关闭", LINE_FREEZE:"行冻结", LINE_UNFREEZE:"行解冻",
     VOID:"作废", FREEZE:"冻结", UNFREEZE:"解冻", CREATE_DRAFT:"新建草稿", UPDATE_DRAFT:"修改草稿",
     SAVE_DRAFT:"保存草稿", CREATE_RED_DRAFT:"新建红字草稿", AUDIT_BOM:"审核物料清单", DELETE_BOM:"删除物料清单",
@@ -126,7 +126,7 @@ export const auditLabels = {
     outsourcing_scrap:"委外产品报废单",
     MASTER_DATA_IMPORT:"基础资料导入", MD_PRODUCT:"物料", NUMBERING_RULE:"编号规则", REPORT_QUERY:"报表查询",
     collab_event:"协同事件", inv_transfer_bill:"两步调拨单据", inv_transfer_dispatch_line:"调拨发运行", purchase_requisition_line:"采购申请明细",
-    sys_account_set:"账套", sys_business_params:"业务参数", sys_notification_outbox:"通知发件箱",
+    sys_api_token:"开放接口密钥", sys_account_set:"账套", sys_business_params:"业务参数", sys_notification_outbox:"通知发件箱",
     sys_role:"权限用户组", sys_setting:"系统设置", sys_user:"用户账户", sys_user_account_set:"账户账套授权",
     sys_department:"部门", sys_print_template:"打印模板"
   }

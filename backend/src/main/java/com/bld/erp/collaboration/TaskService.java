@@ -113,7 +113,28 @@ public class TaskService {
         log.logCurrent(OperationLogCommand.success("COLLAB","TASK_"+action,"collab_task",id,null,Map.of(),Map.of()));
     }
 
+    // V13 has no salesOrder doc_type. Keep this a manual TODO with current grant checks.
+    private static boolean salesReviewer(Scope scope) {
+        return scope.me().rights().containsAll(Set.of("sales.order.read","sales.order.audit"));
+    }
+
+    @TenantTransactional(propagation=org.springframework.transaction.annotation.Propagation.MANDATORY)
+    public void requestDraftReview(UUID reviewer,String name,boolean sales,UUID id,String no,
+                                   String key,String digest) {
+        var task=db.queryForObject("""
+            INSERT INTO collab_task(assignee_user_id,assignee_display_name,task_type,intent,doc_type,
+                doc_id,doc_no,summary_code,summary_params,remark,dedup_key,source_version)
+            VALUES(?,?,'TODO',?,?,?,?,?,jsonb_build_object('source','OPEN_API','billNo',?::text,'digest',?::text),?,?,0)
+            RETURNING id
+            """,UUID.class,reviewer,name,sales?"HANDLE":"AUDIT",sales?null:"purchaseOrder",
+            sales?null:id,sales?null:no,sales?"OPEN_SALES_REVIEW":"AUDIT",no,digest,
+            "请审核接口创建的"+(sales?"销售":"采购")+"订单 "+no,key);
+        audit("CREATE",task);
+        signals.notifyAfterCommit(Set.of(reviewer));
+    }
+
     private boolean visible(Scope scope,Map<String,Object> r) {
+        if("OPEN_SALES_REVIEW".equals(r.get("summaryCode")) && !salesReviewer(scope)) return false;
         if("TRANSFER_SHORT".equals(r.get("summaryCode")) && !scope.me().rights().contains("inventory.stock_transfer.audit")) return false;
         if("RELAY_READY".equals(r.get("summaryCode")) && !scope.me().rights().contains("production.relayKanban.read")) return false;
         if(String.valueOf(r.get("summaryCode")).startsWith("SALES_") && !scope.me().rights().contains("sales.out.read")) return false;
@@ -121,7 +142,7 @@ public class TaskService {
         if(r.get("doc_type")==null) return true;
         var d=Document.valueOf((String)r.get("doc_type"));
         var user=scope.users().get(r.get("assignee_user_id"));
-        var issuer=scope.users().get(r.get("issuer_user_id"));
+        var issuer=r.get("issuer_user_id")==null?null:scope.users().get(r.get("issuer_user_id"));
         return user!=null && user.allowed(d,Set.of("AUDIT","ARRIVAL").contains(r.get("intent")))
             && (r.get("issuer_user_id")==null || issuer!=null && issuer.allowed(d,false));
     }
@@ -162,6 +183,7 @@ public class TaskService {
         }
         if("TRANSFER_SHORT".equals(r.get("summaryCode"))) summary="在途短少，请核实";
         if("RELAY_READY".equals(r.get("summaryCode"))) summary="齐套接力，可开工";
+        if("OPEN_SALES_REVIEW".equals(r.get("summaryCode"))) summary="请审核销售订单";
         if("SALES_BOOKING".equals(r.get("summaryCode"))) summary="打包回报，请约物流提货";
         if("SALES_SHORT_PACK".equals(r.get("summaryCode"))) summary="短包缺货，请确认按实发约车或等齐";
         if("INVALIDATED".equals(r.get("completionReason"))) summary="提醒已失效";
@@ -174,6 +196,7 @@ public class TaskService {
         args.add(scope.me().employee());
         args.add(scope.me().employee());
         var sql=new StringBuilder(LIVE)
+            .append(salesReviewer(scope) ? "" : " AND t.summary_code<>'OPEN_SALES_REVIEW'")
             .append(scope.me().rights().contains("inventory.stock_transfer.audit") ? "" : " AND t.summary_code<>'TRANSFER_SHORT'")
             .append(scope.me().rights().contains("production.relayKanban.read") ? "" : " AND t.summary_code<>'RELAY_READY'")
             .append(scope.me().rights().contains("sales.out.read") ? "" : " AND t.summary_code NOT IN ('SALES_BOOKING','SALES_SHORT_PACK')").append(scope.me().rights().contains("quality.inspection.view") ? "" : " AND t.summary_code<>'QUALITY_FAILED'").append(" AND (t.doc_type IS NULL");

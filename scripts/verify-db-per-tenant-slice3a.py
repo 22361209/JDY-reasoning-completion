@@ -176,6 +176,12 @@ def transfer_snapshot(name):
     return result
 
 
+def token_snapshot(db):
+    rows = s.query(db, "SELECT row_to_json(t) FROM sys_api_token t ORDER BY id")
+    assert rows
+    return rows
+
+
 def drill(work):
     backups = []
     for name in ["erp_platform","erp_t_"+"a"*32]:
@@ -185,7 +191,7 @@ def drill(work):
         print(name,result["tables"],"tables",flush=True)
         folder = result["directory"]
         print(s.run(*cli,"verify","--directory",folder))
-        backups.append((name, folder, None if name == "erp_platform" else transfer_snapshot(name)))
+        backups.append((name, folder, token_snapshot(name) if name == "erp_platform" else transfer_snapshot(name)))
     return backups
 
 
@@ -199,7 +205,7 @@ def restore(backups):
                         "--user","postgres","--database","postgres","--target-database",name,
                         "--target-private-root",root,"--private-uid",str(os.getuid())))
 
-            assert len(s.tables(name)) == (20 if name == "erp_platform" else 157)
+            assert len(s.tables(name)) == (21 if name == "erp_platform" else 157)
             if name != "erp_platform":
                 assert s.query(name, "SELECT count(*) FROM pg_tables WHERE schemaname='public'") == "158"
             if name == "erp_platform":
@@ -212,6 +218,8 @@ def restore(backups):
                 assert s.query(name, """SELECT count(*) FROM sys_role r JOIN sys_permission p ON p.role_id=r.id
                     JOIN sys_permission_catalog c USING(permission_code) WHERE r.builtin_kind='ADMIN'
                     AND p.enabled AND c.enabled AND p.permission_code LIKE 'production.routing.%'""") == "2"
+                assert token_snapshot(name) == expected
+                print("Platform V16 API token restored")
                 print("Platform V13 material grants, V14 backdate and V15 routing restored")
             else:
                 assert s.query(name, """SELECT p.pinned_entries->>0,p.visible_sections->>'stock',p.version,
@@ -459,6 +467,12 @@ def verify(work, args, template, parallel):
                       "VALUES(gen_random_uuid(),gen_random_uuid(),'A') RETURNING database_id,account_set_id",s.MAINT).split('|')
         s.query("erp_platform",f"INSERT INTO sys_account_set(id,code,name,database_name,database_id,attachment_prefix,"
                                f"redis_key_prefix) VALUES ('{ids[1]}','A','A','{tenant}','{ids[0]}','A','A')",s.MAINT)
+        s.query("erp_platform", """INSERT INTO sys_api_token
+            (id,name,token_prefix,token_hash,account_set_id,role_code,scopes,created_by,
+             last_used_at,last_used_ip,minute_calls,revoked_at,revoked_by,version)
+            SELECT gen_random_uuid(),'恢复测试','bld_live_fixture',repeat('a',64),id,'WAREHOUSE',
+                '["inventory.stock.view"]',gen_random_uuid(),now(),'127.0.0.1',1,now(),gen_random_uuid(),1
+            FROM sys_account_set WHERE code='A'""",s.MAINT)
         assert s.query(tenant,"UPDATE md_product SET catalog_visible=NOT catalog_visible WHERE code='CP-001' RETURNING catalog_visible",s.MAINT)=="f"
         s.query(tenant,"""INSERT INTO prod_routing(code,name,is_template,status,created_by,updated_by)
             VALUES ('GY-033','焊接路线',true,'ENABLED',gen_random_uuid(),gen_random_uuid());

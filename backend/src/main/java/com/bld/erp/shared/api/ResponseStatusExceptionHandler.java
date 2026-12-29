@@ -8,6 +8,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import com.bld.erp.shared.application.BillLifecycleService.VoidStateTooLargeException;
 import com.bld.erp.shared.application.OperationLogFailureService;
 import com.bld.erp.system.security.CurrentSessionService;
+import com.bld.erp.system.security.OpenAccess;
+import com.bld.erp.system.security.OpenTokenFilter;
 import com.bld.erp.system.security.RequireDocumentPermission;
 import com.bld.erp.system.security.RequirePermission;
 import com.bld.erp.system.security.WriteAccess;
@@ -99,6 +101,14 @@ public class ResponseStatusExceptionHandler {
         if (shouldAudit(exception, request)) {
             operationLogFailureService.logDeclaredWriteFailureOnce(request, reason);
         }
+        int status=exception.getStatusCode().value();
+        if ((status==401 || status==403 || status==429)
+                && request.getRequestURI().startsWith(request.getContextPath()+OpenAccess.ROOT+"/")) {
+            var denied=ResponseEntity.status(status).cacheControl(org.springframework.http.CacheControl.noStore())
+                .contentType(org.springframework.http.MediaType.parseMediaType("application/json;charset=UTF-8"));
+            if (status==429) denied.header("Retry-After",Long.toString(60-java.time.Instant.now().getEpochSecond()%60));
+            return denied.body(Map.of("status",status,"message",OpenTokenFilter.message(status)));
+        }
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("status", exception.getStatusCode().value());
         body.put("error", exception.getStatusCode().toString());
@@ -128,7 +138,8 @@ public class ResponseStatusExceptionHandler {
         if (status == 404 || status >= 500) {
             return false;
         }
-        if (operationLogFailureService.hasLoggedFailure(request) || !currentSessionService.isAuthenticated()) {
+        if (operationLogFailureService.hasLoggedFailure(request)
+                || com.bld.erp.system.security.OpenAccess.get(request)==null && !currentSessionService.isAuthenticated()) {
             return false;
         }
         var handler = request.getAttribute(HandlerMapping.BEST_MATCHING_HANDLER_ATTRIBUTE);

@@ -104,7 +104,14 @@
           <strong>{{ activeModuleName }}</strong>
           <span>该模块不进入首版深层业务，只保留可见壳层。</span>
         </div>
-        <div v-else-if="activeEntryGroups.length" class="entry-groups">
+        <div v-else-if="activeEntryGroups.length || showApiTokens" class="entry-groups">
+          <section v-if="showApiTokens" class="entry-group">
+            <div class="entry-group__title">外部接入</div>
+            <div class="entry-list"><div class="entry-row">
+              <button class="entry-name" type="button" data-testid="entry-api-tokens"
+                @click="openEntry(apiTokensEntry)">{{ apiTokensEntry.label }}</button>
+            </div></div>
+          </section>
           <section v-for="group in activeEntryGroups" :key="group.title" class="entry-group">
             <div class="entry-group__title">{{ group.title }}</div>
             <div class="entry-list">
@@ -133,7 +140,7 @@
             </div>
           </section>
         </div>
-        <p v-if="!activeModule.excluded && !activeEntryGroups.length" class="module-empty">该模块暂无可用功能</p>
+        <p v-if="!activeModule.excluded && !showApiTokens && !activeEntryGroups.length" class="module-empty">该模块暂无可用功能</p>
       </section>
     </div>
     <main class="workbench" :inert="drawerOverlay">
@@ -301,8 +308,12 @@
           :key="session.accountSetId.value" v-show="activeEntryId === 'export-template-settings' && !accountSetSwitching"
           :active="activeEntryId === 'export-template-settings' && !accountSetSwitching"
           @dirty="markPartnerDirty('export-template-settings',$event)" @writing="markTemplateWriting" />
+        <ApiTokensPage v-if="activeEntryId === 'api-tokens' && session.isPlatformAdmin.value && !accountSetSwitching"
+          :key="JSON.stringify([session.masterDataSessionKey.value, session.accountSetId.value])"
+          :account-set-id="session.accountSetId.value" :is-platform-admin="session.isPlatformAdmin.value"
+          @writing="markTokenWriting" />
         <RulesPage v-if="activeEntryId === 'rules'" />
-        <template v-else-if="activeEntryId !== 'business-params' && activeEntryId !== 'export-template-settings' && !plantPages.has(activeEntryId) && !salesPages.has(activeEntryId) && !qualityEntries.some(e=>e.id===activeEntryId) && !organizationTabs.includes(activeEntryId) && !partnerEntries.some(e => e.id === activeEntryId) && activeEntryId !== 'steel-costing' && activeEntryId !== masterDataImportTabId && activeEntryId !== numberingRuleSettingsTabId">
+        <template v-else-if="activeEntryId !== 'api-tokens' && activeEntryId !== 'business-params' && activeEntryId !== 'export-template-settings' && !plantPages.has(activeEntryId) && !salesPages.has(activeEntryId) && !qualityEntries.some(e=>e.id===activeEntryId) && !organizationTabs.includes(activeEntryId) && !partnerEntries.some(e => e.id === activeEntryId) && activeEntryId !== 'steel-costing' && activeEntryId !== masterDataImportTabId && activeEntryId !== numberingRuleSettingsTabId">
         <DocumentTabHost :key="tabs.activeTabId.value" :tab="tabs.activeTab.value" @reload="refreshTab(tabs.activeTab.value)"
           @dismiss="tabs.activeTab.value.collaborationContext = undefined" @create="newSibling">
         <CapabilityBoundaryNotice v-if="activeDocumentReadAllowed" :entry-id="activeEntryId" />
@@ -1111,6 +1122,7 @@ function openRouting(id?:string) {
 }
 const WeldingDesk = asyncPage(() => import("../modules/production/welding-sop-core/WeldingDesk.vue"));
 const RelayDesk = asyncPage(() => import("../modules/inventory/plant-transfer-core/RelayDesk.vue"));
+const ApiTokensPage = asyncPage(() => import("../modules/system/api-tokens/ApiTokensPage.vue"));
 const BusinessParamsPage = asyncPage(() => import("../modules/system/business-params/BusinessParamsPage.vue"));
 const SecuritySettingsPage = asyncPage(() => import("../modules/system/security/SecuritySettingsPage.vue"));
 const UserManagementPage = asyncPage(() => import("../modules/system/user/UserManagementPage.vue"));
@@ -1582,6 +1594,10 @@ const catalogScope = computed(() => {
   return JSON.stringify([session.accountSetId.value, session.authenticatedUsername.value, permissions]);
 });
 const fitmentRequest = ref(0);
+function markTokenWriting(value: boolean) {
+  const tab = partnerTab("api-tokens");
+  if (tab) tab.pendingWrites = Number(value);
+}
 function markTemplateWriting(value: boolean) {
   const tab = partnerTab("export-template-settings");
   if (tab) tab.pendingWrites = Number(value);
@@ -1632,6 +1648,11 @@ watch(tabs.activeTabId, id => {
 }, { flush: "sync" });
 const hasMasterDataImportTab = computed(() => tabs.tabs.value.some((tab) => tab.id === masterDataImportTabId));
 const hasNumberingRuleSettingsTab = computed(() => tabs.tabs.value.some((tab) => tab.id === numberingRuleSettingsTabId));
+const apiTokensEntry: ShellEntry = { id: "api-tokens", label: "开放接口（API 密钥）", module: "系统设置", mode: "shell" };
+const showApiTokens = computed(() => activeModule.value.name === apiTokensEntry.module && session.isPlatformAdmin.value);
+watch(session.isPlatformAdmin, allowed => {
+  if (!allowed && partnerTab(apiTokensEntry.id)) tabs.closeNow(apiTokensEntry.id);
+});
 const activeEntryGroups = computed(() => activeModule.value.groups
   .map((group) => ({ ...group, entries: group.entries.filter(canShowEntry) }))
   .filter((group) => group.entries.length > 0));
@@ -2852,6 +2873,7 @@ function openMaterialDictionary(id: MaterialDictionary) {
   if (entry) void openEntry(entry);
 }
 function canOpenEntry(entry: ShellEntry) {
+  if (entry.id === "api-tokens") return session.isPlatformAdmin.value;
   const canonical = typedModuleCatalog.flatMap((module) => module.groups.flatMap((group) => group.entries)).find((candidate) => candidate.id === deliveryCatalogEntryId(entry.id));
   if (!canonical || !isImplementedHomeEntry(entry) || !isDeliveryEntryAccessible(entry.id)) return false;
   if (entry.id === "product-fitment") return fitmentAllowed.value;

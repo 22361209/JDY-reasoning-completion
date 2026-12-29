@@ -1,0 +1,303 @@
+<script setup lang="ts">
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, toRefs, watch } from "vue"
+import SettingsShell from "../../../components/SettingsShell.vue"
+import TableCore, {type TableCoreColumn} from "../../../components/table/TableCore.vue"
+import { dialogDismiss, showLayer } from "../../workspace/overlayStack"
+import { copyNumber } from "../../mobile/copyNumber"
+import { instructions, matching, scopesFor, states, type ApiKeyRow } from "./tokenModel"
+
+type Option = {id:string; code:string; name:string}
+type Data = {items:ApiKeyRow[]; accounts:Option[]; roles:Option[]; labels:Record<string,string>}
+const props=defineProps<{accountSetId:string;isPlatformAdmin:boolean}>()
+const {accountSetId,isPlatformAdmin}=toRefs(props)
+const emit=defineEmits<{writing:[value:boolean]}>()
+const loading=ref(false), writing=ref(false), needsCheck=ref(false)
+const data=ref<Data>({items:[],accounts:[],roles:[],labels:{}})
+const query=ref(""), status=ref(""), error=ref(""), feedback=ref("")
+const rows=computed(()=>matching(data.value.items,query.value,status.value))
+const modal=ref<HTMLDialogElement>(), secret=ref(""), selected=ref<ApiKeyRow>()
+const title=ref(""), docs=instructions(window.location.origin)
+const blank=()=>({name:"",accountSetId:"",roleCode:"",expiresAt:"",rateLimitPerMin:60,allowWriteDraft:false,scopes:[] as string[]})
+const form=ref(blank())
+const columns:TableCoreColumn[]=[
+  {key:"name",title:"名称 / 前缀",width:132,visibilityLocked:true},
+  {key:"account",title:"账套 / 权限组",width:98},
+  {key:"scopes",title:"授权范围",width:88},
+  {key:"rate",title:"每分钟",width:68,align:"right"},
+  {key:"expires",title:"有效期至",width:88},
+  {key:"last",title:"最近调用",width:110},
+  {key:"status",title:"状态",width:64},
+  {key:"action",title:"操作",width:58,minWidth:58,filterable:false,visibilityLocked:true}
+]
+function cell(row:ApiKeyRow,column:TableCoreColumn) {
+  switch(column.key) {
+    case "name":return [row.name,row.tokenPrefix+"…"]
+    case "account":return [row.accountName,row.roleName]
+    case "scopes":return [row.allowWriteDraft?"可建草稿":"只读",row.scopes.map(s=>data.value.labels[s]).join("、")]
+    case "rate":return [row.rateLimitPerMin+" 次"]
+    case "expires":return row.expiresAt?stamp(row.expiresAt).split(" "):["长期"]
+    case "last":return [row.lastUsedAt?stamp(row.lastUsedAt).slice(0,-3):"未调用",row.lastUsedIp || ""]
+    case "status":return [states[row.status]]
+    default:return [""]
+  }
+}
+const label=(row:ApiKeyRow,column:TableCoreColumn)=>cell(row,column).join(" ")
+let release:(()=>void)|undefined
+function dismiss() { release?.();release=undefined }
+const backdrop=dialogDismiss(close, () => writing.value)
+const life=new AbortController()
+let readController:AbortController|undefined
+let readSeq=0
+const stamp=(s:string)=>new Date(s).toLocaleString("zh-CN",{hour12:false})
+const headers=()=>({"X-Account-Set-Id":accountSetId.value})
+function post(body:object) {
+  return {signal:AbortSignal.any([life.signal,AbortSignal.timeout(20000)]),cache:"no-store" as const,
+    method:"POST",headers:{...headers(),"Content-Type":"application/json"},body:JSON.stringify(body)}
+}
+class RequestError extends Error {}
+function checked(response:Response,signal:AbortSignal) {
+  signal.throwIfAborted()
+  if (response.status===409 && response.headers.get("X-Account-Conflict")==="true") {
+    reset()
+    throw new RequestError("账套已切换，请刷新工作台后重试。")
+  }
+  if (response.status===403 || response.status===401) {
+    reset()
+    if (response.status === 403 && !life.signal.aborted) window.dispatchEvent(new Event("partner-permission-refresh"))
+    throw new RequestError("请重新核对登录状态和系统管理员权限。")
+  }
+  if (!response.ok) throw new RequestError(response.status===409?"密钥状态有变化，请刷新列表。":
+    response.status===400?"请核对名称、有效期、权限和限流。":"操作失败，请刷新列表。")
+  return response
+}
+function stopRead() {
+  readSeq++
+  readController?.abort()
+  loading.value=false
+}
+async function load() {
+  if (life.signal.aborted || !isPlatformAdmin.value) return
+  stopRead()
+  const seq=readSeq
+  readController=new AbortController()
+  const signal=AbortSignal.any([readController.signal,life.signal,AbortSignal.timeout(20000)])
+  loading.value=true
+  error.value=""
+  try {
+    const result=await checked(await fetch("/api/system/api-tokens",{signal,headers:headers(),cache:"no-store"}),signal).json()
+    signal.throwIfAborted()
+    if (seq!==readSeq || !Array.isArray(result?.items)) throw new Error()
+    data.value=result
+    needsCheck.value=false
+  } catch (e) {
+    if (!life.signal.aborted && (seq===readSeq || e instanceof RequestError))
+      error.value=e instanceof RequestError?e.message:"列表读取失败，请刷新后核实结果。"
+  } finally { if (seq===readSeq) loading.value=false }
+}
+async function show(name:string,row?:ApiKeyRow) {
+  if (writing.value || life.signal.aborted) return
+  dismiss()
+  form.value=blank()
+  secret.value=error.value=feedback.value=""
+  selected.value=row
+  title.value=name
+  await nextTick()
+  if (modal.value && title.value===name && !release && !life.signal.aborted)
+    release=showLayer(modal.value,backdrop.close)
+}
+function reset() {
+  stopRead()
+  data.value={items:[],accounts:[],roles:[],labels:{}}
+  needsCheck.value=true
+  clearModal()
+}
+function clearModal() {
+  secret.value=title.value=feedback.value=error.value=""
+  selected.value=undefined
+  form.value=blank()
+  dismiss()
+}
+function close() {
+  if (!writing.value) clearModal()
+}
+async function write(job:()=>Promise<void>) {
+  if (writing.value || life.signal.aborted || !isPlatformAdmin.value || needsCheck.value) return
+  stopRead()
+  writing.value=true
+  emit("writing",true)
+  error.value=""
+  try { await job() }
+  catch (e) {
+    if (life.signal.aborted) return
+    if (e instanceof RequestError) error.value=e.message
+    else {
+      needsCheck.value=true
+      clearModal()
+      await load()
+      if (!life.signal.aborted && !error.value)
+        error.value="结果未确认，请先核对下方最新列表。若已创建但未保存密钥，请吊销后重新创建。"
+    }
+  } finally {
+    writing.value=false
+    if (!life.signal.aborted) emit("writing",false)
+  }
+}
+async function create() {
+  const f=form.value
+  const scopes=scopesFor(f.scopes,f.allowWriteDraft)
+  if (!scopes.length || f.allowWriteDraft && !scopes.some(s=>s.endsWith(".create"))) throw new RequestError("请勾选相应的授权范围。")
+  const ts=Date.parse(f.expiresAt)
+  if (f.expiresAt && !(Number.isFinite(ts) && ts>Date.now())) throw new RequestError("有效期必须晚于当前时间。")
+  const options=post({...f,scopes,expiresAt:f.expiresAt?new Date(ts).toISOString():null})
+  const response=await fetch("/api/system/api-tokens",options)
+  // A gateway failure can follow a successful commit. Reconcile before retrying.
+  if (response.status===502 || response.status===504) throw new Error()
+  const result=await checked(response,options.signal).json()
+  options.signal.throwIfAborted()
+  if (typeof result?.token!=="string" || !/^bld_live_[a-f0-9]{64}$/.test(result.token)) throw new Error()
+  secret.value=result.token
+  title.value="请立即保存密钥"
+  void load()
+}
+async function revoke() {
+  if (!selected.value) return
+  const {id,version}=selected.value
+  const options=post({id,expectedVersion:version})
+  checked(await fetch("/api/system/api-tokens/revoke",options),options.signal)
+  clearModal()
+  void load()
+}
+async function copy(value:string) {
+  const dialog=modal.value
+  if (!dialog || !value) return
+  const copied=await copyNumber(value,dialog)
+  if (life.signal.aborted || !dialog.open) return
+  feedback.value=copied?"已复制":"复制失败，请手动复制所选文字。"
+  if (!copied) {
+    const block=Array.from(dialog.querySelectorAll("pre")).find(node=>node.textContent===value)
+    const selection=window.getSelection()
+    if (block && selection) {
+      const range=document.createRange()
+      range.selectNodeContents(block)
+      selection.removeAllRanges()
+      selection.addRange(range)
+    }
+  }
+}
+function invalidate() {
+  if (writing.value && !life.signal.aborted) emit("writing",false)
+  life.abort()
+  reset()
+}
+watch([accountSetId,isPlatformAdmin],invalidate,{flush:"sync"})
+onMounted(load)
+onBeforeUnmount(invalidate)
+</script>
+
+<template>
+  <SettingsShell>
+    <section class="keys">
+      <div class="erp-settings-toolbar">
+        <input v-model="query" type="search" aria-label="搜索密钥" placeholder="名称、前缀、账套或权限组">
+        <select v-model="status" aria-label="密钥状态"><option value="">全部状态</option>
+          <option v-for="(text,key) in states" :key :value="key">{{ text }}</option>
+        </select>
+        <button class="erp-settings-button" :disabled="writing" @click="load">刷新</button>
+        <div class="actions">
+          <button class="erp-settings-button" data-kind="confirm" :disabled="writing || loading || needsCheck" @click="show('新建 API 密钥')">+ 新建 API 密钥</button>
+          <button class="erp-settings-button" :disabled="writing" @click="show('接入文档与 MCP 配置')">接入文档与 MCP 配置</button>
+        </div>
+      </div>
+      <p v-if="error && !title" role="alert">{{ error }}</p>
+      <TableCore test-id="api-token-grid" table-label="API 密钥" layout-key="settings:api-tokens" fill-width
+        :columns="columns" :rows="rows" :row-key="row=>row.id" :cell-title="label" :filter-value="label">
+        <template #cell="{row,column}">
+          <template v-if="column.key==='action'">
+            <button v-if="row.status!=='REVOKED'" class="danger" :disabled="writing || loading || needsCheck" @click="show('吊销密钥',row)">吊销</button>
+          </template>
+          <span v-else-if="column.key==='status'" class="badge" :class="{live:row.status==='ACTIVE'}">{{ label(row,column) }}</span>
+          <div v-else class="value">{{ cell(row,column)[0] }}<small>{{ cell(row,column)[1] }}</small></div>
+        </template>
+      </TableCore>
+      <p v-if="!rows.length">{{ loading?"正在读取…":"暂无符合条件的密钥" }}</p>
+      <dialog ref="modal" class="erp-settings-dialog settings-modal" aria-labelledby="token-title" @cancel.prevent @pointerdown="backdrop.pointerdown"
+        @pointercancel="backdrop.pointercancel" @click="backdrop.click">
+        <header><h3 id="token-title">{{ title }}</h3>
+          <ModalClose inline :disabled="writing" @close="close"/>
+        </header>
+        <p v-if="error" role="alert">{{ error }}</p>
+        <form v-if="title==='新建 API 密钥'" @submit.prevent="write(create)">
+          <fieldset :disabled="writing" class="erp-settings-fields">
+            <label>密钥名称<input v-model.trim="form.name" required maxlength="80" placeholder="例如，仓库查询助手"></label>
+            <label>绑定账套<select v-model="form.accountSetId" required><option value="">请选择</option>
+              <option v-for="a in data.accounts" :key="a.id" :value="a.id">{{ a.name }}（{{ a.code }}）</option></select></label>
+            <label>权限组<select v-model="form.roleCode" required><option value="">请选择</option>
+              <option v-for="r in data.roles" :key="r.code" :value="r.code">{{ r.name }}</option></select></label>
+            <label>每分钟次数<input v-model.number="form.rateLimitPerMin" required type="number" min="1" max="600"></label>
+            <label>有效期至<input v-model="form.expiresAt" type="datetime-local"></label>
+            <p>有效期留空为长期。仅开放权限组已有且下方勾选的权限。成交价会同时申请对应价目，草稿会同时申请订单读取。</p>
+            <label><input v-model="form.allowWriteDraft" type="checkbox">允许建草稿，仍须真人审核</label>
+            <div class="scopes">
+              <template v-for="(label,code) in data.labels" :key="code">
+                <label v-if="form.allowWriteDraft || !code.endsWith('.create')">
+                  <input v-model="form.scopes" type="checkbox" :value="code">{{ label }}
+                </label>
+              </template>
+            </div>
+          </fieldset>
+          <footer><button class="erp-settings-button" type="button" :disabled="writing" @click="close">取消</button>
+            <button class="erp-settings-button" data-kind="confirm" :disabled="writing">创建</button></footer>
+        </form>
+        <template v-else-if="secret">
+          <p class="warning">完整密钥只显示这一次。关闭后无法找回，请妥善保存，不要发到聊天或邮件中。</p>
+          <pre>{{ secret }}</pre>
+          <footer><button class="erp-settings-button" data-kind="confirm" @click="copy(secret)">复制密钥</button>
+            <button class="erp-settings-button" :disabled="writing" @click="close">我已保存</button></footer>
+        </template>
+        <template v-else-if="selected">
+          <p>确认吊销「{{ selected.name }}」？所有使用这把密钥的工具会立即失去访问权限，无法恢复。</p>
+          <footer><button class="erp-settings-button" :disabled="writing" @click="close">取消</button>
+            <button class="erp-settings-button danger" data-kind="danger" :disabled="writing" @click="write(revoke)">确认吊销</button></footer>
+        </template>
+        <template v-else-if="title">
+          <p>请将 MCP 配置中的文件路径和密钥替换为实际值。跨设备接入请使用 HTTPS。</p>
+          <div v-for="(text,key) in docs" :key>
+            <strong>{{ {address:"OpenAPI 3.1",curl:"curl 示例",config:"MCP 配置"}[key] }}</strong>
+            <pre>{{ text }}</pre>
+            <button class="erp-settings-button" @click="copy(text)">复制</button>
+            <a v-if="key==='address'" :href="text" download="openapi.json">下载文档</a>
+          </div>
+        </template>
+        <div role="status">{{ feedback }}</div>
+      </dialog>
+    </section>
+  </SettingsShell>
+</template>
+
+<style scoped>
+.keys{display:flex;flex-direction:column;min-height:0;padding:12px;gap:12px;color:#26364a}
+.actions,footer,header{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.actions{margin-left:auto}header{justify-content:space-between}footer{justify-content:flex-end;margin-top:14px}
+.keys button{cursor:pointer;min-height:32px}.keys button:disabled{cursor:wait}
+.keys input,.keys select{height:32px}.keys input[type=search]{width:min(220px,100%)}
+.keys input::placeholder{color:#526579}
+.keys :is(input,select,.erp-settings-button,dialog,pre){border:1px solid #687b90}
+.keys .erp-settings-button:not(.danger,[data-kind=confirm]):enabled:hover{border-color:#095dbd;color:#095dbd}
+.keys button.danger:enabled:hover{color:#8f191f;border-color:#8f191f;background:#fff3f3}
+.keys button[data-kind=confirm]:enabled{background:#185abc;color:white;border-color:#185abc}
+.keys{flex:1;min-width:0}
+.keys :deep(.table-core-body-wrapper td){height:48px;padding:2px 5px}
+.keys .value,.keys small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:19px}
+.keys .badge{display:inline-block;background:#edf1f6;color:#46566b;border-radius:3px;padding:2px 5px}
+.keys .live{background:#e9f1ff;color:#164d98}
+.keys small{display:block;color:#46566b;font-size:12px}
+.keys button.danger:not(.erp-settings-button){display:inline-grid;place-items:center;border:1px solid #687b90;background:none;padding:4px}
+.keys .danger,.keys [role=alert]{color:#ac2128}.keys .warning{color:#804300}
+.keys dialog{width:min(540px,90vw);max-height:85vh;box-sizing:border-box}
+.keys h3{margin:0}.keys fieldset{min-width:0;border:0;padding:0}
+.keys fieldset>label>:is(select,input:not([type=checkbox])){flex:1;margin-left:auto;max-width:75%}
+.keys input[type=checkbox]{height:16px;width:16px}
+.scopes{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.keys .scopes label{margin:4px 0}.keys pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f3f6fa;padding:10px}
+.keys a{margin-left:12px;color:#164d98}.keys dialog div+div{margin-top:10px}
+</style>

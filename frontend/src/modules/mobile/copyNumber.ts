@@ -17,6 +17,7 @@ export async function copyNumber(value:string, parent:HTMLElement) {
     return document.execCommand("copy")
   } catch { return false }
   finally {
+    field.value = ""
     field.remove()
     if (previous instanceof HTMLElement) previous.focus({preventScroll:true})
   }

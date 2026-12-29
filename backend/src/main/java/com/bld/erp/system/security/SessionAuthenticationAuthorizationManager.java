@@ -30,6 +30,7 @@ public final class SessionAuthenticationAuthorizationManager
         // Only finish the previously authenticated emitter. Revalidating its old
         // account snapshot during a scope rotation would invalidate the new session.
         var request=context.getRequest();
+        if (OpenAccess.get(request)!=null) return new AuthorizationDecision(true);
         boolean stream="GET".equals(request.getMethod()) && "/api/collaboration/stream".equals(request.getRequestURI());
         String marker=SessionAuthenticationAuthorizationManager.class.getName()+".authenticatedStream";
         if(stream && request.getDispatcherType()==jakarta.servlet.DispatcherType.ASYNC

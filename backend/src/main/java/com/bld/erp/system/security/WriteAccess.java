@@ -19,6 +19,10 @@ public @interface WriteAccess {
     }
 
     enum Policy {
+        ISSUE_TOKEN(Mode.REQUEST_SCOPED_PERMISSION, RequestMethod.POST, "/api/system/api-tokens"),
+        REVOKE_TOKEN(Mode.REQUEST_SCOPED_PERMISSION, RequestMethod.POST, "/api/system/api-tokens/revoke"),
+        OPEN_SALES(Mode.REQUEST_SCOPED_PERMISSION, RequestMethod.POST, "/api/open/v1/drafts/sales-orders"),
+        OPEN_PURCHASE(Mode.REQUEST_SCOPED_PERMISSION, RequestMethod.POST, "/api/open/v1/drafts/purchase-orders"),
         LOGIN(Mode.PUBLIC, RequestMethod.POST, "/api/system/login"),
         LOGOUT(Mode.PUBLIC, RequestMethod.POST, "/api/system/logout"),
         REQUEST_PASSWORD_RESET(Mode.PUBLIC, RequestMethod.POST, "/api/system/password-reset-requests"),

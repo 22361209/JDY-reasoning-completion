@@ -17,6 +17,10 @@ public @interface RequirePermission {
     // A policy cannot be reused on a new URL or on a write.
     enum Read {
         NONE(),
+        API_TOKENS("/api/system/api-tokens"),
+        OPEN("/api/open/v1/whoami","/api/open/v1/openapi.json","/api/open/v1/stock",
+             "/api/open/v1/materials","/api/open/v1/sales-orders","/api/open/v1/purchase-orders",
+             "/api/open/v1/production-tasks","/api/open/v1/prices/history"),
         COLLABORATION(
             "/api/collaboration/recipients",
             "/api/collaboration/tasks",

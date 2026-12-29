@@ -28,6 +28,8 @@ public final class OperationActorProvider {
         if (request == null) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "当前请求没有认证用户");
         }
+        var access=com.bld.erp.system.security.OpenAccess.current();
+        if (access!=null) return OperationActor.user(access.id(),access.prefix(),access.actor());
         var cached = request.getAttribute(REQUEST_ACTOR_ATTRIBUTE);
         if (cached instanceof OperationActor actor) {
             actor.validateForNewWrite();

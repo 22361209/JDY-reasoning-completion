@@ -271,6 +271,8 @@ public class CurrentSessionService {
 
     /** Only the request-bound actor. Never borrow a platform connection from a business transaction. */
     public static String tenantActorName() {
+        var open=OpenAccess.current();
+        if (open!=null) return open.actor();
         if (!(RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes attrs)) return null;
         var access = checkedAccess(attrs.getRequest());
         return access == null ? null : access.name;
@@ -523,6 +525,7 @@ public class CurrentSessionService {
     }
 
     public String currentUserId() {
+        if (OpenAccess.current()!=null) return OpenAccess.current().id().toString();
         var access = transactionAccess();
         if (access != null) return access.id;
         var p=prepared();
@@ -620,6 +623,7 @@ public class CurrentSessionService {
     }
 
     public String currentDisplayName() {
+        if (OpenAccess.current()!=null) return OpenAccess.current().actor();
         var access = transactionAccess();
         if (access != null) return access.name;
         var p=prepared();

@@ -24,6 +24,7 @@ public class TenantContextInterceptor implements AsyncHandlerInterceptor {
     }
 
     private static final Set<String> PLATFORM_EXACT_PATHS = Set.of(
+        "/api/open/v1/openapi.json",
         "/api/system/health",
         "/api/system/backup-location",
         "/api/system/session",
@@ -35,6 +36,7 @@ public class TenantContextInterceptor implements AsyncHandlerInterceptor {
         "/api/system/account-sets"
     );
     private static final List<String> PLATFORM_PREFIXES = List.of(
+        "/api/system/api-tokens",
         "/api/system/managed-users",
         "/api/system/role-permissions",
         "/api/system/roles",
@@ -68,6 +70,18 @@ public class TenantContextInterceptor implements AsyncHandlerInterceptor {
                 && "/api/collaboration/stream".equals(request.getRequestURI())) return true;
         if (!(handler instanceof HandlerMethod) || !request.getRequestURI().startsWith("/api/")) {
             return true;
+        }
+        var open=com.bld.erp.system.security.OpenAccess.get(request);
+        if (open!=null) {
+            try {
+                TenantContext.setTenant(open.account());
+                request.setAttribute("tenant.lease",registry.acquire());
+                TenantContext.bindTimeZone(tenantJdbc);
+                return true;
+            } catch (RuntimeException ex) {
+                afterCompletion(request,response,handler,ex);
+                throw new ResponseStatusException(HttpStatus.UNAUTHORIZED,"密钥无效");
+            }
         }
         if (isPlatformPath(request.getRequestURI())) {
             if (request.getRequestURI().matches("/api/system/account-sets/[^/]+/name")) {

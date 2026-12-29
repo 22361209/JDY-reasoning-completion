@@ -186,7 +186,7 @@ def verify_reports(directory, identity, run_id, sha, classes, status):
 # Shard zero alone owns the two fixed isolation databases and outsourcing_baseline.
 PARALLEL = tuple(frozenset("com.bld.erp." + name for name in names.split()) for names in (
     """
-    AccountSetModernizationTest ArapCutTest ArchitectureTest BldErpApplicationTests BomQuantityPolicyTest
+    AccountSetModernizationTest ArapCutTest OpenApiTest ArchitectureTest BldErpApplicationTests BomQuantityPolicyTest
     ContextClassOrdererTest ControlArmKitHttpTest DbPerTenantIsolationTest FixturePasswordHashTest
     ImportDrainRaceTest ImportHttpTest Item401And405BackendUnitTest OutsourcingBaselineIT
     PrintRoleOptionsTest ProductionHttpTest ProductionPreviewTest quality.InspectionDeletionTest StockSnapshotQueryTest
@@ -209,7 +209,7 @@ PARALLEL = tuple(frozenset("com.bld.erp." + name for name in names.split()) for 
     """,
     """
     OutsourcingConsumptionTest OutsourcingSettlementTest VendorPoolTest ErpTestRebuildTest
-    ProductionPostingTest WeldLossTest SalesLeanThreeDocTest OutsourcingHardeningTest ExportDocHttpTest
+    ProductionPostingTest WeldLossTest SalesLeanThreeDocTest OutsourcingHardeningTest ExportDocHttpTest OpenApiHttpTest
     """,
     """
     SalesCatalogAndInquiryTest QualityPhase7aTest TradeHttpTest PurchaseHttpTest BusinessParamsTest

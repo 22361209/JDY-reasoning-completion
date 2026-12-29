@@ -67,7 +67,7 @@ class FilterTest(unittest.TestCase):
             return {"com.bld.erp." + short for short in text.split()}
 
         reporting = names("""
-            WorkbenchHttpTest workbench.WorkbenchTest
+            WorkbenchHttpTest workbench.WorkbenchTest OpenApiHttpTest
             ArapCutTest ArchitectureTest BomConcurrencyTest BomHardeningTest BomPhase2QueryDiffTest
             BomPurchaseFlowTest BomUpgradeTest BomWorkbookTest DbPerTenantHttpSecurityTest
             DbPerTenantIsolationTest ErpTestRebuildTest BldErpApplicationTests OutsourcingBaselineIT
@@ -78,7 +78,7 @@ class FilterTest(unittest.TestCase):
             Item401And405BackendUnitTest Item401And405HttpTest Item411SecurityAndInventoryHardeningTest
         """)
         security = reporting | names("""
-            RoutingHttpTest StockSnapshotQueryTest
+            RoutingHttpTest StockSnapshotQueryTest OpenApiTest
             AccountSetModernizationTest QualityPhase7aTest quality.InspectionDeletionTest CollaborationTest CostHttpTest FixturePasswordHashTest ImportDrainRaceTest
             masterdata.application.MasterDataFieldsTest masterdata.application.PartnerPriceWriterTest
             masterdata.application.ProductFitmentTest system.api.SystemHealthControllerTest
@@ -196,7 +196,8 @@ class FilterTest(unittest.TestCase):
         self.assertEqual(graph["ownership"]["frontend/src/modules/master-data/import/importRegistry.ts"], "F008")
         fields = [(p, c) for edge in graph["edges"] for p, c in edge["contractFields"]]
         hooks = {c for _, c in fields if c.startswith("mvc:")}
-        self.assertEqual(len(hooks), 12)
+        self.assertEqual(len(hooks), 13)
+        self.assertIn("mvc:backend/src/main/java/com/bld/erp/system/security/OpenTokenFilter.java", hooks)
         self.assertTrue(any(c.endswith("/TenantContextInterceptor.java") for c in hooks))
         path = next(p for p in graph["ownership"] if p.endswith("/AccountSetInitializationService.java"))
         names = set(filters.truncated_tables((filters.ROOT / path).read_text()))

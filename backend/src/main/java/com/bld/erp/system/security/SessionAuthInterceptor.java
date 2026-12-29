@@ -39,6 +39,10 @@ public class SessionAuthInterceptor implements HandlerInterceptor {
         if (!(handler instanceof HandlerMethod handlerMethod)) {
             return true;
         }
+        if (OpenAccess.get(request)!=null) {
+            if (handlerMethod.getBeanType()!=com.bld.erp.open.OpenController.class) throw OpenAccess.forbidden();
+            return true;
+        }
         var publicRead = PublicSessionEndpointPolicy.isPublicRead(request);
         var publicWrite = isPublicWrite(request, handlerMethod);
         if (publicWrite && TRACKING_EXCLUDED_PUBLIC_WRITE_PATHS.contains(requestPath(request))) {

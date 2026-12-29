@@ -1,6 +1,8 @@
 package com.bld.erp.config;
 
 import com.bld.erp.system.security.CurrentSessionService;
+import com.bld.erp.system.security.OpenAccess;
+import com.bld.erp.system.security.OpenTokenFilter;
 import com.bld.erp.system.security.PublicSessionEndpointPolicy;
 import com.bld.erp.system.security.SessionAuthenticationAuthorizationManager;
 import org.springframework.boot.context.properties.ConfigurationProperties;
@@ -24,6 +26,7 @@ public class SecurityConfig {
         HttpSecurity http,
         SecurityProperties properties,
         Environment environment,
+        com.bld.erp.system.application.ApiTokens tokens,
         CurrentSessionService currentSessionService
     ) throws Exception {
         if (properties.devOpenApi() && environment.acceptsProfiles(Profiles.of("prod", "production"))) {
@@ -36,8 +39,14 @@ public class SecurityConfig {
         http.formLogin(form -> form.disable());
         http.httpBasic(basic -> basic.disable());
         http.logout(logout -> logout.disable());
-        http.exceptionHandling(exceptions -> exceptions
-            .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)));
+        var entryPoint=new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED);
+        http.exceptionHandling(exceptions -> exceptions.authenticationEntryPoint((request,response,error) -> {
+            if (request.getRequestURI().equals(request.getContextPath()+OpenAccess.ROOT+"/openapi.json"))
+                OpenTokenFilter.reject(response,401);
+            else entryPoint.commence(request,response,error);
+        }));
+        http.addFilterBefore(new OpenTokenFilter(tokens),
+            org.springframework.security.web.access.intercept.AuthorizationFilter.class);
         http.authorizeHttpRequests(auth -> {
             auth.requestMatchers(HttpMethod.GET, "/actuator/health", "/actuator/health/**").permitAll();
             auth.requestMatchers("/error").permitAll();

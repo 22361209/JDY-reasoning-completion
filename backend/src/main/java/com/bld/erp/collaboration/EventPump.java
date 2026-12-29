@@ -260,19 +260,24 @@ public class EventPump implements TransactionExecutionListener {
                 WHERE h.affected_keys ?? ? AND h.seq<=? AND k LIKE ? AND CASE WHEN k LIKE 'status/%' THEN v::bigint END<?
                 """,Long.class,key,e.get("seq"),"status/"+doc.name()+"/"+e.get("subject")+"/AUDITED/%",e.get("revision"));
             for(var task:db.queryForList("""
-                SELECT id,assignee_user_id,issuer_user_id FROM collab_task WHERE doc_type=? AND doc_id=? AND intent='AUDIT'
+                SELECT id,assignee_user_id,issuer_user_id,summary_params->>'source' AS origin
+                FROM collab_task WHERE doc_type=? AND doc_id=? AND intent='AUDIT'
                   AND ((? AND status='OPEN' AND source_version<?)
                     OR (NOT ? AND status='DONE' AND completion_reason='AUTO_AUDIT' AND source_version=?))
                 ORDER BY id FOR UPDATE
                 """,doc.name(),e.get("subject"),complete,e.get("revision"),complete,cycle)) {
                 var recipient=users.get(task.get("assignee_user_id"));
-                var issuer=users.get(task.get("issuer_user_id"));
-                if(!complete && (recipient==null || !recipient.allowed(doc,true) || issuer==null || !issuer.allowed(doc,false))) continue;
+                var issuerId=(UUID)task.get("issuer_user_id");
+                var issuer=issuerId==null?null:users.get(issuerId);
+                boolean system=issuerId==null && "OPEN_API".equals(task.get("origin"));
+                if(!complete && (recipient==null || !recipient.allowed(doc,true)
+                        || !system && (issuer==null || !issuer.allowed(doc,false)))) continue;
                 db.update("""
                     UPDATE collab_task SET status=?,completion_reason=?,completed_at=CASE WHEN ? THEN now() END,
                        source_version=?,version=version+1,updated_at=now() WHERE id=?
                     """,complete?"DONE":"OPEN",complete?"AUTO_AUDIT":null,complete,e.get("revision"),task.get("id"));
-                notify.add((UUID)task.get("assignee_user_id")); notify.add((UUID)task.get("issuer_user_id"));
+                notify.add((UUID)task.get("assignee_user_id"));
+                if(issuerId!=null) notify.add(issuerId);
             }
         }
         signals.notifyAfterCommit(notify);
