@@ -1,4 +1,6 @@
 <template>
+  <AppNoPermission v-if="!pageAllowed" :code="PERMISSIONS.INVENTORY_OPENING_STOCK_MANAGE" />
+  <template v-else>
   <section class="role-permission-page settings-page opening-stock-page" data-testid="opening-stock-page">
     <header class="document-head opening-commands" aria-label="库存期初数">
         <details class="opening-stock-activation" role="status" data-testid="opening-stock-activation" :data-state="activation?.state || 'UNKNOWN'">
@@ -106,9 +108,13 @@
     </div>
     <FeedbackToast :message="message" data-testid="opening-stock-message" />
   </section>
+  </template>
 </template>
 
 <script setup lang="ts">
+import AppNoPermission from "../../../components/ui/AppNoPermission.vue"
+import { usePermission } from "../../../shared/standards/permissions/usePermission"
+import { PERMISSIONS } from "../../../shared/standards/permissions/permissionCatalog.generated.ts"
 import StatusBadge from "../../../components/ui/StatusBadge.vue"
 import AppLoading from "../../../components/ui/AppLoading.vue"
 import { formatDateTime } from "../../../shared/ui-constitution/dateFormat"
@@ -128,6 +134,7 @@ import { inventoryActivationReasonLabels, type SystemInventoryActivation } from 
 import { displayField, formatQty, formatAmount } from "../../shell/formatters";
 import { multiplyMoney, sumExact } from "../../../app/tradeMath";
 
+const pageAllowed = usePermission().can(PERMISSIONS.INVENTORY_OPENING_STOCK_MANAGE)
 const table = ref<InstanceType<typeof TableCore> | null>(null);
 const rows = ref<OpeningStockRow[]>([]);
 // Include filtered-out rows, but never assign a guessed unit to a draft.
@@ -153,7 +160,7 @@ const loading = ref(false);
 const saving = ref(false);
 let requestVersion = 0;
 const rowsAccountSetId = ref("");
-const canEdit = computed(() => activation.value?.state === "OPEN" && Boolean(rowsAccountSetId.value) && activation.value.accountSetId === rowsAccountSetId.value && !loading.value && !saving.value);
+const canEdit = computed(() => pageAllowed.value && session.accountSetId.value === rowsAccountSetId.value && activation.value?.state === "OPEN" && Boolean(rowsAccountSetId.value) && activation.value.accountSetId === rowsAccountSetId.value && !loading.value && !saving.value);
 const lockReason = computed(() => activation.value?.lockReason ? inventoryActivationReasonLabels[activation.value.lockReason] : "当前账套已正式启用，期初已锁定。");
 const unsavedRowKeys = new WeakMap<object, string>();
 let unsavedRowSequence = 0;
@@ -172,9 +179,9 @@ const openingStockColumns: TableCoreColumn[] = [
   { key: "remark", title: "备注", width: 145, minWidth: 120 },
 ];
 const openingStockActions = computed<ActionBarItem[]>(() => [
-  defineAction("create", { label: "新增一行", enabled: canEdit.value, testId: "opening-stock-add-row" }),
+  defineAction("create", { label: "新增一行", enabled: canEdit.value, title: canEdit.value ? undefined : activation.value?.state === "LOCKED" ? lockReason.value : "请先确认当前账套的期初状态", testId: "opening-stock-add-row" }),
   defineAction("refresh", { enabled: !loading.value && !saving.value, testId: "opening-stock-refresh" }),
-  defineAction("save", { label: saving.value ? "保存中…" : "保存", enabled: canEdit.value, testId: "opening-stock-save" })
+  defineAction("save", { label: saving.value ? "保存中…" : "保存", enabled: canEdit.value, title: canEdit.value ? undefined : activation.value?.state === "LOCKED" ? lockReason.value : "请先确认当前账套的期初状态", testId: "opening-stock-save" })
 ]);
 
 onMounted(() => {
@@ -220,6 +227,7 @@ async function resolveProduct(row: OpeningStockRow) {
 }
 
 async function loadRows() {
+  if (!pageAllowed.value) return;
   if (loading.value || saving.value) return;
   const version = ++requestVersion;
   loading.value = true;

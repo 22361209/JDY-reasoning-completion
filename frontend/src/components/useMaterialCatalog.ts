@@ -1,3 +1,4 @@
+import { PERMISSIONS } from "../shared/standards/permissions/permissionCatalog.generated.ts";
 import { computed, onBeforeUnmount, ref, shallowRef, watch } from "vue";
 import { fetchListRows, type ListFetchResult } from "../services/listApi";
 import { buildProductCandidateFilters, fetchProductCandidates, type ProductSelection } from "../services/masterCandidateApi";
@@ -32,8 +33,8 @@ export function useMaterialCatalog(selection:()=>ProductSelection|undefined, con
   const session=useSessionStore();
   const scope=computed(()=>JSON.stringify([session.masterDataSessionKey.value, session.accountSetId.value,
     session.permissionCodes.value, selection(), context()]));
-  const canCreate=computed(()=>session.hasPermission("master.product.write"));
-  const canStock=computed(()=>session.hasPermission("inventory.stock.view"));
+  const canCreate=computed(()=>session.hasPermission(PERMISSIONS.MASTER_PRODUCT_WRITE));
+  const canStock=computed(()=>session.hasPermission(PERMISSIONS.INVENTORY_STOCK_VIEW));
   const items=shallowRef<Material[]>([]), categories=shallowRef<Category[]>([]);
   const accept=shallowRef<((item:Material)=>void)>();
   const message=ref("");
@@ -79,7 +80,7 @@ export function useMaterialCatalog(selection:()=>ProductSelection|undefined, con
       message.value="";
       const [groups,disabled,stock]=await Promise.all([
         collect(page=>fetchListRows("product-category-selector",{...query,page},{signal}),signal),
-        session.hasPermission("master.product.read") ? collect(page=>fetchListRows("product-master-list",{...query,page,status:"禁用",columnFilters:filters},{signal}),signal) : [],
+        session.hasPermission(PERMISSIONS.MASTER_PRODUCT_READ) ? collect(page=>fetchListRows("product-master-list",{...query,page,status:"禁用",columnFilters:filters},{signal}),signal) : [],
         canStock.value ? collect(page=>fetchListRows("inventory-query-list",{keyword:"",page,pageSize:200},{signal}),signal) : []
       ]);
       if (signal.aborted) return;

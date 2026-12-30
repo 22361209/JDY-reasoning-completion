@@ -1,3 +1,4 @@
+import { PERMISSIONS } from "../../shared/standards/permissions/permissionCatalog.generated.ts"
 export interface Permission {
   moduleName: string
   permissionCode: string
@@ -104,7 +105,7 @@ export function matrix(catalog: readonly Permission[], assignable: readonly stri
     const actionLabel = specialActionLabel(permissionName, row.label)
     row.cells.push({ ...item, editable, column, actionLabel })
     // Both columns operate the same catalog grant. Set-based selection keeps one code.
-    if (code === "master.product.audit") row.cells.push({ ...item, editable, column: "反审红冲", actionLabel })
+    if (code === PERMISSIONS.MASTER_PRODUCT_AUDIT) row.cells.push({ ...item, editable, column: "反审红冲", actionLabel })
     rows.set(object, row)
   }
   return Array.from(modules, ([name, rows]) => ({

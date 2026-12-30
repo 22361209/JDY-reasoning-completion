@@ -173,7 +173,11 @@ export interface TransferOptions extends OutputName {
 }
 
 export function refreshOutputPermissions(status:number) {
-  if (status === 403 && typeof window !== "undefined") window.dispatchEvent(new Event("partner-permission-refresh"))
+  if (status !== 403 || typeof window === "undefined") return
+  // The shell intercepts private API responses, including stale or cancelled requests.
+  // Standalone output still needs its own refresh event.
+  if (!(window as Window & { __bldFetchWrapped?: boolean }).__bldFetchWrapped)
+    window.dispatchEvent(new Event("partner-permission-refresh"))
 }
 
 export async function runOutputTransfer(options: TransferOptions) {

@@ -1,4 +1,5 @@
 import { outputFixture, signIn } from "./output-fixture.mjs"
+import { PERMISSIONS } from "../../frontend/src/shared/standards/permissions/permissionCatalog.generated.ts"
 import { dateAllowed } from "../../frontend/src/app/documentHeader.ts";
 import { overReceiptLabel } from "../../frontend/src/shared/ui-constitution/numberFormat.ts";
 import { clientUuid } from "../../frontend/src/services/clientUuid.ts";
@@ -19,6 +20,7 @@ function section(src, from, to) {
   return src.slice(start,end);
 }
 function run(src, state) {
+  state.PERMISSIONS=PERMISSIONS;
   state.dateAllowed=dateAllowed;
   state.session ??= {minimumDate:ref(),accountToday:ref("2026-12-28")};
   return runInNewContext(stripTypeScriptTypes(src.replace(/^export /gm,"")),state);

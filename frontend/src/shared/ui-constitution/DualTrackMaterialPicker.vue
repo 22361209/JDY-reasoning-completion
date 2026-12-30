@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { permissionReason } from "../../shared/standards/permissions/permissionReason.ts"
+import { PERMISSIONS } from "../../shared/standards/permissions/permissionCatalog.generated.ts"
 import AppSearchTagInput from "../../components/ui/AppSearchTagInput.vue"
 import AppSearchEmpty from "../../components/ui/AppSearchEmpty.vue"
 import { computed, nextTick, onBeforeUnmount, ref, useId, watch } from 'vue'
@@ -239,7 +241,7 @@ onBeforeUnmount(() => { request++; close() })
         <p v-if="!suggestions.length" class="uc-empty" :data-testid="testId+'-candidate-message'">{{ message || '未找到物料' }}</p>
       </div>
       <footer v-if="!single" class="uc-footer">
-        <AppButton size="sm" variant="link" icon="add" :disabled="!canCreate" @click="create">新增</AppButton>
+        <AppButton size="sm" variant="link" icon="add" :disabled="!canCreate" :title="canCreate ? undefined : permissionReason(PERMISSIONS.MASTER_PRODUCT_WRITE)" @click="create">新增</AppButton>
         <AppButton size="xs" variant="link" type="button" class="uc-end" @click="more">… 更多 (F7)</AppButton>
       </footer>
     </div>
@@ -258,7 +260,7 @@ onBeforeUnmount(() => { request++; close() })
         <ProductCategorySidebar :nodes="nodes" :selected-category="category" @select="category=$event" />
         <label><input v-model="descendants" type="checkbox">包含下级</label>
         <label><input v-model="available" type="checkbox">仅显示可用分类</label>
-        <button type="button" class="uc-btn" :disabled="!canCreate" @click="create">+ 新增</button>
+        <button type="button" class="uc-btn" :disabled="!canCreate" :title="canCreate ? undefined : permissionReason(PERMISSIONS.MASTER_PRODUCT_WRITE)" @click="create">+ 新增</button>
       </aside>
       <div class="uc-grid products" role="table" aria-label="物料列表">
         <div class="uc-row uc-head" role="row">

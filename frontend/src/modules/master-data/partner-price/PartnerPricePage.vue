@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { PERMISSIONS } from "../../../shared/standards/permissions/permissionCatalog.generated.ts"
+import { permissionReason } from "../../../shared/standards/permissions/permissionReason.ts"
 import AppLoading from "../../../components/ui/AppLoading.vue"
 import { appFeedback } from "../../../components/ui/useAppFeedback.ts";
 import ActionBar from "../../../components/ActionBar.vue"
@@ -21,6 +23,7 @@ import PartnerPriceAdjustmentDialog from "./PartnerPriceAdjustmentDialog.vue";
 import PartnerPriceAuditDrawer from "./PartnerPriceAuditDrawer.vue";
 
 const searchBox = ref<InstanceType<typeof AppSearchTagInput>>()
+const writeReason = computed(() => props.manage ? undefined : permissionReason(props.side === "customer" ? PERMISSIONS.MASTER_CUSTOMER_MATERIAL_PRICE_MANAGE : PERMISSIONS.MASTER_SUPPLIER_MATERIAL_PRICE_MANAGE));
 const props = defineProps<{ active?: boolean; side: Side; account: string; manage: boolean; revision?: number }>();
 const emit = defineEmits<{ import: []; dirty: [value: boolean] }>();
 const owner = props.side === "customer" ? "客户" : "供应商";
@@ -274,7 +277,8 @@ void load(1);
       :pagination="{prefix:side+'-price', count:rows.length, size:50, sizes:[]}" @page="load($event)">
     <template #filters>
     <header class="query-tools" :aria-label="owner + '物料与价格'">
-      <button v-if="manage" class="uc-btn" data-kind="create" :disabled="saving" @click="create">+ 新建对照</button>
+      <small v-if="!manage">只读（无编辑权限）</small>
+      <AppButton variant="create" :disabled="saving || !manage" :disabled-reason="writeReason" @click="create">+ 新建对照</AppButton>
       <select v-model="enabled" :disabled="saving" aria-label="启用状态" @change="load(1)">
         <option value="">全部状态</option><option value="true">已启用</option><option value="false">已停用</option>
       </select>
@@ -348,8 +352,8 @@ void load(1);
         <p v-if="error" role="alert">{{ error }}</p>
         <footer>
           <button class="uc-btn" type="button" :disabled="saving" @click="close">关闭</button>
-          <button v-if="mode !== 'audit'" class="uc-btn" data-kind="primary" :disabled="saving || choosing || !manage">保存</button>
-          <button v-if="mode === 'new'" class="uc-btn" value="another" :disabled="saving || choosing || !manage">保存并继续新增</button>
+          <button v-if="mode !== 'audit'" class="uc-btn" data-kind="primary" :disabled="saving || choosing || !manage" :title="writeReason">保存</button>
+          <button v-if="mode === 'new'" class="uc-btn" value="another" :disabled="saving || choosing || !manage" :title="writeReason">保存并继续新增</button>
         </footer>
       </form>
     </MasterDialog>

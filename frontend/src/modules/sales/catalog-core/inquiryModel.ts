@@ -1,3 +1,4 @@
+import { PERMISSIONS } from "../../../shared/standards/permissions/permissionCatalog.generated.ts";
 import type { Mode } from "./catalogModel"
 import { checkPrice, col, decimal } from "./salesApi"
 
@@ -17,12 +18,12 @@ export interface Preview {
   previewToken:string, differentPrices:boolean
 }
 export function inquiryColumns(can:(name:string)=>boolean, formal:boolean, mode:Mode) {
-  const history=formal && can("master.customerMaterialPrice.read")
-  const costing=can("master.supplierMaterialPrice.read") || can("master.supplierMaterialPrice.manage")
+  const history=formal && can(PERMISSIONS.MASTER_CUSTOMER_MATERIAL_PRICE_READ)
+  const costing=can(PERMISSIONS.MASTER_SUPPLIER_MATERIAL_PRICE_READ) || can(PERMISSIONS.MASTER_SUPPLIER_MATERIAL_PRICE_MANAGE)
   return [col("row","行号",62,"right"),col("number","客户料号",135),col("status","匹配结果",94),
     col("product","物料编码 / 指定候选",195),col("match","依据",100),col("brand","品牌系列",96),
     col("stock","可发库存",90,"right"),
-    ...(can("sales.catalogPrice.read")?[col("catalog","含税目录价",98,"right")]:[]),
+    ...(can(PERMISSIONS.SALES_CATALOG_PRICE_READ)?[col("catalog","含税目录价",98,"right")]:[]),
     ...(history?[col("contract","客户合同价",148,"right"),col("history","历史单价",114,"right")]:[]),
     ...(costing?[col("target","目标核价",90,"right")]:[]),
     ...(mode!=="UNPRICED"?[col("price","含税单价",104,"right"),col("quote",mode==="USD"?"报价 USD":"对外单价",96,"right")]:[]),

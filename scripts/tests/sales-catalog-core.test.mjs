@@ -1,4 +1,5 @@
 import { outputFixture, signIn } from "./output-fixture.mjs"
+import { permissionModules } from "./permission-fixture.mjs"
 import { assertSharedDialog } from "./dialog-contract.mjs"
 import assert from "node:assert/strict"
 import test from "node:test"
@@ -16,7 +17,7 @@ const { renderToString } = frontend("vue/server-renderer")
 function compile(source, deps = {}) {
   const { code } = transformSync(source, { loader:"ts", format:"cjs", target:"es2022" })
   const module = { exports:{} }
-  Function("module","exports","require",code)(module,module.exports,key => deps[key] ?? (key.endsWith("/useAppFeedback.ts") ? frontend("./src/components/ui/useAppFeedback.ts") : frontend(key)))
+  Function("module","exports","require",code)(module,module.exports,key => deps[key] ?? permissionModules(()=>session)[key] ?? (key.endsWith("/useAppFeedback.ts") ? frontend("./src/components/ui/useAppFeedback.ts") : frontend(key)))
   return module.exports
 }
 const model = compile(read("catalogModel.ts"), {
@@ -29,8 +30,8 @@ function component(file, deps = {}) {
   return compile(script.content, { "./catalogModel":model,...deps }).default
 }
 const { h } = frontend("vue")
-const session = {accountSetId:frontend("vue").ref("tenant"),hasPermission:k=>rights.includes(k)}
-let rights = []
+const session = {accountSetId:frontend("vue").ref("tenant"),hasPermission:k=>rights.value.includes(k)}
+const rights = frontend("vue").ref([])
 const outputWindow=new EventTarget()
 const pipeline=outputFixture({window:outputWindow,useSessionStore:()=>({...session,masterDataSessionKey:frontend("vue").ref("fixture")}),
   fetch:(...args)=>fetch(...args),setTimeout:(...args)=>setTimeout(...args),
@@ -87,12 +88,12 @@ const workbench = component("InquiryWorkbenchPage.vue",{...dependencies,"./Prosp
 const ui = Object.fromEntries(["AppButton","ControlIcon","PaginationBar","ModalClose"].map(name=>
   [name,component("../../../components/ui/"+name+".vue",{"../../modules/workspace/overlayStack":compile(read("../../workspace/overlayStack.ts"))})]))
 async function render(view,...permissions) {
-  rights=permissions
+  rights.value=permissions
   try {
     const app=createSSRApp(view)
     for(const [name,component] of Object.entries(ui)) app.component(name,component)
     return await renderToString(app)
-  } finally { rights=[] }
+  } finally { rights.value=[] }
 }
 const packaging = { netKg:"1.2", grossKg:"1.5", unitsPerBox:"12", carton:"30×40×50", bag:"10×15", volume:"0.01" }
 test("only material maintainers can submit packaging and every write carries the original version", async () => {
@@ -479,7 +480,7 @@ test("workbench draft survives cancelled switching and tab close requests confir
 })
 
 test("catalog template lookup cannot replace an editor or reopen a departed tab",async t=>{
-  rights=["sales.catalog.read","sales.catalog.manage"]
+  rights.value=["sales.catalog.read","sales.catalog.manage"]
   const props=frontend("vue").reactive({active:true,inCatalog:true,account:"tenant"})
   let finish,signal
   t.mock.method(globalThis,"fetch",async (url,options)=>{
@@ -516,11 +517,11 @@ test("catalog template lookup cannot replace an editor or reopen a departed tab"
     assert.equal(w.edit.value,undefined)
     w.fitment.value=undefined
     pending=w.chooseTemplate()
-    rights=[]
+    rights.value=[]
     finish()
     await pending
     assert.equal(w.edit.value,undefined)
-  } finally {view.dispose();rights=[]}
+  } finally {view.dispose();rights.value=[]}
 })
 
 test("catalog writes retain uncertain request ids, and English layouts suppress untranslated data",()=>{

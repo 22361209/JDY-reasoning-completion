@@ -1,17 +1,19 @@
 <template>
+  <AppNoPermission v-if="!canManage" :code="PERMISSIONS.SYSTEM_ACCOUNT_SET_MANAGE" />
+  <template v-else>
   <SettingsShell class="accounts" data-testid="account-set-settings-page">
     <StandardListPage title="账套管理" :detail="false" :switchable="false" :left-tree="false"
       :busy="busy" :page="page" :pages="pages" @page="page=$event" @page-size="size=$event;page=1"
       :pagination="{total:rows.length,size,sizes:[20,50,100],prefix:'account-sets'}">
       <template #filters>
         <div class="erp-settings-toolbar account-tools">
-          <AppButton variant="secondary" :disabled="busy || !canManage" @click="reload">刷新</AppButton>
+          <AppButton variant="secondary" :disabled="busy" @click="reload">刷新</AppButton>
           <span v-if="current" class="identity" :title="target">当前登录 · <strong>{{ current.name }}</strong> · {{ purposeLabel(current.environment) }} · {{ state(current) }}</span>
           <select aria-label="快捷切换账套" :disabled="busy || !canManage" @change="quickSwitch">
             <option value="">快捷切换</option>
             <option v-for="row in choices" :key="row.code" :value="row.code">{{ row.name }} · {{ purposeLabel(row.environment) }}</option>
           </select>
-          <AppButton v-if="isAdmin" variant="create" data-testid="account-set-create" :disabled="busy || !canManage" @click="openCreate">+ 新建账套</AppButton>
+          <AppButton v-if="isAdmin" variant="create" data-testid="account-set-create" :disabled="busy" @click="openCreate">+ 新建账套</AppButton>
         </div>
       </template>
       <TableCore test-id="account-grid" table-label="账套列表" layout-key="settings:accounts" fill-width
@@ -20,17 +22,17 @@
         <template #cell="{row,column}">
           <div v-if="column.key==='actions'" class="line actions">
             <small v-if="row === current">当前账套</small>
-            <AppButton v-else size="xs" variant="link" :disabled="busy || !canManage || row === current || row.status !== 'READY'"
+            <AppButton v-else size="xs" variant="link" :disabled="busy || row === current || row.status !== 'READY'"
               @click="switchTo(row.code)">切换进入</AppButton>
             <AppButton size="xs" variant="link" v-if="isAdmin && ['READY','DISABLED','ARCHIVED'].includes(row.status || '')">
               <template #menu>
                 <AppButton v-if="isAdmin && canMaintain && (row.status === 'READY' || row.status === 'DISABLED')"
                 size="xs" variant="link" :disabled="busy || row.version == null" @click="openRename(row)">修改名称</AppButton>
-                <AppButton v-if="isAdmin && (row.status === 'READY' || row.status === 'DISABLED')" size="xs" variant="link" :disabled="busy || !canManage || row === current"
+                <AppButton v-if="isAdmin && (row.status === 'READY' || row.status === 'DISABLED')" size="xs" variant="link" :disabled="busy || row === current"
                 @click="toggle(row)">{{ row.status === 'DISABLED' ? "启用" : "停用" }}</AppButton>
                 <hr v-if="row.status === 'READY' || row.status === 'ARCHIVED'">
                 <AppButton v-if="isAdmin && (row.status === 'READY' || row.status === 'ARCHIVED')" size="xs" variant="link" tone="danger"
-                :disabled="busy || !canManage || row === current" @click="maintain(row)">
+                :disabled="busy || row === current" @click="maintain(row)">
                 {{ row.status === "ARCHIVED" ? "删除" : "归档" }}
                 </AppButton>
                 <small v-if="row === current">当前账套不能停用或归档</small>
@@ -82,7 +84,7 @@
         <template v-else>
           <p>操作目标　<strong>{{ target }}</strong></p>
           <div class="line erp-settings-toolbar">
-            <AppButton size="sm" variant="danger" :disabled="busy || !canActivate" data-testid="account-set-inventory-activate"
+            <AppButton size="sm" variant="danger" :disabled="busy || !canActivate" disabled-reason="请先确认初始化完成且期初未锁定" data-testid="account-set-inventory-activate"
               @click="activate">正式启用当前账套</AppButton>
             <span>永久锁定库存期初，无法撤销。请先核对期初数量和成本。</span>
           </div>
@@ -94,7 +96,7 @@
           <div class="line erp-settings-toolbar">
             <label><input v-model="clearBusinessData" type="checkbox" :disabled="!canReset || busy" /> 清空业务数据</label>
             <input v-model.trim="word" aria-label="重置确认词" placeholder="输入“重置”确认" :disabled="!canReset || busy" />
-            <AppButton size="sm" variant="danger" :disabled="busy || !canReset || word !== '重置'" @click="reset">重置当前账套</AppButton>
+            <AppButton size="sm" variant="danger" :disabled-reason="current.cannotInitializeReason || '请确认期初未锁定并输入重置'" :disabled="busy || !canReset || word !== '重置'" @click="reset">重置当前账套</AppButton>
           </div>
         </template>
       </details>
@@ -149,9 +151,15 @@
       <p v-if="message" role="status">{{ message }}</p>
     </SettingsDialog>
   </SettingsShell>
+  </template>
 </template>
 
 <script setup lang="ts">
+import AppNoPermission from "../../../components/ui/AppNoPermission.vue"
+import { usePermission } from "../../../shared/standards/permissions/usePermission"
+import { PERMISSIONS } from "../../../shared/standards/permissions/permissionCatalog.generated.ts"
+import { useSessionStore } from "../../../stores/session"
+
 import StatusBadge from "../../../components/ui/StatusBadge.vue"
 import { formatDateTime } from "../../../shared/ui-constitution/dateFormat"
 import { formatDecimal } from "../../../shared/ui-constitution/numberFormat"
@@ -174,6 +182,13 @@ import {
 } from "../../../services/systemApi";
 
 const props = defineProps<{ accountSets: SystemAccountSet[]; currentAccountSetCode: string; canManage: boolean; canMaintain: boolean; isAdmin: boolean; tenantAdmin: boolean }>();
+const granted = usePermission().can(PERMISSIONS.SYSTEM_ACCOUNT_SET_MANAGE)
+const canManage = computed(() => props.canManage && granted.value)
+const session = useSessionStore()
+const isAdmin = computed(() => props.isAdmin && session.isPlatformAdmin.value)
+const tenantAdmin = computed(() => props.tenantAdmin && session.userRoleCode.value === "ADMIN")
+const canMaintain = computed(() => props.canMaintain && canManage.value)
+
 const emit = defineEmits<{
   accountSetsChanged: [accountSets: SystemAccountSet[]];
   accountSetSwitchRequested: [accountSetCode: string];
@@ -188,10 +203,10 @@ const confirmed = computed(() => !!current.value?.id && current.value.id === act
   && activation.value.accountSetCode === props.currentAccountSetCode);
 const open = computed(() => confirmed.value && activation.value?.state === "OPEN" && current.value?.openingState === "OPEN");
 const canRestore = computed(() => open.value && current.value?.canInitialize === true);
-const canReset = computed(() => props.isAdmin && props.canMaintain && canRestore.value);
-const canActivate = computed(() => props.isAdmin && props.canMaintain && open.value && current.value?.initialized === true);
+const canReset = computed(() => isAdmin.value && canMaintain.value && canRestore.value);
+const canActivate = computed(() => isAdmin.value && canMaintain.value && open.value && current.value?.initialized === true);
 const resetWarning = "编号规则将保留。勾选清空业务数据会删除单据、库存和资金转账记录";
-const canRepair = computed(() => props.canMaintain && props.tenantAdmin && confirmed.value && activation.value?.state === "LOCKED"
+const canRepair = computed(() => canMaintain.value && tenantAdmin.value && confirmed.value && activation.value?.state === "LOCKED"
   && current.value?.openingState === "LOCKED" && current.value.initialized === false);
 const busy = ref(false);
 const message = ref("");
@@ -205,7 +220,7 @@ const dialog = ref(false);
 const confirmCode = ref("");
 const approval = ref<{title:string;warning:string;code?:string;accept:(code:string)=>void}>();
 function ask(title:string, warning:string, accept:(code:string)=>void, code?:string) {
-  if (busy.value || !props.canManage || approval.value || code === "") return;
+  if (busy.value || !canManage.value || approval.value || code === "") return;
   confirmCode.value="";
   approval.value={title,warning,accept,code};
 }
@@ -287,7 +302,7 @@ async function follow(path: string, payload?: object) {
 function maintain(row: SystemAccountSet) {
   const remove = row.status === "ARCHIVED";
   const warning = remove ? "删除后无法撤销，保留备份和审计记录。" : "归档前将备份，归档后无法登录。";
-  if (!row.id || !row.code || row===current.value || !props.isAdmin) return;
+  if (!row.id || !row.code || row===current.value || !isAdmin.value) return;
   ask(remove ? "删除账套" : "归档账套", row.name + " · " + warning, confirmCode=>{
     void run(() => follow("/maintenance", { action: remove ? "DELETE" : "ARCHIVE", expectedAccountSetId: row.id, confirmCode }));
   },row.code);
@@ -304,9 +319,9 @@ async function refresh(context: number, createdId?: string) {
   const request = refreshQuery = new AbortController();
   try {
     const [list, status, copies, authorized] = await readWithin(signal => Promise.all([
-      props.isAdmin ? fetchManagedAccountSets(signal) : null,
-      props.canMaintain ? fetchCurrentInventoryActivation(signal) : { activation: null },
-      props.canMaintain ? fetchCurrentAccountSetBackups(signal) : { backups: [] },
+      isAdmin.value ? fetchManagedAccountSets(signal) : null,
+      canMaintain.value ? fetchCurrentInventoryActivation(signal) : { activation: null },
+      canMaintain.value ? fetchCurrentAccountSetBackups(signal) : { backups: [] },
       fetchAccountSets(signal)
     ]), request.signal);
     if (context !== version || request !== refreshQuery) return;
@@ -317,7 +332,7 @@ async function refresh(context: number, createdId?: string) {
     backups.value = copies.backups;
     if (!copies.backups.some(item => item.backupName === backupName.value)) backupName.value = "";
     if (authorized.accountSets.length) emit("accountSetsChanged", authorized.accountSets.filter(row => row.status === "READY"));
-    if (!managed.value.length || (props.canMaintain && !confirmed.value)) {
+    if (!managed.value.length || (canMaintain.value && !confirmed.value)) {
       activation.value = null;
       message.value += " 无法确认当前账套，请刷新。";
     }
@@ -333,7 +348,7 @@ async function refresh(context: number, createdId?: string) {
 }
 
 async function run(action: () => Promise<{ ok: boolean; message: string }>, refreshAfter = true) {
-  if (busy.value || !props.canManage) return;
+  if (busy.value || !canManage.value) return;
   const context = version;
   refreshQuery?.abort();
   refreshQuery = undefined;
@@ -375,7 +390,7 @@ watch(() => props.accountSets, authorized => {
   });
 });
 
-watch(() => [props.currentAccountSetCode, props.canManage, props.isAdmin, props.canMaintain], async () => {
+watch(() => [props.currentAccountSetCode, canManage.value, isAdmin.value, canMaintain.value], async () => {
   const context = ++version;
   refreshQuery?.abort();
   retry = undefined;
@@ -386,13 +401,13 @@ watch(() => [props.currentAccountSetCode, props.canManage, props.isAdmin, props.
   backupName.value = word.value = directory.value = message.value = "";
   backups.value = [];
   busy.value = clearBusinessData.value = directoryLoaded.value = false;
-  if (!props.canManage) return;
+  if (!canManage.value) return;
   const pending = sessionStorage.getItem(jobKey);
   await reload();
   if (context === version && pending) await run(() => follow("/jobs/" + encodeURIComponent(pending)));
   if (context === version && confirmed.value) {
     const notice = message.value;
-    if (props.isAdmin) await locationAction(false);
+    if (isAdmin.value) await locationAction(false);
     if (context === version && notice) message.value = notice;
   }
 }, { immediate: true });
@@ -400,7 +415,7 @@ watch(() => [props.currentAccountSetCode, props.canManage, props.isAdmin, props.
 onBeforeUnmount(() => { version++; refreshQuery?.abort(); });
 
 function switchTo(code: string) {
-  if (!choices.value.some(row => row.code === code) || busy.value || !props.canManage || code === props.currentAccountSetCode) return;
+  if (!choices.value.some(row => row.code === code) || busy.value || !canManage.value || code === props.currentAccountSetCode) return;
   dialog.value=false;
   emit("accountSetSwitchRequested", code);
 }
@@ -413,7 +428,7 @@ function quickSwitch(event: Event) {
 
 function toggle(row: SystemAccountSet) {
   const enable = row.status === 'DISABLED';
-  if (row !== current.value && props.isAdmin) {
+  if (row !== current.value && isAdmin.value) {
     ask(enable ? "启用账套" : "停用账套",row.name+" / "+row.code,()=>{
       void run(() => setAccountSetEnabled(row.code, enable));
     });

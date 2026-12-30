@@ -1,3 +1,4 @@
+import { PERMISSIONS } from "../../../shared/standards/permissions/permissionCatalog.generated.ts"
 import { initialProductInForm } from "../../../app/documentModel";
 import type { OrderForm } from "../../../app/documentModel";
 import { useDocumentModule } from "../../documents/useDocumentModule";
@@ -15,7 +16,7 @@ export function useProductInDocument(options: Parameters<typeof useDocumentModul
     testPrefix: "product-in",
     partyKind: "customer",
     partyLabel: "来源",
-    auditPermission: "production.document.audit",
+    auditPermission: PERMISSIONS.PRODUCTION_DOCUMENT_AUDIT,
     billPrefix: "SCRK",
     defaultDepartment: "生产部",
     defaultPartyCode: "",

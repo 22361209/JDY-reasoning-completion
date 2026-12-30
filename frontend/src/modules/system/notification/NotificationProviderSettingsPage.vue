@@ -75,6 +75,8 @@
 </template>
 
 <script setup lang="ts">
+import { permissionReason } from "../../../shared/standards/permissions/permissionReason.ts"
+import { PERMISSIONS } from "../../../shared/standards/permissions/permissionCatalog.generated.ts"
 import SettingsShell from "../../../components/SettingsShell.vue";
 import FeedbackToast from "../../../components/FeedbackToast.vue";
 import { computed } from "vue";
@@ -93,7 +95,7 @@ const page = useNotificationProviderSettingsPage({
 
 const notificationActions = computed<ActionBarItem[]>(() => [
   defineAction("refresh", { enabled: !page.busy.value, testId: "notification-provider-refresh" }),
-  defineAction("save", { enabled: props.canManage && !page.busy.value, testId: "notification-provider-save" })
+  defineAction("save", { title: props.canManage ? undefined : permissionReason(PERMISSIONS.SYSTEM_NOTIFICATION_PROVIDER_MANAGE), enabled: props.canManage && !page.busy.value, testId: "notification-provider-save" })
 ]);
 
 const currentLabel = computed(() => {

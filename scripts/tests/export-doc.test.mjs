@@ -77,14 +77,14 @@ test("卸载中止读取并阻止已取消的写入发出", async t => {
 test("单证独立菜单与页签身份只依赖当前账套、会话和单证权限", () => {
   const app=read("app/App.vue")
   const key=app.slice(app.indexOf("const exportDocScope"),app.indexOf("function markExportDocWriting"))
-  for (const token of ["accountSetId","masterDataSessionKey","sales.export_doc.view","sales.export_doc.manage","sales.export_doc.export"])
+  for (const token of ["accountSetId","masterDataSessionKey","SALES_EXPORT_DOC_VIEW","SALES_EXPORT_DOC_MANAGE","SALES_EXPORT_DOC_EXPORT"])
     assert.ok(key.includes(token))
   assert.doesNotMatch(key,/permissionCodes/)
   assert.match(app,/<ExportDocPage [^>]*:key="exportDocScope"/)
-  assert.match(read("modules/catalog.ts"),/外贸单证 CI\+PL.*sales\.export_doc\.view/)
+  assert.match(read("modules/catalog.ts"),/外贸单证 CI\+PL.*PERMISSIONS\.SALES_EXPORT_DOC_VIEW/)
   const page=moduleFile("ExportDocPage.vue")
   assert.match(page,/<TableCore [^>]*layout-key=[^>]*'sales-export-docs'/)
-  assert.match(page,/defineAction\('create', .*'\+ 新建单证', visible: manage && !options, enabled: !busy/)
+  assert.match(page,/defineAction\('create', .*'\+ 新建单证', visible: !options, enabled: manage && !busy, title: manage/)
 })
 
 test("原生弹窗注册层后打开，异常和卸载均释放，保留 IME 取消语义", () => {
@@ -148,6 +148,7 @@ function mountPage(t) {
     if (id.endsWith("outputPipeline.ts")) return outputFixture({account:"T",document:globalThis.document,
       fetch:async (url,{signal})=>new Response(await defer(url.replace("/api/sales/export-docs",""),signal)),setTimeout:(fn,ms)=>{assert.equal(ms,60000);fn()}})
     if (id==="vue") return {...vue,onBeforeUnmount:fn=>{unload=fn}}
+    if (id.startsWith("../../../shared/standards/permissions/")) return load("./src/"+id.slice(9))
     if (id==="./exportDocApi") return {exportDocApi:()=>http,AccountConflict}
     if (id.endsWith(".vue") || id.endsWith(".css")) return {}
     if (id.endsWith("actionRegistry")) return load("./src/components/actions/actionRegistry.ts")

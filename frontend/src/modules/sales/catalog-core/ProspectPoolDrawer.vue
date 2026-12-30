@@ -1,9 +1,10 @@
 <script setup lang="ts">
+import { PERMISSIONS } from "../../../shared/standards/permissions/permissionCatalog.generated.ts"
 import StatusBadge from "../../../components/ui/StatusBadge.vue"
 import AppSearchTagInput from "../../../components/ui/AppSearchTagInput.vue"
 import AppSearchEmpty from "../../../components/ui/AppSearchEmpty.vue"
 import { searchParams } from "../../../components/ui/searchTerms.ts"
-import { onMounted, onBeforeUnmount, ref, watch } from "vue"
+import { computed, onMounted, onBeforeUnmount, ref, watch } from "vue"
 import TableCore from "../../../components/table/TableCore.vue"
 import SalesDialog from "./SalesDialog.vue"
 import { col, useSales } from "./salesApi"
@@ -14,20 +15,20 @@ const emit=defineEmits<{choose:[type:"CUSTOMER"|"PROSPECT",id:string,name:string
 const {can,busy,error,notice,api,run}=useSales()
 watch(busy,value=>emit("busy",value),{flush:"sync"})
 onBeforeUnmount(()=>emit("busy",false))
-const manage=can("sales.prospect.manage")
+const manage=computed(()=>can(PERMISSIONS.SALES_PROSPECT_MANAGE))
 const path="sales/prospects"
 type Row={id:string,code:string,shortName:string,countryRegion:string,contactInfo?:string,ownerUserId?:string,status:"ACTIVE"|"DISABLED"|"PROMOTED",version:number}
 const rows=ref<Row[]>([]), q=ref<string[]>([]),page=ref(1)
 const owners=ref<{userId:string,displayName:string}[]>([])
-const columns=[col("code","潜客编码",125),col("shortName","客户简称",195),col("countryRegion","国家 / 地区",128),
-  ...(manage?[col("contactInfo","联系方式",180),col("owner","负责人",110)]:[]),col("state","状态",90),col("actions","操作",202)]
+const columns=computed(()=>[col("code","潜客编码",125),col("shortName","客户简称",195),col("countryRegion","国家 / 地区",128),
+  ...(manage.value?[col("contactInfo","联系方式",180),col("owner","负责人",110)]:[]),col("state","状态",90),col("actions","操作",202)])
 const dialog=ref<"快速建档"|"编辑潜在客户"|"一键转正为正式客户">()
 const current=ref<Row>()
 const edit=ref({shortName:"",countryRegion:"",contactInfo:"",ownerUserId:""})
 let query:string[]=[]
 async function load(n=1,term=query) {
   const result=await api<Row[]>(path+"?page="+n+"&"+searchParams(term))
-  rows.value=manage?result:result.filter(r=>r.status==="ACTIVE")
+  rows.value=manage.value?result:result.filter(r=>r.status==="ACTIVE")
   page.value=n
   query=term
 }
@@ -39,7 +40,7 @@ function open(row?:Row, promote=false) {
 }
 onMounted(()=>run(async()=>{
   await load()
-  if (manage) {
+  if (manage.value) {
     for (let i=1;i<=200;i++) {
       const users=await api<typeof owners.value>("collaboration/recipients?size=100&page="+i)
       owners.value.push(...users)
@@ -49,7 +50,7 @@ onMounted(()=>run(async()=>{
   }
 }))
 async function save() {
-  if (!manage) return
+  if (!manage.value) return
   const row=current.value
   if (dialog.value==="一键转正为正式客户" && row) {
     const result=await api<{customerId:string}>(path+"/"+row.id+"/promote",{expectedVersion:row.version})

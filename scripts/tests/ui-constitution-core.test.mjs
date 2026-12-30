@@ -1,3 +1,4 @@
+import { PERMISSIONS } from "../../frontend/src/shared/standards/permissions/permissionCatalog.generated.ts"
 import { maySetOverrides, serializeCreateOverrides } from "../../frontend/src/modules/master-data/product/overrides.ts";
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -539,7 +540,7 @@ async function remoteCatalog(source) {
   const page = rows => ({ ok: true, data: { page: 1, rows, total: rows.length } })
   const ref = value => ({ value })
   const api = runInNewContext(stripTypeScriptTypes(code + '\nuseMaterialCatalog(() => "sale", () => "")'), {
-    ref, shallowRef: ref, computed: get => ({ get value() { return get() } }),
+    PERMISSIONS, ref, shallowRef: ref, computed: get => ({ get value() { return get() } }),
     watch() {}, onBeforeUnmount() {}, AbortController, setTimeout, clearTimeout, compareCategoryCode,
     useSessionStore: () => ({ hasPermission: () => false }),
     buildProductCandidateFilters: () => ({}),
@@ -569,9 +570,9 @@ test('material lookup renders five catalog fields, single renders three and both
     assert.ok(entry.includes(marker),marker)
   const catalog=sourceText('components/useMaterialCatalog.ts')
   assert.match(catalog,/fetchProductCandidates\(.+purpose,signal/)
-  assert.match(catalog,/session.hasPermission\("master.product.write"\)/)
-  assert.match(catalog,/session.hasPermission\("inventory.stock.view"\)/)
-  assert.match(sourceText('components/MaterialCreate.vue'),/session.hasPermission\("master.product.write"\)/)
+  assert.match(catalog,/session.hasPermission\(PERMISSIONS.MASTER_PRODUCT_WRITE\)/)
+  assert.match(catalog,/session.hasPermission\(PERMISSIONS.INVENTORY_STOCK_VIEW\)/)
+  assert.match(sourceText('components/MaterialCreate.vue'),/session.hasPermission\(PERMISSIONS.MASTER_PRODUCT_WRITE\)/)
   assert.match(sourceText('components/MasterSelectorDialog.vue'),/type==='product'.*dialog-only/)
   assert.match(sourceText('shared/ui-constitution/DualTrackMaterialPicker.vue'),/e.isComposing \|\| e.keyCode === 229/)
 
@@ -589,6 +590,8 @@ test('material lookup renders five catalog fields, single renders three and both
     return module.exports.default
   }
   const dual = compile('DualTrackMaterialPicker', {
+    '../../shared/standards/permissions/permissionCatalog.generated.ts': { PERMISSIONS },
+    '../../shared/standards/permissions/permissionReason.ts': await import('../../frontend/src/shared/standards/permissions/permissionReason.ts'),
     '../../components/ui/AppSearchTagInput.vue': () => null, '../../components/ui/AppSearchEmpty.vue': () => null,
     './materialPickerModel': pickerModel, './numberFormat': { formatNumber },
     './PickerDialog.vue': (_, { slots }) => slots.default(),
@@ -690,7 +693,7 @@ test('inline product attachments carry names and encoded payload, reject invalid
       productAttachmentGroup: name=>name==='drawingFileName'?'drawing':'image',
       readProductAttachmentFiles: async files=>JSON.parse((await encodeAttachments({label:'附件',multiple:true},files)).data),
       validateProductAttachmentTotal: (drawing,images)=>assert.ok(drawing.length<=1 && images.length<=5),
-      maySetOverrides,serializeCreateOverrides,openedAccount:"A",session:{accountSetId:{value:"A"},hasPermission:()=>true,isPlatformAdmin:{value:false},userRoleCode:{value:'MEMBER'}},
+      PERMISSIONS,maySetOverrides,serializeCreateOverrides,openedAccount:"A",session:{accountSetId:{value:"A"},hasPermission:()=>true,isPlatformAdmin:{value:false},userRoleCode:{value:'MEMBER'}},
       productMasterFields:[],emit:()=>{},
       createMasterData:async(type,data)=>{ sent.push(data); return {ok:true} }})
     const pending=api.fileInput({...field,name:'drawingFileName',fileDataName:'drawingFileData'},{target:{files:[file]}})

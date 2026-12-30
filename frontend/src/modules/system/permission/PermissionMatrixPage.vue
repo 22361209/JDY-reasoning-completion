@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { PERMISSIONS } from "../../../shared/standards/permissions/permissionCatalog.generated.ts"
+
 import StatusBadge from "../../../components/ui/StatusBadge.vue"
 import { nextTick, onBeforeUnmount,watch,computed, ref } from "vue";
 import { readWithin } from "../../../services/readWithin";
@@ -26,7 +28,7 @@ const deleteTip=computed(()=>!group.value.id ? undefined
 // Preserve the server-issued role editor catalog; never manufacture actions from object names.
 const assignable = computed(() => group.value.identityOnly || busy.value ? [] : props.permissions
   .map(p => p.permissionCode)
-  .filter(code => !(group.value.code === "ADMIN" && code === "system.role_permission.manage"
+  .filter(code => !(group.value.code === "ADMIN" && code === PERMISSIONS.SYSTEM_ROLE_PERMISSION_MANAGE
     && original.value?.permissionCodes.includes(code))));
 const missing=computed(()=>missingReads(props.permissions,group.value.permissionCodes));
 const dialog=ref<HTMLElement>();
@@ -220,7 +222,7 @@ function confirmRoleModal() {
           <AppButton variant="primary" :disabled="!group.name || !group.code || !!missing.length" @click="saveSelectedRole">保存用户组</AppButton>
         </div>
         <p role="status" v-if="!action && (error || missing.length)">{{error || '请补选读取权限 · '+missing.join('、')}}</p>
-        <small v-if="group.permissionCodes.includes('system.businessParams.manage')">
+        <small v-if="group.permissionCodes.includes(PERMISSIONS.SYSTEM_BUSINESS_PARAMS_MANAGE)">
           维护账套业务参数还须具备当前账套或平台管理员身份，并能访问该账套。
         </small>
         <PermissionMatrixTable v-model="group.permissionCodes" :catalog="permissions"

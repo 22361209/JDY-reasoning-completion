@@ -1,4 +1,5 @@
 import { outputFixture, signIn } from "./output-fixture.mjs"
+import { PERMISSIONS } from "../../frontend/src/shared/standards/permissions/permissionCatalog.generated.ts"
 import { formatDateTime } from "../../frontend/src/shared/ui-constitution/dateFormat.ts"
 import test from "node:test"
 import { readFileSync } from "node:fs"
@@ -406,7 +407,7 @@ test("撤销查看保留录入时立即隔离在途记录和详情，即使旧�
     const view=ref(true),record=ref(false),requests=[],exposed={}
     const scope=effectScope()
     t.after(()=>scope.stop())
-    const env={
+    const env={PERMISSIONS,
       computed,ref,watch,onBeforeUnmount:()=>{},
       defineProps:()=>({signal:new AbortController().signal}),defineEmits:()=>()=>{},
       defineExpose:methods=>Object.assign(exposed,methods),
@@ -479,7 +480,7 @@ const source=path=>readFileSync(new URL("../../frontend/src/"+path,import.meta.u
 
 test("检验报告双入口、只读主入口落列表、草稿提升、同单复用和不同单独立保稿",async t=>{
   const app=source("app/App.vue"),catalog=source("modules/catalog.ts")
-  assert.match(catalog,/id: "quality-daily", label: "检验报告", queryable: true.*quality.inspection.view.*quality.inspection.record/)
+  assert.match(catalog,/id: "quality-daily", label: "检验报告", queryable: true.*QUALITY_INSPECTION_VIEW.*QUALITY_INSPECTION_RECORD/)
   assert.match(app,/@click="openQueryEntry\(entry\)"/)
   assert.match(app,/function openQueryEntry[^]*?quality-daily[^]*?await inspections.list\(\)/)
   assert.match(app,/InspectionReport v-for="tab in inspections.reports.value"[^]*?v-show="tabs.activeTabId.value===tab.id"/)
@@ -591,7 +592,7 @@ test("两个真实检验报告实例可同时写入，后台保存或删除不�
       snapshot:{pages:[],items:[{...bore,samples:1}]},readings:[],photos:[]}
     const bind=(data,changed)=>m.bind(tab,data,changed)
     const events={dirty:v=>tab.dirty=v,writing:v=>tab.pendingWrites=Number(v),bound:bind,removed:m.removed}
-    const env={formatDateTime,computed,ref,watch,nextTick,onBeforeUnmount:()=>{},sampleRows,collect,judgment,reportActions,verdict,
+    const env={PERMISSIONS,formatDateTime,computed,ref,watch,nextTick,onBeforeUnmount:()=>{},sampleRows,collect,judgment,reportActions,verdict,
       clearOperatorDrafts:()=>{},clientUuid:()=>crypto.randomUUID(),useSessionStore:()=>session,
       defineProps:()=>({reportId:id,signal:new AbortController().signal}),
       defineEmits:()=>((event,...args)=>events[event](...args)),
@@ -655,7 +656,7 @@ async function reportPage(t,initial,transport){
     platformRoleCode:ref("USER"),isPlatformAdmin:ref(false),hasPermission:()=>true}
   let dispose
   t.after(()=>{dispose();scope.stop()})
-  const env={formatDateTime,computed,ref,watch,nextTick,onBeforeUnmount:fn=>{dispose=fn},sampleRows,collect,judgment,reportActions,verdict,
+  const env={PERMISSIONS,formatDateTime,computed,ref,watch,nextTick,onBeforeUnmount:fn=>{dispose=fn},sampleRows,collect,judgment,reportActions,verdict,
     clientUuid:()=>crypto.randomUUID(),useSessionStore:()=>session,defineProps:()=>props,qualityApi,
     defineEmits:()=>((...event)=>events.push(event)),formatOutputFilename:outputFixture().formatOutputFilename,printSheets:(...args)=>{prints.push(args);return ()=>{}}}
   const setup=stripTypeScriptTypes(source("modules/quality/InspectionReport.vue").split('<script setup lang="ts">')[1]

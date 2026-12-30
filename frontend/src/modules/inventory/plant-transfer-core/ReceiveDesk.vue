@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { PERMISSIONS } from "../../../shared/standards/permissions/permissionCatalog.generated.ts"
 import FeedbackToast from "../../../components/FeedbackToast.vue"
 import RoutingGuide from "../../production/routing/RoutingGuide.vue";
 import { nextTick, ref, watch } from "vue";
@@ -159,7 +160,7 @@ async function enter() {
   const loaded = await refresh();
   if (!ticket || !loaded) return;
   await nextTick();
-  if (current() && props.active && can("inventory.transfer.receive") && !blocked.value &&
+  if (current() && props.active && can(PERMISSIONS.INVENTORY_TRANSFER_RECEIVE) && !blocked.value &&
       !busy.value && !uncertain.value && !edited.value) view.value?.scanTicket(ticket, true);
 }
 watch(()=>props.active,on=>{
@@ -171,7 +172,7 @@ watch(()=>props.active,on=>{
   <section class="handheld">
     <MobileTransferReceiveView @conflict="routingConflict" ref="view" @scan-notice="emit('scanNotice', $event)" :embedded="embedded" :active="active" :blocked="blocked" :unavailable="blocked || (readDenied && !recovery)"
       :flow="flow" :scope-key="scope" @dirty="edited=$event" :pending="pending.filter(r=>!r.expired)"
-      :cancel="can('inventory.stock_transfer.audit') ? cancel : undefined" :refresh="refresh" :verify="verify" :receive="receive" @leave="$emit('leave')">
+      :cancel="can(PERMISSIONS.INVENTORY_STOCK_TRANSFER_AUDIT) ? cancel : undefined" :refresh="refresh" :verify="verify" :receive="receive" @leave="$emit('leave')">
       <template #feedback="{message,selected}">
         <FeedbackToast :message="(recovery && uncertain && notice) || error || message || notice" :persistent="uncertain" :tone="uncertain ? 'warn' : 'info'" />
         <RoutingGuide @conflict="routingConflict" v-if="notice && !selected && !error && !blocked && !readDenied && !recovery && lastReceived?.productId"
@@ -182,7 +183,7 @@ watch(()=>props.active,on=>{
       <template v-if="!blocked && !readDenied">
         <p v-for="row in pending.filter(r=>r.expired)" :key="row.lineId">
           {{row.billNo}} · {{row.material}} 跟车票已过期
-          <button v-if="can('inventory.stock_transfer.audit')" :disabled="busy||uncertain" @click="reissue(row)">换发跟车票</button>
+          <button v-if="can(PERMISSIONS.INVENTORY_STOCK_TRANSFER_AUDIT)" :disabled="busy||uncertain" @click="reissue(row)">换发跟车票</button>
           <span v-else>请联系发运审核人换票</span>
         </p>
       </template>

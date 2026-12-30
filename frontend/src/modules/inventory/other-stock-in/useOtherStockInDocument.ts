@@ -1,3 +1,4 @@
+import { PERMISSIONS } from "../../../shared/standards/permissions/permissionCatalog.generated.ts"
 import { initialOtherStockInForm } from "../../../app/documentModel";
 import { useDocumentModule } from "../../documents/useDocumentModule";
 
@@ -10,7 +11,7 @@ export function useOtherStockInDocument(options: Parameters<typeof useDocumentMo
     testPrefix: "other-stock-in",
     partyKind: "supplier",
     partyLabel: "供应商",
-    auditPermission: "inventory.other_stock_in.audit",
+    auditPermission: PERMISSIONS.INVENTORY_OTHER_STOCK_IN_AUDIT,
     billPrefix: "QTRK",
     defaultDepartment: "仓储部",
     defaultPartyCode: "",

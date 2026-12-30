@@ -1,4 +1,6 @@
 <template>
+  <AppNoPermission v-if="!canManage" :code="PERMISSIONS.SYSTEM_SECURITY_MANAGE" />
+  <template v-else>
   <SettingsShell>
     <DocumentCommandHeader class="settings-command" title="安全设置">
       <template #actions>
@@ -96,9 +98,13 @@
       </form>
     </section>
   </SettingsShell>
+  </template>
 </template>
 
 <script setup lang="ts">
+import AppNoPermission from "../../../components/ui/AppNoPermission.vue"
+import { usePermission, permissionReason } from "../../../shared/standards/permissions/usePermission"
+import { PERMISSIONS } from "../../../shared/standards/permissions/permissionCatalog.generated.ts"
 import SettingsShell from "../../../components/SettingsShell.vue";
 import FeedbackToast from "../../../components/FeedbackToast.vue";
 import { computed } from "vue";
@@ -111,19 +117,21 @@ import { passwordPolicySummary, securityPolicyLabel, useSecuritySettingsPage } f
 const props = defineProps<{
   canManage: boolean;
 }>();
+const granted = usePermission().can(PERMISSIONS.SYSTEM_SECURITY_MANAGE)
+const canManage = computed(() => props.canManage && granted.value)
 
 const emit = defineEmits<{
   passwordPolicyUpdated: [policy: PasswordPolicySettings];
 }>();
 
 const page = useSecuritySettingsPage({
-  canManage: () => props.canManage,
+  canManage: () => canManage.value,
   onPasswordPolicyUpdated: (policy) => emit("passwordPolicyUpdated", policy)
 });
 
 const securityActions = computed<ActionBarItem[]>(() => [
   defineAction("refresh", { enabled: !page.savingSettings.value, testId: "security-settings-refresh" }),
-  defineAction("save", { enabled: props.canManage && !page.savingSettings.value, testId: "security-settings-save" })
+  defineAction("save", { title: canManage.value ? undefined : permissionReason(PERMISSIONS.SYSTEM_SECURITY_MANAGE), enabled: canManage.value && !page.savingSettings.value, testId: "security-settings-save" })
 ]);
 
 const currentLabel = computed(() => {

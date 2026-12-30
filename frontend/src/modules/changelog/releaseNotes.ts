@@ -18,6 +18,15 @@ export type ReleaseNote = {
 // 新版本排在最前。同一天多次发布时，末尾序号越大越新。
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    version: "2026.12.30-12",
+    date: "2026-12-30",
+    title: "统一权限提示和按钮状态",
+    items: [
+      { tag: "improve", module: "岗位权限", text: "没有操作权限时，按钮会提示需要哪项权限。管理员调整岗位后，页面会在同步权限时立即更新，减少填完表单才发现不能保存的情况。" },
+      { tag: "feature", module: "出货货照", text: "只负责拍照的员工也可以在电脑上打开出货货照，选择货照任务并上传照片。" }
+    ]
+  },
+  {
     version: "2026.12.30-11",
     date: "2026-12-30",
     title: "打印和导出的文件更好找了",

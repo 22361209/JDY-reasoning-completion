@@ -111,7 +111,7 @@
     @add-line="document.addLine"
   >
     <template #headFields>
-      <DirectDispatch v-if="document.canAudit.value && !locked && !dirty && !document.form.redSourceBillNo && hasPermission('inventory.stock_transfer.audit')"
+      <DirectDispatch v-if="document.canAudit.value && !locked && !dirty && !document.form.redSourceBillNo && hasPermission(PERMISSIONS.INVENTORY_STOCK_TRANSFER_AUDIT)"
         :key="JSON.stringify([session.accountSetId.value,session.masterDataSessionKey.value,session.permissionCodes.value,document.form.billNo,document.form.version])"
         :form="document.form" @posted="document.acceptDirectDispatch" />
       <button v-if="lastMold && !locked && document.canEdit.value && !document.form.redSourceBillNo"
@@ -139,7 +139,7 @@
       <label>补产原因 <input :disabled="replenishing" v-model="requestedReason" maxlength="1000" required /></label>
       <p v-if="replenishMessage" role="alert">{{ replenishMessage }}</p>
       <button type="button" :disabled="replenishing" @click="resetReplenishment">取消</button>
-      <button type="submit" class="primary-action" :disabled="replenishing || !canReplenish">生成补产草稿</button>
+      <button type="submit" class="primary-action" :disabled="replenishing || !canReplenish" :title="!hasPermission(PERMISSIONS.PRODUCTION_TASK_CREATE) ? permissionReason(PERMISSIONS.PRODUCTION_TASK_CREATE) : '请先核实可补产数量和单据状态'">生成补产草稿</button>
     </form>
   </dialog>
   <SourceSelectorDialog
@@ -174,6 +174,8 @@
 </template>
 
 <script setup lang="ts">
+import { permissionReason } from "../../../shared/standards/permissions/permissionReason.ts"
+import { PERMISSIONS } from "../../../shared/standards/permissions/permissionCatalog.generated.ts"
 import { modalLayer } from "../../workspace/overlayStack";
 import { formatNumber } from "../../../shared/ui-constitution/numberFormat";
 import { taskRowKey } from "../multiparent/taskBinding";
@@ -305,7 +307,7 @@ async function replenish() {
     }
     // The shared loader invalidates the old context synchronously and only publishes
     // the supplied message after accepting fresh detail in its own request generation.
-    const message = props.hasPermission("production.task.read") && result.data?.billNo
+    const message = props.hasPermission(PERMISSIONS.PRODUCTION_TASK_READ) && result.data?.billNo
       ? `已生成补产草稿 ${result.data.billNo}，可在生产任务单列表查看。` : "已生成补产草稿。";
     closeReplenishment();
     replenishing.value = false;

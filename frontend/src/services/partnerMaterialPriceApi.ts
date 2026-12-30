@@ -48,7 +48,6 @@ export function partnerMaterialPriceApi(side: Side, account: string, signal: Abo
     } catch {
       throw new Error("网络连接异常，请检查网络后重试");
     }
-    if (response.status === 403 && !signal.aborted) window.dispatchEvent(new Event("partner-permission-refresh"));
     const messages: Record<number, string> = {
       400: path.startsWith("audit?") ? "请检查审计日期范围、来源与币种" :
         path.startsWith("adjustments/") ? "请核对调价目标、幅度、零价确认和调价原因（必填，最多 1000 字）" : "请检查编码、单价、税率和调价原因（必填，最多 1000 字）",

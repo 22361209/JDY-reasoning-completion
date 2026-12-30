@@ -147,7 +147,7 @@ test("repair needs tenant ADMIN and manage permission regardless of platform rol
     for (const tenantAdmin of [false, true]) {
       for (const canMaintain of [false, true]) {
         const result = runInNewContext(expression, {
-          ...vue, props: { tenantAdmin, canMaintain, isAdmin }, confirmed: vue.ref(true),
+          ...vue, tenantAdmin:vue.ref(tenantAdmin), canMaintain:vue.ref(canMaintain), isAdmin:vue.ref(isAdmin), props: { tenantAdmin, canMaintain, isAdmin }, confirmed: vue.ref(true),
           activation: vue.ref({ state: "LOCKED" }), current: vue.ref({ openingState: "LOCKED", initialized: false })
         });
         assert.equal(result.value, tenantAdmin && canMaintain);
@@ -195,7 +195,7 @@ test("only platform admins can reset and immediately activate the matching accou
     const fresh = {...stale,initialized:true};
     let id="1", managedCalls=0, resets=0, activations=0, accept;
     let account=stale;
-    const env = { ...vue, AbortController, props:{isAdmin,tenantAdmin:true,canMaintain:true,canManage:true,accountSets:[stale],currentAccountSetCode:"A"},
+    const env = { ...vue, AbortController, isAdmin:vue.ref(isAdmin), canMaintain:vue.ref(true), canManage:vue.ref(true), props:{isAdmin,tenantAdmin:true,canMaintain:true,canManage:true,accountSets:[stale],currentAccountSetCode:"A"},
       readWithin: (fn,signal) => fn(signal), version:1, busy:vue.ref(false), message:vue.ref(""),
       backups:vue.ref([]),backupName:vue.ref(""),emit(){},
       ask(title,warning,confirm){ accept=confirm; }, word:vue.ref("重置"), clearBusinessData:vue.ref(true),
@@ -230,10 +230,10 @@ test("only platform admins can reset and immediately activate the matching accou
     env.activate();
     assert.equal(Boolean(accept),isAdmin);
     if (isAdmin) {
-      env.props.isAdmin=false;
+      env.isAdmin.value=env.props.isAdmin=false;
       accept();
       assert.equal(activations,0);
-      env.props.isAdmin=true;
+      env.isAdmin.value=env.props.isAdmin=true;
       env.activate();
       accept();
       await new Promise(resolve => setImmediate(resolve));

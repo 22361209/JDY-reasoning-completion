@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { runOutputTransfer } from "../../../services/outputPipeline.ts"
 import { useOutputTask } from "../../../composables/useOutputTask.ts"
+import { permissionReason } from "../../../shared/standards/permissions/permissionReason.ts"
+import { PERMISSIONS } from "../../../shared/standards/permissions/permissionCatalog.generated.ts"
 import StatusBadge from "../../../components/ui/StatusBadge.vue"
 import AppSearchTagInput from "../../../components/ui/AppSearchTagInput.vue"
 import AppSearchEmpty from "../../../components/ui/AppSearchEmpty.vue"
@@ -214,7 +216,7 @@ function back() {
         </select>
         <span>{{ visible.length }} 条</span>
         <ActionBar desk :actions="[
-          defineAction('create', { label: '+ 新建单证', visible: manage && !options, enabled: !busy, run: () => search([]) }),
+          defineAction('create', { label: '+ 新建单证', visible: !options, enabled: manage && !busy, title: manage ? undefined : permissionReason(PERMISSIONS.SALES_EXPORT_DOC_MANAGE), run: () => search([]) }),
           defineAction('query', { label: reading ? '查询中…' : '查询', enabled: !busy, run: () => searchBox?.submit() })
         ]" />
       </form>
@@ -233,7 +235,7 @@ function back() {
     <ExportDocWorkbench v-else-if="source" :key="draft.saved?.version" ref="editor"
       :source="source" :compact="compact" :initial="draft.saved?.data" connected :frozen="busy || locked || !manage"
       :commands="[
-        defineAction('save', { visible: !locked && manage && changed, enabled: !busy, run: () => persist(false) }),
+        defineAction('save', { visible: !locked && changed, enabled: manage && !busy, title: manage ? undefined : permissionReason(PERMISSIONS.SALES_EXPORT_DOC_MANAGE), run: () => persist(false) }),
         defineAction('lockDocument', { visible: !locked && manage && !changed, enabled: !busy, run: () => persist(true) }),
         defineAction('export', { label: '导出 CI+PL Excel', visible: locked && canExport, enabled: !busy, run: () => download() }),
         defineAction('showList', { label: '返回列表', enabled: !writing, run: () => back() })

@@ -168,6 +168,7 @@
 </template>
 
 <script setup lang="ts">
+import { PERMISSIONS } from "../../../shared/standards/permissions/permissionCatalog.generated.ts"
 import SalesOrderAttachments from "./SalesOrderAttachments.vue";
 import FulfillmentRows from "../lean3doc-core/FulfillmentRows.vue";
 import { watch } from "vue";
@@ -485,15 +486,15 @@ const session = useSessionStore();
 const differences = ref<(string | undefined)[]>([]);
 watch(() => {
   const { partyCode, currency, lines } = document.form;
-  const allowed = document.canRead.value && (props.hasPermission("master.supplierMaterialPrice.read")
-    || props.hasPermission("master.supplierMaterialPrice.manage"));
+  const allowed = document.canRead.value && (props.hasPermission(PERMISSIONS.MASTER_SUPPLIER_MATERIAL_PRICE_READ)
+    || props.hasPermission(PERMISSIONS.MASTER_SUPPLIER_MATERIAL_PRICE_MANAGE));
   return JSON.stringify([session.masterDataSessionKey.value, session.accountSetId.value, partyCode, currency,
     allowed, lines.map(line => [line.productId, bucket(line), canReadHistory(line)])]);
 }, (_, __, cleanup) => {
   differences.value = [];
   const { partyCode, currency, lines } = document.form;
-  if (!partyCode || !currency || !document.canRead.value || !(props.hasPermission("master.supplierMaterialPrice.read")
-    || props.hasPermission("master.supplierMaterialPrice.manage"))) return;
+  if (!partyCode || !currency || !document.canRead.value || !(props.hasPermission(PERMISSIONS.MASTER_SUPPLIER_MATERIAL_PRICE_READ)
+    || props.hasPermission(PERMISSIONS.MASTER_SUPPLIER_MATERIAL_PRICE_MANAGE))) return;
   const candidates = lines.filter(line => line.productCode && line.unit && canReadHistory(line));
   if (!candidates.length) return;
   const controller = new AbortController();

@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import AppNoPermission from "../../../components/ui/AppNoPermission.vue"
+import { PERMISSIONS } from "../../../shared/standards/permissions/permissionCatalog.generated.ts"
+import { usePermission } from "../../../shared/standards/permissions/usePermission"
 import StatusBadge from "../../../components/ui/StatusBadge.vue"
 import AppReferenceInput from "../../../components/ui/AppReferenceInput.vue";
 import AppNumberInput from "../../../components/ui/AppNumberInput.vue";
@@ -22,12 +25,15 @@ import { leadDays,piecesPerKit,summarize } from "./kitModel"
 import { AccountConflict,kitApi,recipe,type Summary,type References,type Detail } from "./kitApi"
 import "./kit.css"
 
+const pageAllowed = usePermission().can(PERMISSIONS.SALES_KIT_VIEW)
 const searchBox = ref<InstanceType<typeof AppSearchTagInput>>()
 const props=defineProps<{active:boolean}>()
 const emit=defineEmits<{dirty:[boolean];writing:[boolean]}>()
 const session=useSessionStore()
-const manage=session.hasPermission("sales.kit.manage"),pack=session.hasPermission("sales.kit.pack")
-const quick={product:manage && session.hasPermission("master.product.write"),supplier:manage && session.hasPermission("master.data.manage")}
+const { can, guardAction } = usePermission()
+const manage=can(PERMISSIONS.SALES_KIT_MANAGE), pack=can(PERMISSIONS.SALES_KIT_PACK)
+const editGuard=guardAction(PERMISSIONS.SALES_KIT_MANAGE,()=>!locked.value,"请等待当前操作完成")
+const quick=computed(()=>({product:manage.value && session.hasPermission(PERMISSIONS.MASTER_PRODUCT_WRITE),supplier:manage.value && session.hasPermission(PERMISSIONS.MASTER_DATA_MANAGE)}))
 const scope=new AbortController(),api=kitApi(session.accountSetId.value,scope.signal)
 const reading=ref(false),writing=ref(false),notice=ref(""),error=ref(""),attempt=ref(0)
 const search = ref<string[]>([]),rows=ref<Summary[]>([]),kit=ref<Detail>(),refs=ref<References>()
@@ -37,7 +43,7 @@ type SplitLine={id:string;code:string;supplierCode:string;supplierName:string;qt
 const previous=ref<SplitLine[]>([])
 const dialog=ref<"history"|"supplier"|"product"|"split"|"pack"|"discard">()
 const accountConflict=ref(false)
-const active=()=>props.active && !scope.signal.aborted && !accountConflict.value
+const active=()=>pageAllowed.value && props.active && !scope.signal.aborted && !accountConflict.value
 const locked=computed(()=>writing.value || accountConflict.value)
 function checkConflict(e:unknown) {
   if(!(e instanceof AccountConflict)) return false
@@ -180,6 +186,7 @@ function create() {
   })
 }
 function save(publish:boolean) {
+  if (!manage.value) return
   void write(async current=>{
     for(const p of current.parts) for(const o of p.offers) o.days=leadDays(o.days)
     piecesPerKit(current)
@@ -198,6 +205,7 @@ function save(publish:boolean) {
 }
 function confirm() {
   const packing=dialog.value==="pack"
+  if (packing ? !pack.value : !manage.value) return
   void write(async current=>{
     const data={id:current.id,warehouse:warehouse.value,boxes:boxes.value,
       standalonePieces:packing?"0":standalone.value,...(packing?{checked:checked.value}:{choices:Object.fromEntries(choices.value),stock:current.stock})}
@@ -208,6 +216,12 @@ function confirm() {
   }).then(()=>{if(!kit.value && active()) list()})
 }
 function closeDialog(){if(!writing.value){dialog.value=undefined;error.value=""}}
+watch([manage,pack,quick],()=>{
+  if ((mode.value==="packing" ? !pack.value : !manage.value) || (dialog.value==="product" && !quick.value.product) || (dialog.value==="supplier" && !quick.value.supplier)) {
+    dialog.value=undefined
+    if (mode.value!=="recipe") back(true)
+  }
+},{flush:"sync"})
 watch(()=>props.active,active=>{
   if(!active) { stopRead(); if(!writing.value) closeDialog() }
   else if(accountConflict.value || writing.value) return
@@ -217,6 +231,8 @@ watch(()=>props.active,active=>{
 onBeforeUnmount(()=>{stopRead();scope.abort();emit("writing",false);emit("dirty",false)})
 </script>
 <template>
+  <AppNoPermission v-if="!pageAllowed" :code="PERMISSIONS.SALES_KIT_VIEW" />
+  <template v-else>
   <section class="kit-surface desk" aria-label="控制臂套装">
     <p v-if="accountConflict" role="alert">账套已切换，请关闭并重新打开套装</p>
     <template v-if="!kit && !accountConflict">
@@ -224,7 +240,7 @@ onBeforeUnmount(()=>{stopRead();scope.abort();emit("writing",false);emit("dirty"
         <AppSearchTagInput ref="searchBox" v-model="search" :disabled="writing" aria-label="搜索套装" placeholder="物料编码、物料名称或客户料号" @query="list()" />
         <span>{{ rows.length }} 条</span>
         <ActionBar desk :actions="[
-          defineAction('create', { label: '+ 新建套装', visible: manage, enabled: !locked, run: () => open('recipe') }),
+          defineAction('create', { label: '+ 新建套装', enabled: editGuard.allowed, title: editGuard.reason, run: () => open('recipe') }),
           defineAction('query', { label: reading ? '查询中…' : '查询', run: () => searchBox?.submit() })
         ]" />
       </form>
@@ -247,17 +263,18 @@ onBeforeUnmount(()=>{stopRead();scope.abort();emit("writing",false);emit("dirty"
     <template v-else-if="kit && refs">
       <header class="kit-bar tools">
         <strong>{{ kit.name || '新建套装' }}</strong>
+        <small v-if="mode==='recipe' && !manage">只读（无编辑权限）</small>
         <StatusBadge :status="kit.published ? 'kit.PUBLISHED' : 'kit.DRAFT'" />
         <ActionBar desk :actions="[
-          defineAction('save', { visible: mode==='recipe' && manage, enabled: !locked, run: () => save(false) }),
+          defineAction('save', { visible: mode==='recipe', enabled: editGuard.allowed, title: editGuard.reason, run: () => save(false) }),
           defineAction('publish', { visible: mode==='recipe' && manage, enabled: !locked, run: () => save(true) }),
-          defineAction('lastSplit', { visible: mode==='supply', enabled: !locked && !reading, run: () => history() }),
-          defineAction('splitSupply', { visible: mode==='supply', enabled: !locked && !reading && !!totals, run: () => dialog='split' }),
-          defineAction('auditShipment', { visible: mode==='packing', enabled: !!totals && checked.length===boxes && !locked && !reading, run: () => dialog='pack' }),
+          defineAction('lastSplit', { visible: mode==='supply' && manage, enabled: !locked && !reading, run: () => history() }),
+          defineAction('splitSupply', { visible: mode==='supply' && manage, enabled: !locked && !reading && !!totals, run: () => dialog='split' }),
+          defineAction('auditShipment', { visible: mode==='packing' && pack, enabled: !!totals && checked.length===boxes && !locked && !reading, run: () => dialog='pack' }),
           defineAction('showList', { label: '返回列表', enabled: !locked, run: () => back() })
         ]" />
       </header>
-      <fieldset :disabled="locked" class="scroll">
+      <fieldset :disabled="locked || (mode==='packing' ? !pack : !manage)" class="scroll">
         <KitRecipe v-if="mode==='recipe'" ref="editor" :kit="kit" :refs="refs" :editable="manage" :quick="quick" @create="start" @copy="copy"/>
         <template v-else>
           <div class="kit-bar">
@@ -306,6 +323,7 @@ onBeforeUnmount(()=>{stopRead();scope.abort();emit("writing",false);emit("dirty"
     </KitDialog>
     <FeedbackToast v-if="notice" :key="attempt" :message="notice"/>
   </section>
+  </template>
 </template>
 <style scoped>
 .desk { display:flex; flex-direction:column; min-width:0; min-height:0; height:100%; font-size:12px; }

@@ -362,6 +362,7 @@
 </template>
 
 <script setup lang="ts">
+import { PERMISSIONS } from "../shared/standards/permissions/permissionCatalog.generated.ts"
 import StatusBadge from "./ui/StatusBadge.vue"
 import AppInput from "./ui/AppInput.vue";
 import AppReferenceInput from "./ui/AppReferenceInput.vue";
@@ -594,7 +595,7 @@ onBeforeUnmount(onDocumentMutated(event=>{
   if(event.accountSetId===stockSession.accountSetId.value) stockRevision.value++;
 }));
 const fillEntry = computed(() => /^(purchase$|purchase-in$|other-stock-|stock-count|stock-transfer|material-issue|material-return|product-in)/.test(props.testPrefix));
-const stockScope=computed(()=>props.isDraft && outbound[props.testPrefix] && stockSession.hasPermission("inventory.stock.view")
+const stockScope=computed(()=>props.isDraft && outbound[props.testPrefix] && stockSession.hasPermission(PERMISSIONS.INVENTORY_STOCK_VIEW)
   ? JSON.stringify([stockRevision.value,stockSession.masterDataSessionKey.value,stockSession.accountSetId.value,props.testPrefix,props.currentBillNo,
       [...stockSession.permissionCodes.value].sort()]) : "");
 const available=ref(new Map<string,string>());

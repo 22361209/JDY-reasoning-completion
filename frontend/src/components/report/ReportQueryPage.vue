@@ -151,7 +151,7 @@
         <p v-if="closeError" role="alert">{{ closeError }}</p>
         <div class="dialog-actions">
           <button type="button" :disabled="posting" @click="cancelClose">取消</button>
-          <button class="danger-action" :disabled="posting || !reason || !canClose">确认关闭</button>
+          <button class="danger-action" :disabled="posting || !reason || !canClose" :title="!canClose ? permissionReason(PERMISSIONS.SALES_ORDER_AUDIT) : '请填写关闭原因'">确认关闭</button>
         </div>
       </form>
     </dialog>
@@ -159,6 +159,8 @@
 </template>
 
 <script setup lang="ts">
+import { permissionReason } from "../../shared/standards/permissions/permissionReason.ts"
+import { PERMISSIONS } from "../../shared/standards/permissions/permissionCatalog.generated.ts"
 import AppLoading from "../ui/AppLoading.vue"
 import AppEmpty from "../ui/AppEmpty.vue"
 import { formatDate, formatDateTime } from "../../shared/ui-constitution/dateFormat"
@@ -245,7 +247,7 @@ const reportGrid = ref<InstanceType<typeof TableCore>>();
 const totalsPage = ref(1);
 const reportTableWrap = ref<HTMLElement | null>(null);
 const session = useSessionStore();
-const tracking = computed(() => props.definition.reportKey === "sales-order-tracking" && session.hasPermission("sales.order.read"));
+const tracking = computed(() => props.definition.reportKey === "sales-order-tracking" && session.hasPermission(PERMISSIONS.SALES_ORDER_READ));
 const canNotify = computed(() => tracking.value && hasDocumentPermission(session.hasPermission, "deliveryNotice", "create"));
 const canPlan = computed(() => tracking.value && hasDocumentPermission(session.hasPermission, "productionPlan", "create"));
 const canClose = computed(() => tracking.value && hasDocumentPermission(session.hasPermission, "salesOrder", "audit"));

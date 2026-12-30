@@ -1,3 +1,4 @@
+import { PERMISSIONS } from "../../../shared/standards/permissions/permissionCatalog.generated.ts"
 import { initialMaterialIssueForm } from "../../../app/documentModel";
 import { useDocumentModule } from "../../documents/useDocumentModule";
 
@@ -5,7 +6,7 @@ export function useMaterialReturnDocument(options: Parameters<typeof useDocument
   return useDocumentModule({
     documentType: "materialReturn", saveType: "materialReturn", outputType: "materialReturn",
     title: "生产退料单", testPrefix: "material-return", partyKind: "customer", partyLabel: "来源",
-    auditPermission: "production.document.audit", billPrefix: "SCTL", defaultDepartment: "生产部",
+    auditPermission: PERMISSIONS.PRODUCTION_DOCUMENT_AUDIT, billPrefix: "SCTL", defaultDepartment: "生产部",
     defaultPartyCode: "", defaultUnitPrice: 0, remainingQtyLabel: "可退数量", qtyLabel: "退料数量",
     showExecutedQtyColumn: false, showStockColumns: false, showPriceAmountColumns: false,
     showProductInfoSection: false, sourceTraceType: "materialIssue", reversible: true,

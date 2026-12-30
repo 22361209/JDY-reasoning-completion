@@ -8,7 +8,7 @@
             {{ row.isBuiltin ? "系统内置" : row.templateName }}{{ row.effective ? " · 当前默认" : "" }}
           </option>
         </select>
-        <template v-if="openSettings && session.hasPermission('system.print_template.manage') && !initialCode">
+        <template v-if="openSettings && session.hasPermission(PERMISSIONS.SYSTEM_PRINT_TEMPLATE_MANAGE) && !initialCode">
           <AppButton variant="secondary" type="button" :disabled="!data || printing || downloading" @click="manage(true)">
             {{ currentTemplate?.isBuiltin ? '查看预置模板' : '修改模板' }}
           </AppButton>
@@ -44,6 +44,7 @@
 <script setup lang="ts">
 import { runOutputTransfer, formatOutputFilename, refreshOutputPermissions } from "../../services/outputPipeline.ts"
 import { useOutputTask } from "../../composables/useOutputTask.ts"
+import { PERMISSIONS } from "../../shared/standards/permissions/permissionCatalog.generated.ts"
 import FeedbackToast from "../../components/FeedbackToast.vue";
 import SettingsDialog from "../../components/SettingsDialog.vue";
 import { ref, computed, inject, watch, onBeforeUnmount, onDeactivated } from "vue";
@@ -78,7 +79,7 @@ const validRows = computed(() => Number.isInteger(rowsPerSheet.value) && rowsPer
 const openSettings = inject<(target: { type:string; code:string; design:boolean }) => string>("openPrintSettings");
 const currentTemplate = computed(() => templates.value.find(t => t.templateCode === code.value));
 function manage(design: boolean) {
-  if (!data.value || !openSettings || printing.value || downloading.value || !session.hasPermission("system.print_template.manage")) return;
+  if (!data.value || !openSettings || printing.value || downloading.value || !session.hasPermission(PERMISSIONS.SYSTEM_PRINT_TEMPLATE_MANAGE)) return;
   error.value = openSettings({ type:props.type, code:code.value, design });
   if (!error.value) close();
 }

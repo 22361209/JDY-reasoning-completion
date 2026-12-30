@@ -1,3 +1,4 @@
+import { PERMISSIONS } from "../../../shared/standards/permissions/permissionCatalog.generated.ts"
 import { initialPurchaseOrderForm } from "../../../app/documentModel";
 import { useDocumentModule } from "../../documents/useDocumentModule";
 
@@ -12,7 +13,7 @@ export function usePurchaseOrderDocument(options: Parameters<typeof useDocumentM
     testPrefix: "purchase",
     partyKind: "supplier",
     partyLabel: "供应商",
-    auditPermission: "purchase.order.audit",
+    auditPermission: PERMISSIONS.PURCHASE_ORDER_AUDIT,
     billPrefix: "CGDD",
     defaultDepartment: "采购部",
     defaultPartyCode: "",

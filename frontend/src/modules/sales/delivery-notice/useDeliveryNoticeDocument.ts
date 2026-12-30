@@ -1,3 +1,4 @@
+import { PERMISSIONS } from "../../../shared/standards/permissions/permissionCatalog.generated.ts"
 import { initialDeliveryNoticeForm } from "../../../app/documentModel";
 import { useDocumentModule } from "../../documents/useDocumentModule";
 
@@ -10,7 +11,7 @@ export function useDeliveryNoticeDocument(options: Parameters<typeof useDocument
     testPrefix: "delivery-notice",
     partyKind: "customer",
     partyLabel: "客户",
-    auditPermission: "sales.out.audit",
+    auditPermission: PERMISSIONS.SALES_OUT_AUDIT,
     billPrefix: "FHTZD",
     defaultDepartment: "销售部",
     defaultPartyCode: "",

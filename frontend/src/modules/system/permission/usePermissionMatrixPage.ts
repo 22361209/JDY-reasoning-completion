@@ -1,10 +1,11 @@
+import { PERMISSIONS } from "../../../shared/standards/permissions/permissionCatalog.generated.ts"
 import type { PermissionCatalogItem } from "../../../services/systemApi";
 
 export function missingReads(catalog:PermissionCatalogItem[], chosen:string[]) {
   const available=new Map(catalog.map(p=>[p.permissionCode,p.permissionName]));
   const missing=new Set<string>();
   for(const code of chosen) {
-    if(code!=="system.businessParams.manage" && !/\.(create|audit|reverse|delete|update|write)$/.test(code)) continue;
+    if(code!==PERMISSIONS.SYSTEM_BUSINESS_PARAMS_MANAGE && !/\.(create|audit|reverse|delete|update|write)$/.test(code)) continue;
     const read=code.replace(/\.[^.]+$/, ".read");
     if(available.has(read) && !chosen.includes(read)) missing.add(available.get(read)!);
   }

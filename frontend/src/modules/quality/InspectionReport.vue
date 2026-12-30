@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { formatOutputFilename } from "../../services/outputPipeline.ts"
+import { permissionReason } from "../../shared/standards/permissions/permissionReason.ts"
+import { PERMISSIONS } from "../../shared/standards/permissions/permissionCatalog.generated.ts"
 import StatusStamp from "../../components/ui/StatusStamp.vue"
 import StatusBadge from "../../components/ui/StatusBadge.vue"
 import AppEmpty from "../../components/ui/AppEmpty.vue"
@@ -30,9 +32,9 @@ const props=defineProps<{reportId?:string;active?:boolean;signal:AbortSignal;pau
 const emit=defineEmits<{bound:[doc:Inspection,changed:boolean];dirty:[value:boolean];writing:[value:boolean];removed:[id:string];create:[];completed:[]}>()
 const session=useSessionStore()
 const account=session.accountSetId.value,operator=session.authenticatedUsername.value
-const record=computed(()=>session.hasPermission("quality.inspection.record"))
-const view=computed(()=>session.hasPermission("quality.inspection.view"))
-const drawing=computed(()=>session.hasPermission("quality.drawing.view"))
+const record=computed(()=>session.hasPermission(PERMISSIONS.QUALITY_INSPECTION_RECORD))
+const view=computed(()=>session.hasPermission(PERMISSIONS.QUALITY_INSPECTION_VIEW))
+const drawing=computed(()=>session.hasPermission(PERMISSIONS.QUALITY_DRAWING_VIEW))
 const scope=new AbortController()
 const signal=AbortSignal.any([scope.signal,props.signal])
 const api=qualityApi(account,signal)
@@ -386,7 +388,7 @@ async function act(key:string){
     <FeedbackToast v-if="!pendingOpen" :message="message" :attempt="attempt" :persistent="stale"/>
     <div v-if="pendingOpen" class="ir-notice" role="alert">
       {{ message || "开单结果未确认，核对后可继续操作。" }}
-      <button type="button" class="uc-btn" :disabled="writing || paused || !record" @click="retryOpening">核对原操作</button>
+      <button type="button" class="uc-btn" :title="record ? undefined : permissionReason(PERMISSIONS.QUALITY_INSPECTION_RECORD)" :disabled="writing || paused || !record" @click="retryOpening">核对原操作</button>
     </div>
     <div v-if="stale && doc" class="ir-notice">
       当前报告需要重新核对，已保留本页输入。
@@ -437,7 +439,7 @@ async function act(key:string){
                 </div>
                 <div role="cell"><StatusBadge domain="quality" appearance="text" :status="selected.has(row.item.id) ? judgment(row) : 'UNSELECTED'" /></div>
                 <div role="cell">
-                  <button type="button" class="ir-camera" :aria-label="'添加照片 '+row.item.name" :disabled="!editable || !selected.has(row.item.id) || keep.length+uploads.length>=photoLimit" @click="capture(row)">
+                  <button type="button" class="ir-camera" :title="record ? undefined : permissionReason(PERMISSIONS.QUALITY_INSPECTION_RECORD)" :aria-label="'添加照片 '+row.item.name" :disabled="!editable || !selected.has(row.item.id) || keep.length+uploads.length>=photoLimit" @click="capture(row)">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 7h4l2-3h6l2 3h4v13H3Z"/><circle cx="12" cy="13" r="4"/></svg>
                   </button>
                 </div>

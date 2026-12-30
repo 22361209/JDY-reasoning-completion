@@ -1,3 +1,4 @@
+import { PERMISSIONS } from "../shared/standards/permissions/permissionCatalog.generated.ts";
 import { computed, ref } from "vue";
 
 import { todayIn } from "../app/documentHeader.ts";
@@ -26,7 +27,7 @@ export function useSessionStore() {
   const hasPermission = (permissionCode?: string) => !permissionCode || permissionSet.value.has(permissionCode);
 
   const accountToday = computed(() => todayIn(accountTimeZone.value, new Date(calendarClock.value)));
-  const minimumDate = computed(() => hasPermission("document.date.backdate") ? undefined : accountToday.value);
+  const minimumDate = computed(() => hasPermission(PERMISSIONS.DOCUMENT_DATE_BACKDATE) ? undefined : accountToday.value);
   return {
     tenantName, accountTimeZone, calendarClock, accountToday, minimumDate,
     accountSetCode,

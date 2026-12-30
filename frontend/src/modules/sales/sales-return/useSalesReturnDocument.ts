@@ -1,3 +1,4 @@
+import { PERMISSIONS } from "../../../shared/standards/permissions/permissionCatalog.generated.ts"
 import { initialSalesReturnForm } from "../../../app/documentModel";
 import { saveSalesReturnDraft } from "../../../services/salesReturnApi";
 import { useDocumentModule } from "../../documents/useDocumentModule";
@@ -11,7 +12,7 @@ export function useSalesReturnDocument(options: Parameters<typeof useDocumentMod
     testPrefix: "sales-return",
     partyKind: "customer",
     partyLabel: "客户",
-    auditPermission: "sales.out.audit",
+    auditPermission: PERMISSIONS.SALES_OUT_AUDIT,
     billPrefix: "XSTH",
     defaultDepartment: "销售部",
     defaultPartyCode: "",

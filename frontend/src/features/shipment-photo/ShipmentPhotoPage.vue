@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { permissionReason } from "../../shared/standards/permissions/permissionReason.ts"
+import { PERMISSIONS } from "../../shared/standards/permissions/permissionCatalog.generated.ts"
 import StatusBadge from "../../components/ui/StatusBadge.vue"
 import AppEmpty from "../../components/ui/AppEmpty.vue"
 import AppLoading from "../../components/ui/AppLoading.vue"
@@ -19,7 +21,7 @@ import { shipmentPhotoApi, type Options, type Summary } from './shipmentPhotoApi
 import './photos.css'
 
 const searchBox = ref<InstanceType<typeof AppSearchTagInput>>()
-const props = defineProps<{ account:string; active:boolean; manage?:boolean; capture?:boolean; canExport?:boolean; mobile?:boolean }>()
+const props = defineProps<{ account:string; active:boolean; manage?:boolean; capture?:boolean; view?:boolean; canExport?:boolean; mobile?:boolean }>()
 const emit = defineEmits<{ dirty:[boolean]; writing:[boolean]; conflict:[] }>()
 const lane = readLane()
 const locked = ref(false)
@@ -108,7 +110,7 @@ function busy(value:boolean) {
   emit('writing',value)
 }
 async function create(input:object) {
-  if (unmounted || writing.value || locked.value || !props.active || !createRequestId) return
+  if (!props.manage || unmounted || writing.value || locked.value || !props.active || !createRequestId) return
   busy(true)
   error.value = ''
   try {
@@ -121,9 +123,10 @@ async function create(input:object) {
   } catch (e) { if (!unmounted && !locked.value) fail(e) }
   finally { busy(false) }
 }
+const captureMode = computed(() => props.mobile || (props.capture && !props.view))
 const detail = computed(() => ({ api, shipmentId:shipmentId.value, accountSetId:props.account,
   manage:!!props.manage, canExport:!!props.canExport, capture:!!props.capture, active:props.active,
-  role:props.mobile ? 'capture' : 'review', tab:'sales-shipment-photos' }))
+  role:captureMode.value ? (props.mobile ? 'capture' : 'desktopCapture') : 'review', tab:'sales-shipment-photos' }))
 watch(() => props.active, () => void load(), { immediate:true })
 onBeforeUnmount(() => {
   unmounted = true
@@ -139,7 +142,7 @@ defineExpose({goBack(){
   <section class="sp-photo sp-page" :class="{ 'sp-hand':mobile }" aria-label="出货货照">
     <p v-if="locked" role="alert" class="sp-alert">账套已切换，请刷新后再操作</p>
     <template v-else-if="shipmentId">
-      <ShipmentPhotoMobileCapture v-if="mobile" v-bind="detail" @back="open('')" @writing="busy" />
+      <ShipmentPhotoMobileCapture v-if="captureMode" v-bind="detail" @back="open('')" @writing="busy" />
       <ShipmentPhotoReviewDesk v-else v-bind="detail" @back="open('')" @writing="busy" @dirty="dirty" />
     </template>
     <template v-else>
@@ -151,7 +154,7 @@ defineExpose({goBack(){
         <AppLoading v-if="reading" label="查询中" />
         <span v-else>{{ visible.length }} 条</span>
         <ActionBar desk :actions="[
-          defineAction('create', { label: '+ 新建货照任务', visible: manage && !creating, run: () => toggleCreate(true) }),
+          defineAction('create', { label: '+ 新建货照任务', visible: !mobile && !creating, enabled: !!manage, title: manage ? undefined : permissionReason(view === false ? PERMISSIONS.SALES_SHIPMENT_PHOTO_VIEW : PERMISSIONS.SALES_SHIPMENT_PHOTO_REVIEW), run: () => toggleCreate(true) }),
           defineAction('query', { label: '查询', enabled: !reading, run: () => searchBox?.submit() })
         ]" />
       </form>

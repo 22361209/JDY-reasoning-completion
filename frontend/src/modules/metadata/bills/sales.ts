@@ -1,3 +1,4 @@
+import { PERMISSIONS } from "../../../shared/standards/permissions/permissionCatalog.generated.ts"
 import type { BillDefinition } from "../types";
 import {
   amountListColumns,
@@ -64,10 +65,10 @@ export const salesQuoteBillDefinition: BillDefinition = {
   toolbarActions: [
     { key: "create", label: "新增" },
     { key: "save", label: "保存" },
-    { key: "audit", label: "审核", permission: "sales.order.audit" },
-    { key: "reverse", label: "反审核", danger: true, permission: "sales.order.reverse" },
-    { key: "void", label: "作废", danger: true, permission: "sales.order.delete" },
-    { key: "toggleValid", label: "设为有效/失效", permission: "sales.order.audit", testId: "sales-quote-toggle-valid" },
+    { key: "audit", label: "审核", permission: PERMISSIONS.SALES_ORDER_AUDIT },
+    { key: "reverse", label: "反审核", danger: true, permission: PERMISSIONS.SALES_ORDER_REVERSE },
+    { key: "void", label: "作废", danger: true, permission: PERMISSIONS.SALES_ORDER_DELETE },
+    { key: "toggleValid", label: "设为有效/失效", permission: PERMISSIONS.SALES_ORDER_AUDIT, testId: "sales-quote-toggle-valid" },
     { key: "delete", label: "删除", danger: true },
     { key: "export", label: "引出" },
     { key: "print", label: "打印" }
@@ -121,14 +122,14 @@ export const salesOrderBillDefinition: BillDefinition = {
   toolbarActions: [
     { key: "create", label: "新增" },
     { key: "save", label: "保存" },
-    { key: "audit", label: "审核", permission: "sales.order.audit" },
-    { key: "reverse", label: "反审核", danger: true, permission: "sales.order.reverse" },
-    { key: "void", label: "作废", danger: true, permission: "sales.order.delete" },
-    { key: "close", label: "关闭", danger: true, permission: "sales.order.audit" },
-    { key: "unclose", label: "反关闭", permission: "sales.order.audit" },
-    { key: "freeze", label: "冻结", danger: true, permission: "sales.order.audit" },
-    { key: "unfreeze", label: "解冻", permission: "sales.order.audit" },
-    { key: "sourceSelect", label: "选源单", sourcePolicy: "salesQuote", permission: "sales.order.create", testId: "sales-order-open-source-selector" },
+    { key: "audit", label: "审核", permission: PERMISSIONS.SALES_ORDER_AUDIT },
+    { key: "reverse", label: "反审核", danger: true, permission: PERMISSIONS.SALES_ORDER_REVERSE },
+    { key: "void", label: "作废", danger: true, permission: PERMISSIONS.SALES_ORDER_DELETE },
+    { key: "close", label: "关闭", danger: true, permission: PERMISSIONS.SALES_ORDER_AUDIT },
+    { key: "unclose", label: "反关闭", permission: PERMISSIONS.SALES_ORDER_AUDIT },
+    { key: "freeze", label: "冻结", danger: true, permission: PERMISSIONS.SALES_ORDER_AUDIT },
+    { key: "unfreeze", label: "解冻", permission: PERMISSIONS.SALES_ORDER_AUDIT },
+    { key: "sourceSelect", label: "选源单", sourcePolicy: "salesQuote", permission: PERMISSIONS.SALES_ORDER_CREATE, testId: "sales-order-open-source-selector" },
     { key: "pushDown", label: "下推发货通知", sourcePolicy: "salesOrder", testId: "push-delivery-notice-from-order-detail" },
     { key: "delete", label: "删除", danger: true },
     { key: "export", label: "引出" },

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ActionBar from "../../components/ActionBar.vue"
+import { defineAction } from "../../components/actions/actionRegistry"
 import StatusBadge from "../../components/ui/StatusBadge.vue"
 import { computed, ref, watch } from 'vue'
 import { canUpload, contextKey, labels, layers, required, type PhotoProps, type Slot } from './model'
@@ -23,6 +25,7 @@ function capture(slot: Slot) {
   input.value.click()
 }
 async function upload() {
+  if (!props.capture || !props.active) return
   const file = input.value?.files?.[0]
   if (!target || !file) return
   const { id, slot, context } = target
@@ -44,7 +47,11 @@ async function upload() {
   <section class="sp-photo sp-mobile" aria-label="现场拍照">
     <header class="sp-bar">
       <strong>{{ doc?.shipmentNo || '现场拍照' }}</strong>
-      <Teleport to="#mw-actions"><button type="button" :disabled="reading || writing" @click="refresh">刷新</button></Teleport>
+      <ActionBar v-if="role==='desktopCapture'" document-mode desk :actions="[
+        defineAction('showList', { label: '返回列表', enabled: !writing, run: () => emit('back') }),
+        defineAction('refresh', { enabled: !reading && !writing, run: () => refresh() })
+      ]" />
+      <Teleport v-else to="#mw-actions"><button type="button" :disabled="reading || writing" @click="refresh">刷新</button></Teleport>
     </header>
     <div v-if="error" class="sp-alert" role="alert">{{ error }}</div>
     <template v-if="doc">

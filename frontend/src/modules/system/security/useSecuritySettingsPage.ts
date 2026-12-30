@@ -40,6 +40,7 @@ export function useSecuritySettingsPage(options: {
   onMounted(loadSecuritySettings);
 
   async function loadSecuritySettings() {
+    if (!options.canManage()) return;
     const requestVersion = ++settingsRequestVersion;
     const result = await fetchSecuritySettings();
     if (requestVersion !== settingsRequestVersion || savingSettings.value) {

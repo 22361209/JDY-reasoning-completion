@@ -136,7 +136,7 @@
                 >
                   查询
                 </button>
-                <PinButton :label="entry.label" :pinned="workbenchPrefs?.pinnedEntries.includes(entry.id) ?? false"
+                <PinButton v-if="entry.id !== 'sales-shipment-photos' || session.hasPermission(PERMISSIONS.SALES_SHIPMENT_PHOTO_VIEW)" :label="entry.label" :pinned="workbenchPrefs?.pinnedEntries.includes(entry.id) ?? false"
                   :disabled="saving || !workbenchPrefs" @toggle="toggle(entry.id)" />
               </div>
             </div>
@@ -194,6 +194,7 @@
         <div id="shell-topbar-collab-slot" data-slot="shell-topbar-collab-slot"></div>
       </header>
       <section class="content-area" :class="{ 'content-area--with-boundary': activeDocumentReadAllowed && Boolean(entryNotice(activeEntryId)) }" data-testid="content-area">
+        <AppNoPermission v-if="detachedPageDenied" :code="activeReadCode" />
         <CapabilityBoundaryNotice v-if="partnerEntries.some(e => e.id === activeEntryId && canOpenEntry(e))"
           :entry-id="activeEntryId" />
         <template v-for="entry in partnerEntries" :key="entry.id">
@@ -226,7 +227,7 @@
         <template v-for="entry in salesEntries" :key="entry.id">
           <CatalogWorkspace v-if="entry.id === 'sales-catalog' && partnerTab(entry.id) && canOpenEntry(entry) && !accountSetSwitching"
             :key="catalogScope" v-show="activeEntryId === entry.id" :active="activeEntryId === entry.id"
-            :account="session.accountSetId.value" :catalog="session.hasPermission('sales.catalog.read')"
+            :account="session.accountSetId.value" :catalog="session.hasPermission(PERMISSIONS.SALES_CATALOG_READ)"
             :fitment="fitmentAllowed" :manage="session.hasPermission(fitmentPermissions.manage)"
             :shortcut="fitmentRequest" :revision="importRevisions['product-fitment']"
             @dirty="value => markPartnerDirty(entry.id, value)" @writing="markCatalogWriting"
@@ -238,12 +239,14 @@
           <ShipmentPhotoPage v-else-if="entry.id === 'sales-shipment-photos' && partnerTab(entry.id) && canOpenEntry(entry)"
             :key="shipmentPhotoScope" v-show="activeEntryId === entry.id && !accountSetSwitching"
             :account="session.accountSetId.value" :active="activeEntryId === entry.id && !accountSetSwitching"
-            :manage="session.hasPermission('sales.shipment_photo.review')" :can-export="session.hasPermission('sales.shipment_photo.export')"
+            :capture="session.hasPermission(PERMISSIONS.SALES_SHIPMENT_PHOTO_CAPTURE)" :view="session.hasPermission(PERMISSIONS.SALES_SHIPMENT_PHOTO_VIEW)"
+            :manage="session.hasPermission(PERMISSIONS.SALES_SHIPMENT_PHOTO_VIEW) && session.hasPermission(PERMISSIONS.SALES_SHIPMENT_PHOTO_REVIEW)"
+            :can-export="session.hasPermission(PERMISSIONS.SALES_SHIPMENT_PHOTO_VIEW) && session.hasPermission(PERMISSIONS.SALES_SHIPMENT_PHOTO_EXPORT)"
             @dirty="markPartnerDirty(entry.id,$event)" @writing="markShipmentPhotoWriting" />
           <ExportDocPage v-else-if="entry.id === 'sales-export-docs' && partnerTab(entry.id) && canOpenEntry(entry)"
             :key="exportDocScope" v-show="activeEntryId === entry.id && !accountSetSwitching"
             :account="session.accountSetId.value" :active="activeEntryId === entry.id && !accountSetSwitching"
-            :manage="session.hasPermission('sales.export_doc.manage')" :can-export="session.hasPermission('sales.export_doc.export')"
+            :manage="session.hasPermission(PERMISSIONS.SALES_EXPORT_DOC_MANAGE)" :can-export="session.hasPermission(PERMISSIONS.SALES_EXPORT_DOC_EXPORT)"
             @dirty="markPartnerDirty(entry.id,$event)" @writing="markExportDocWriting" />
           <component v-else-if="entry.id !== 'sales-shipment-photos' && entry.id !== 'sales-export-docs' && entry.id !== 'sales-kits' && entry.id !== 'sales-catalog' && partnerTab(entry.id) && canOpenEntry(entry) && (entry.id==='sales-inquiries' || !accountSetSwitching)"
             @dirty="(value:boolean)=>markPartnerDirty(entry.id,value)"
@@ -262,7 +265,7 @@
           :tenant-name="session.tenantName.value"
           :account-set-code="session.accountSetCode.value"
           :general="importAccess[0]" :product-manage="importAccess[4]"
-          :product-read="session.hasPermission('master.product.read')"
+          :product-read="session.hasPermission(PERMISSIONS.MASTER_PRODUCT_READ)"
           :fitment-manage="importAccess[1]"
           :customer-manage="importAccess[2]" :supplier-manage="importAccess[3]"
           :can-import="importAccess.some(Boolean)"
@@ -303,7 +306,7 @@
             :active="activeEntryId === entry.id" @dirty="(value:boolean)=>markPartnerDirty(entry.id,value)"
             @leave="tabs.closeNow(entry.id)" />
         </template>
-        <BusinessParamsPage v-if="partnerTab('business-params') && session.hasPermission('system.businessParams.read')"
+        <BusinessParamsPage v-if="partnerTab('business-params') && session.hasPermission(PERMISSIONS.SYSTEM_BUSINESS_PARAMS_READ)"
           v-show="activeEntryId === 'business-params'" :paused="accountSetSwitching"
           :key="JSON.stringify([session.masterDataSessionKey.value, session.accountSetId.value])" />
         <ExportTemplatePage v-if="partnerTab('export-template-settings') && canManagePrintTemplates"
@@ -319,7 +322,7 @@
         <DocumentTabHost :key="tabs.activeTabId.value" :tab="tabs.activeTab.value" @reload="refreshTab(tabs.activeTab.value)"
           @dismiss="tabs.activeTab.value.collaborationContext = undefined" @create="newSibling">
         <CapabilityBoundaryNotice v-if="activeDocumentReadAllowed" :entry-id="activeEntryId" />
-        <p v-if="!activeDocumentReadAllowed" class="form-message" data-testid="document-read-forbidden">当前入口尚未开放或当前账号没有读取权限，请联系管理员。</p>
+        <AppNoPermission v-if="!activeDocumentReadAllowed" :code="activeReadCode" />
         <WorkbenchPage v-else-if="tabs.activeTab.value.kind === 'home'"
           :account="[session.tenantName.value, session.accountSetCode.value].filter(Boolean).join(' · ')"
           :entries="homeQuickGroups" :recent="recentPages" :preferences="workbenchPrefs" :saving="saving"
@@ -346,7 +349,7 @@
           :is-admin="session.isPlatformAdmin.value"
           :tenant-admin="session.userRoleCode.value === 'ADMIN'"
           :can-manage="isAdminUser"
-          :can-maintain="session.hasPermission('system.account_set.manage')"
+          :can-maintain="session.hasPermission(PERMISSIONS.SYSTEM_ACCOUNT_SET_MANAGE)"
           @account-sets-changed="replaceAccountSets"
           @account-set-switch-requested="requestAccountSetSwitch"
         />
@@ -368,20 +371,20 @@
           @action="templateAction" @back="printDesigning=false;printTemplateEdited=false;printTemplateMessage=''">
           <template #actions="{ back }">
             <ActionBar desk :actions="[
-              defineAction('save', { label: '保存草稿', enabled: !printBusy && printTemplatesReady && !printTemplateForm.isBuiltin && !!printTemplateForm.editLayout, testId: 'print-template-save', run: () => saveActivePrintTemplate() }),
-              defineAction('publish', { enabled: !printBusy && printTemplatesReady && !printTemplateForm.isBuiltin && !!printTemplateForm.hasDraft && !printTemplateEdited, testId: 'print-template-publish', run: () => persistPrintTemplate('publish') }),
-              defineAction('showList', { label: '返回列表', enabled: !printBusy, run: () => back() }),
-              defineAction('cloneTemplate', { menuOnly: true, enabled: !printBusy && printTemplatesReady && !inactivePrintRole, testId: 'print-template-copy', run: () => copyActivePrintTemplate() }),
-              defineAction('defaultTemplate', { menuOnly: true, enabled: !printBusy && printTemplatesReady && !printTemplateForm.isBuiltin && printTemplateForm.enabled && !printTemplateEdited, testId: 'print-template-default', run: () => persistPrintTemplate('default') }),
-              defineAction('restoreTemplate', { menuOnly: true, enabled: !printBusy && printTemplatesReady && !printTemplateEdited, testId: 'print-template-restore', run: () => persistPrintTemplate('restore') }),
-              defineAction('templateHistory', { menuOnly: true, enabled: !printBusy && printTemplatesReady && !printTemplateForm.isBuiltin, run: () => persistPrintTemplate('history') })
+              defineAction('save', { label: '保存草稿', title: printReason, enabled: !printBusy && printTemplatesReady && !printTemplateForm.isBuiltin && !!printTemplateForm.editLayout, testId: 'print-template-save', run: () => saveActivePrintTemplate() }),
+              defineAction('publish', { title: printReason, enabled: !printBusy && printTemplatesReady && !printTemplateForm.isBuiltin && !!printTemplateForm.hasDraft && !printTemplateEdited, testId: 'print-template-publish', run: () => persistPrintTemplate('publish') }),
+              defineAction('showList', { label: '返回列表', title: printReason, enabled: !printBusy, run: () => back() }),
+              defineAction('cloneTemplate', { menuOnly: true, title: printReason, enabled: !printBusy && printTemplatesReady && !inactivePrintRole, testId: 'print-template-copy', run: () => copyActivePrintTemplate() }),
+              defineAction('defaultTemplate', { menuOnly: true, title: printReason, enabled: !printBusy && printTemplatesReady && !printTemplateForm.isBuiltin && printTemplateForm.enabled && !printTemplateEdited, testId: 'print-template-default', run: () => persistPrintTemplate('default') }),
+              defineAction('restoreTemplate', { menuOnly: true, title: printReason, enabled: !printBusy && printTemplatesReady && !printTemplateEdited, testId: 'print-template-restore', run: () => persistPrintTemplate('restore') }),
+              defineAction('templateHistory', { menuOnly: true, title: printReason, enabled: !printBusy && printTemplatesReady && !printTemplateForm.isBuiltin, run: () => persistPrintTemplate('history') })
             ]" />
           </template>
           <PrintTemplateDesigner v-if="printTemplatesReady && !accountSetSwitching" ref="designer"
             :key="printDesignerKey"
             :form="printTemplateForm" :capability="printCapability" :busy="printBusy" :dirty="printTemplateEdited"
             :trade="(printCapability?.supportsDisplayMode.length ?? 0)>1"
-            :can-read="!!printCapability && session.hasPermission(printCapability.permissionPrefix+'.read')"
+            :can-read="canReadPrint" :read-reason="printReadCode && permissionReason(printReadCode)"
             @edit="printTemplateEdited=true" @copy="copyActivePrintTemplate">
             <template #metadata>
               <label>
@@ -401,7 +404,7 @@
           </PrintTemplateDesigner>
         </PrintSettingsView>
         <BomQueryPage v-else-if="tabs.activeTabId.value === 'bom-query'"
-          :key="session.masterDataSessionKey.value" :seed="bomSeed" :manage="session.hasPermission('master.data.manage')" />
+          :key="session.masterDataSessionKey.value" :seed="bomSeed" :manage="session.hasPermission(PERMISSIONS.MASTER_DATA_MANAGE)" />
         <ReportQueryPage
           v-else-if="activeReportDefinition"
           :key="activeReportDefinition.entryId"
@@ -451,7 +454,7 @@
           :version="activeMasterRecord.version"
           :saving="activeMasterRecord.saving"
           :attachment-edited-groups="activeMasterRecord.attachmentDirtyGroups"
-          :can-read-attachments="session.hasPermission('master.product.read') || session.hasPermission('inventory.stock.view')"
+          :can-read-attachments="session.hasPermission(PERMISSIONS.MASTER_PRODUCT_READ) || session.hasPermission(PERMISSIONS.INVENTORY_STOCK_VIEW)"
           :copied-without-attachments="activeMasterRecord.copiedWithoutAttachments"
           :editing="activeMasterRecord.editing"
           :read-only="activeMasterRecord.readOnly"
@@ -461,7 +464,7 @@
           :status-updating="activeMasterRecord.statusUpdating"
           :version-valid="!activeMasterRecord.sparsePatch || activeMasterRecord.version !== null"
           :can-maintain="canMaintainActiveMasterRecord"
-          :can-view-stock-alert="session.hasPermission('inventory.stock.view')"
+          :can-view-stock-alert="session.hasPermission(PERMISSIONS.INVENTORY_STOCK_VIEW)"
           :allow-delete="activeMasterRecord.allowDelete && canActOnMaster(activeMasterRecord, 'delete')"
           :title="activeMasterRecord.title"
           :fields="overrideAccess(activeMasterRecord.fields,canSetOverrides)"
@@ -934,6 +937,11 @@
   </div>
 </template>
 <script setup lang="ts">
+import { permissionReason } from "../shared/standards/permissions/permissionReason.ts"
+import { PERMISSIONS, DOCUMENT_PERMISSION_MAP } from "../shared/standards/permissions/permissionCatalog.generated.ts"
+import AppNoPermission from "../components/ui/AppNoPermission.vue"
+import { documentRights } from "./documentPermissions"
+
 import { appFeedback } from "../components/ui/useAppFeedback.ts";
 import AppFeedbackHost from "../components/ui/AppFeedbackHost.vue"
 import AppConfirmHost from "../components/ui/AppConfirmHost.vue"
@@ -1472,7 +1480,7 @@ const salesPages = new Map<string, import("vue").Component>([
 const salesEntries = typedModuleCatalog.flatMap(m => m.groups.flatMap(g => g.entries)).filter(e => salesPages.has(e.id));
 const qualityEntries=typedModuleCatalog.flatMap(m=>m.groups.flatMap(g=>g.entries)).filter(e=>e.id.startsWith("quality-"));
 const inspections=inspectionTabs(tabs,()=>qualityAllowed(inspectionEntry) && !accountSetSwitching.value,
-  ()=>session.hasPermission("quality.inspection.record"),()=>qualityScope.value);
+  ()=>session.hasPermission(PERMISSIONS.QUALITY_INSPECTION_RECORD),()=>qualityScope.value);
 const qualityPublication=ref<{id:string}>();
 function switchWorkspace(page:MobilePage="home") {
   if (accountSetSwitching.value) return;
@@ -1489,7 +1497,7 @@ function qualityAllowed(id:string) {
     qualityEntries.some(e=>e.id===id && canOpenEntry(e));
 }
 const qualityScope=ref(0);
-watch(session.permissionCodes,()=>inspections.reconcile(session.hasPermission("quality.inspection.view")),{deep:true,flush:"sync"});
+watch(session.permissionCodes,()=>inspections.reconcile(session.hasPermission(PERMISSIONS.QUALITY_INSPECTION_VIEW)),{deep:true,flush:"sync"});
 watch(() => qualitySignal, () => {
   inspections.removing.value="";
   for(const tab of inspections.reports.value){tab.dirty=false;tab.pendingWrites=0;}
@@ -1506,7 +1514,7 @@ watch(session.permissionCodes,()=>{
     if (e.id==="production-routing") routingTarget.value=undefined;
     tabs.closeNow(e.id);
   }
-  if (!session.hasPermission("system.businessParams.read") && partnerTab("business-params")) tabs.closeNow("business-params");
+  if (!session.hasPermission(PERMISSIONS.SYSTEM_BUSINESS_PARAMS_READ) && partnerTab("business-params")) tabs.closeNow("business-params");
   for(const e of [...qualityEntries,...salesEntries]){
     const tab=partnerTab(e.id);
     if(tab && !canOpenEntry(e)){tab.dirty=false;tabs.closeNow(e.id);}
@@ -1519,7 +1527,7 @@ const partnerEntries = computed(() => typedModuleCatalog.flatMap(m => m.groups.f
   .filter(e => ["customer-material-price", "supplier-material-price"].includes(e.id)));
 const partnerTab = (id: string) => tabs.tabs.value.find(tab => tab.id === id);
 const partnerManage = (id: string) => session.hasPermission(id === "customer-material-price"
-  ? "master.customerMaterialPrice.manage" : "master.supplierMaterialPrice.manage");
+  ? PERMISSIONS.MASTER_CUSTOMER_MATERIAL_PRICE_MANAGE : PERMISSIONS.MASTER_SUPPLIER_MATERIAL_PRICE_MANAGE);
 function markPartnerBusy(id:string,value:boolean) {
   const tab=partnerTab(id);
   if(tab)tab.pendingWrites=Number(value);
@@ -1541,27 +1549,27 @@ watch(() => JSON.stringify(session.permissionCodes.value), () => {
   }
 });
 const steelCostingTab = computed(() => tabs.tabs.value.find(tab => tab.id === "steel-costing"));
-const steelCostingAllowed = computed(() => session.hasPermission("master.supplierMaterialPrice.read") || session.hasPermission("master.supplierMaterialPrice.manage"));
+const steelCostingAllowed = computed(() => session.hasPermission(PERMISSIONS.MASTER_SUPPLIER_MATERIAL_PRICE_READ) || session.hasPermission(PERMISSIONS.MASTER_SUPPLIER_MATERIAL_PRICE_MANAGE));
 const shipmentPhotoScope = computed(() => JSON.stringify([session.accountSetId.value, session.masterDataSessionKey.value,
-  ...["sales.shipment_photo.view","sales.shipment_photo.review"].map(code => session.hasPermission(code))]));
+  ...[PERMISSIONS.SALES_SHIPMENT_PHOTO_VIEW,PERMISSIONS.SALES_SHIPMENT_PHOTO_CAPTURE,PERMISSIONS.SALES_SHIPMENT_PHOTO_REVIEW].map(code => session.hasPermission(code))]));
 function markShipmentPhotoWriting(busy: boolean) {
   const tab = partnerTab("sales-shipment-photos");
   if (tab) tab.pendingWrites = busy ? 1 : 0;
 }
 const exportDocScope = computed(() => JSON.stringify([session.accountSetId.value, session.masterDataSessionKey.value,
-  ...["sales.export_doc.view","sales.export_doc.manage","sales.export_doc.export"].map(code => session.hasPermission(code))]));
+  ...[PERMISSIONS.SALES_EXPORT_DOC_VIEW,PERMISSIONS.SALES_EXPORT_DOC_MANAGE,PERMISSIONS.SALES_EXPORT_DOC_EXPORT].map(code => session.hasPermission(code))]));
 function markExportDocWriting(busy: boolean) {
   const tab = partnerTab("sales-export-docs");
   if (tab) tab.pendingWrites = busy ? 1 : 0;
 }
 const kitScope = computed(() => JSON.stringify([session.accountSetId.value, session.masterDataSessionKey.value,
-  ...["sales.kit.manage","sales.kit.pack","master.data.manage","master.product.write"].map(code => session.hasPermission(code))]));
+  ...[PERMISSIONS.SALES_KIT_MANAGE,PERMISSIONS.SALES_KIT_PACK,PERMISSIONS.MASTER_DATA_MANAGE,PERMISSIONS.MASTER_PRODUCT_WRITE].map(code => session.hasPermission(code))]));
 function markKitWriting(busy: boolean) {
   const tab = partnerTab("sales-kits");
   if (tab) tab.pendingWrites = busy ? 1 : 0;
 }
 const routingKey = computed(() => JSON.stringify([session.accountSetId.value, session.masterDataSessionKey.value,
-  session.hasPermission("production.routing.read"),session.hasPermission("production.routing.write")]));
+  session.hasPermission(PERMISSIONS.PRODUCTION_ROUTING_READ),session.hasPermission(PERMISSIONS.PRODUCTION_ROUTING_WRITE)]));
 function markRoutingWrite(busy: boolean) {
   const tab = partnerTab("production-routing");
   if (tab) tab.pendingWrites = Number(busy);
@@ -1591,8 +1599,8 @@ function markRecordCostDirty(recordId: string, value: boolean) {
 }
 const catalogScope = computed(() => {
   const permissions = [
-    "master.product.write", fitmentPermissions.manage, fitmentPermissions.read,
-    "sales.catalog.manage", "sales.catalog.read", "sales.catalogPrice.manage", "sales.catalogPrice.read"
+    PERMISSIONS.MASTER_PRODUCT_WRITE, fitmentPermissions.manage, fitmentPermissions.read,
+    PERMISSIONS.SALES_CATALOG_MANAGE, PERMISSIONS.SALES_CATALOG_READ, PERMISSIONS.SALES_CATALOG_PRICE_MANAGE, PERMISSIONS.SALES_CATALOG_PRICE_READ
   ].filter(code => session.hasPermission(code));
   return JSON.stringify([session.accountSetId.value, session.authenticatedUsername.value, permissions]);
 });
@@ -1638,8 +1646,8 @@ const importRevisions = ref<Record<string,number>>({});
 function refreshImportedList(key:string) {
   importRevisions.value[key] = (importRevisions.value[key] ?? 0) + 1;
 }
-const importAccess = computed(() => [session.hasPermission("master.data.manage"), session.hasPermission(fitmentPermissions.manage),
-  partnerManage("customer-material-price"), partnerManage("supplier-material-price"), session.hasPermission("master.product.write")]);
+const importAccess = computed(() => [session.hasPermission(PERMISSIONS.MASTER_DATA_MANAGE), session.hasPermission(fitmentPermissions.manage),
+  partnerManage("customer-material-price"), partnerManage("supplier-material-price"), session.hasPermission(PERMISSIONS.MASTER_PRODUCT_WRITE)]);
 const importScope = computed(() => JSON.stringify([session.masterDataSessionKey.value, session.accountSetId.value, importAccess.value]));
 watch([session.loginEpoch, session.accountSetId, session.masterDataSessionKey, isAuthenticated, () => importAccess.value.join()], () => {
   masterDataImportPageRef.value?.clearSession();
@@ -1767,10 +1775,14 @@ const activeTemplateDefault = computed(() => currentDocumentTemplates.value.some
 const designer = ref<InstanceType<typeof PrintTemplateDesigner>>();
 const printCapabilities = ref<PrintCapability[]>([]);
 const printCapability = computed(() => printCapabilities.value.find(c => c.documentType===printTemplateForm.documentType));
-const canManagePrintTemplates = computed(() => session.hasPermission("system.print_template.manage"));
+const printReadCode = computed(() => Object.values(DOCUMENT_PERMISSION_MAP)
+  .find(row => row.group === printCapability.value?.permissionPrefix)?.read);
+const canReadPrint = computed(() => !!printReadCode.value && session.hasPermission(printReadCode.value));
+const canManagePrintTemplates = computed(() => session.hasPermission(PERMISSIONS.SYSTEM_PRINT_TEMPLATE_MANAGE));
 let printLoadEpoch = 0;
 let printSaveRequest = 0;
 const printTemplateSaving = ref(false);
+const printReason = computed(() => canManagePrintTemplates.value ? undefined : permissionReason(PERMISSIONS.SYSTEM_PRINT_TEMPLATE_MANAGE));
 const printBusy = computed(() => printTemplateSaving.value || accountSetSwitching.value || !canManagePrintTemplates.value);
 const printTemplatesReady = computed(() => printTemplates.value.some(row =>
   row.documentType === printTemplateForm.documentType && row.templateCode === printTemplateForm.templateCode));
@@ -1839,12 +1851,12 @@ watch(() => [activeEntryId.value, canManagePrintTemplates.value, accountSetSwitc
     window.removeEventListener("focus", refreshRoles);
   });
 }, { immediate: true, flush: "sync" });
-const canManageRolePermissions = computed(() => session.hasPermission("system.role_permission.manage"));
+const canManageRolePermissions = computed(() => session.hasPermission(PERMISSIONS.SYSTEM_ROLE_PERMISSION_MANAGE));
 const canSetOverrides = computed(() => maySetOverrides(session));
-const canManageSecuritySettings = computed(() => session.hasPermission("system.security.manage"));
-const canManageNotificationProviderSettings = computed(() => session.hasPermission("system.notification_provider.manage"));
-const canManageNumberingRules = computed(() => session.hasPermission("system.numbering_rule.manage"));
-const isAdminUser = computed(() => session.isPlatformAdmin.value || session.hasPermission("system.account_set.manage"));
+const canManageSecuritySettings = computed(() => session.hasPermission(PERMISSIONS.SYSTEM_SECURITY_MANAGE));
+const canManageNotificationProviderSettings = computed(() => session.hasPermission(PERMISSIONS.SYSTEM_NOTIFICATION_PROVIDER_MANAGE));
+const canManageNumberingRules = computed(() => session.hasPermission(PERMISSIONS.SYSTEM_NUMBERING_RULE_MANAGE));
+const isAdminUser = computed(() => session.hasPermission(PERMISSIONS.SYSTEM_ACCOUNT_SET_MANAGE));
 const currentAccountSet = computed(() => accountSets.value.find((accountSet) => accountSet.code === session.accountSetCode.value) ?? null);
 const accountBadge = computed(() => accountSets.value.length > 1
   ? currentAccountSet.value?.name || session.tenantName.value || session.accountSetCode.value : "");
@@ -1868,9 +1880,9 @@ watch(() => [...new Set(session.permissionCodes.value)].sort().join("|"), (now, 
   const allowed = new Set(session.permissionCodes.value);
   const lost = before.split("|").filter(code=>!allowed.has(code));
   if (!lost.length) return;
-  if(lost.includes("system.role_permission.manage"))
+  if(lost.includes(PERMISSIONS.SYSTEM_ROLE_PERMISSION_MANAGE))
     for(const tab of [...tabs.tabs.value]) if(isOrganization(tab.id)) tabs.closeNow(tab.id);
-  if (!allowed.has("sales.order.read")) {
+  if (!allowed.has(PERMISSIONS.SALES_ORDER_READ)) {
     for (const tab of tabs.tabs.value.filter(t=>t.documentType==="productionPlan")) {
       const slot=tabSessions.slot(tab.id);
       const saved=slot.get("form");
@@ -1887,8 +1899,8 @@ watch(() => [...new Set(session.permissionCodes.value)].sort().join("|"), (now, 
     const record = masterRecords[tab.id];
     const key = record?.listKey ?? tab.id;
     if (masterDataDefinitions[key]) {
-      const read = key === "product-master-list" ? allowed.has("master.product.read")
-        : allowed.has("master.data.manage") || (key === "employee-master-list" && allowed.has("system.role_permission.manage"));
+      const read = key === "product-master-list" ? allowed.has(PERMISSIONS.MASTER_PRODUCT_READ)
+        : allowed.has(PERMISSIONS.MASTER_DATA_MANAGE) || (key === "employee-master-list" && allowed.has(PERMISSIONS.SYSTEM_ROLE_PERMISSION_MANAGE));
       if (!read || (record && !record.originalCode && !canMaintainMasterRecord(record))) {
         tab.dirty = false;
         tab.discardOnLeave = undefined;
@@ -1909,10 +1921,10 @@ watch(() => [...new Set(session.permissionCodes.value)].sort().join("|"), (now, 
     }
     if(tab.entryId===inspectionEntry)continue;
     const type = tab.documentType || documentPermissionTypeByTabId(tab.id);
-    const restricted = type === "bom" || tab.id === "bom-list" ? !allowed.has("master.data.manage")
-      : type === "cashTransfer" ? !allowed.has("finance.cash_transfer.audit")
+    const restricted = type === "bom" || tab.id === "bom-list" ? !allowed.has(PERMISSIONS.MASTER_DATA_MANAGE)
+      : type === "cashTransfer" ? !allowed.has(PERMISSIONS.FINANCE_CASH_TRANSFER_AUDIT)
       : type && !hasDocumentPermission(session.hasPermission,type,"read");
-    const sensitive = lost.some(code=> (code==="inventory.stock.view" && ["inventory-query-list","stock-alert-list"].includes(tab.id))
+    const sensitive = lost.some(code=> (code===PERMISSIONS.INVENTORY_STOCK_VIEW && ["inventory-query-list","stock-alert-list"].includes(tab.id))
       || (/supplierMaterialPrice/.test(code) && /^purchase/.test(type))
       || (/customerMaterialPrice/.test(code) && /^(sales|delivery)/.test(type))
       || (/cost/i.test(code) && /^(purchase|sales|delivery)/.test(type)));
@@ -1942,11 +1954,29 @@ function orgDirty(id:string,dirty:boolean){
   const tab=tabs.tabs.value.find(t=>t.id===id);
   if(tab)tab.dirty=dirty;
 }
+const activeCatalogEntry = computed(() => typedModuleCatalog.flatMap(m => m.groups.flatMap(g => g.entries))
+  .find(e => e.id === activeEntryId.value));
+const activeReadCode = computed(() => documentRights(documentPermissionTypeByTabId(activeEntryId.value))?.read
+  ?? activeCatalogEntry.value?.permission ?? activeCatalogEntry.value?.permissions?.[0]);
+// These pages live outside DocumentTabHost so their inactive tabs retain local drafts.
+const detachedPageDenied = computed(() => {
+  const id = activeEntryId.value;
+  if (id === "api-tokens") return !session.isPlatformAdmin.value;
+  if (id === masterDataImportTabId) return !importAccess.value.some(Boolean);
+  if (id === "steel-costing") return !steelCostingAllowed.value;
+  if (id === "business-params" || id === "export-template-settings" || salesPages.has(id)
+      || plantPages.has(id) || partnerEntries.value.some(entry => entry.id === id)
+      || qualityEntries.some(entry => entry.id === id)) {
+    return !!activeCatalogEntry.value && !canOpenEntry(activeCatalogEntry.value);
+  }
+  return false;
+});
 const activeDocumentReadAllowed = computed(() => {
   if(isOrganization(activeEntryId.value) && !canManageRolePermissions.value)return false;
   const id = activeEntryId.value;
+  if (activeCatalogEntry.value && !hasEntryPermission(activeCatalogEntry.value, session.hasPermission)) return false;
   if (id === "bom-query") return typedModuleCatalog.some(m => m.groups.some(g => g.entries.some(e => e.id === id && canOpenEntry(e))));
-  if (["bom-form", "bom-list"].includes(id) && !session.hasPermission("master.data.manage")) return false;
+  if (["bom-form", "bom-list"].includes(id) && !session.hasPermission(PERMISSIONS.MASTER_DATA_MANAGE)) return false;
   const delivery = deliveryPolicyForEntry(id);
   if (delivery && !delivery.accessible) return false;
   const reportTypes: Record<string, string> = {
@@ -1972,7 +2002,7 @@ function captureDocumentAccess(type: string, action: DocumentPermissionAction = 
 const activeLockReadOnly = computed(() => Boolean(tabs.activeTab.value.lockReadOnly));
 const activeLockMessage = computed(() => tabs.activeTab.value.lockMessage ?? "");
 const activeLockCanOverride = computed(() => Boolean(tabs.activeTab.value.lockCanOverride)
-  && session.hasPermission("document.lock.override")
+  && session.hasPermission(PERMISSIONS.DOCUMENT_LOCK_OVERRIDE)
   && hasDocumentPermission(session.hasPermission, documentTypeByFormTabId(activeEntryId.value), "lock"));
 const materialScrapConcurrentOperationInFlight = computed(() => (
   accountSetSwitching.value
@@ -2141,7 +2171,7 @@ async function openEntry(entry: ShellEntry, stockAlertProduct: StockAlertProduct
     closeNavigation();
     return;
   }
-  if (entry.id==="production-task-form" && entry.mode==="form" && session.hasPermission("production.task.create")) {
+  if (entry.id==="production-task-form" && entry.mode==="form" && session.hasPermission(PERMISSIONS.PRODUCTION_TASK_CREATE)) {
     modulePanelOpen.value=false;
     await openCreateListRecord({listKey:"production-task-form-list"});
     return;
@@ -2201,7 +2231,7 @@ function selectWorkTab(id:string) {
 function openActiveProductStockAlert() {
   const record = activeMasterRecord.value;
   if (!record || record.type !== "product" || !record.originalCode || record.statusUpdating || record.saving || record.attachmentBusy
-    || !session.hasPermission("inventory.stock.view")) return;
+    || !session.hasPermission(PERMISSIONS.INVENTORY_STOCK_VIEW)) return;
   void openEntry(stockAlertListEntry, {
     productCode: record.originalCode,
     productName: record.originalForm.name || record.form.name
@@ -2337,7 +2367,7 @@ async function pushMaterialScrapFromIssue(payload: { issueBillNo: string; expect
 }
 
 async function openMasterDataImport(payload: { listKey: string; type?: "productVehicle" | "productOe" | "customerMaterialPrice" | "supplierMaterialPrice" }) {
-  if (payload.listKey.endsWith("-material-price") ? !partnerManage(payload.listKey) : !session.hasPermission(payload.listKey === "product-fitment" ? fitmentPermissions.manage : payload.listKey === "product-master-list" ? "master.product.write" : "master.data.manage")) {
+  if (payload.listKey.endsWith("-material-price") ? !partnerManage(payload.listKey) : !session.hasPermission(payload.listKey === "product-fitment" ? fitmentPermissions.manage : payload.listKey === "product-master-list" ? PERMISSIONS.MASTER_PRODUCT_WRITE : PERMISSIONS.MASTER_DATA_MANAGE)) {
     return;
   }
   const definition = masterDataImportDefinitionForList(payload.listKey,payload.type);
@@ -2425,7 +2455,7 @@ function openMasterDataImportTargetList(listKey: string) {
     if (entry) void openEntry(entry);
     return;
   }
-  if (!session.hasPermission(listKey === "product-master-list" ? "master.product.read" : "master.data.manage")) {
+  if (!session.hasPermission(listKey === "product-master-list" ? PERMISSIONS.MASTER_PRODUCT_READ : PERMISSIONS.MASTER_DATA_MANAGE)) {
     return;
   }
   const definition = masterDataImportDefinitionForList(listKey);
@@ -2455,7 +2485,7 @@ function openAccountSetSettings() {
     label: "账套管理",
     module: "系统设置",
     mode: "shell",
-    permission: "system.account_set.manage"
+    permission: PERMISSIONS.SYSTEM_ACCOUNT_SET_MANAGE
   });
 }
 
@@ -2706,7 +2736,7 @@ async function openCreateListRecord(payload: { listKey: string; row?: Record<str
   const type = documentPermissionTypeByTabId(payload.listKey);
   const revision = documentPermissionRevision;
   const current = payload.listKey === "bom-list"
-    ? () => !documentAppUnmounted && revision === documentPermissionRevision && session.hasPermission("master.data.manage") && isDeliveryEntryAccessible("bom-list")
+    ? () => !documentAppUnmounted && revision === documentPermissionRevision && session.hasPermission(PERMISSIONS.MASTER_DATA_MANAGE) && isDeliveryEntryAccessible("bom-list")
     : type ? captureDocumentAccess(type, payload.row && payload.mode !== "copy" ? "read" : "create") : () => true;
   if (!current()) return;
   const target = createListRecordTarget(payload.listKey);
@@ -3634,7 +3664,7 @@ function canMaintainMasterList(listKey: string) {
   return Boolean(definition && session.hasPermission(definition.maintainPermission));
 }
 function canActOnMaster(record: MasterRecordState, action: "audit" | "delete" | "write") {
-  return record.type === "product" ? session.hasPermission("master.product." + action) : canMaintainMasterRecord(record);
+  return record.type === "product" ? session.hasPermission({ audit: PERMISSIONS.MASTER_PRODUCT_AUDIT, delete: PERMISSIONS.MASTER_PRODUCT_DELETE, write: PERMISSIONS.MASTER_PRODUCT_WRITE }[action]) : canMaintainMasterRecord(record);
 }
 function canMaintainMasterRecord(record: MasterRecordState) {
   return session.hasPermission(record.maintainPermission);
@@ -3932,7 +3962,7 @@ const masterDraftRead = useReadChannel(15_000);
 const masterMaintenanceContext = computed(() => {
   const user = session.masterDataSessionKey.value;
   const account = session.accountSetId.value;
-  const rights=["master.data.manage","master.product.write","master.product.audit","master.product.delete"]
+  const rights=[PERMISSIONS.MASTER_DATA_MANAGE,PERMISSIONS.MASTER_PRODUCT_WRITE,PERMISSIONS.MASTER_PRODUCT_AUDIT,PERMISSIONS.MASTER_PRODUCT_DELETE]
     .filter(code=>session.hasPermission(code));
   return isAuthenticated.value && user && account && rights.length
     ? JSON.stringify([user, account, rights]) : "";
@@ -4496,12 +4526,12 @@ const drawerOverlay = computed(() => collab.drawer.value && railWidth.value === 
 async function jumpCollab(task:CollabTask,line?:number) {
   const inspection=qualityTarget(task);
   if(inspection){
-    if(!qualityAllowed(inspectionEntry) || !session.hasPermission("quality.inspection.view")){
+    if(!qualityAllowed(inspectionEntry) || !session.hasPermission(PERMISSIONS.QUALITY_INSPECTION_VIEW)){
       collab.message.value="没有检验单查看权限，请联系管理员";
       return;
     }
     const owner=collab.scope.value;
-    const current=()=>owner===collab.scope.value && qualityAllowed(inspectionEntry) && session.hasPermission("quality.inspection.view");
+    const current=()=>owner===collab.scope.value && qualityAllowed(inspectionEntry) && session.hasPermission(PERMISSIONS.QUALITY_INSPECTION_VIEW);
     const report=await inspections.open(inspection.toLowerCase(),undefined,current);
     if (!current() || report?.id!==tabs.activeTabId.value) return;
     if(report && task.status==="OPEN") report.collaborationContext={taskId:task.id,summary:task.summary};

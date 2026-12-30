@@ -134,9 +134,9 @@ test('移动首页和右上角抽屉导航共用授权，现场上传须有拍�
 test('页签稳定身份仅由用户、账套、货照权限决定',()=>{
   const app=read('app/App.vue')
   const scope=app.split('const shipmentPhotoScope =')[1].split('function markShipmentPhotoWriting')[0]
-  for(const key of ['accountSetId','masterDataSessionKey','shipment_photo.review','shipment_photo.view']) assert(scope.includes(key))
-  assert.doesNotMatch(scope,/permissionCodes|activeEntry|shipment_photo\.export/)
-  assert.match(app,/:can-export="session.hasPermission\('sales.shipment_photo.export'\)"/)
+  for(const key of ['accountSetId','masterDataSessionKey','SHIPMENT_PHOTO_REVIEW','SHIPMENT_PHOTO_VIEW','SHIPMENT_PHOTO_CAPTURE']) assert(scope.includes(key))
+  assert.doesNotMatch(scope,/permissionCodes|activeEntry|SHIPMENT_PHOTO_EXPORT/)
+  assert.match(app,/:can-export="session.hasPermission\(PERMISSIONS.SALES_SHIPMENT_PHOTO_VIEW\) && session.hasPermission\(PERMISSIONS.SALES_SHIPMENT_PHOTO_EXPORT\)"/)
   assert.match(app,/:key="shipmentPhotoScope" v-show=/)
   assert.match(app,/!canOpenEntry\(entry\)\) tabs.closeNow/)
   assert.match(app,/markShipmentPhotoWriting[\s\S]+tab.pendingWrites = busy \? 1 : 0/)
@@ -187,7 +187,7 @@ function mountPage(client) {
   const events = []
   let unmount, seq = 0
   const deps = { ...vue, ...model, shipmentPhotoApi:client, clientUuid:()=> 'req-'+(++seq),
-    defineProps:()=>({active:true,account:'A'}), defineEmits:()=> (...args)=>events.push(args),
+    defineProps:()=>({active:true,account:'A',manage:true,view:true}), defineEmits:()=> (...args)=>events.push(args),
     onBeforeUnmount:fn=>{ unmount=fn } }
   const script = page.split('<script setup lang="ts">')[1].split('</script>')[0]
   const code = stripTypeScriptTypes(script).replace(/^import .*$/gm,'')

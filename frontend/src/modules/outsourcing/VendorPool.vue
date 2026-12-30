@@ -1,5 +1,5 @@
 <template>
-  <template v-if="can('read')">
+  <template v-if="permitted('read')">
     <StandardListPage class="query-page vendor-page" :title="titles[view]" :left-tree="false" :switchable="false"
       :detail="false" :busy="busy" :page="page" :pages="pages(total)" :pagination="pagination(total,view)" @page="refresh($event)">
       <template #filters>
@@ -25,16 +25,16 @@
           <span v-if="column.key==='actions'" class="vendor-actions">
             <template v-if="view==='summary'">
               <AppButton size="xs" variant="link" @click="drill(row)">明细流水</AppButton>
-              <template v-if="can('create') && row.qtyBalance > 0">
+              <template v-if="permitted('create') && row.qtyBalance > 0">
                 <AppButton size="xs" variant="link" @click="start(row,'scraps')">对账报废核销</AppButton>
                 <AppButton size="xs" variant="link" @click="start(row,'returns')">毛坯退料回仓</AppButton>
               </template>
             </template>
             <template v-else>
               <AppButton size="xs" variant="link" :disabled="busy" @click="detail(row)">详情</AppButton>
-              <AppButton size="xs" variant="link" v-if="row.status==='DRAFT' && can('audit')" :disabled="busy" @click="act(row,'audit')">审核</AppButton>
-              <AppButton size="xs" variant="link" tone="danger" v-if="row.status==='DRAFT' && can('delete')" :disabled="busy" @click="act(row,'void')">作废</AppButton>
-              <AppButton size="xs" variant="link" v-if="row.status==='AUDITED' && can('reverse')" :disabled="busy" @click="act(row,'reverse')">反审核</AppButton>
+              <AppButton size="xs" variant="link" v-if="row.status==='DRAFT' && permitted('audit')" :disabled="busy" @click="act(row,'audit')">审核</AppButton>
+              <AppButton size="xs" variant="link" tone="danger" v-if="row.status==='DRAFT' && permitted('delete')" :disabled="busy" @click="act(row,'void')">作废</AppButton>
+              <AppButton size="xs" variant="link" v-if="row.status==='AUDITED' && permitted('reverse')" :disabled="busy" @click="act(row,'reverse')">反审核</AppButton>
             </template>
           </span>
           <StatusBadge v-else-if="column.key==='statusLabel'" appearance="text" :status="row.status || row.statusLabel" />
@@ -109,6 +109,7 @@
 <script setup lang="ts">
 import { runOutputTransfer } from "../../services/outputPipeline.ts"
 import { useOutputTask } from "../../composables/useOutputTask.ts"
+import { PERMISSIONS } from "../../shared/standards/permissions/permissionCatalog.generated.ts"
 import StatusBadge from "../../components/ui/StatusBadge.vue"
 import AppEmpty from "../../components/ui/AppEmpty.vue"
 import { formatDateTime } from "../../shared/ui-constitution/dateFormat"
@@ -131,7 +132,9 @@ import { flowLabel, postJson, validQuantity } from "../../services/outsourcingAp
 const searchBox = ref<InstanceType<typeof AppSearchTagInput>>()
 const props=defineProps<{returns:boolean}>();
 const session=useSessionStore();
-const can=(action:string)=>session.hasPermission("production.document."+action);
+const vendorRights = { read:PERMISSIONS.PRODUCTION_DOCUMENT_READ, create:PERMISSIONS.PRODUCTION_DOCUMENT_CREATE,
+  audit:PERMISSIONS.PRODUCTION_DOCUMENT_AUDIT, reverse:PERMISSIONS.PRODUCTION_DOCUMENT_REVERSE, delete:PERMISSIONS.PRODUCTION_DOCUMENT_DELETE };
+const permitted=(action:keyof typeof vendorRights)=>session.hasPermission(vendorRights[action]);
 const base="/api/outsourcing/";
 const paths={ summary:"vendor-pool/summary",returns:"material-returns",scraps:"pool-scraps" };
 const titles={ summary:"委外商在制物料台账",returns:"委外毛坯退料单",scraps:"对账报废核销记录" };
@@ -140,7 +143,7 @@ type Row=Record<string,any>;
 const view=ref<View>("summary"), kind=ref<"returns"|"scraps">("returns");
 const panel=ref<HTMLElement>();
 const flowBusy=ref(false),attempt=ref(0);
-const creatingReturn=computed(()=>view.value==="returns" && can("create"));
+const creatingReturn=computed(()=>view.value==="returns" && permitted("create"));
 let initialDoc = ""
 const guard = dialogDismiss(() => {
   if (selected.value) closeFlow()
@@ -181,7 +184,7 @@ const columns=computed<TableCoreColumn[]>(()=>view.value==="summary" ? [
   ...material,col("qtyBalance","在制余额",94,"right"),col("totalOpeningQty","期初",76,"right"),
   col("totalIssuedQty","累计发料",90,"right"),col("totalReturnedQty","累计退料",90,"right"),
   col("totalConsumedQty","累计核销",90,"right"),col("totalScrapQty","累计报废",90,"right"),
-  col("updatedAt","更新时间",158),col("actions","操作",can("create")?238:84,"center")
+  col("updatedAt","更新时间",158),col("actions","操作",permitted("create")?238:84,"center")
 ] : [
   col("billNo","单号",148),col("billDate","日期",108),col("statusLabel","状态",84),...material,
   col("qty","数量",96,"right"),view.value==="returns"?col("warehouse","仓库",150):col("reason","报废原因",150),
@@ -201,7 +204,7 @@ const rows=ref<Row[]>([]), flows=ref<Row[]>([]), warehouses=ref<Row[]>([]);
 const supplier=ref(""),keyword=ref<string[]>([]),onlyBalance=ref(false),error=ref(""),from=ref(""),to=ref("");
 const flowError=ref("");
 const busy=ref(false),page=ref(1),total=ref(0),flowPage=ref(1),flowTotal=ref(0);
-const editable=computed(()=>can("create") && doc.value?.status==="DRAFT");
+const editable=computed(()=>permitted("create") && doc.value?.status==="DRAFT");
 let epoch=0, query=0, documentSeq=0, accountEpoch=0;
 let flowRequest:AbortController | undefined;
 const appliedFilters=ref("");
@@ -251,7 +254,7 @@ function closeDetail() {
 
 let warehouseLoad:Promise<void>|undefined;
 function ensureWarehouses() {
-  if (!can("read") || warehouses.value.length || warehouseLoad) return;
+  if (!permitted("read") || warehouses.value.length || warehouseLoad) return;
   const token=accountEpoch;
   warehouseLoad=read("warehouses",()=>token===accountEpoch).then(data=>{
     if(token!==accountEpoch || !Array.isArray(data)) return;
@@ -266,7 +269,7 @@ function open(next:View) {
   epoch++; query++; closeFlow(); closeDetail();
   lastSuccessful=""; appliedFilters.value=""; rows.value=[]; total.value=0; page.value=1;
   view.value=next; busy.value=false;
-  if(can("read")) { void refresh(1); ensureWarehouses(); }
+  if(permitted("read")) { void refresh(1); ensureWarehouses(); }
 }
 watch(()=>[props.returns,session.masterDataSessionKey.value,session.accountSetId.value || session.accountSetCode.value,session.permissionCodes.value.join(",")],(next,previous)=>{
   if (!previous || previous[2]!==next[2]) onlyBalance.value=false;
@@ -333,11 +336,11 @@ async function save() {
   supplier.value=x.supplierName; keyword.value=[];
   open(kind.value);
 }
-async function act(row:Row,action:string) {
+async function act(row:Row,action:"audit"|"reverse"|"void") {
   const label=action==="audit"?"审核":action==="reverse"?"反审核":"作废";
   const owner=epoch;
   if(busy.value || !await appFeedback.confirm({ title: "确认操作", message: "确认"+label+"单据 "+row.billNo+"？" })) return;
-  if (owner!==epoch || busy.value || !can(action==="void"?"delete":action)) return;
+  if (owner!==epoch || busy.value || !permitted(action==="void"?"delete":action)) return;
   busy.value=true;
   const token=epoch;
   const result=await postJson(base+paths[view.value]+"/"+encodeURIComponent(row.billNo)+"/"+action,{expectedVersion:row.version});
@@ -346,7 +349,7 @@ async function act(row:Row,action:string) {
   if(result.ok) await refresh(page.value); else error.value=result.message;
 }
 defineExpose({async openReturn(billNo:string, scrap=false) {
-  if (!can("read") || busy.value) return;
+  if (!permitted("read") || busy.value) return;
   open(scrap ? "scraps" : "returns");
   await detail({billNo});
 }});

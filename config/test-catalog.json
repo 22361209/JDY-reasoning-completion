@@ -1,6 +1,6 @@
 {
-  "expectedClasses": 79,
-  "expectedTests": 743,
+  "expectedClasses": 80,
+  "expectedTests": 745,
   "classes": [
     {
       "fqcn": "com.bld.erp.AccountSetModernizationTest",
@@ -88515,6 +88515,102 @@
           ]
         }
       ]
+    },
+    {
+      "fqcn": "com.bld.erp.DocumentPermissionPolicyTest",
+      "expectedTests": 2,
+      "cases": [
+        {
+          "caseId": "DocumentPermissionPolicyTest.allGroupsAndActions",
+          "method": "allGroupsAndActions",
+          "invocation": 1,
+          "capability": "infra.security",
+          "layer": "pure",
+          "risk": [
+            "acl"
+          ],
+          "edges": [
+            "f010-to-f098",
+            "f020-to-f098",
+            "f098-to-reader.infra.security",
+            "infra.dbpt-to-f098",
+            "infra.dbpt-to-infra.security",
+            "infra.dbpt-to-reader.infra.security",
+            "infra.security-to-f008",
+            "infra.security-to-f009",
+            "infra.security-to-f098",
+            "infra.security-to-reader.f001",
+            "infra.security-to-reader.f005",
+            "infra.security-to-reader.f008",
+            "infra.security-to-reader.f009",
+            "infra.security-to-reader.f010",
+            "infra.security-to-reader.f011",
+            "infra.security-to-reader.f020",
+            "infra.security-to-reader.f022",
+            "infra.security-to-reader.f029",
+            "infra.security-to-reader.f031",
+            "infra.security-to-reader.f033",
+            "infra.security-to-reader.f034",
+            "infra.security-to-reader.f035",
+            "infra.security-to-reader.f041",
+            "infra.security-to-reader.f056",
+            "infra.security-to-reader.f071",
+            "infra.security-to-reader.f087",
+            "infra.security-to-reader.f093",
+            "infra.security-to-reader.f098",
+            "infra.security-to-reader.f101",
+            "infra.security-to-reader.f107",
+            "infra.security-to-reader.f108",
+            "infra.security-to-reader.infra.dbpt",
+            "infra.security-to-reader.infra.security"
+          ]
+        },
+        {
+          "caseId": "DocumentPermissionPolicyTest.readAndWriteAreBothRequiredForLocksAndActions",
+          "method": "readAndWriteAreBothRequiredForLocksAndActions",
+          "invocation": 1,
+          "capability": "infra.security",
+          "layer": "pure",
+          "risk": [
+            "acl"
+          ],
+          "edges": [
+            "f010-to-f098",
+            "f020-to-f098",
+            "f098-to-reader.infra.security",
+            "infra.dbpt-to-f098",
+            "infra.dbpt-to-infra.security",
+            "infra.dbpt-to-reader.infra.security",
+            "infra.security-to-f008",
+            "infra.security-to-f009",
+            "infra.security-to-f098",
+            "infra.security-to-reader.f001",
+            "infra.security-to-reader.f005",
+            "infra.security-to-reader.f008",
+            "infra.security-to-reader.f009",
+            "infra.security-to-reader.f010",
+            "infra.security-to-reader.f011",
+            "infra.security-to-reader.f020",
+            "infra.security-to-reader.f022",
+            "infra.security-to-reader.f029",
+            "infra.security-to-reader.f031",
+            "infra.security-to-reader.f033",
+            "infra.security-to-reader.f034",
+            "infra.security-to-reader.f035",
+            "infra.security-to-reader.f041",
+            "infra.security-to-reader.f056",
+            "infra.security-to-reader.f071",
+            "infra.security-to-reader.f087",
+            "infra.security-to-reader.f093",
+            "infra.security-to-reader.f098",
+            "infra.security-to-reader.f101",
+            "infra.security-to-reader.f107",
+            "infra.security-to-reader.f108",
+            "infra.security-to-reader.infra.dbpt",
+            "infra.security-to-reader.infra.security"
+          ]
+        }
+      ]
     }
   ],
   "nodeSuites": {
@@ -88649,7 +88745,7 @@
     },
     "scripts/tests/bom-phase2.test.mjs": {
       "count": 10,
-      "sha256": "f40033cfecced0e5bc7f05637f67b3ea8e1b40f84842edc7e75ea80185136316"
+      "sha256": "de201b70c5c3fa7b139b74192cc113ac4a14647035e401e120696d7900cc85cf"
     },
     "scripts/tests/bom-quantity-policy.test.mjs": {
       "count": 5,
@@ -88661,15 +88757,15 @@
     },
     "scripts/tests/cash-transfer-print.test.mjs": {
       "count": 21,
-      "sha256": "e98210ec3b67ff8b4a7ccb1dbd752e512fa544181beeb24c6a7b8c210313331c"
+      "sha256": "df68df6d89de783fdacfc2f7d56b905f567335d06ae7d1af1bde04fbeea6a980"
     },
     "scripts/tests/control-arm-kit.test.mjs": {
       "count": 25,
-      "sha256": "7558ec56085d44b7f362d680375aa5f972c81ae36af58318ca7be6104106b73e"
+      "sha256": "ef36521bd819728e831e71178d7604baa30dccb47cf67edcad9ec23e1bee10d4"
     },
     "scripts/tests/dbpt-session.test.mjs": {
       "count": 14,
-      "sha256": "3626a5cb83bf432e9a0ac8b0f5c8a66b1048ce541d88e32f537ee5ba5603185c"
+      "sha256": "1bf0d168da79d57ee13fa87b938e8830d49c0bb0d1b06adf9d68b92f703012a6"
     },
     "scripts/tests/development-container.test.mjs": {
       "count": 6,
@@ -88681,15 +88777,15 @@
     },
     "scripts/tests/draft-receipt.test.mjs": {
       "count": 55,
-      "sha256": "b8bbc7b703dbd5b79bbc497c39b74b65c474557dec2ca440bb39dafa5c6f556f"
+      "sha256": "5df0a492ede54c431a2e048e68e38aac80aec55cee1908b062f3667fbf6f7fd9"
     },
     "scripts/tests/export-doc.test.mjs": {
       "count": 23,
-      "sha256": "39def24b7af19da7942efd9364daca425f6f9c80881ada5164784b7520669fbb"
+      "sha256": "0f07bf44fbd0e2b2dd85052026c39b18efae6d9d79a9375b5d8028d31a9a2cbd"
     },
     "scripts/tests/item269-layout.test.mjs": {
       "count": 14,
-      "sha256": "e5988314117b3d3bde35eadf10c843a8adfe29dba9d933905b9337823d665d0e"
+      "sha256": "c0bf751462ffb97f4cf96ff305b07dc0e4d26049b6f1a6f0ec0587c9c30b4863"
     },
     "scripts/tests/item356-ui.test.mjs": {
       "count": 20,
@@ -88721,7 +88817,7 @@
     },
     "scripts/tests/material-navigation.test.mjs": {
       "count": 83,
-      "sha256": "fb5aa4e5e20a917e3ea2d2fc22e06d54676c45552aad59d9ff88f0d4ab0d113a"
+      "sha256": "17e730ead795e3e5f6812605327fde340728304123660a77d508114348bb1585"
     },
     "scripts/tests/mobile-scan.test.mjs": {
       "count": 20,
@@ -88729,7 +88825,7 @@
     },
     "scripts/tests/mobile-workspace.test.mjs": {
       "count": 41,
-      "sha256": "e91e21880fa6445e501503a57d16ee80748d80d1a70884d3cc4ce2110bbb6bea"
+      "sha256": "60e67df92fe5ec35cd729546c26e768d16914b35b7c1dc044f987433d67f16ba"
     },
     "scripts/tests/multi-parent-task-core.test.mjs": {
       "count": 27,
@@ -88737,15 +88833,15 @@
     },
     "scripts/tests/organization.test.mjs": {
       "count": 5,
-      "sha256": "5f1b9a00c3da76869e660fefdc11cd31718fdc96efbbaeb64be77014c9d6199d"
+      "sha256": "f3d6cd2e2c4bca149b740567ce1be86baa22ef6e9ff529d254ecbfd2ebc3867e"
     },
     "scripts/tests/outsourcing-hardening.test.mjs": {
       "count": 40,
-      "sha256": "18302868e26799cfd5d51ac96423fd60ed42acabbe8758f833c0109da42722e1"
+      "sha256": "090e5f2f508025b5d74b60204b8cab918ad4d60f290d76b3af56253255abbeb2"
     },
     "scripts/tests/partner-price-trade.test.mjs": {
       "count": 18,
-      "sha256": "9f03bb31fe05040dfb5db476d5bc7fb63152f80d83e38002ae7f3a80c814ef01"
+      "sha256": "f10531087abd4037c4399365ff66163d9c21854945fc8cfc39ffe017f5c4bfa4"
     },
     "scripts/tests/plant-transfer-core.test.mjs": {
       "count": 18,
@@ -88761,7 +88857,7 @@
     },
     "scripts/tests/production-s2b2.test.mjs": {
       "count": 24,
-      "sha256": "59eb813aad6c18584089b9096ba0343f5ff4a113682130c8f3f7c8012a7a26c7"
+      "sha256": "50c0504fe79ecaec199b0391357e14bd459bb9d07269eb9f08499052c8d8bb1e"
     },
     "scripts/tests/purchase-tracking.test.mjs": {
       "count": 8,
@@ -88769,7 +88865,7 @@
     },
     "scripts/tests/quality-phase7a.test.mjs": {
       "count": 50,
-      "sha256": "8c107fb8d56f1c6c4ff11a125e818458f51aa904a9fb2e85011abbaca2f8da6a"
+      "sha256": "db2336f356d147c1bbe59cc731d2e55bf614798a2d606b374f34531f6c163cce"
     },
     "scripts/tests/regression-owned-app-processes.test.mjs": {
       "count": 40,
@@ -88821,7 +88917,7 @@
     },
     "scripts/tests/sales-catalog-core.test.mjs": {
       "count": 23,
-      "sha256": "5917c2e4c3e49174d9b425c1da1199f9d4b8ab1b947aa64c688fc7249beadee9"
+      "sha256": "c953d1400d495671c3931d33b47cd57ed2cbdead1e3e11f69debc85fbc1708d9"
     },
     "scripts/tests/sales-lean3doc-core.test.mjs": {
       "count": 13,
@@ -88829,7 +88925,7 @@
     },
     "scripts/tests/shipment-photo.test.mjs": {
       "count": 25,
-      "sha256": "36c573ef5fc5f941fd43d9dfb207726ac265d22b522df8dd2cc6d90064c2fbdb"
+      "sha256": "d24624685f44236e0259b416897da7aa0753517a376a176aaa48935b1338b0c5"
     },
     "scripts/tests/spec-consistency.test.mjs": {
       "count": 6,
@@ -88845,7 +88941,7 @@
     },
     "scripts/tests/ui-constitution-core.test.mjs": {
       "count": 47,
-      "sha256": "51a8347a494c463c22511cf9050d89cbe80951222b2bc5b5dcb6a8e34d3fea79"
+      "sha256": "0cc62602832791a640fbcf38191aeea931434baa258d5ba0e3fa13476e73fb71"
     },
     "scripts/tests/ui-icon-policy.test.mjs": {
       "count": 3,
@@ -88853,11 +88949,11 @@
     },
     "scripts/tests/ui-wave1.test.mjs": {
       "count": 8,
-      "sha256": "b80a60eec08131d339ac068fd7bd10e2ec3d5ac6cb8f1799491c66e46df6b15a"
+      "sha256": "d6dbaa96193aea4a5c32824fbd51c4413b77b9b53b4e273de646e35ff2e29029"
     },
     "scripts/tests/ui-wave2.test.mjs": {
       "count": 87,
-      "sha256": "fa9d26fa795c9719fe0f72c04a382d67811ebaaf872a43d68b7c9787403ad745"
+      "sha256": "0bf12d7e5c8caf2dfefac63948335637ecdc04e324d5ced37322502ac18cf4ad"
     },
     "scripts/tests/ui402.test.mjs": {
       "count": 11,
@@ -88865,23 +88961,23 @@
     },
     "scripts/tests/welding-sop-core.test.mjs": {
       "count": 19,
-      "sha256": "3080baf920a705654d9aa217e2acee238450a408338579677bb1ace5aa75f5d3"
+      "sha256": "12e5f696babd169f4cb5d197150ad46103dae806281ee7862e9ae164514b3295"
     },
     "scripts/tests/workbench.test.mjs": {
       "count": 15,
-      "sha256": "ed3daa293fd3c7a6560ebb2f877006fe3462410e599d7feef05a3bb8cae94e71"
+      "sha256": "a4ac1d0b5f2a90534b65bdc7fbe49c3fd780554dae6c1f640505a42985d4d130"
     },
     "scripts/tests/two-step-transfer.test.mjs": {
       "count": 11,
-      "sha256": "8cfdca00fcb61cd4d908b9af031ab0fd3c1d97630d0ec9babe752b6db903e9d7"
+      "sha256": "edf8088deff82782e2bd3dbacb48a93f5978ed1f6e58444690fe785bff420620"
     },
     "scripts/tests/production-routing.test.mjs": {
       "count": 16,
-      "sha256": "8597d99f0be9e77872e4974702d0001bae382bd617db06ec4997a36cbcc08542"
+      "sha256": "54e982922d4b0cdfa1c4880ebec6b2dcf819193278a46f287bdf6c57eef63342"
     },
     "scripts/tests/reference-fields.test.mjs": {
       "count": 15,
-      "sha256": "4d975cfcee1f483eaa78afefb1d3c25a00140adf73191bae293ecf3c9d9de3b3"
+      "sha256": "8d604c80ecf39b56a30fd27d4d35f0b55176481aa859e920fd108490f0edd4bc"
     },
     "scripts/tests/line-stock-preview.test.mjs": {
       "count": 12,
@@ -88954,6 +89050,14 @@
     "scripts/tests/output-pipeline.test.mjs": {
       "count": 16,
       "sha256": "4593613e26907af108cc2737efb3a3bbae2d2d643736771717a75ae9eb929b1c"
+    },
+    "scripts/tests/permission-browser.test.mjs": {
+      "count": 5,
+      "sha256": "7508003584d783c08a780833e7165e57de9b0ea2505b4036b67e85e8bb36c0ec"
+    },
+    "scripts/tests/permission-ux.test.mjs": {
+      "count": 8,
+      "sha256": "0e593e2f10595474a24cc6176cad4a9474ef5544ba84e4e61e69891b7fc524fa"
     }
   }
 }

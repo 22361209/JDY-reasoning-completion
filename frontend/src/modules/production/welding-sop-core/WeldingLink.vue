@@ -1,9 +1,10 @@
 <script setup lang="ts">
+import { PERMISSIONS } from "../../../shared/standards/permissions/permissionCatalog.generated.ts"
 import { computed } from "vue"
 import { useSessionStore } from "../../../stores/session"
 const props=defineProps<{code?:string}>()
 const session=useSessionStore()
-const href=computed(()=>props.code && session.hasPermission("production.welding_sop.view")
+const href=computed(()=>props.code && session.hasPermission(PERMISSIONS.PRODUCTION_WELDING_SOP_VIEW)
   ? "#welding-sop?code="+encodeURIComponent(props.code) : "")
 </script>
 <template>

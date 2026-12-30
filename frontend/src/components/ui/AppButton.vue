@@ -2,7 +2,7 @@
   <template v-if="$slots.menu">
     <button ref="trigger" class="app-button menu-trigger"
       :class="['app-button--' + (size ?? 'compact'), 'app-button--' + variant, { 'is-loading': loading, 'is-icon-only': iconOnly }]"
-      type="button" :popovertarget="id" :aria-label="menuLabel" :disabled="disabled || loading" :aria-busy="loading || undefined" v-bind="$attrs">
+      type="button" :popovertarget="id" :aria-label="menuLabel" :disabled="disabled || loading" :aria-busy="loading || undefined" v-bind="disabled && disabledReason ? { ...$attrs, title:disabledReason, 'aria-description':disabledReason } : $attrs">
       <span v-if="loading" class="app-button__spinner" aria-hidden="true"></span>
       <ControlIcon v-else-if="icon" :name="icon" />
       <slot v-if="!iconOnly">更多</slot>
@@ -16,7 +16,7 @@
     :class="['app-button--' + variant, 'app-button--' + (size ?? 'md'),
       { 'is-loading': loading, 'is-icon-only': iconOnly, 'is-danger': tone === 'danger' }]"
     :type="type" :disabled="disabled || loading" :aria-busy="loading || undefined"
-    v-bind="$attrs">
+    v-bind="disabled && disabledReason ? { ...$attrs, title:disabledReason, 'aria-description':disabledReason } : $attrs">
     <span v-if="loading" class="app-button__spinner" aria-hidden="true"></span>
     <ControlIcon v-else-if="icon" :name="icon" />
     <span v-if="!iconOnly" class="app-button__label"><slot /></span>
@@ -65,6 +65,7 @@ withDefaults(defineProps<{
   size?: "xs" | "sm" | "md" | "lg" | "compact" | "regular";
   type?: "button" | "submit" | "reset";
   disabled?: boolean;
+  disabledReason?: string;
   loading?: boolean;
 }>(), {
   menuLabel: "更多操作",

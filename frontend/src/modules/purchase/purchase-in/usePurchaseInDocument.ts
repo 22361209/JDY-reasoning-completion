@@ -1,3 +1,4 @@
+import { PERMISSIONS } from "../../../shared/standards/permissions/permissionCatalog.generated.ts"
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { useSessionStore } from "../../../stores/session";
 import { accountRequest, policyUnavailable, sourceGuide, validatePurchaseSources } from "../../system/business-params/businessParamsApi";
@@ -23,7 +24,7 @@ export function usePurchaseInDocument(options: Parameters<typeof useDocumentModu
     testPrefix: "purchase-in",
     partyKind: "supplier",
     partyLabel: "供应商",
-    auditPermission: "purchase.in.audit",
+    auditPermission: PERMISSIONS.PURCHASE_IN_AUDIT,
     billPrefix: "CGRK",
     defaultDepartment: "采购部",
     defaultPartyCode: "",

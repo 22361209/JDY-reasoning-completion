@@ -1,3 +1,4 @@
+import { PERMISSIONS } from "../../shared/standards/permissions/permissionCatalog.generated.ts"
 import type { WorkTabKind } from "../../stores/tabs";
 import { hasDataListDefinition } from "../../components/list/useDataListDefinition";
 import { isRegisteredReportEntry } from "../reports/reportRegistry";
@@ -53,7 +54,7 @@ export function isImplementedHomeEntry(entry: HomeNavigationEntry): boolean {
 // Search and saved links share this alias. It never enters the module menu.
 export const fitmentShortcut: HomeNavigationEntry = {
   id: "product-fitment", label: "产品目录 · 车型与 OE 适配", module: "销售管理", mode: "shell",
-  permissions: ["master.fitment.read", "master.fitment.manage"]
+  permissions: [PERMISSIONS.MASTER_FITMENT_READ, PERMISSIONS.MASTER_FITMENT_MANAGE]
 };
 
 export function searchHomeNavigation(modules: readonly HomeNavigationModule[], keyword: string, canOpen: (entry: HomeNavigationEntry) => boolean) {

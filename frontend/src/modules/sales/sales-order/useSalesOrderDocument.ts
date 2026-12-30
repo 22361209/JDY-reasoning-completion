@@ -1,3 +1,4 @@
+import { PERMISSIONS } from "../../../shared/standards/permissions/permissionCatalog.generated.ts"
 import { initialSalesOrderForm } from "../../../app/documentModel";
 import { useDocumentModule } from "../../documents/useDocumentModule";
 
@@ -10,7 +11,7 @@ export function useSalesOrderDocument(options: Parameters<typeof useDocumentModu
     testPrefix: "sales",
     partyKind: "customer",
     partyLabel: "客户",
-    auditPermission: "sales.order.audit",
+    auditPermission: PERMISSIONS.SALES_ORDER_AUDIT,
     billPrefix: "XSDD",
     defaultDepartment: "销售部",
     defaultPartyCode: "",

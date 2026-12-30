@@ -1,3 +1,4 @@
+import { PERMISSIONS } from "../../../shared/standards/permissions/permissionCatalog.generated.ts"
 import { initialStockCountGainForm } from "../../../app/documentModel";
 import { useDocumentModule } from "../../documents/useDocumentModule";
 
@@ -9,7 +10,7 @@ export function useStockCountGainDocument(options: Parameters<typeof useDocument
     testPrefix: "stock-count-gain",
     partyKind: "supplier",
     partyLabel: "盘点仓",
-    auditPermission: "inventory.stock_count_gain.audit",
+    auditPermission: PERMISSIONS.INVENTORY_STOCK_COUNT_GAIN_AUDIT,
     billPrefix: "PY",
     defaultDepartment: "仓储部",
     defaultPartyCode: "",

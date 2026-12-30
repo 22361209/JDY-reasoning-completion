@@ -76,7 +76,7 @@
           <template v-if="form.status === 'AUDITED'">
             <span>经办 {{ taskHead.ownerName || "历史未留存" }}</span><span>审核 {{ taskHead.auditorName ?? "历史未留存" }}</span>
           </template>
-          <button v-if="taskHead.sourceScrapCompletionBillNo && session.hasPermission('production.document.read')" type="button"
+          <button v-if="taskHead.sourceScrapCompletionBillNo && session.hasPermission(PERMISSIONS.PRODUCTION_DOCUMENT_READ)" type="button"
             @click="emit('requestOpenDocument',{type:'productIn',billNo:taskHead.sourceScrapCompletionBillNo})">来源完工单 {{ taskHead.sourceScrapCompletionBillNo }}</button>
         </div>
         <template v-if="!form.parentGrid">
@@ -298,6 +298,7 @@
 </template>
 
 <script setup lang="ts">
+import { PERMISSIONS } from "../../../shared/standards/permissions/permissionCatalog.generated.ts"
 import { resolveDocumentStatus } from "../../../shared/standards/status/statusRegistry";
 import AppEmpty from "../../../components/ui/AppEmpty.vue"
 import AppReferenceInput from "../../../components/ui/AppReferenceInput.vue";
@@ -1034,7 +1035,6 @@ function noop() {}
 function materialRowAttrs(_line: MaterialIssuePreviewLine, index: number) {
   return { "data-testid": `production-task-material-row-${index + 1}` };
 }
-
 
 defineExpose({ startNew, loadByBillNo, selectParent });
 </script>

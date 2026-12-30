@@ -1,3 +1,4 @@
+import { PERMISSIONS } from "../../shared/standards/permissions/permissionCatalog.generated.ts";
 export type MobilePage = "home" | "routing" | "catalog" | "quality" | "welding" | "receive" | "photos" | "changelog"
 const preferenceKey = (user:string) => "erp.workspace." + encodeURIComponent(user)
 
@@ -24,19 +25,19 @@ export function rememberWorkspace(user:string, mobile:boolean) {
 }
 
 export function mobileRights(can:(right:string)=>boolean, accessible:(id:string)=>boolean) {
-  const record = can("quality.inspection.record")
-  const view = can("quality.inspection.view")
+  const record = can(PERMISSIONS.QUALITY_INSPECTION_RECORD)
+  const view = can(PERMISSIONS.QUALITY_INSPECTION_VIEW)
   return {
-    photos:accessible("sales-shipment-photos") && (can("sales.shipment_photo.capture") || can("sales.shipment_photo.view")),
-    capture:can("sales.shipment_photo.capture"),
-    home:true, changelog:true, catalog:accessible("sales-catalog") && can("sales.catalog.read"),
+    photos:accessible("sales-shipment-photos") && (can(PERMISSIONS.SALES_SHIPMENT_PHOTO_CAPTURE) || can(PERMISSIONS.SALES_SHIPMENT_PHOTO_VIEW)),
+    capture:can(PERMISSIONS.SALES_SHIPMENT_PHOTO_CAPTURE),
+    home:true, changelog:true, catalog:accessible("sales-catalog") && can(PERMISSIONS.SALES_CATALOG_READ),
     quality:accessible("quality-daily") && (record || view), record, view,
-    fitment:can("master.fitment.read") || can("master.fitment.manage"),
-    customer:accessible("customer-material-price") && (can("master.customerMaterialPrice.read") || can("master.customerMaterialPrice.manage")),
-    routing:accessible("production-routing") && can("production.routing.read"),
-    welding:accessible("welding-sop") && can("production.welding_sop.view"),
-    receive:accessible("in-transit-receive") && can("inventory.transfer.receive"),
-    audit:can("inventory.stock_transfer.audit")
+    fitment:can(PERMISSIONS.MASTER_FITMENT_READ) || can(PERMISSIONS.MASTER_FITMENT_MANAGE),
+    customer:accessible("customer-material-price") && (can(PERMISSIONS.MASTER_CUSTOMER_MATERIAL_PRICE_READ) || can(PERMISSIONS.MASTER_CUSTOMER_MATERIAL_PRICE_MANAGE)),
+    routing:accessible("production-routing") && can(PERMISSIONS.PRODUCTION_ROUTING_READ),
+    welding:accessible("welding-sop") && can(PERMISSIONS.PRODUCTION_WELDING_SOP_VIEW),
+    receive:accessible("in-transit-receive") && can(PERMISSIONS.INVENTORY_TRANSFER_RECEIVE),
+    audit:can(PERMISSIONS.INVENTORY_STOCK_TRANSFER_AUDIT)
   }
 }
 export type MobileRights = ReturnType<typeof mobileRights>

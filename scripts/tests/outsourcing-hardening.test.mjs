@@ -1,4 +1,5 @@
 import { outputFixture, signIn } from "./output-fixture.mjs"
+import { PERMISSIONS } from "../../frontend/src/shared/standards/permissions/permissionCatalog.generated.ts"
 import { readScope } from "../../frontend/src/services/readScope.ts";
 import { createCandidateRead } from "../../frontend/src/modules/entry/useMasterTypeahead.ts";
 import { clientUuid } from "../../frontend/src/services/clientUuid.ts";
@@ -225,8 +226,8 @@ test("ledger shows localized movement directions and protects scrap actions",()=
     assert.equal(api.flowLabel(type+"_REVERSE"),title+"反审核");
   }
   const ledger=readFileSync(new URL("../../frontend/src/modules/outsourcing/VendorPool.vue",import.meta.url),"utf8");
-  assert.match(ledger,/can\('create'\) && row.qtyBalance > 0/);
-  assert.match(ledger,/can\('reverse'\)/);
+  assert.match(ledger,/permitted\('create'\) && row.qtyBalance > 0/);
+  assert.match(ledger,/permitted\('reverse'\)/);
   assert.match(ledger,/expectedVersion:row.version/);
   assert.match(ledger,/supplierId:row.supplierId,materialId:row.materialId/);
 });
@@ -383,7 +384,7 @@ function poolWindow(returns=false) {
   const script=source.slice(source.indexOf("const props="),source.indexOf("</script>"));
   const calls=[];
   const state={
-    ...outputFixture(), dialogDismiss:(close,busy)=>({close:()=>{if(!busy())close()}}),validQuantity:api.validQuantity,postJson:api.postJson,defineExpose(){},defineProps:()=>({returns}),dateAllowed,useSessionStore:()=>({accountToday:{value:"2026-12-28"},minimumDate:{},hasPermission:()=>true}),
+    ...outputFixture(),PERMISSIONS, dialogDismiss:(close,busy)=>({close:()=>{if(!busy())close()}}),validQuantity:api.validQuantity,postJson:api.postJson,defineExpose(){},defineProps:()=>({returns}),dateAllowed,useSessionStore:()=>({accountToday:{value:"2026-12-28"},minimumDate:{},hasPermission:()=>true}),
     ref:value=>({value}),computed:fn=>({get value(){return fn();}}),
     watch:(_,fn)=>{state.switchAccount=fn;},onBeforeUnmount(){},
     URLSearchParams,AbortController,setTimeout,clearTimeout,fetch:(url,{signal}={})=>{
@@ -620,7 +621,8 @@ test("receipt reload preserves maximum actual quantity and sends only editable c
 import { stockAlertListEntry } from "../../frontend/src/modules/inventory/stock-alert/definition.ts";
 import { deliveryEntryPolicies } from "../../frontend/src/app/deliveryEntryPolicy.generated.ts";
 import { hasEntryPermission } from "../../frontend/src/modules/master-data/materialNavigation.ts";
-import { hasDocumentPermission } from "../../frontend/src/app/documentPermissions.ts";
+import { permissionReason } from "../../frontend/src/shared/standards/permissions/permissionReason.ts";
+import { documentRights, hasDocumentPermission } from "../../frontend/src/app/documentPermissions.ts";
 import { isDraftBillStatus, isAuditedBillStatus, lifecyclePolicyFor } from "../../frontend/src/app/documentLifecyclePolicy.ts";
 import { defineAction, normalizeActions } from "../../frontend/src/components/actions/actionRegistry.ts";
 
@@ -639,7 +641,7 @@ test("pool navigation opens the catalog tab and loads the corresponding vendor v
   const moduleBody = path => frontendSource(path).replace(/^import .*$/gm, "").replace(/^export /gm, "");
   const tabs = { activeTab:{value:{}}, activeTabId: {value:""}, openTab(tab) { this.activeTabId.value = tab.id; return true; } };
   const state = {
-    tabs, stockAlertListEntry, deliveryEntryPolicies, hasEntryPermission, hasDocumentPermission,
+    PERMISSIONS,tabs, stockAlertListEntry, deliveryEntryPolicies, hasEntryPermission, hasDocumentPermission,
     session: {hasPermission: code => code === "production.document.read"},
     activeModuleName: {}, modulePanelOpen: {}, suppressNavigationUntil: {}, pendingTodosByList: {},
     documentTypeByFormTabId: () => null, documentTypeByListTabId: () => null
@@ -647,7 +649,7 @@ test("pool navigation opens the catalog tab and loads the corresponding vendor v
   runInNewContext(stripTypeScriptTypes([
     moduleBody("modules/catalog.ts"), moduleBody("modules/shell/homeNavigation.ts"),
     moduleBody("app/deliveryEntryPolicy.ts"), "const typedModuleCatalog = moduleCatalog;",
-    section(app, "function documentPermissionTypeByTabId(", "const activeDocumentReadAllowed"),
+    section(app, "function documentPermissionTypeByTabId(", "const activeCatalogEntry"),
     section(app, "function canOpenEntry(", "async function loadPrintTemplates("),
     section(app, "async function openEntry(", "function openActiveProductStockAlert("),
     "globalThis.entries = moduleCatalog.flatMap(m => m.groups.flatMap(g => g.entries));"
@@ -682,7 +684,7 @@ function listActionFixture() {
   const state = {
     available:Infinity, isSavedMasterDraft, defineAction, normalizeActions, hasDocumentPermission, isDraftBillStatus, isAuditedBillStatus, lifecyclePolicyFor,
     computed: fn => ({get value(){return fn();}}),
-    props:{}, session:{}, selectedRows:{value:[]}, query:{}, exporting:{value:false},listFilters:{value:{}},
+    PERMISSIONS,documentRights,permissionReason,props:{}, session:{}, selectedRows:{value:[]}, query:{}, exporting:{value:false},listFilters:{value:{}},
     masterMaintenance:{busy:disabled,editLabel:{},canEditSelected:disabled,canToggleSelectedStatus:disabled},
     canReadCurrentList:{value:true}, currentLifecyclePolicy:{value:null},
     isMasterList:disabled, isBomList:disabled, isStockAlertList:disabled, isStockReport:disabled,
@@ -725,7 +727,9 @@ test("selected rows use list permissions, document capabilities and the ActionBa
     state.props.listKey = "outsourcing-" + name + "-list";
     assert.equal(state.documentPermissionTypeByListKey[state.props.listKey],type);
     state.selectedRows.value = [draft];
-    assert.equal(state.actions().create.visible,false);
+    assert.equal(state.actions().create.visible,true);
+    assert.equal(state.actions().create.enabled,false);
+    assert.match(state.actions().create.title,/需要「.*」权限/);
     assert.equal(state.actions().main.some(a => a.key.startsWith("batch")),false);
     assert.equal(state.actions().more.length,0);
     grants.add("production.document.create");
@@ -926,8 +930,9 @@ test("367 master audit stays on compact main bar, gated by selection and manage 
     assert.equal(audit().enabled,false);
   }
   grants.clear();
-  assert.equal(s.actions().create.visible,false);
-  assert.deepEqual(Array.from([...s.actions().main,...s.actions().more],a=>a.key),["refresh","export"]);
+  assert.equal(s.actions().create.visible,true);
+  assert.equal(s.actions().create.enabled,false);
+  assert.deepEqual(Array.from([...s.actions().main,...s.actions().more].filter(a=>a.enabled),a=>a.key),["refresh","export"]);
 });
 
 test("367 selected BOM, log and query rows never offer disabled deletion",()=>{
@@ -949,7 +954,8 @@ test("367 production audit and reverse are independently permission gated on the
     s.selectedRows.value=[{billNo:"A",status:"DRAFT"}];
     const audit=()=>s.actions().main.find(a=>a.key==="batchAudit");
     grants.add("production.task.audit");
-    assert.equal(audit(),undefined);
+    assert.equal(audit().enabled,false);
+    assert.match(audit().title,/需要「.*」权限/);
     grants.add("production.task.read");
     assert.equal(audit().enabled,true);
     assert.equal(audit().label,"批量审核");

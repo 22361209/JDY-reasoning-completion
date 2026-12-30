@@ -1,3 +1,4 @@
+import { PERMISSIONS } from "../shared/standards/permissions/permissionCatalog.generated.ts";
 import { parseTradeJson } from "../services/tradeJson";
 import type { OrderLineForm } from "./documentModel";
 import type { SalesUnitPriceSourcesByProduct } from "../services/documentApi";
@@ -5,7 +6,7 @@ import { useSessionStore } from "../stores/session";
 
 export function canReadHistory(line?:OrderLineForm) {
   const {hasPermission}=useSessionStore();
-  return hasPermission("sales.order.read") && ((!line?.partnerMappingId && !line?.partnerMaterialCode?.trim()) || hasPermission("master.customerMaterialPrice.read") || hasPermission("master.customerMaterialPrice.manage"));
+  return hasPermission(PERMISSIONS.SALES_ORDER_READ) && ((!line?.partnerMappingId && !line?.partnerMaterialCode?.trim()) || hasPermission(PERMISSIONS.MASTER_CUSTOMER_MATERIAL_PRICE_READ) || hasPermission(PERMISSIONS.MASTER_CUSTOMER_MATERIAL_PRICE_MANAGE));
 }
 export function bucket(line:OrderLineForm) {
   return {productCode:line.productCode.trim(),partnerMappingId:line.partnerMappingId??null,

@@ -34,10 +34,10 @@ test("装箱网络异常重试保留同一请求号，同版本改参隔离，�
 
 test("套装入口、装箱、快建与弹窗均独立受控",()=>{
   const read=file=>readFileSync(new URL("../../frontend/src/modules/"+file,import.meta.url),"utf8")
-  assert.match(read("catalog.ts"),/sales-kits.*销售管理.*sales\.kit\.view/)
+  assert.match(read("catalog.ts"),/sales-kits.*销售管理.*PERMISSIONS\.SALES_KIT_VIEW/)
   const desk=read("sales/kit-core/KitDesk.vue")
-  assert.match(desk,/sales\.kit\.pack/)
-  assert.match(desk,/manage && session\.hasPermission\("master\.data\.manage"\)/)
+  assert.match(desk,/PERMISSIONS\.SALES_KIT_PACK/)
+  assert.match(desk,/manage\.value && session\.hasPermission\(PERMISSIONS\.MASTER_DATA_MANAGE\)/)
   assert.match(desk,/checked\.length===boxes/)
   const modal=read("sales/kit-core/KitDialog.vue")
   assertSharedDialog(modal)
@@ -60,7 +60,7 @@ test("账套冲突优先于业务冲突并锁定编辑，404 与权限、参数�
   assert.match(desk,/accountConflict\.value=true/)
   assert.match(desk,/<template v-if="!kit && !accountConflict">/)
   assert.doesNotMatch(desk,/:inert=/)
-  assert.match(desk,/<fieldset :disabled="locked" class="scroll"/)
+  assert.match(desk,/<fieldset :disabled="locked \|\| [^"]*!pack : !manage\)" class="scroll"/)
   assert.match(desk,/if\(scope\.signal\.aborted \|\| checkConflict\(e\)\) return/)
   assert.match(desk,/if\(current\.signal\.aborted \|\| !active\(\) \|\| checkConflict\(e\)\)/)
 })
@@ -96,7 +96,7 @@ test("原生弹窗仅由栈处理 Esc，重入和 showModal 失败均释放，�
 test("账套会话与最小权限定义页签身份，撤权关闭并释放脏标记和写锁",()=>{
   const app=src("app/App.vue")
   assert.match(app,/<KitDesk [^>]*:key="kitScope"[^>]*v-show=/)
-  assert.match(app,/const kitScope = computed\(\(\) => JSON\.stringify\(\[session\.accountSetId\.value, session\.masterDataSessionKey\.value,\s*\.\.\.\["sales.kit.manage","sales.kit.pack","master.data.manage","master.product.write"\]\.map/)
+  assert.match(app,/const kitScope = computed\(\(\) => JSON\.stringify\(\[session\.accountSetId\.value, session\.masterDataSessionKey\.value,\s*\.\.\.\[PERMISSIONS\.SALES_KIT_MANAGE,PERMISSIONS\.SALES_KIT_PACK,PERMISSIONS\.MASTER_DATA_MANAGE,PERMISSIONS\.MASTER_PRODUCT_WRITE\]\.map/)
   assert.match(app,/watch\(\(\) => JSON\.stringify\(session\.permissionCodes\.value\)[\s\S]*?\.\.\.salesEntries[\s\S]*?!canOpenEntry\(entry\)\) tabs\.closeNow\(entry\.id\)/)
   assert.match(desk,/onBeforeUnmount\(\(\)=>\{stopRead\(\);scope\.abort\(\);emit\("writing",false\);emit\("dirty",false\)/)
 })

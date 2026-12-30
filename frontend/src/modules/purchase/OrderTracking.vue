@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { runOutputTransfer } from "../../services/outputPipeline.ts"
 import { useOutputTask } from "../../composables/useOutputTask.ts"
+import { PERMISSIONS } from "../../shared/standards/permissions/permissionCatalog.generated.ts"
 import StatusBadge from "../../components/ui/StatusBadge.vue"
 import AppEmpty from "../../components/ui/AppEmpty.vue"
 import SortButton from "../../components/table/SortButton.vue";
@@ -38,7 +39,7 @@ const tableColumns = computed<TableCoreColumn[]>(() => {
     fixed: key === "billNo" ? "left" : "",
     align: /Qty$|Amount$|Price$|Rate$|^(amount|priceTaxTotal|receivableWithTolerance)$/.test(key) ? "right" : "left"
   }));
-  if (session.hasPermission("purchase.in.create") || session.hasPermission("purchase.order.audit")) {
+  if (session.hasPermission(PERMISSIONS.PURCHASE_IN_CREATE) || session.hasPermission(PERMISSIONS.PURCHASE_ORDER_AUDIT)) {
     result.push({key:"actions", title:"操作", width:106});
   }
   return result;
@@ -201,9 +202,9 @@ onMounted(search);
       </template>
       <template #cell="{ row:r, column:c }">
         <span v-if="c.key === 'actions'" class="line-actions">
-          <AppButton size="xs" variant="link" v-if="session.hasPermission('purchase.in.create')" :disabled="!!receiveReason(r)"
+          <AppButton size="xs" variant="link" v-if="session.hasPermission(PERMISSIONS.PURCHASE_IN_CREATE)" :disabled="!!receiveReason(r)"
             :title="receiveReason(r)" @click="receive(r)">收货</AppButton>
-          <AppButton size="xs" variant="link" v-if="session.hasPermission('purchase.order.audit') && r.documentStatus==='AUDITED' && !r.sourcePlanNo"
+          <AppButton size="xs" variant="link" v-if="session.hasPermission(PERMISSIONS.PURCHASE_ORDER_AUDIT) && r.documentStatus==='AUDITED' && !r.sourcePlanNo"
             :disabled="!!lineReason(r)" :title="lineReason(r)"
             @click="selected=r;reason=''">{{ r.lineCloseStatus==='CLOSED'?'行重开':'行关闭' }}</AppButton>
         </span>

@@ -1,3 +1,4 @@
+import { PERMISSIONS } from "../../../shared/standards/permissions/permissionCatalog.generated.ts"
 import { computed } from "vue";
 import { initialSalesOutForm, type OrderLineForm, type PendingPushLine } from "../../../app/documentModel";
 import { hasDocumentPermission } from "../../../app/documentPermissions";
@@ -22,7 +23,7 @@ export function useSalesOutDocument(options: Parameters<typeof useDocumentModule
   const document = useDocumentModule({
     documentType: "salesOut", saveType: "salesOut", outputType: "salesOut",
     title: "销售出库单", testPrefix: "sales-out", partyKind: "customer", partyLabel: "客户",
-    auditPermission: "sales.out.audit", billPrefix: "XSCK", defaultDepartment: "销售部",
+    auditPermission: PERMISSIONS.SALES_OUT_AUDIT, billPrefix: "XSCK", defaultDepartment: "销售部",
     defaultPartyCode: "", defaultUnitPrice: null, showTaxColumns: true, showStockColumns: true,
     sourceTraceType: "salesOrder", sourceLockedLines: true, qtyLabel: "出库数量",
     reversible: true, allowDraftDelete: true, reloadAfterLifecycle: true,

@@ -79,7 +79,7 @@ class FilterTest(unittest.TestCase):
         """)
         security = reporting | names("""
             RoutingHttpTest StockSnapshotQueryTest OpenApiTest
-            AccountSetModernizationTest QualityPhase7aTest quality.InspectionDeletionTest CollaborationTest CostHttpTest FixturePasswordHashTest ImportDrainRaceTest
+            AccountSetModernizationTest QualityPhase7aTest quality.InspectionDeletionTest CollaborationTest CostHttpTest FixturePasswordHashTest DocumentPermissionPolicyTest ImportDrainRaceTest
             masterdata.application.MasterDataFieldsTest masterdata.application.PartnerPriceWriterTest
             masterdata.application.ProductFitmentTest system.api.SystemHealthControllerTest
             system.application.AccountTargetTest system.security.RegressionOwnedRuntimeContextTest

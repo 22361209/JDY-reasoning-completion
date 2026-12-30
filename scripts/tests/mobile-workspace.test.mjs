@@ -1,3 +1,4 @@
+import { PERMISSIONS } from "../../frontend/src/shared/standards/permissions/permissionCatalog.generated.ts"
 import test from "node:test"
 import assert from "node:assert/strict"
 import { createRequire, stripTypeScriptTypes } from "node:module"
@@ -231,7 +232,7 @@ function mountDesk(t,kind,record=false,options={}) {
   })
   function unmount(){cleanup.splice(0).forEach(fn=>fn());scope.stop()}
   t.after(unmount)
-  const env={appFeedback:{confirm:async()=>true},ref:vue.ref,computed:vue.computed,watch:vue.watch,nextTick:vue.nextTick,transferApi,normalizeTicket,TransferError,ScopeConflict,qualityApi,clearOperatorDrafts,
+  const env={PERMISSIONS,appFeedback:{confirm:async()=>true},ref:vue.ref,computed:vue.computed,watch:vue.watch,nextTick:vue.nextTick,transferApi,normalizeTicket,TransferError,ScopeConflict,qualityApi,clearOperatorDrafts,
     defineProps:()=>props,defineEmits:()=>(...args)=>events.push(args),defineExpose(){},clientUuid:()=>"id",
     onBeforeUnmount:fn=>cleanup.push(fn),useSessionStore:()=>session}
   function setup(file,names){
@@ -489,7 +490,7 @@ test("bottom back blocks dispatch during child operations and pending recovery",
   const page=vue.ref("quality"), quality=vue.ref({}), receive=vue.ref({})
   const photoWriting=vue.ref(false), weldingWriting=vue.ref(false), locked=vue.ref(false)
   const calls=[]
-  const env={page,quality,receive,photoWriting,weldingWriting,locked,collab:{writing:vue.ref(false)},computed:vue.computed,
+  const env={PERMISSIONS,page,quality,receive,photoWriting,weldingWriting,locked,collab:{writing:vue.ref(false)},computed:vue.computed,
     welding:vue.ref(),photos:vue.ref(),navigate:target=>calls.push(target)}
   const {back,backDisabled}=Function(...Object.keys(env),source+";return {back,backDisabled}")(...Object.values(env))
   for(const [name,target,key] of [["quality",quality.value,"busy"],["receive",receive.value,"uncertain"],
@@ -514,7 +515,7 @@ test("inspection draft flush locks synchronously, rejects corrupt or blocked sav
   const scope=vue.effectScope(), events=[], pending=Promise.withResolvers()
   let dispose, saves=0
   const props={signal:new AbortController().signal,items:[],initial:[]}
-  const env={ref:vue.ref,computed:vue.computed,watch:vue.watch,onMounted(){},onBeforeUnmount:fn=>dispose=fn,
+  const env={PERMISSIONS,ref:vue.ref,computed:vue.computed,watch:vue.watch,onMounted(){},onBeforeUnmount:fn=>dispose=fn,
     document:new EventTarget(),window:new EventTarget(),defineProps:()=>props,clientUuid:()=>"id",
     draftStore:()=>({flush(){saves++;return pending.promise},dispose(){}}),defineEmits:()=> (...event)=>events.push(event)}
   t.after(()=>scope.stop())
@@ -547,7 +548,7 @@ test("手机保存按读数及照片内容复用未确认的请求号，成功�
   const props={signal:new AbortController().signal,items:[],initial:[],repository:{
     async save(_,key,data){keys.push(data.requestId);if(!ok)throw Error("丢回执")}
   }}
-  const env={ref:vue.ref,computed:vue.computed,watch:vue.watch,onMounted(){},onBeforeUnmount(){},sha256,
+  const env={PERMISSIONS,ref:vue.ref,computed:vue.computed,watch:vue.watch,onMounted(){},onBeforeUnmount(){},sha256,
     defineProps:()=>props,clientUuid:()=>String(++seq),draftStore:()=>({flush:async()=>1,clear:async()=>{}}),defineEmits:()=>()=>{}}
   t.after(()=>scope.stop())
   const d=scope.run(()=>Function(...Object.keys(env),stripTypeScriptTypes(script)+";return {saveDraft,draft,files}")(...Object.values(env)))
@@ -603,7 +604,7 @@ test("检验记录查询不加载图纸，现场手选物料后仅传所选范�
   const page=read("../quality/QualityWorkbench.vue")
   assert.doesNotMatch(page,/检验类型|模具号|生产任务单|机台|炉批号|fields\.purpose/)
   assert.match(page,/mobile && !engineering && !doc[^]*?开立检验单/)
-  assert.match(page,/defineAction\('create', .*visible: !mobile && canRecord, label: '\+ 新建检验单'/)
+  assert.match(page,/defineAction\('create', .*visible: !mobile, enabled: canRecord, title: .*, label: '\+ 新建检验单'/)
 })
 
 test("定向详情优先，管理员删除时提交记录版本和原因，列表刷新失败也清空旧详情",async t=>{

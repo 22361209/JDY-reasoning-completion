@@ -1,3 +1,4 @@
+import { PERMISSIONS } from "../../../shared/standards/permissions/permissionCatalog.generated.ts";
 import { useReadChannel } from "../../master-data/useReadChannel";
 import { validBatchQuantity } from "../../entry/useEntryPaste";
 import { computed, onBeforeUnmount, ref, watch } from "vue";
@@ -15,7 +16,7 @@ export function useStockCountDocument(options: Parameters<typeof useDocumentModu
     testPrefix: "stock-count",
     partyKind: "supplier",
     partyLabel: "盘点仓",
-    auditPermission: "inventory.stock_count.audit",
+    auditPermission: PERMISSIONS.INVENTORY_STOCK_COUNT_AUDIT,
     billPrefix: "PD",
     defaultDepartment: "仓储部",
     defaultPartyCode: "",
@@ -54,7 +55,7 @@ export function useStockCountDocument(options: Parameters<typeof useDocumentModu
   const canRecount = computed(() => document.isDraft.value && Boolean(document.form.documentId)
     && document.form.hasDownstream === false
     && document.form.expectedAccountSetId === session.accountSetId.value
-    && options.hasPermission("inventory.stock_count.audit"));
+    && options.hasPermission(PERMISSIONS.INVENTORY_STOCK_COUNT_AUDIT));
   const baselineWarnings = computed(() => document.form.lines.flatMap((line, index) => {
     if (line.baselineStatus === "CHANGED") return [`第 ${index + 1} 行 ${line.productCode} / ${line.warehouseCode} 的库存已变化，请重新盘点。`];
     if (line.baselineStatus === "UNKNOWN") return [`第 ${index + 1} 行 ${line.productCode} / ${line.warehouseCode} 缺少历史基准信息，请重新盘点。`];

@@ -1,4 +1,5 @@
 import { outputFixture, signIn } from "./output-fixture.mjs"
+import { PERMISSIONS } from "../../frontend/src/shared/standards/permissions/permissionCatalog.generated.ts"
 import assert from "node:assert/strict";
 import test from "node:test";
 import * as displayMode from "../../frontend/src/app/displayMode.ts";
@@ -10,7 +11,7 @@ function load(name,imports={}) {
   const source=stripTypeScriptTypes(read("app/"+name+".ts"));
   const names=Array.from(source.matchAll(/^export (?:async )?(?:function|const) (\w+)/gm),m=>m[1]);
   const code=source.replace(/^import (\{[^}]*\}) from "([^"]+)";?/gm,'const $1 = modules["$2"] ?? {};').replace(/^export /gm,"");
-  return Function("modules",code+"\nreturn {"+names.join(",")+"}")({vue:{toRaw:value=>value},
+  return Function("modules",code+"\nreturn {"+names.join(",")+"}")({"../shared/standards/permissions/permissionCatalog.generated.ts":{PERMISSIONS},vue:{toRaw:value=>value},
     "../components/ui/useAppFeedback.ts":{appFeedback:{confirm:async ({message})=>window.confirm(message)}},
     "./displayMode":displayMode,"../../app/displayMode":displayMode,...imports});
 }

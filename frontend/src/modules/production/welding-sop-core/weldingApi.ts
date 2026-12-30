@@ -1,3 +1,4 @@
+import { PERMISSIONS } from "../../../shared/standards/permissions/permissionCatalog.generated.ts";
 import { searchParams } from "../../../components/ui/searchTerms.ts"
 import { clientUuid } from "../../../services/clientUuid.ts"
 import type { Part, Sop } from "./weldingSopModel"
@@ -8,8 +9,8 @@ export class AccountConflict extends Error {
 
 export function weldingIdentity(session:ReturnType<typeof import("../../../stores/session").useSessionStore>) {
   return JSON.stringify([session.accountSetId.value,session.masterDataSessionKey.value,
-    session.hasPermission("production.welding_sop.view"),session.hasPermission("production.welding_sop.manage"),
-    session.hasPermission("production.welding_sop.publish")])
+    session.hasPermission(PERMISSIONS.PRODUCTION_WELDING_SOP_VIEW),session.hasPermission(PERMISSIONS.PRODUCTION_WELDING_SOP_MANAGE),
+    session.hasPermission(PERMISSIONS.PRODUCTION_WELDING_SOP_PUBLISH)])
 }
 
 export type Row = {

@@ -1,3 +1,4 @@
+import { PERMISSIONS } from "../../../shared/standards/permissions/permissionCatalog.generated.ts";
 import { computed, ref, watch } from "vue"
 import { readWithin } from "../../../services/readWithin"
 import { useSessionStore } from "../../../stores/session"
@@ -11,8 +12,8 @@ export class RoutingAccountConflict extends Error {
 export function routingAccess() {
   const locked=ref(false),revoked=ref(false)
   const session=useSessionStore()
-  const read=computed(()=>isDeliveryEntryAccessible("production-routing") && session.hasPermission("production.routing.read"))
-  const write=computed(()=>read.value && session.hasPermission("production.routing.write"))
+  const read=computed(()=>isDeliveryEntryAccessible("production-routing") && session.hasPermission(PERMISSIONS.PRODUCTION_ROUTING_READ))
+  const write=computed(()=>read.value && session.hasPermission(PERMISSIONS.PRODUCTION_ROUTING_WRITE))
   const scope=computed(()=>JSON.stringify([session.accountSetId.value,session.masterDataSessionKey.value,read.value,write.value]))
   function request<T>(path:string,signal:AbortSignal):Promise<T>
   function request(path:string,signal:AbortSignal,method:string,body?:unknown):Promise<unknown>

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { permissionReason } from "../../shared/standards/permissions/permissionReason.ts"
+import { PERMISSIONS } from "../../shared/standards/permissions/permissionCatalog.generated.ts"
 import StatusBadge from "../../components/ui/StatusBadge.vue"
 import AppLoading from "../../components/ui/AppLoading.vue"
 import AppEmpty from "../../components/ui/AppEmpty.vue"
@@ -31,9 +33,9 @@ const props=defineProps<{ historyRevision?:number; reserve?:(id:string)=>boolean
 const emit=defineEmits<{ inspect:[id?:string];removed:[id:string];release:[];desktop:[];mobile:[];published:[productId:string];logout:[];consumed:[];dirty:[value:boolean];writing:[value:boolean] }>()
 const session=useSessionStore()
 const account=session.accountSetId.value,operator=session.authenticatedUsername.value
-const can=(right:string)=>session.hasPermission("quality."+right)
-const canRead=computed(()=>can("drawing.view")), canSpec=computed(()=>can("spec.manage"))
-const canView=computed(()=>can("inspection.view")), canRecord=computed(()=>can("inspection.record"))
+const can=session.hasPermission
+const canRead=computed(()=>can(PERMISSIONS.QUALITY_DRAWING_VIEW)), canSpec=computed(()=>can(PERMISSIONS.QUALITY_SPEC_MANAGE))
+const canView=computed(()=>can(PERMISSIONS.QUALITY_INSPECTION_VIEW)), canRecord=computed(()=>can(PERMISSIONS.QUALITY_INSPECTION_RECORD))
 let scope=new AbortController()
 let writes=qualityApi(account,scope.signal)
 let readScope=new AbortController()
@@ -622,7 +624,7 @@ if(!props.target && mode.value==="list")reloadHistory()
       <span v-if="mobile" class="qw-muted">{{ session.tenantName.value }}</span>
       <span v-if="source" class="qw-source">协同待办　/　{{ source }}</span>
       <ActionBar desk v-if="!embedded || mode!=='sheet'" :actions="[
-        defineAction('create', { label: '+ 新建检验单', visible: !engineering && canRecord && mode!=='start' && (mobile || mode!=='list'), enabled: !busy, run: () => run(start) }),
+        defineAction('create', { label: '+ 新建检验单', visible: !engineering && mode!=='start' && (mobile || mode!=='list'), enabled: canRecord && !busy, title: canRecord ? undefined : permissionReason(PERMISSIONS.QUALITY_INSPECTION_RECORD), run: () => run(start) }),
         defineAction('showList', { visible: !engineering && mode!=='list' && (canView || canRecord), label: canView ? '检验记录' : '我的草稿', enabled: !busy, run: () => run(()=>list()) }),
         defineAction('delete', { visible: !!(mode==='detail' && doc && canRemove(doc)), enabled: !busy, run: () => doc && confirmRemoval(doc) }),
         defineAction('desktop', { visible: mobile && !embedded, enabled: !writing, run: async () => await leave() && emit('desktop') }),
@@ -649,7 +651,7 @@ if(!props.target && mode.value==="list")reloadHistory()
           <option value="">最新图版 V{{ latest?.version }}</option>
           <option v-for="spec in archive" :key="spec.specId" :value="spec.specId">规程 V{{ spec.specVersion }} · 图版 V{{ spec.version }} {{ spec.specId===active?.specId?'（生效中）':'（归档）' }}</option>
         </select>
-        <label v-if="can('drawing.manage')" class="qw-upload">上传新图版
+        <label v-if="can(PERMISSIONS.QUALITY_DRAWING_MANAGE)" class="qw-upload">上传新图版
           <input type="file" accept="application/pdf,image/png,image/jpeg" aria-label="上传图纸" @change="upload"/>
         </label>
         <ActionBar desk :actions="[
@@ -688,7 +690,7 @@ if(!props.target && mode.value==="list")reloadHistory()
             <option value="PASSED">已审核 · 合格</option><option value="FAILED">已审核 · 不合格</option><option value="VOIDED">已作废</option>
           </select>
           <ActionBar desk :actions="[
-            defineAction('create', { visible: !mobile && canRecord, label: '+ 新建检验单', run: () => emit('inspect') }),
+            defineAction('create', { visible: !mobile, enabled: canRecord, title: canRecord ? undefined : permissionReason(PERMISSIONS.QUALITY_INSPECTION_RECORD), label: '+ 新建检验单', run: () => emit('inspect') }),
             defineAction('query', { enabled: !busy, run: () => searchBox?.submit() })
           ]" />
         </div>
@@ -799,7 +801,7 @@ if(!props.target && mode.value==="list")reloadHistory()
             </div>
           </div>
           <div v-if="mobile && !engineering && !doc" class="qw-bottom">
-            <button type="button" class="qw-primary" data-kind="primary" title="开单后锁定抽检范围" :disabled="!canRecord || !checked.length" @click="openSheet">{{ canRecord?'开立检验单':'需要记录检验权限' }}</button>
+            <button type="button" class="qw-primary" data-kind="primary"  :title="canRecord ? '开单后锁定抽检范围' : permissionReason(PERMISSIONS.QUALITY_INSPECTION_RECORD)" :disabled="!canRecord || !checked.length" @click="openSheet">{{ canRecord?'开立检验单':'需要记录检验权限' }}</button>
           </div>
           <div v-if="doc" class="qw-bottom"><span>已保存 {{ doc.readings.length }} 条读数 · 现场照片 {{ doc.photos.length }} 张</span><span>只读</span></div>
         </fieldset>

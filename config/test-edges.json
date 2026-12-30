@@ -1221,7 +1221,8 @@
       "com.bld.erp.WorkbenchHttpTest"
     ],
     "backend/src/main/java/com/bld/erp/shared/application/DocumentAction.java": [
-      "com.bld.erp.ArapCutTest"
+      "com.bld.erp.ArapCutTest",
+      "com.bld.erp.DocumentPermissionPolicyTest"
     ],
     "backend/src/main/java/com/bld/erp/shared/application/DocumentFxCalculator.java": [
       "com.bld.erp.ImportHttpTest",
@@ -1247,6 +1248,7 @@
     ],
     "backend/src/main/java/com/bld/erp/shared/application/DocumentPermissionPolicy.java": [
       "com.bld.erp.ArapCutTest",
+      "com.bld.erp.DocumentPermissionPolicyTest",
       "com.bld.erp.StockSnapshotQueryTest",
       "com.bld.erp.TradeHttpTest",
       "com.bld.erp.workbench.WorkbenchTest"
@@ -1798,6 +1800,7 @@
       "com.bld.erp.ControlArmKitHttpTest",
       "com.bld.erp.DbPerTenantHttpSecurityTest",
       "com.bld.erp.DbPerTenantIsolationTest",
+      "com.bld.erp.DocumentPermissionPolicyTest",
       "com.bld.erp.ImportHttpTest",
       "com.bld.erp.Item401And405BackendUnitTest",
       "com.bld.erp.Item401And405HttpTest",
@@ -4199,7 +4202,11 @@
     "frontend/src/components/ui/StatusStamp.vue": "F098",
     "frontend/src/shared/standards/status/statusRegistry.ts": "F098",
     "frontend/src/composables/useOutputTask.ts": "F098",
-    "frontend/src/services/outputPipeline.ts": "F098"
+    "frontend/src/services/outputPipeline.ts": "F098",
+    "frontend/src/components/ui/AppNoPermission.vue": "F098",
+    "frontend/src/shared/standards/permissions/permissionCatalog.generated.ts": "infra.security",
+    "frontend/src/shared/standards/permissions/permissionReason.ts": "infra.security",
+    "frontend/src/shared/standards/permissions/usePermission.ts": "infra.security"
   },
   "callers": {
     "backend/src/main/java/com/bld/erp/system/security/CurrentSessionService.java": [
@@ -9765,6 +9772,8 @@
     "frontend/src/stores/tabs.ts": [
       "frontend/src/app/App.vue",
       "frontend/src/components/DataListPage.vue",
+      "frontend/src/components/actions/documentActionRules.ts",
+      "frontend/src/components/ui/AppNoPermission.vue",
       "frontend/src/composables/useOutputTask.ts",
       "frontend/src/modules/collaboration/Bell.vue",
       "frontend/src/modules/collaboration/collaboration.ts",
@@ -9856,6 +9865,7 @@
     "frontend/src/app/documentPermissions.ts": [
       "frontend/src/app/App.vue",
       "frontend/src/components/DataListPage.vue",
+      "frontend/src/components/actions/documentActionRules.ts",
       "frontend/src/components/report/ReportQueryPage.vue",
       "frontend/src/modules/documents/useDocumentModule.ts",
       "frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue",
@@ -9867,7 +9877,8 @@
       "frontend/src/modules/purchase/purchase-requisition/PurchaseRequisitionForm.vue",
       "frontend/src/modules/sales/delivery-notice/DeliveryNoticeForm.vue",
       "frontend/src/modules/sales/sales-order/SalesOrderForm.vue",
-      "frontend/src/modules/sales/sales-out/useSalesOutDocument.ts"
+      "frontend/src/modules/sales/sales-out/useSalesOutDocument.ts",
+      "frontend/src/shared/standards/permissions/usePermission.ts"
     ],
     "frontend/src/services/listApi.ts": [
       "frontend/src/app/App.vue",
@@ -9947,6 +9958,7 @@
       "frontend/src/components/PartnerMaterialInput.vue",
       "frontend/src/components/StandardDocument.vue",
       "frontend/src/components/TradeOutputMenu.vue",
+      "frontend/src/components/actions/documentActionRules.ts",
       "frontend/src/components/fields/ReferencePicker.vue",
       "frontend/src/components/report/ReportQueryPage.vue",
       "frontend/src/components/report/useReportQuery.ts",
@@ -10016,13 +10028,15 @@
       "frontend/src/modules/shell/HomeFeatureSearch.vue",
       "frontend/src/modules/shell/QuickHelp.vue",
       "frontend/src/modules/shell/useShellSession.ts",
+      "frontend/src/modules/system/account-set/AccountSetSettingsPage.vue",
       "frontend/src/modules/system/api-tokens/ApiTokensPage.vue",
       "frontend/src/modules/system/business-params/BusinessParamsPage.vue",
       "frontend/src/modules/workspace/LinePanel.vue",
       "frontend/src/services/documentApi.ts",
       "frontend/src/services/outputPipeline.ts",
       "frontend/src/services/productFitmentApi.ts",
-      "frontend/src/services/productionApi.ts"
+      "frontend/src/services/productionApi.ts",
+      "frontend/src/shared/standards/permissions/usePermission.ts"
     ],
     "frontend/src/services/productionRetry.ts": [
       "frontend/src/app/App.vue",
@@ -10372,6 +10386,7 @@
       "frontend/src/components/report/ReportQueryPage.vue",
       "frontend/src/components/ui/AppEmpty.vue",
       "frontend/src/components/ui/AppInput.vue",
+      "frontend/src/components/ui/AppNoPermission.vue",
       "frontend/src/components/ui/AppSearchEmpty.vue",
       "frontend/src/components/ui/AppSearchTagInput.vue",
       "frontend/src/main.ts",
@@ -10388,6 +10403,7 @@
       "frontend/src/components/ActionBar.vue",
       "frontend/src/components/DataListPage.vue",
       "frontend/src/components/actions/documentActionRules.ts",
+      "frontend/src/features/shipment-photo/ShipmentPhotoMobileCapture.vue",
       "frontend/src/features/shipment-photo/ShipmentPhotoPage.vue",
       "frontend/src/features/shipment-photo/ShipmentPhotoReviewDesk.vue",
       "frontend/src/modules/inventory/opening-stock/OpeningStockPage.vue",
@@ -10648,6 +10664,7 @@
       "frontend/src/app/App.vue",
       "frontend/src/components/DataListPage.vue",
       "frontend/src/components/StandardDocument.vue",
+      "frontend/src/features/shipment-photo/ShipmentPhotoMobileCapture.vue",
       "frontend/src/features/shipment-photo/ShipmentPhotoPage.vue",
       "frontend/src/features/shipment-photo/ShipmentPhotoReviewDesk.vue",
       "frontend/src/modules/inventory/opening-stock/OpeningStockPage.vue",
@@ -14300,6 +14317,7 @@
     "frontend/src/components/ui/AppInput.vue": [
       "frontend/src/components/EntryTable.vue",
       "frontend/src/components/ui/AppDateInput.vue",
+      "frontend/src/modules/inventory/plant-transfer-core/RelayDesk.vue",
       "frontend/src/modules/master-data/product/ProductBatchDialog.vue",
       "frontend/src/modules/production/bom/BomForm.vue",
       "frontend/src/modules/sales/catalog-core/CatalogPage.vue",
@@ -14625,6 +14643,158 @@
       "frontend/src/services/masterDataImportApi.ts",
       "frontend/src/services/reportApi.ts",
       "frontend/src/services/tradeOutput.ts"
+    ],
+    "frontend/src/shared/standards/permissions/permissionReason.ts": [
+      "frontend/src/app/App.vue",
+      "frontend/src/components/DataListPage.vue",
+      "frontend/src/components/actions/documentActionRules.ts",
+      "frontend/src/components/report/ReportQueryPage.vue",
+      "frontend/src/components/ui/AppNoPermission.vue",
+      "frontend/src/features/shipment-photo/ShipmentPhotoPage.vue",
+      "frontend/src/modules/inventory/plant-transfer-core/RelayDesk.vue",
+      "frontend/src/modules/inventory/plant-transfer-core/TransitDesk.vue",
+      "frontend/src/modules/master-data/MasterDataBatchResult.vue",
+      "frontend/src/modules/master-data/MasterDataRecordPage.vue",
+      "frontend/src/modules/master-data/costing/CostCenter.vue",
+      "frontend/src/modules/master-data/fitment/FitmentEditor.vue",
+      "frontend/src/modules/master-data/partner-price/PartnerPricePage.vue",
+      "frontend/src/modules/production/product-in/ProductInForm.vue",
+      "frontend/src/modules/quality/InspectionReport.vue",
+      "frontend/src/modules/quality/QualityWorkbench.vue",
+      "frontend/src/modules/quality/reportModel.ts",
+      "frontend/src/modules/sales/export-doc-core/ExportDocPage.vue",
+      "frontend/src/modules/system/business-params/BusinessParamsView.vue",
+      "frontend/src/modules/system/notification/NotificationProviderSettingsPage.vue",
+      "frontend/src/shared/standards/permissions/usePermission.ts",
+      "frontend/src/shared/ui-constitution/DualTrackMaterialPicker.vue"
+    ],
+    "frontend/src/shared/standards/permissions/permissionCatalog.generated.ts": [
+      "frontend/src/app/App.vue",
+      "frontend/src/app/documentPermissions.ts",
+      "frontend/src/app/historyPrice.ts",
+      "frontend/src/app/trade.ts",
+      "frontend/src/components/DataListPage.vue",
+      "frontend/src/components/EntryTable.vue",
+      "frontend/src/components/MaterialCreate.vue",
+      "frontend/src/components/fields/ReferencePicker.vue",
+      "frontend/src/components/report/ReportQueryPage.vue",
+      "frontend/src/components/useMaterialCatalog.ts",
+      "frontend/src/features/shipment-photo/ShipmentPhotoPage.vue",
+      "frontend/src/modules/catalog.ts",
+      "frontend/src/modules/collaboration/collaboration.ts",
+      "frontend/src/modules/inventory/opening-stock/OpeningStockPage.vue",
+      "frontend/src/modules/inventory/other-stock-in/useOtherStockInDocument.ts",
+      "frontend/src/modules/inventory/other-stock-out/useOtherStockOutDocument.ts",
+      "frontend/src/modules/inventory/plant-transfer-core/ReceiveDesk.vue",
+      "frontend/src/modules/inventory/plant-transfer-core/RelayDesk.vue",
+      "frontend/src/modules/inventory/plant-transfer-core/TransitDesk.vue",
+      "frontend/src/modules/inventory/plant-transfer-core/TransitLedger.vue",
+      "frontend/src/modules/inventory/plant-transfer-core/useTransfer.ts",
+      "frontend/src/modules/inventory/stock-alert/definition.ts",
+      "frontend/src/modules/inventory/stock-count-gain/useStockCountGainDocument.ts",
+      "frontend/src/modules/inventory/stock-count-loss/useStockCountLossDocument.ts",
+      "frontend/src/modules/inventory/stock-count/useStockCountDocument.ts",
+      "frontend/src/modules/inventory/stock-transfer/useStockTransferDocument.ts",
+      "frontend/src/modules/master-data/MasterDataBatchResult.vue",
+      "frontend/src/modules/master-data/MasterDataRecordPage.vue",
+      "frontend/src/modules/master-data/costing/CostCenter.vue",
+      "frontend/src/modules/master-data/costing/model.ts",
+      "frontend/src/modules/master-data/fitment/FitmentEditor.vue",
+      "frontend/src/modules/master-data/fitment/ProductFitmentPage.vue",
+      "frontend/src/modules/master-data/partner-price/CustomerMaterialPricePage.vue",
+      "frontend/src/modules/master-data/partner-price/PartnerPricePage.vue",
+      "frontend/src/modules/master-data/partner-price/SupplierMaterialPricePage.vue",
+      "frontend/src/modules/master-data/product/ProductBatchDialog.vue",
+      "frontend/src/modules/master-data/product/ProductPresetField.vue",
+      "frontend/src/modules/master-data/product/overrides.ts",
+      "frontend/src/modules/master-data/registry.ts",
+      "frontend/src/modules/metadata/bills/sales.ts",
+      "frontend/src/modules/mobile/mobileModel.ts",
+      "frontend/src/modules/outsourcing/VendorPool.vue",
+      "frontend/src/modules/print/DocumentPrintPreviewDialog.vue",
+      "frontend/src/modules/production/material-issue/MaterialIssueForm.vue",
+      "frontend/src/modules/production/material-issue/useMaterialIssueDocument.ts",
+      "frontend/src/modules/production/material-return/useMaterialReturnDocument.ts",
+      "frontend/src/modules/production/product-in/ProductInForm.vue",
+      "frontend/src/modules/production/product-in/useProductInDocument.ts",
+      "frontend/src/modules/production/production-plan/ProductionPlanForm.vue",
+      "frontend/src/modules/production/production-task/ProductionTaskForm.vue",
+      "frontend/src/modules/production/routing/routingApi.ts",
+      "frontend/src/modules/production/welding-sop-core/WeldingDesk.vue",
+      "frontend/src/modules/production/welding-sop-core/WeldingLink.vue",
+      "frontend/src/modules/production/welding-sop-core/weldingApi.ts",
+      "frontend/src/modules/purchase/OrderTracking.vue",
+      "frontend/src/modules/purchase/purchase-in/usePurchaseInDocument.ts",
+      "frontend/src/modules/purchase/purchase-order/PurchaseOrderForm.vue",
+      "frontend/src/modules/purchase/purchase-order/usePurchaseOrderDocument.ts",
+      "frontend/src/modules/purchase/purchase-return/usePurchaseReturnDocument.ts",
+      "frontend/src/modules/quality/InspectionReport.vue",
+      "frontend/src/modules/quality/QualityWorkbench.vue",
+      "frontend/src/modules/quality/reportModel.ts",
+      "frontend/src/modules/reports/inventoryMovementReport.ts",
+      "frontend/src/modules/reports/materialScrapReport.ts",
+      "frontend/src/modules/reports/salesReports.ts",
+      "frontend/src/modules/sales/catalog-core/CatalogPage.vue",
+      "frontend/src/modules/sales/catalog-core/ExportTemplatePage.vue",
+      "frontend/src/modules/sales/catalog-core/InquiryWorkbenchPage.vue",
+      "frontend/src/modules/sales/catalog-core/ProspectPoolDrawer.vue",
+      "frontend/src/modules/sales/catalog-core/inquiryModel.ts",
+      "frontend/src/modules/sales/delivery-notice/useDeliveryNoticeDocument.ts",
+      "frontend/src/modules/sales/export-doc-core/ExportDocPage.vue",
+      "frontend/src/modules/sales/kit-core/KitDesk.vue",
+      "frontend/src/modules/sales/sales-order/SalesOrderForm.vue",
+      "frontend/src/modules/sales/sales-order/useSalesOrderDocument.ts",
+      "frontend/src/modules/sales/sales-out/useSalesOutDocument.ts",
+      "frontend/src/modules/sales/sales-quote/useSalesQuoteDocument.ts",
+      "frontend/src/modules/sales/sales-return/useSalesReturnDocument.ts",
+      "frontend/src/modules/shell/homeNavigation.ts",
+      "frontend/src/modules/system/account-set/AccountSetSettingsPage.vue",
+      "frontend/src/modules/system/business-params/BusinessParamsPage.vue",
+      "frontend/src/modules/system/business-params/BusinessParamsView.vue",
+      "frontend/src/modules/system/notification/NotificationProviderSettingsPage.vue",
+      "frontend/src/modules/system/numbering/NumberingRuleSettingsPage.vue",
+      "frontend/src/modules/system/permission/PermissionMatrixPage.vue",
+      "frontend/src/modules/system/permission/usePermissionMatrixPage.ts",
+      "frontend/src/modules/system/security/SecuritySettingsPage.vue",
+      "frontend/src/modules/system/user/UserManagementPage.vue",
+      "frontend/src/shared/standards/permissions/permissionReason.ts",
+      "frontend/src/shared/standards/permissions/usePermission.ts",
+      "frontend/src/shared/ui-constitution/DualTrackMaterialPicker.vue",
+      "frontend/src/shared/ui-constitution/permissionMatrixModel.ts",
+      "frontend/src/stores/session.ts"
+    ],
+    "frontend/src/components/ui/AppNoPermission.vue": [
+      "frontend/src/app/App.vue",
+      "frontend/src/modules/inventory/opening-stock/OpeningStockPage.vue",
+      "frontend/src/modules/master-data/costing/CostCenter.vue",
+      "frontend/src/modules/master-data/fitment/ProductFitmentPage.vue",
+      "frontend/src/modules/master-data/partner-price/CustomerMaterialPricePage.vue",
+      "frontend/src/modules/master-data/partner-price/SupplierMaterialPricePage.vue",
+      "frontend/src/modules/production/welding-sop-core/WeldingDesk.vue",
+      "frontend/src/modules/sales/catalog-core/CatalogPage.vue",
+      "frontend/src/modules/sales/catalog-core/ExportTemplatePage.vue",
+      "frontend/src/modules/sales/kit-core/KitDesk.vue",
+      "frontend/src/modules/system/account-set/AccountSetSettingsPage.vue",
+      "frontend/src/modules/system/business-params/BusinessParamsPage.vue",
+      "frontend/src/modules/system/numbering/NumberingRuleSettingsPage.vue",
+      "frontend/src/modules/system/security/SecuritySettingsPage.vue",
+      "frontend/src/modules/system/user/UserManagementPage.vue"
+    ],
+    "frontend/src/shared/standards/permissions/usePermission.ts": [
+      "frontend/src/modules/finance/CashTransferForm.vue",
+      "frontend/src/modules/inventory/opening-stock/OpeningStockPage.vue",
+      "frontend/src/modules/master-data/fitment/ProductFitmentPage.vue",
+      "frontend/src/modules/master-data/partner-price/CustomerMaterialPricePage.vue",
+      "frontend/src/modules/master-data/partner-price/SupplierMaterialPricePage.vue",
+      "frontend/src/modules/production/welding-sop-core/WeldingDesk.vue",
+      "frontend/src/modules/sales/catalog-core/CatalogPage.vue",
+      "frontend/src/modules/sales/catalog-core/ExportTemplatePage.vue",
+      "frontend/src/modules/sales/kit-core/KitDesk.vue",
+      "frontend/src/modules/system/account-set/AccountSetSettingsPage.vue",
+      "frontend/src/modules/system/business-params/BusinessParamsPage.vue",
+      "frontend/src/modules/system/numbering/NumberingRuleSettingsPage.vue",
+      "frontend/src/modules/system/security/SecuritySettingsPage.vue",
+      "frontend/src/modules/system/user/UserManagementPage.vue"
     ]
   },
   "tables": {
@@ -16580,7 +16750,8 @@
     "backend/src/test/java/com/bld/erp/OpenApiHttpTest.java": "f56430ab885758306ef6878192a2899308e5353a8189c573df8bd57b9ceb6568",
     "backend/src/test/java/com/bld/erp/OpenApiTest.java": "bc381490d4b84b491ff7851203123f89dbcc2797802e64d55496d74c39c64f5c",
     "backend/src/test/java/com/bld/erp/reports/application/PrintLayoutValidatorTest.java": "75b2e101cb200e52eb903d00ab4146a38f87ce3f393b105a57d9e07b6dc649c4",
-    "backend/src/test/java/com/bld/erp/sales/catalog/SearchTermsTest.java": "ff28d8cab6384afd955d87df87062a4ec1c5cf7d464d35c9770d7b8dbbf516fb"
+    "backend/src/test/java/com/bld/erp/sales/catalog/SearchTermsTest.java": "ff28d8cab6384afd955d87df87062a4ec1c5cf7d464d35c9770d7b8dbbf516fb",
+    "backend/src/test/java/com/bld/erp/DocumentPermissionPolicyTest.java": "b6cd5ff723c47aa09c2b47a06b792dca9247de31c3b688764372cccd4688dfc0"
   },
   "edges": [
     {
@@ -28387,6 +28558,7 @@
         "frontend/src/components/ui/AppInlineNotice.vue",
         "frontend/src/components/ui/AppInput.vue",
         "frontend/src/components/ui/AppLoading.vue",
+        "frontend/src/components/ui/AppNoPermission.vue",
         "frontend/src/components/ui/AppNumberInput.vue",
         "frontend/src/components/ui/AppReferenceInput.vue",
         "frontend/src/components/ui/AppSearchEmpty.vue",
@@ -29062,6 +29234,10 @@
           "flow:material-unit-oe-price"
         ],
         [
+          "frontend/src/components/ui/AppNoPermission.vue",
+          "flow:material-unit-oe-price"
+        ],
+        [
           "frontend/src/components/ui/AppNumberInput.vue",
           "flow:material-unit-oe-price"
         ],
@@ -29684,6 +29860,8 @@
         "DbPerTenantHttpSecurityTest.wrongAndAbsentAccount",
         "DbPerTenantIsolationTest.isolation",
         "DbPerTenantIsolationTest.platformHealthDoesNotRequireTenantContext",
+        "DocumentPermissionPolicyTest.allGroupsAndActions",
+        "DocumentPermissionPolicyTest.readAndWriteAreBothRequiredForLocksAndActions",
         "ErpTestRebuildTest.historicalChainAndForeignId",
         "ErpTestRebuildTest.purchase",
         "ErpTestRebuildTest.purchaseQuotaAndShortage",
@@ -52453,6 +52631,7 @@
         "frontend/src/components/ui/AppInlineNotice.vue",
         "frontend/src/components/ui/AppInput.vue",
         "frontend/src/components/ui/AppLoading.vue",
+        "frontend/src/components/ui/AppNoPermission.vue",
         "frontend/src/components/ui/AppNumberInput.vue",
         "frontend/src/components/ui/AppReferenceInput.vue",
         "frontend/src/components/ui/AppSearchEmpty.vue",
@@ -53128,6 +53307,10 @@
           "flow:material-unit-oe-price"
         ],
         [
+          "frontend/src/components/ui/AppNoPermission.vue",
+          "flow:material-unit-oe-price"
+        ],
+        [
           "frontend/src/components/ui/AppNumberInput.vue",
           "flow:material-unit-oe-price"
         ],
@@ -53750,6 +53933,8 @@
         "DbPerTenantHttpSecurityTest.wrongAndAbsentAccount",
         "DbPerTenantIsolationTest.isolation",
         "DbPerTenantIsolationTest.platformHealthDoesNotRequireTenantContext",
+        "DocumentPermissionPolicyTest.allGroupsAndActions",
+        "DocumentPermissionPolicyTest.readAndWriteAreBothRequiredForLocksAndActions",
         "ErpTestRebuildTest.historicalChainAndForeignId",
         "ErpTestRebuildTest.purchase",
         "ErpTestRebuildTest.purchaseQuotaAndShortage",
@@ -141059,6 +141244,10 @@
         ],
         [
           "frontend/src/modules/master-data/fitment/ProductFitmentPage.vue",
+          "ts:../../../components/ui/AppNoPermission.vue"
+        ],
+        [
+          "frontend/src/modules/master-data/fitment/ProductFitmentPage.vue",
           "ts:../../../components/ui/AppSearchEmpty.vue"
         ],
         [
@@ -141663,11 +141852,13 @@
         "backend/src/main/java/com/bld/erp/masterdata/application/PartnerPriceRules.java",
         "backend/src/main/java/com/bld/erp/masterdata/application/PartnerPriceWriter.java",
         "backend/src/main/java/com/bld/erp/masterdata/application/SupplierMaterialPriceService.java",
+        "frontend/src/modules/master-data/partner-price/CustomerMaterialPricePage.vue",
         "frontend/src/modules/master-data/partner-price/PartnerPriceAdjustmentDialog.vue",
         "frontend/src/modules/master-data/partner-price/PartnerPriceAuditDrawer.vue",
         "frontend/src/modules/master-data/partner-price/PartnerPriceCompareTab.vue",
         "frontend/src/modules/master-data/partner-price/PartnerPriceGrid.vue",
-        "frontend/src/modules/master-data/partner-price/PartnerPricePage.vue"
+        "frontend/src/modules/master-data/partner-price/PartnerPricePage.vue",
+        "frontend/src/modules/master-data/partner-price/SupplierMaterialPricePage.vue"
       ],
       "contractFields": [
         [
@@ -141733,6 +141924,10 @@
         [
           "backend/src/main/java/com/bld/erp/masterdata/application/SupplierMaterialPriceService.java",
           "java:com.bld.erp.shared.application.OperationLogService"
+        ],
+        [
+          "frontend/src/modules/master-data/partner-price/CustomerMaterialPricePage.vue",
+          "ts:../../../components/ui/AppNoPermission.vue"
         ],
         [
           "frontend/src/modules/master-data/partner-price/PartnerPriceAdjustmentDialog.vue",
@@ -141869,6 +142064,10 @@
         [
           "frontend/src/modules/master-data/partner-price/PartnerPricePage.vue",
           "ts:../../../services/clientUuid.ts"
+        ],
+        [
+          "frontend/src/modules/master-data/partner-price/SupplierMaterialPricePage.vue",
+          "ts:../../../components/ui/AppNoPermission.vue"
         ]
       ],
       "upstreamTestIds": [
@@ -142586,6 +142785,14 @@
         ],
         [
           "frontend/src/features/shipment-photo/ShipmentPhotoMobileCapture.vue",
+          "ts:../../components/ActionBar.vue"
+        ],
+        [
+          "frontend/src/features/shipment-photo/ShipmentPhotoMobileCapture.vue",
+          "ts:../../components/actions/actionRegistry"
+        ],
+        [
+          "frontend/src/features/shipment-photo/ShipmentPhotoMobileCapture.vue",
           "ts:../../components/ui/StatusBadge.vue"
         ],
         [
@@ -142718,6 +142925,10 @@
         ],
         [
           "frontend/src/modules/sales/catalog-core/CatalogPage.vue",
+          "ts:../../../components/ui/AppNoPermission.vue"
+        ],
+        [
+          "frontend/src/modules/sales/catalog-core/CatalogPage.vue",
           "ts:../../../components/ui/AppNumberInput.vue"
         ],
         [
@@ -142755,6 +142966,10 @@
         [
           "frontend/src/modules/sales/catalog-core/ExportTemplatePage.vue",
           "ts:../../../components/table/TableCore.vue"
+        ],
+        [
+          "frontend/src/modules/sales/catalog-core/ExportTemplatePage.vue",
+          "ts:../../../components/ui/AppNoPermission.vue"
         ],
         [
           "frontend/src/modules/sales/catalog-core/ExportTemplatePage.vue",
@@ -143011,6 +143226,10 @@
         [
           "frontend/src/modules/sales/kit-core/KitDesk.vue",
           "ts:../../../components/table/TableCore.vue"
+        ],
+        [
+          "frontend/src/modules/sales/kit-core/KitDesk.vue",
+          "ts:../../../components/ui/AppNoPermission.vue"
         ],
         [
           "frontend/src/modules/sales/kit-core/KitDesk.vue",
@@ -145818,6 +146037,10 @@
         ],
         [
           "frontend/src/modules/inventory/opening-stock/OpeningStockPage.vue",
+          "ts:../../../components/ui/AppNoPermission.vue"
+        ],
+        [
+          "frontend/src/modules/inventory/opening-stock/OpeningStockPage.vue",
           "ts:../../../components/ui/AppReferenceInput.vue"
         ],
         [
@@ -145923,6 +146146,10 @@
         [
           "frontend/src/modules/inventory/plant-transfer-core/RelayDesk.vue",
           "ts:../../../components/actions/actionRegistry"
+        ],
+        [
+          "frontend/src/modules/inventory/plant-transfer-core/RelayDesk.vue",
+          "ts:../../../components/ui/AppInput.vue"
         ],
         [
           "frontend/src/modules/inventory/plant-transfer-core/RelayDesk.vue",
@@ -147124,6 +147351,10 @@
         ],
         [
           "frontend/src/modules/production/welding-sop-core/WeldingDesk.vue",
+          "ts:../../../components/ui/AppNoPermission.vue"
+        ],
+        [
+          "frontend/src/modules/production/welding-sop-core/WeldingDesk.vue",
           "ts:../../../components/ui/AppSearchEmpty.vue"
         ],
         [
@@ -148227,6 +148458,10 @@
         ],
         [
           "frontend/src/modules/system/numbering/NumberingRuleSettingsPage.vue",
+          "ts:../../../components/ui/AppNoPermission.vue"
+        ],
+        [
+          "frontend/src/modules/system/numbering/NumberingRuleSettingsPage.vue",
           "ts:../../../components/ui/StatusBadge.vue"
         ]
       ],
@@ -148460,6 +148695,10 @@
         ],
         [
           "frontend/src/modules/system/business-params/BusinessParamsPage.vue",
+          "ts:../../../components/ui/AppNoPermission.vue"
+        ],
+        [
+          "frontend/src/modules/system/business-params/BusinessParamsPage.vue",
           "ts:../../../stores/tabs"
         ],
         [
@@ -148594,6 +148833,10 @@
         [
           "frontend/src/modules/master-data/costing/CostCenter.vue",
           "ts:../../../components/ui/AppLoading.vue"
+        ],
+        [
+          "frontend/src/modules/master-data/costing/CostCenter.vue",
+          "ts:../../../components/ui/AppNoPermission.vue"
         ],
         [
           "frontend/src/modules/master-data/costing/CostCenter.vue",
@@ -149017,6 +149260,7 @@
         "frontend/src/modules/system/security/SecuritySettingsPage.vue",
         "frontend/src/modules/system/user/UserManagementPage.vue",
         "frontend/src/modules/system/user/useUserManagementPage.ts",
+        "frontend/src/shared/standards/permissions/usePermission.ts",
         "frontend/src/stores/session.ts"
       ],
       "contractFields": [
@@ -149678,6 +149922,10 @@
         ],
         [
           "frontend/src/modules/system/account-set/AccountSetSettingsPage.vue",
+          "ts:../../../components/ui/AppNoPermission.vue"
+        ],
+        [
+          "frontend/src/modules/system/account-set/AccountSetSettingsPage.vue",
           "ts:../../../components/ui/StatusBadge.vue"
         ],
         [
@@ -149857,6 +150105,10 @@
           "ts:../../../components/actions/actionRegistry"
         ],
         [
+          "frontend/src/modules/system/security/SecuritySettingsPage.vue",
+          "ts:../../../components/ui/AppNoPermission.vue"
+        ],
+        [
           "frontend/src/modules/system/user/UserManagementPage.vue",
           "ts:../../../components/FeedbackToast.vue"
         ],
@@ -149867,6 +150119,10 @@
         [
           "frontend/src/modules/system/user/UserManagementPage.vue",
           "ts:../../../components/SettingsShell.vue"
+        ],
+        [
+          "frontend/src/modules/system/user/UserManagementPage.vue",
+          "ts:../../../components/ui/AppNoPermission.vue"
         ],
         [
           "frontend/src/modules/system/user/UserManagementPage.vue",
@@ -149883,6 +150139,10 @@
         [
           "frontend/src/modules/system/user/useUserManagementPage.ts",
           "ts:../../../services/readWithin"
+        ],
+        [
+          "frontend/src/shared/standards/permissions/usePermission.ts",
+          "ts:../../../app/documentPermissions"
         ],
         [
           "frontend/src/stores/session.ts",
@@ -150097,6 +150357,8 @@
         "DbPerTenantHttpSecurityTest.wrongAndAbsentAccount",
         "DbPerTenantIsolationTest.isolation",
         "DbPerTenantIsolationTest.platformHealthDoesNotRequireTenantContext",
+        "DocumentPermissionPolicyTest.allGroupsAndActions",
+        "DocumentPermissionPolicyTest.readAndWriteAreBothRequiredForLocksAndActions",
         "ErpTestRebuildTest.historicalChainAndForeignId",
         "ErpTestRebuildTest.purchase",
         "ErpTestRebuildTest.purchaseQuotaAndShortage",
@@ -153430,6 +153692,7 @@
         "frontend/src/components/ui/AppInlineNotice.vue",
         "frontend/src/components/ui/AppInput.vue",
         "frontend/src/components/ui/AppLoading.vue",
+        "frontend/src/components/ui/AppNoPermission.vue",
         "frontend/src/components/ui/AppNumberInput.vue",
         "frontend/src/components/ui/AppReferenceInput.vue",
         "frontend/src/components/ui/AppSearchEmpty.vue",
@@ -154105,6 +154368,10 @@
           "flow:tenant-grants-routing-backup"
         ],
         [
+          "frontend/src/components/ui/AppNoPermission.vue",
+          "flow:tenant-grants-routing-backup"
+        ],
+        [
           "frontend/src/components/ui/AppNumberInput.vue",
           "flow:tenant-grants-routing-backup"
         ],
@@ -154703,6 +154970,8 @@
         "DbPerTenantHttpSecurityTest.wrongAndAbsentAccount",
         "DbPerTenantIsolationTest.isolation",
         "DbPerTenantIsolationTest.platformHealthDoesNotRequireTenantContext",
+        "DocumentPermissionPolicyTest.allGroupsAndActions",
+        "DocumentPermissionPolicyTest.readAndWriteAreBothRequiredForLocksAndActions",
         "ErpTestRebuildTest.historicalChainAndForeignId",
         "ErpTestRebuildTest.purchase",
         "ErpTestRebuildTest.purchaseQuotaAndShortage",
@@ -155216,6 +155485,9 @@
         "frontend/src/modules/system/user/UserManagementPage.vue",
         "frontend/src/modules/system/user/useUserManagementPage.ts",
         "frontend/src/services/systemApi.ts",
+        "frontend/src/shared/standards/permissions/permissionCatalog.generated.ts",
+        "frontend/src/shared/standards/permissions/permissionReason.ts",
+        "frontend/src/shared/standards/permissions/usePermission.ts",
         "frontend/src/stores/session.ts"
       ],
       "contractFields": [
@@ -155692,6 +155964,18 @@
           "flow:tenant-grants-routing-backup"
         ],
         [
+          "frontend/src/shared/standards/permissions/permissionCatalog.generated.ts",
+          "flow:tenant-grants-routing-backup"
+        ],
+        [
+          "frontend/src/shared/standards/permissions/permissionReason.ts",
+          "flow:tenant-grants-routing-backup"
+        ],
+        [
+          "frontend/src/shared/standards/permissions/usePermission.ts",
+          "flow:tenant-grants-routing-backup"
+        ],
+        [
           "frontend/src/stores/session.ts",
           "flow:tenant-grants-routing-backup"
         ]
@@ -155904,6 +156188,8 @@
         "DbPerTenantHttpSecurityTest.wrongAndAbsentAccount",
         "DbPerTenantIsolationTest.isolation",
         "DbPerTenantIsolationTest.platformHealthDoesNotRequireTenantContext",
+        "DocumentPermissionPolicyTest.allGroupsAndActions",
+        "DocumentPermissionPolicyTest.readAndWriteAreBothRequiredForLocksAndActions",
         "ErpTestRebuildTest.historicalChainAndForeignId",
         "ErpTestRebuildTest.purchase",
         "ErpTestRebuildTest.purchaseQuotaAndShortage",
@@ -175886,6 +176172,8 @@
         "DbPerTenantHttpSecurityTest.wrongAndAbsentAccount",
         "DbPerTenantIsolationTest.isolation",
         "DbPerTenantIsolationTest.platformHealthDoesNotRequireTenantContext",
+        "DocumentPermissionPolicyTest.allGroupsAndActions",
+        "DocumentPermissionPolicyTest.readAndWriteAreBothRequiredForLocksAndActions",
         "ErpTestRebuildTest.historicalChainAndForeignId",
         "ErpTestRebuildTest.purchase",
         "ErpTestRebuildTest.purchaseQuotaAndShortage",
@@ -176401,6 +176689,8 @@
         "DbPerTenantHttpSecurityTest.sanitizedErrors",
         "DbPerTenantHttpSecurityTest.trackingCsvSafety",
         "DbPerTenantHttpSecurityTest.wrongAndAbsentAccount",
+        "DocumentPermissionPolicyTest.allGroupsAndActions",
+        "DocumentPermissionPolicyTest.readAndWriteAreBothRequiredForLocksAndActions",
         "FixturePasswordHashTest.cachedOnceAndRestricted",
         "FixturePasswordHashTest.realEncodesRemainSalted",
         "Item411SecurityAndInventoryHardeningTest.delegatedScopeAndDocumentLockPolicy",
@@ -176818,6 +177108,8 @@
         "DbPerTenantHttpSecurityTest.sanitizedErrors",
         "DbPerTenantHttpSecurityTest.trackingCsvSafety",
         "DbPerTenantHttpSecurityTest.wrongAndAbsentAccount",
+        "DocumentPermissionPolicyTest.allGroupsAndActions",
+        "DocumentPermissionPolicyTest.readAndWriteAreBothRequiredForLocksAndActions",
         "FixturePasswordHashTest.cachedOnceAndRestricted",
         "FixturePasswordHashTest.realEncodesRemainSalted",
         "Item411SecurityAndInventoryHardeningTest.delegatedScopeAndDocumentLockPolicy",
@@ -177246,6 +177538,7 @@
         "frontend/src/components/ui/AppInlineNotice.vue",
         "frontend/src/components/ui/AppInput.vue",
         "frontend/src/components/ui/AppLoading.vue",
+        "frontend/src/components/ui/AppNoPermission.vue",
         "frontend/src/components/ui/AppNumberInput.vue",
         "frontend/src/components/ui/AppReferenceInput.vue",
         "frontend/src/components/ui/AppSearchEmpty.vue",
@@ -177921,6 +178214,10 @@
           "flow:session-controller-print-import"
         ],
         [
+          "frontend/src/components/ui/AppNoPermission.vue",
+          "flow:session-controller-print-import"
+        ],
+        [
           "frontend/src/components/ui/AppNumberInput.vue",
           "flow:session-controller-print-import"
         ],
@@ -178351,6 +178648,8 @@
         "DbPerTenantHttpSecurityTest.sanitizedErrors",
         "DbPerTenantHttpSecurityTest.trackingCsvSafety",
         "DbPerTenantHttpSecurityTest.wrongAndAbsentAccount",
+        "DocumentPermissionPolicyTest.allGroupsAndActions",
+        "DocumentPermissionPolicyTest.readAndWriteAreBothRequiredForLocksAndActions",
         "FixturePasswordHashTest.cachedOnceAndRestricted",
         "FixturePasswordHashTest.realEncodesRemainSalted",
         "Item411SecurityAndInventoryHardeningTest.delegatedScopeAndDocumentLockPolicy",
@@ -178575,6 +178874,8 @@
         "DbPerTenantHttpSecurityTest.wrongAndAbsentAccount",
         "DbPerTenantIsolationTest.isolation",
         "DbPerTenantIsolationTest.platformHealthDoesNotRequireTenantContext",
+        "DocumentPermissionPolicyTest.allGroupsAndActions",
+        "DocumentPermissionPolicyTest.readAndWriteAreBothRequiredForLocksAndActions",
         "ErpTestRebuildTest.historicalChainAndForeignId",
         "ErpTestRebuildTest.purchase",
         "ErpTestRebuildTest.purchaseQuotaAndShortage",
@@ -179140,6 +179441,8 @@
         "DbPerTenantHttpSecurityTest.sanitizedErrors",
         "DbPerTenantHttpSecurityTest.trackingCsvSafety",
         "DbPerTenantHttpSecurityTest.wrongAndAbsentAccount",
+        "DocumentPermissionPolicyTest.allGroupsAndActions",
+        "DocumentPermissionPolicyTest.readAndWriteAreBothRequiredForLocksAndActions",
         "FixturePasswordHashTest.cachedOnceAndRestricted",
         "FixturePasswordHashTest.realEncodesRemainSalted",
         "Item411SecurityAndInventoryHardeningTest.delegatedScopeAndDocumentLockPolicy",
@@ -179256,7 +179559,8 @@
         "frontend/src/modules/collaboration/collaboration.ts",
         "frontend/src/modules/quality/InspectionReport.vue",
         "frontend/src/modules/quality/QualityWorkbench.vue",
-        "frontend/src/modules/quality/qualityApi.ts"
+        "frontend/src/modules/quality/qualityApi.ts",
+        "frontend/src/modules/quality/reportModel.ts"
       ],
       "contractFields": [
         [
@@ -179465,11 +179769,31 @@
         ],
         [
           "frontend/src/modules/collaboration/collaboration.ts",
+          "ts:../../shared/standards/permissions/permissionCatalog.generated.ts"
+        ],
+        [
+          "frontend/src/modules/collaboration/collaboration.ts",
           "ts:../../stores/session"
         ],
         [
           "frontend/src/modules/quality/InspectionReport.vue",
+          "ts:../../shared/standards/permissions/permissionCatalog.generated.ts"
+        ],
+        [
+          "frontend/src/modules/quality/InspectionReport.vue",
+          "ts:../../shared/standards/permissions/permissionReason.ts"
+        ],
+        [
+          "frontend/src/modules/quality/InspectionReport.vue",
           "ts:../../stores/session"
+        ],
+        [
+          "frontend/src/modules/quality/QualityWorkbench.vue",
+          "ts:../../shared/standards/permissions/permissionCatalog.generated.ts"
+        ],
+        [
+          "frontend/src/modules/quality/QualityWorkbench.vue",
+          "ts:../../shared/standards/permissions/permissionReason.ts"
         ],
         [
           "frontend/src/modules/quality/QualityWorkbench.vue",
@@ -179478,6 +179802,14 @@
         [
           "frontend/src/modules/quality/qualityApi.ts",
           "dynamic:0444cdb6c791a72eda4850036b3643337f30fa70d5da9437c21387d05ac212d5"
+        ],
+        [
+          "frontend/src/modules/quality/reportModel.ts",
+          "ts:../../shared/standards/permissions/permissionCatalog.generated.ts"
+        ],
+        [
+          "frontend/src/modules/quality/reportModel.ts",
+          "ts:../../shared/standards/permissions/permissionReason.ts"
         ]
       ],
       "upstreamTestIds": [
@@ -179494,6 +179826,8 @@
         "DbPerTenantHttpSecurityTest.sanitizedErrors",
         "DbPerTenantHttpSecurityTest.trackingCsvSafety",
         "DbPerTenantHttpSecurityTest.wrongAndAbsentAccount",
+        "DocumentPermissionPolicyTest.allGroupsAndActions",
+        "DocumentPermissionPolicyTest.readAndWriteAreBothRequiredForLocksAndActions",
         "FixturePasswordHashTest.cachedOnceAndRestricted",
         "FixturePasswordHashTest.realEncodesRemainSalted",
         "Item411SecurityAndInventoryHardeningTest.delegatedScopeAndDocumentLockPolicy",
@@ -179789,6 +180123,8 @@
         "DbPerTenantHttpSecurityTest.sanitizedErrors",
         "DbPerTenantHttpSecurityTest.trackingCsvSafety",
         "DbPerTenantHttpSecurityTest.wrongAndAbsentAccount",
+        "DocumentPermissionPolicyTest.allGroupsAndActions",
+        "DocumentPermissionPolicyTest.readAndWriteAreBothRequiredForLocksAndActions",
         "FixturePasswordHashTest.cachedOnceAndRestricted",
         "FixturePasswordHashTest.realEncodesRemainSalted",
         "Item411SecurityAndInventoryHardeningTest.delegatedScopeAndDocumentLockPolicy",
@@ -180342,6 +180678,10 @@
         ],
         [
           "frontend/src/modules/print/DocumentPrintPreviewDialog.vue",
+          "ts:../../shared/standards/permissions/permissionCatalog.generated.ts"
+        ],
+        [
+          "frontend/src/modules/print/DocumentPrintPreviewDialog.vue",
           "ts:../../stores/session"
         ],
         [
@@ -180371,6 +180711,8 @@
         "DbPerTenantHttpSecurityTest.sanitizedErrors",
         "DbPerTenantHttpSecurityTest.trackingCsvSafety",
         "DbPerTenantHttpSecurityTest.wrongAndAbsentAccount",
+        "DocumentPermissionPolicyTest.allGroupsAndActions",
+        "DocumentPermissionPolicyTest.readAndWriteAreBothRequiredForLocksAndActions",
         "FixturePasswordHashTest.cachedOnceAndRestricted",
         "FixturePasswordHashTest.realEncodesRemainSalted",
         "Item411SecurityAndInventoryHardeningTest.delegatedScopeAndDocumentLockPolicy",
@@ -180672,12 +181014,17 @@
         "backend/src/main/java/com/bld/erp/masterdata/application/StaffReferences.java",
         "backend/src/main/java/com/bld/erp/masterdata/application/VehicleModelService.java",
         "backend/src/main/java/com/bld/erp/shared/application/ProductSnapshotService.java",
+        "frontend/src/modules/master-data/MasterDataBatchResult.vue",
+        "frontend/src/modules/master-data/MasterDataRecordPage.vue",
+        "frontend/src/modules/master-data/fitment/FitmentEditor.vue",
+        "frontend/src/modules/master-data/fitment/ProductFitmentPage.vue",
         "frontend/src/modules/master-data/product-category/CategoryReferenceField.vue",
         "frontend/src/modules/master-data/product/CategoryBindings.vue",
         "frontend/src/modules/master-data/product/ProductBatchDialog.vue",
         "frontend/src/modules/master-data/product/ProductMasterForm.vue",
         "frontend/src/modules/master-data/product/ProductPresetField.vue",
         "frontend/src/modules/master-data/product/overrides.ts",
+        "frontend/src/modules/master-data/registry.ts",
         "frontend/src/modules/master-data/useMasterLookups.ts",
         "frontend/src/services/productFitmentApi.ts"
       ],
@@ -181011,12 +181358,48 @@
           "dynamic:d277165bb6e2b520a314c815918695ea71bb1ef6e6af4aff46eba527994f5f57"
         ],
         [
+          "frontend/src/modules/master-data/MasterDataBatchResult.vue",
+          "ts:../../shared/standards/permissions/permissionCatalog.generated.ts"
+        ],
+        [
+          "frontend/src/modules/master-data/MasterDataBatchResult.vue",
+          "ts:../../shared/standards/permissions/permissionReason.ts"
+        ],
+        [
+          "frontend/src/modules/master-data/MasterDataRecordPage.vue",
+          "ts:../../shared/standards/permissions/permissionCatalog.generated.ts"
+        ],
+        [
+          "frontend/src/modules/master-data/MasterDataRecordPage.vue",
+          "ts:../../shared/standards/permissions/permissionReason.ts"
+        ],
+        [
+          "frontend/src/modules/master-data/fitment/FitmentEditor.vue",
+          "ts:../../../shared/standards/permissions/permissionCatalog.generated.ts"
+        ],
+        [
+          "frontend/src/modules/master-data/fitment/FitmentEditor.vue",
+          "ts:../../../shared/standards/permissions/permissionReason.ts"
+        ],
+        [
+          "frontend/src/modules/master-data/fitment/ProductFitmentPage.vue",
+          "ts:../../../shared/standards/permissions/permissionCatalog.generated.ts"
+        ],
+        [
+          "frontend/src/modules/master-data/fitment/ProductFitmentPage.vue",
+          "ts:../../../shared/standards/permissions/usePermission"
+        ],
+        [
           "frontend/src/modules/master-data/product-category/CategoryReferenceField.vue",
           "ts:../../../stores/session"
         ],
         [
           "frontend/src/modules/master-data/product/CategoryBindings.vue",
           "ts:../../../stores/session"
+        ],
+        [
+          "frontend/src/modules/master-data/product/ProductBatchDialog.vue",
+          "ts:../../../shared/standards/permissions/permissionCatalog.generated.ts"
         ],
         [
           "frontend/src/modules/master-data/product/ProductBatchDialog.vue",
@@ -181028,11 +181411,23 @@
         ],
         [
           "frontend/src/modules/master-data/product/ProductPresetField.vue",
+          "ts:../../../shared/standards/permissions/permissionCatalog.generated.ts"
+        ],
+        [
+          "frontend/src/modules/master-data/product/ProductPresetField.vue",
           "ts:../../../stores/session"
         ],
         [
           "frontend/src/modules/master-data/product/overrides.ts",
+          "ts:../../../shared/standards/permissions/permissionCatalog.generated.ts"
+        ],
+        [
+          "frontend/src/modules/master-data/product/overrides.ts",
           "ts:../../../stores/session"
+        ],
+        [
+          "frontend/src/modules/master-data/registry.ts",
+          "ts:../../shared/standards/permissions/permissionCatalog.generated.ts"
         ],
         [
           "frontend/src/modules/master-data/useMasterLookups.ts",
@@ -181057,6 +181452,8 @@
         "DbPerTenantHttpSecurityTest.sanitizedErrors",
         "DbPerTenantHttpSecurityTest.trackingCsvSafety",
         "DbPerTenantHttpSecurityTest.wrongAndAbsentAccount",
+        "DocumentPermissionPolicyTest.allGroupsAndActions",
+        "DocumentPermissionPolicyTest.readAndWriteAreBothRequiredForLocksAndActions",
         "FixturePasswordHashTest.cachedOnceAndRestricted",
         "FixturePasswordHashTest.realEncodesRemainSalted",
         "Item411SecurityAndInventoryHardeningTest.delegatedScopeAndDocumentLockPolicy",
@@ -181387,6 +181784,8 @@
         "DbPerTenantHttpSecurityTest.sanitizedErrors",
         "DbPerTenantHttpSecurityTest.trackingCsvSafety",
         "DbPerTenantHttpSecurityTest.wrongAndAbsentAccount",
+        "DocumentPermissionPolicyTest.allGroupsAndActions",
+        "DocumentPermissionPolicyTest.readAndWriteAreBothRequiredForLocksAndActions",
         "FixturePasswordHashTest.cachedOnceAndRestricted",
         "FixturePasswordHashTest.realEncodesRemainSalted",
         "Item411SecurityAndInventoryHardeningTest.delegatedScopeAndDocumentLockPolicy",
@@ -181560,7 +181959,10 @@
         "backend/src/main/java/com/bld/erp/masterdata/application/PartnerPriceImportService.java",
         "backend/src/main/java/com/bld/erp/masterdata/application/PartnerPriceResolver.java",
         "backend/src/main/java/com/bld/erp/masterdata/application/PartnerWriteLock.java",
-        "backend/src/main/java/com/bld/erp/masterdata/application/SupplierMaterialPriceService.java"
+        "backend/src/main/java/com/bld/erp/masterdata/application/SupplierMaterialPriceService.java",
+        "frontend/src/modules/master-data/partner-price/CustomerMaterialPricePage.vue",
+        "frontend/src/modules/master-data/partner-price/PartnerPricePage.vue",
+        "frontend/src/modules/master-data/partner-price/SupplierMaterialPricePage.vue"
       ],
       "contractFields": [
         [
@@ -181702,6 +182104,30 @@
         [
           "backend/src/main/java/com/bld/erp/masterdata/application/SupplierMaterialPriceService.java",
           "java:com.bld.erp.system.security.*"
+        ],
+        [
+          "frontend/src/modules/master-data/partner-price/CustomerMaterialPricePage.vue",
+          "ts:../../../shared/standards/permissions/permissionCatalog.generated.ts"
+        ],
+        [
+          "frontend/src/modules/master-data/partner-price/CustomerMaterialPricePage.vue",
+          "ts:../../../shared/standards/permissions/usePermission"
+        ],
+        [
+          "frontend/src/modules/master-data/partner-price/PartnerPricePage.vue",
+          "ts:../../../shared/standards/permissions/permissionCatalog.generated.ts"
+        ],
+        [
+          "frontend/src/modules/master-data/partner-price/PartnerPricePage.vue",
+          "ts:../../../shared/standards/permissions/permissionReason.ts"
+        ],
+        [
+          "frontend/src/modules/master-data/partner-price/SupplierMaterialPricePage.vue",
+          "ts:../../../shared/standards/permissions/permissionCatalog.generated.ts"
+        ],
+        [
+          "frontend/src/modules/master-data/partner-price/SupplierMaterialPricePage.vue",
+          "ts:../../../shared/standards/permissions/usePermission"
         ]
       ],
       "upstreamTestIds": [
@@ -181718,6 +182144,8 @@
         "DbPerTenantHttpSecurityTest.sanitizedErrors",
         "DbPerTenantHttpSecurityTest.trackingCsvSafety",
         "DbPerTenantHttpSecurityTest.wrongAndAbsentAccount",
+        "DocumentPermissionPolicyTest.allGroupsAndActions",
+        "DocumentPermissionPolicyTest.readAndWriteAreBothRequiredForLocksAndActions",
         "FixturePasswordHashTest.cachedOnceAndRestricted",
         "FixturePasswordHashTest.realEncodesRemainSalted",
         "Item411SecurityAndInventoryHardeningTest.delegatedScopeAndDocumentLockPolicy",
@@ -181866,16 +182294,28 @@
         "backend/src/main/java/com/bld/erp/shipmentphoto/ShipmentPhotoController.java",
         "backend/src/main/java/com/bld/erp/shipmentphoto/ShipmentService.java",
         "backend/src/main/java/com/bld/erp/system/application/list/SalesOrderListQueryAdapter.java",
+        "frontend/src/features/shipment-photo/ShipmentPhotoPage.vue",
         "frontend/src/features/shipment-photo/model.ts",
         "frontend/src/features/shipment-photo/shipmentPhotoApi.ts",
+        "frontend/src/modules/metadata/bills/sales.ts",
+        "frontend/src/modules/sales/catalog-core/CatalogPage.vue",
+        "frontend/src/modules/sales/catalog-core/ExportTemplatePage.vue",
+        "frontend/src/modules/sales/catalog-core/InquiryWorkbenchPage.vue",
+        "frontend/src/modules/sales/catalog-core/ProspectPoolDrawer.vue",
+        "frontend/src/modules/sales/catalog-core/inquiryModel.ts",
         "frontend/src/modules/sales/catalog-core/salesApi.ts",
         "frontend/src/modules/sales/delivery-notice/DeliveryNoticeForm.vue",
+        "frontend/src/modules/sales/delivery-notice/useDeliveryNoticeDocument.ts",
         "frontend/src/modules/sales/export-doc-core/ExportDocPage.vue",
         "frontend/src/modules/sales/export-doc-core/exportDocApi.ts",
         "frontend/src/modules/sales/kit-core/KitDesk.vue",
         "frontend/src/modules/sales/kit-core/kitApi.ts",
         "frontend/src/modules/sales/sales-order/SalesOrderAttachments.vue",
-        "frontend/src/modules/sales/sales-order/SalesOrderForm.vue"
+        "frontend/src/modules/sales/sales-order/SalesOrderForm.vue",
+        "frontend/src/modules/sales/sales-order/useSalesOrderDocument.ts",
+        "frontend/src/modules/sales/sales-out/useSalesOutDocument.ts",
+        "frontend/src/modules/sales/sales-quote/useSalesQuoteDocument.ts",
+        "frontend/src/modules/sales/sales-return/useSalesReturnDocument.ts"
       ],
       "contractFields": [
         [
@@ -182739,12 +183179,52 @@
           "sql-after-write:sales_order_line:backend/src/main/java/com/bld/erp/system/application/AccountSetInitializationService.java"
         ],
         [
+          "frontend/src/features/shipment-photo/ShipmentPhotoPage.vue",
+          "ts:../../shared/standards/permissions/permissionCatalog.generated.ts"
+        ],
+        [
+          "frontend/src/features/shipment-photo/ShipmentPhotoPage.vue",
+          "ts:../../shared/standards/permissions/permissionReason.ts"
+        ],
+        [
           "frontend/src/features/shipment-photo/model.ts",
           "dynamic:989a3ea96a7951969e191394204444c0d110c78c193b54eb86b9026f09edd72d"
         ],
         [
           "frontend/src/features/shipment-photo/shipmentPhotoApi.ts",
           "dynamic:83613ef484e49c6360914278e34baa868238d383d8855c98d856da360deb6659"
+        ],
+        [
+          "frontend/src/modules/metadata/bills/sales.ts",
+          "ts:../../../shared/standards/permissions/permissionCatalog.generated.ts"
+        ],
+        [
+          "frontend/src/modules/sales/catalog-core/CatalogPage.vue",
+          "ts:../../../shared/standards/permissions/permissionCatalog.generated.ts"
+        ],
+        [
+          "frontend/src/modules/sales/catalog-core/CatalogPage.vue",
+          "ts:../../../shared/standards/permissions/usePermission"
+        ],
+        [
+          "frontend/src/modules/sales/catalog-core/ExportTemplatePage.vue",
+          "ts:../../../shared/standards/permissions/permissionCatalog.generated.ts"
+        ],
+        [
+          "frontend/src/modules/sales/catalog-core/ExportTemplatePage.vue",
+          "ts:../../../shared/standards/permissions/usePermission"
+        ],
+        [
+          "frontend/src/modules/sales/catalog-core/InquiryWorkbenchPage.vue",
+          "ts:../../../shared/standards/permissions/permissionCatalog.generated.ts"
+        ],
+        [
+          "frontend/src/modules/sales/catalog-core/ProspectPoolDrawer.vue",
+          "ts:../../../shared/standards/permissions/permissionCatalog.generated.ts"
+        ],
+        [
+          "frontend/src/modules/sales/catalog-core/inquiryModel.ts",
+          "ts:../../../shared/standards/permissions/permissionCatalog.generated.ts"
         ],
         [
           "frontend/src/modules/sales/catalog-core/salesApi.ts",
@@ -182755,12 +183235,32 @@
           "ts:../../../stores/session"
         ],
         [
+          "frontend/src/modules/sales/delivery-notice/useDeliveryNoticeDocument.ts",
+          "ts:../../../shared/standards/permissions/permissionCatalog.generated.ts"
+        ],
+        [
           "frontend/src/modules/sales/export-doc-core/ExportDocPage.vue",
           "dynamic:c08c21bfdbad5ebd7943ddd0a49f709299af7ff3d777ecc0540728420a9513a4"
         ],
         [
+          "frontend/src/modules/sales/export-doc-core/ExportDocPage.vue",
+          "ts:../../../shared/standards/permissions/permissionCatalog.generated.ts"
+        ],
+        [
+          "frontend/src/modules/sales/export-doc-core/ExportDocPage.vue",
+          "ts:../../../shared/standards/permissions/permissionReason.ts"
+        ],
+        [
           "frontend/src/modules/sales/export-doc-core/exportDocApi.ts",
           "dynamic:aa3bfe393ea4328a9afef1fb37ccce3460a406a8cd15dcaab9545b8107964c64"
+        ],
+        [
+          "frontend/src/modules/sales/kit-core/KitDesk.vue",
+          "ts:../../../shared/standards/permissions/permissionCatalog.generated.ts"
+        ],
+        [
+          "frontend/src/modules/sales/kit-core/KitDesk.vue",
+          "ts:../../../shared/standards/permissions/usePermission"
         ],
         [
           "frontend/src/modules/sales/kit-core/KitDesk.vue",
@@ -182784,7 +183284,27 @@
         ],
         [
           "frontend/src/modules/sales/sales-order/SalesOrderForm.vue",
+          "ts:../../../shared/standards/permissions/permissionCatalog.generated.ts"
+        ],
+        [
+          "frontend/src/modules/sales/sales-order/SalesOrderForm.vue",
           "ts:../../../stores/session"
+        ],
+        [
+          "frontend/src/modules/sales/sales-order/useSalesOrderDocument.ts",
+          "ts:../../../shared/standards/permissions/permissionCatalog.generated.ts"
+        ],
+        [
+          "frontend/src/modules/sales/sales-out/useSalesOutDocument.ts",
+          "ts:../../../shared/standards/permissions/permissionCatalog.generated.ts"
+        ],
+        [
+          "frontend/src/modules/sales/sales-quote/useSalesQuoteDocument.ts",
+          "ts:../../../shared/standards/permissions/permissionCatalog.generated.ts"
+        ],
+        [
+          "frontend/src/modules/sales/sales-return/useSalesReturnDocument.ts",
+          "ts:../../../shared/standards/permissions/permissionCatalog.generated.ts"
         ]
       ],
       "upstreamTestIds": [
@@ -182801,6 +183321,8 @@
         "DbPerTenantHttpSecurityTest.sanitizedErrors",
         "DbPerTenantHttpSecurityTest.trackingCsvSafety",
         "DbPerTenantHttpSecurityTest.wrongAndAbsentAccount",
+        "DocumentPermissionPolicyTest.allGroupsAndActions",
+        "DocumentPermissionPolicyTest.readAndWriteAreBothRequiredForLocksAndActions",
         "FixturePasswordHashTest.cachedOnceAndRestricted",
         "FixturePasswordHashTest.realEncodesRemainSalted",
         "Item411SecurityAndInventoryHardeningTest.delegatedScopeAndDocumentLockPolicy",
@@ -183052,6 +183574,9 @@
         "backend/src/main/java/com/bld/erp/system/application/list/ReportListSql.java",
         "frontend/src/components/report/ReportQueryPage.vue",
         "frontend/src/components/report/useReportQuery.ts",
+        "frontend/src/modules/reports/inventoryMovementReport.ts",
+        "frontend/src/modules/reports/materialScrapReport.ts",
+        "frontend/src/modules/reports/salesReports.ts",
         "frontend/src/services/reportApi.ts"
       ],
       "contractFields": [
@@ -183357,11 +183882,31 @@
         ],
         [
           "frontend/src/components/report/ReportQueryPage.vue",
+          "ts:../../shared/standards/permissions/permissionCatalog.generated.ts"
+        ],
+        [
+          "frontend/src/components/report/ReportQueryPage.vue",
+          "ts:../../shared/standards/permissions/permissionReason.ts"
+        ],
+        [
+          "frontend/src/components/report/ReportQueryPage.vue",
           "ts:../../stores/session"
         ],
         [
           "frontend/src/components/report/useReportQuery.ts",
           "ts:../../stores/session"
+        ],
+        [
+          "frontend/src/modules/reports/inventoryMovementReport.ts",
+          "ts:../../shared/standards/permissions/permissionCatalog.generated.ts"
+        ],
+        [
+          "frontend/src/modules/reports/materialScrapReport.ts",
+          "ts:../../shared/standards/permissions/permissionCatalog.generated.ts"
+        ],
+        [
+          "frontend/src/modules/reports/salesReports.ts",
+          "ts:../../shared/standards/permissions/permissionCatalog.generated.ts"
         ],
         [
           "frontend/src/services/reportApi.ts",
@@ -183386,6 +183931,8 @@
         "DbPerTenantHttpSecurityTest.sanitizedErrors",
         "DbPerTenantHttpSecurityTest.trackingCsvSafety",
         "DbPerTenantHttpSecurityTest.wrongAndAbsentAccount",
+        "DocumentPermissionPolicyTest.allGroupsAndActions",
+        "DocumentPermissionPolicyTest.readAndWriteAreBothRequiredForLocksAndActions",
         "FixturePasswordHashTest.cachedOnceAndRestricted",
         "FixturePasswordHashTest.realEncodesRemainSalted",
         "Item411SecurityAndInventoryHardeningTest.delegatedScopeAndDocumentLockPolicy",
@@ -183912,6 +184459,8 @@
         "DbPerTenantHttpSecurityTest.sanitizedErrors",
         "DbPerTenantHttpSecurityTest.trackingCsvSafety",
         "DbPerTenantHttpSecurityTest.wrongAndAbsentAccount",
+        "DocumentPermissionPolicyTest.allGroupsAndActions",
+        "DocumentPermissionPolicyTest.readAndWriteAreBothRequiredForLocksAndActions",
         "FixturePasswordHashTest.cachedOnceAndRestricted",
         "FixturePasswordHashTest.realEncodesRemainSalted",
         "Item411SecurityAndInventoryHardeningTest.delegatedScopeAndDocumentLockPolicy",
@@ -184054,7 +184603,8 @@
         "backend/src/main/java/com/bld/erp/system/application/list/PurchaseOrderTrackingQuery.java",
         "frontend/src/modules/purchase/OrderTracking.vue",
         "frontend/src/modules/purchase/PurchaseConflict.vue",
-        "frontend/src/modules/purchase/purchase-order/PurchaseOrderForm.vue"
+        "frontend/src/modules/purchase/purchase-order/PurchaseOrderForm.vue",
+        "frontend/src/modules/purchase/purchase-order/usePurchaseOrderDocument.ts"
       ],
       "contractFields": [
         [
@@ -184511,6 +185061,10 @@
         ],
         [
           "frontend/src/modules/purchase/OrderTracking.vue",
+          "ts:../../shared/standards/permissions/permissionCatalog.generated.ts"
+        ],
+        [
+          "frontend/src/modules/purchase/OrderTracking.vue",
           "ts:../../stores/session"
         ],
         [
@@ -184519,7 +185073,15 @@
         ],
         [
           "frontend/src/modules/purchase/purchase-order/PurchaseOrderForm.vue",
+          "ts:../../../shared/standards/permissions/permissionCatalog.generated.ts"
+        ],
+        [
+          "frontend/src/modules/purchase/purchase-order/PurchaseOrderForm.vue",
           "ts:../../../stores/session"
+        ],
+        [
+          "frontend/src/modules/purchase/purchase-order/usePurchaseOrderDocument.ts",
+          "ts:../../../shared/standards/permissions/permissionCatalog.generated.ts"
         ]
       ],
       "upstreamTestIds": [
@@ -184536,6 +185098,8 @@
         "DbPerTenantHttpSecurityTest.sanitizedErrors",
         "DbPerTenantHttpSecurityTest.trackingCsvSafety",
         "DbPerTenantHttpSecurityTest.wrongAndAbsentAccount",
+        "DocumentPermissionPolicyTest.allGroupsAndActions",
+        "DocumentPermissionPolicyTest.readAndWriteAreBothRequiredForLocksAndActions",
         "FixturePasswordHashTest.cachedOnceAndRestricted",
         "FixturePasswordHashTest.realEncodesRemainSalted",
         "Item411SecurityAndInventoryHardeningTest.delegatedScopeAndDocumentLockPolicy",
@@ -184933,6 +185497,10 @@
         ],
         [
           "frontend/src/modules/purchase/purchase-in/usePurchaseInDocument.ts",
+          "ts:../../../shared/standards/permissions/permissionCatalog.generated.ts"
+        ],
+        [
+          "frontend/src/modules/purchase/purchase-in/usePurchaseInDocument.ts",
           "ts:../../../stores/session"
         ]
       ],
@@ -184950,6 +185518,8 @@
         "DbPerTenantHttpSecurityTest.sanitizedErrors",
         "DbPerTenantHttpSecurityTest.trackingCsvSafety",
         "DbPerTenantHttpSecurityTest.wrongAndAbsentAccount",
+        "DocumentPermissionPolicyTest.allGroupsAndActions",
+        "DocumentPermissionPolicyTest.readAndWriteAreBothRequiredForLocksAndActions",
         "FixturePasswordHashTest.cachedOnceAndRestricted",
         "FixturePasswordHashTest.realEncodesRemainSalted",
         "Item411SecurityAndInventoryHardeningTest.delegatedScopeAndDocumentLockPolicy",
@@ -185215,6 +185785,10 @@
         ],
         [
           "frontend/src/modules/purchase/purchase-return/usePurchaseReturnDocument.ts",
+          "ts:../../../shared/standards/permissions/permissionCatalog.generated.ts"
+        ],
+        [
+          "frontend/src/modules/purchase/purchase-return/usePurchaseReturnDocument.ts",
           "ts:../../../stores/session"
         ]
       ],
@@ -185232,6 +185806,8 @@
         "DbPerTenantHttpSecurityTest.sanitizedErrors",
         "DbPerTenantHttpSecurityTest.trackingCsvSafety",
         "DbPerTenantHttpSecurityTest.wrongAndAbsentAccount",
+        "DocumentPermissionPolicyTest.allGroupsAndActions",
+        "DocumentPermissionPolicyTest.readAndWriteAreBothRequiredForLocksAndActions",
         "FixturePasswordHashTest.cachedOnceAndRestricted",
         "FixturePasswordHashTest.realEncodesRemainSalted",
         "Item411SecurityAndInventoryHardeningTest.delegatedScopeAndDocumentLockPolicy",
@@ -185446,10 +186022,19 @@
         "backend/src/main/java/com/bld/erp/inventory/planttransfer/TransferBills.java",
         "backend/src/main/java/com/bld/erp/inventory/planttransfer/TransitService.java",
         "frontend/src/modules/inventory/opening-stock/OpeningStockPage.vue",
+        "frontend/src/modules/inventory/other-stock-in/useOtherStockInDocument.ts",
+        "frontend/src/modules/inventory/other-stock-out/useOtherStockOutDocument.ts",
+        "frontend/src/modules/inventory/plant-transfer-core/ReceiveDesk.vue",
+        "frontend/src/modules/inventory/plant-transfer-core/RelayDesk.vue",
         "frontend/src/modules/inventory/plant-transfer-core/TransitDesk.vue",
+        "frontend/src/modules/inventory/plant-transfer-core/TransitLedger.vue",
         "frontend/src/modules/inventory/plant-transfer-core/transferApi.ts",
         "frontend/src/modules/inventory/plant-transfer-core/useTransfer.ts",
+        "frontend/src/modules/inventory/stock-alert/definition.ts",
+        "frontend/src/modules/inventory/stock-count-gain/useStockCountGainDocument.ts",
+        "frontend/src/modules/inventory/stock-count-loss/useStockCountLossDocument.ts",
         "frontend/src/modules/inventory/stock-count/useStockCountDocument.ts",
+        "frontend/src/modules/inventory/stock-transfer/useStockTransferDocument.ts",
         "frontend/src/services/openingStockApi.ts"
       ],
       "contractFields": [
@@ -186087,7 +186672,35 @@
         ],
         [
           "frontend/src/modules/inventory/opening-stock/OpeningStockPage.vue",
+          "ts:../../../shared/standards/permissions/permissionCatalog.generated.ts"
+        ],
+        [
+          "frontend/src/modules/inventory/opening-stock/OpeningStockPage.vue",
+          "ts:../../../shared/standards/permissions/usePermission"
+        ],
+        [
+          "frontend/src/modules/inventory/opening-stock/OpeningStockPage.vue",
           "ts:../../../stores/session"
+        ],
+        [
+          "frontend/src/modules/inventory/other-stock-in/useOtherStockInDocument.ts",
+          "ts:../../../shared/standards/permissions/permissionCatalog.generated.ts"
+        ],
+        [
+          "frontend/src/modules/inventory/other-stock-out/useOtherStockOutDocument.ts",
+          "ts:../../../shared/standards/permissions/permissionCatalog.generated.ts"
+        ],
+        [
+          "frontend/src/modules/inventory/plant-transfer-core/ReceiveDesk.vue",
+          "ts:../../../shared/standards/permissions/permissionCatalog.generated.ts"
+        ],
+        [
+          "frontend/src/modules/inventory/plant-transfer-core/RelayDesk.vue",
+          "ts:../../../shared/standards/permissions/permissionCatalog.generated.ts"
+        ],
+        [
+          "frontend/src/modules/inventory/plant-transfer-core/RelayDesk.vue",
+          "ts:../../../shared/standards/permissions/permissionReason.ts"
         ],
         [
           "frontend/src/modules/inventory/plant-transfer-core/TransitDesk.vue",
@@ -186095,7 +186708,19 @@
         ],
         [
           "frontend/src/modules/inventory/plant-transfer-core/TransitDesk.vue",
+          "ts:../../../shared/standards/permissions/permissionCatalog.generated.ts"
+        ],
+        [
+          "frontend/src/modules/inventory/plant-transfer-core/TransitDesk.vue",
+          "ts:../../../shared/standards/permissions/permissionReason.ts"
+        ],
+        [
+          "frontend/src/modules/inventory/plant-transfer-core/TransitDesk.vue",
           "ts:../../../stores/session"
+        ],
+        [
+          "frontend/src/modules/inventory/plant-transfer-core/TransitLedger.vue",
+          "ts:../../../shared/standards/permissions/permissionCatalog.generated.ts"
         ],
         [
           "frontend/src/modules/inventory/plant-transfer-core/transferApi.ts",
@@ -186147,11 +186772,35 @@
         ],
         [
           "frontend/src/modules/inventory/plant-transfer-core/useTransfer.ts",
+          "ts:../../../shared/standards/permissions/permissionCatalog.generated.ts"
+        ],
+        [
+          "frontend/src/modules/inventory/plant-transfer-core/useTransfer.ts",
           "ts:../../../stores/session"
+        ],
+        [
+          "frontend/src/modules/inventory/stock-alert/definition.ts",
+          "ts:../../../shared/standards/permissions/permissionCatalog.generated.ts"
+        ],
+        [
+          "frontend/src/modules/inventory/stock-count-gain/useStockCountGainDocument.ts",
+          "ts:../../../shared/standards/permissions/permissionCatalog.generated.ts"
+        ],
+        [
+          "frontend/src/modules/inventory/stock-count-loss/useStockCountLossDocument.ts",
+          "ts:../../../shared/standards/permissions/permissionCatalog.generated.ts"
+        ],
+        [
+          "frontend/src/modules/inventory/stock-count/useStockCountDocument.ts",
+          "ts:../../../shared/standards/permissions/permissionCatalog.generated.ts"
         ],
         [
           "frontend/src/modules/inventory/stock-count/useStockCountDocument.ts",
           "ts:../../../stores/session"
+        ],
+        [
+          "frontend/src/modules/inventory/stock-transfer/useStockTransferDocument.ts",
+          "ts:../../../shared/standards/permissions/permissionCatalog.generated.ts"
         ],
         [
           "frontend/src/services/openingStockApi.ts",
@@ -186172,6 +186821,8 @@
         "DbPerTenantHttpSecurityTest.sanitizedErrors",
         "DbPerTenantHttpSecurityTest.trackingCsvSafety",
         "DbPerTenantHttpSecurityTest.wrongAndAbsentAccount",
+        "DocumentPermissionPolicyTest.allGroupsAndActions",
+        "DocumentPermissionPolicyTest.readAndWriteAreBothRequiredForLocksAndActions",
         "FixturePasswordHashTest.cachedOnceAndRestricted",
         "FixturePasswordHashTest.realEncodesRemainSalted",
         "Item411SecurityAndInventoryHardeningTest.delegatedScopeAndDocumentLockPolicy",
@@ -186413,10 +187064,13 @@
         "frontend/src/modules/production/ProductionConflict.vue",
         "frontend/src/modules/production/WorkshopInput.vue",
         "frontend/src/modules/production/material-issue/MaterialIssueForm.vue",
+        "frontend/src/modules/production/material-issue/useMaterialIssueDocument.ts",
+        "frontend/src/modules/production/material-return/useMaterialReturnDocument.ts",
         "frontend/src/modules/production/material-scrap/MaterialScrapForm.vue",
         "frontend/src/modules/production/material-scrap/useMaterialScrapDocument.ts",
         "frontend/src/modules/production/multiparent/MultiParentTaskGrid.vue",
         "frontend/src/modules/production/product-in/ProductInForm.vue",
+        "frontend/src/modules/production/product-in/useProductInDocument.ts",
         "frontend/src/modules/production/production-plan/ProductionPlanForm.vue",
         "frontend/src/modules/production/production-plan/ProductionPreviewPanel.vue",
         "frontend/src/modules/production/production-task/ProductionTaskForm.vue",
@@ -187272,7 +187926,19 @@
         ],
         [
           "frontend/src/modules/production/material-issue/MaterialIssueForm.vue",
+          "ts:../../../shared/standards/permissions/permissionCatalog.generated.ts"
+        ],
+        [
+          "frontend/src/modules/production/material-issue/MaterialIssueForm.vue",
           "ts:../../../stores/session"
+        ],
+        [
+          "frontend/src/modules/production/material-issue/useMaterialIssueDocument.ts",
+          "ts:../../../shared/standards/permissions/permissionCatalog.generated.ts"
+        ],
+        [
+          "frontend/src/modules/production/material-return/useMaterialReturnDocument.ts",
+          "ts:../../../shared/standards/permissions/permissionCatalog.generated.ts"
         ],
         [
           "frontend/src/modules/production/material-scrap/MaterialScrapForm.vue",
@@ -187288,7 +187954,23 @@
         ],
         [
           "frontend/src/modules/production/product-in/ProductInForm.vue",
+          "ts:../../../shared/standards/permissions/permissionCatalog.generated.ts"
+        ],
+        [
+          "frontend/src/modules/production/product-in/ProductInForm.vue",
+          "ts:../../../shared/standards/permissions/permissionReason.ts"
+        ],
+        [
+          "frontend/src/modules/production/product-in/ProductInForm.vue",
           "ts:../../../stores/session"
+        ],
+        [
+          "frontend/src/modules/production/product-in/useProductInDocument.ts",
+          "ts:../../../shared/standards/permissions/permissionCatalog.generated.ts"
+        ],
+        [
+          "frontend/src/modules/production/production-plan/ProductionPlanForm.vue",
+          "ts:../../../shared/standards/permissions/permissionCatalog.generated.ts"
         ],
         [
           "frontend/src/modules/production/production-plan/ProductionPlanForm.vue",
@@ -187300,11 +187982,27 @@
         ],
         [
           "frontend/src/modules/production/production-task/ProductionTaskForm.vue",
+          "ts:../../../shared/standards/permissions/permissionCatalog.generated.ts"
+        ],
+        [
+          "frontend/src/modules/production/production-task/ProductionTaskForm.vue",
           "ts:../../../stores/session"
         ],
         [
           "frontend/src/modules/production/welding-sop-core/WeldingDesk.vue",
+          "ts:../../../shared/standards/permissions/permissionCatalog.generated.ts"
+        ],
+        [
+          "frontend/src/modules/production/welding-sop-core/WeldingDesk.vue",
+          "ts:../../../shared/standards/permissions/usePermission"
+        ],
+        [
+          "frontend/src/modules/production/welding-sop-core/WeldingDesk.vue",
           "ts:../../../stores/session"
+        ],
+        [
+          "frontend/src/modules/production/welding-sop-core/WeldingLink.vue",
+          "ts:../../../shared/standards/permissions/permissionCatalog.generated.ts"
         ],
         [
           "frontend/src/modules/production/welding-sop-core/WeldingLink.vue",
@@ -187313,6 +188011,10 @@
         [
           "frontend/src/modules/production/welding-sop-core/weldingApi.ts",
           "dynamic:f5c72a47be9c502e005c3ed55aa98439719b169b9c752dac7418689ff2200d9c"
+        ],
+        [
+          "frontend/src/modules/production/welding-sop-core/weldingApi.ts",
+          "ts:../../../shared/standards/permissions/permissionCatalog.generated.ts"
         ],
         [
           "frontend/src/modules/production/welding-sop-core/weldingApi.ts",
@@ -187337,6 +188039,8 @@
         "DbPerTenantHttpSecurityTest.sanitizedErrors",
         "DbPerTenantHttpSecurityTest.trackingCsvSafety",
         "DbPerTenantHttpSecurityTest.wrongAndAbsentAccount",
+        "DocumentPermissionPolicyTest.allGroupsAndActions",
+        "DocumentPermissionPolicyTest.readAndWriteAreBothRequiredForLocksAndActions",
         "FixturePasswordHashTest.cachedOnceAndRestricted",
         "FixturePasswordHashTest.realEncodesRemainSalted",
         "Item411SecurityAndInventoryHardeningTest.delegatedScopeAndDocumentLockPolicy",
@@ -187895,6 +188599,10 @@
         ],
         [
           "frontend/src/modules/outsourcing/VendorPool.vue",
+          "ts:../../shared/standards/permissions/permissionCatalog.generated.ts"
+        ],
+        [
+          "frontend/src/modules/outsourcing/VendorPool.vue",
           "ts:../../stores/session"
         ]
       ],
@@ -187912,6 +188620,8 @@
         "DbPerTenantHttpSecurityTest.sanitizedErrors",
         "DbPerTenantHttpSecurityTest.trackingCsvSafety",
         "DbPerTenantHttpSecurityTest.wrongAndAbsentAccount",
+        "DocumentPermissionPolicyTest.allGroupsAndActions",
+        "DocumentPermissionPolicyTest.readAndWriteAreBothRequiredForLocksAndActions",
         "FixturePasswordHashTest.cachedOnceAndRestricted",
         "FixturePasswordHashTest.realEncodesRemainSalted",
         "Item411SecurityAndInventoryHardeningTest.delegatedScopeAndDocumentLockPolicy",
@@ -188181,6 +188891,10 @@
         ],
         [
           "frontend/src/modules/finance/CashTransferForm.vue",
+          "ts:../../shared/standards/permissions/usePermission"
+        ],
+        [
+          "frontend/src/modules/finance/CashTransferForm.vue",
           "ts:../../stores/session"
         ]
       ],
@@ -188198,6 +188912,8 @@
         "DbPerTenantHttpSecurityTest.sanitizedErrors",
         "DbPerTenantHttpSecurityTest.trackingCsvSafety",
         "DbPerTenantHttpSecurityTest.wrongAndAbsentAccount",
+        "DocumentPermissionPolicyTest.allGroupsAndActions",
+        "DocumentPermissionPolicyTest.readAndWriteAreBothRequiredForLocksAndActions",
         "FixturePasswordHashTest.cachedOnceAndRestricted",
         "FixturePasswordHashTest.realEncodesRemainSalted",
         "Item411SecurityAndInventoryHardeningTest.delegatedScopeAndDocumentLockPolicy",
@@ -188310,6 +189026,7 @@
       "sourcePaths": [
         "backend/src/main/java/com/bld/erp/shared/api/NumberingController.java",
         "backend/src/main/java/com/bld/erp/shared/application/NumberingService.java",
+        "frontend/src/modules/system/numbering/NumberingRuleSettingsPage.vue",
         "frontend/src/services/numberingApi.ts"
       ],
       "contractFields": [
@@ -188378,6 +189095,14 @@
           "sql:sys_operation_log"
         ],
         [
+          "frontend/src/modules/system/numbering/NumberingRuleSettingsPage.vue",
+          "ts:../../../shared/standards/permissions/permissionCatalog.generated.ts"
+        ],
+        [
+          "frontend/src/modules/system/numbering/NumberingRuleSettingsPage.vue",
+          "ts:../../../shared/standards/permissions/usePermission"
+        ],
+        [
           "frontend/src/services/numberingApi.ts",
           "dynamic:58df357a39c5183582e380ba75997e7beeaf69d5361fb1ff7d7c834149308373"
         ]
@@ -188396,6 +189121,8 @@
         "DbPerTenantHttpSecurityTest.sanitizedErrors",
         "DbPerTenantHttpSecurityTest.trackingCsvSafety",
         "DbPerTenantHttpSecurityTest.wrongAndAbsentAccount",
+        "DocumentPermissionPolicyTest.allGroupsAndActions",
+        "DocumentPermissionPolicyTest.readAndWriteAreBothRequiredForLocksAndActions",
         "FixturePasswordHashTest.cachedOnceAndRestricted",
         "FixturePasswordHashTest.realEncodesRemainSalted",
         "Item411SecurityAndInventoryHardeningTest.delegatedScopeAndDocumentLockPolicy",
@@ -188655,6 +189382,7 @@
         "backend/src/main/java/com/bld/erp/shared/application/WorkspaceAssistQueryService.java",
         "frontend/src/app/App.vue",
         "frontend/src/app/LoginShell.vue",
+        "frontend/src/app/documentPermissions.ts",
         "frontend/src/app/historyPrice.ts",
         "frontend/src/app/sourceSelectorLifecycle.ts",
         "frontend/src/app/trade.ts",
@@ -188666,16 +189394,19 @@
         "frontend/src/components/PartnerMaterialInput.vue",
         "frontend/src/components/StandardDocument.vue",
         "frontend/src/components/TradeOutputMenu.vue",
+        "frontend/src/components/actions/documentActionRules.ts",
         "frontend/src/components/fields/ReferencePicker.vue",
         "frontend/src/components/fields/referenceChoices.ts",
         "frontend/src/components/table/columnScope.ts",
         "frontend/src/components/ui/AppConfirmHost.vue",
         "frontend/src/components/ui/AppDateInput.vue",
+        "frontend/src/components/ui/AppNoPermission.vue",
         "frontend/src/components/ui/AppReferenceInput.vue",
         "frontend/src/components/ui/referenceSearch.ts",
         "frontend/src/components/useMaterialCatalog.ts",
         "frontend/src/composables/useOutputTask.ts",
         "frontend/src/main.ts",
+        "frontend/src/modules/catalog.ts",
         "frontend/src/modules/documents/useDocumentModule.ts",
         "frontend/src/modules/documents/useLineStockPreview.ts",
         "frontend/src/modules/entry/EntryTools.vue",
@@ -188683,15 +189414,19 @@
         "frontend/src/modules/mobile/MobileScanButton.vue",
         "frontend/src/modules/mobile/MobileWorkspace.vue",
         "frontend/src/modules/mobile/catalogRead.ts",
+        "frontend/src/modules/mobile/mobileModel.ts",
         "frontend/src/modules/mobile/useProduct.ts",
         "frontend/src/modules/shell/HomeFeatureSearch.vue",
         "frontend/src/modules/shell/QuickHelp.vue",
+        "frontend/src/modules/shell/homeNavigation.ts",
         "frontend/src/modules/shell/useShellSession.ts",
         "frontend/src/modules/workspace/LinePanel.vue",
         "frontend/src/services/documentApi.ts",
         "frontend/src/services/listApi.ts",
         "frontend/src/services/outputPipeline.ts",
-        "frontend/src/services/workspaceApi.ts"
+        "frontend/src/services/workspaceApi.ts",
+        "frontend/src/shared/ui-constitution/DualTrackMaterialPicker.vue",
+        "frontend/src/shared/ui-constitution/permissionMatrixModel.ts"
       ],
       "contractFields": [
         [
@@ -189744,6 +190479,14 @@
         ],
         [
           "frontend/src/app/App.vue",
+          "ts:../shared/standards/permissions/permissionCatalog.generated.ts"
+        ],
+        [
+          "frontend/src/app/App.vue",
+          "ts:../shared/standards/permissions/permissionReason.ts"
+        ],
+        [
+          "frontend/src/app/App.vue",
           "ts:../stores/session"
         ],
         [
@@ -189755,6 +190498,14 @@
           "ts:../stores/session"
         ],
         [
+          "frontend/src/app/documentPermissions.ts",
+          "ts:../shared/standards/permissions/permissionCatalog.generated.ts"
+        ],
+        [
+          "frontend/src/app/historyPrice.ts",
+          "ts:../shared/standards/permissions/permissionCatalog.generated.ts"
+        ],
+        [
           "frontend/src/app/historyPrice.ts",
           "ts:../stores/session"
         ],
@@ -189764,11 +190515,23 @@
         ],
         [
           "frontend/src/app/trade.ts",
+          "ts:../shared/standards/permissions/permissionCatalog.generated.ts"
+        ],
+        [
+          "frontend/src/app/trade.ts",
           "ts:../stores/session"
         ],
         [
           "frontend/src/components/DataListPage.vue",
           "ts:../modules/system/operation-log/OperationLogDetailDrawer.vue"
+        ],
+        [
+          "frontend/src/components/DataListPage.vue",
+          "ts:../shared/standards/permissions/permissionCatalog.generated.ts"
+        ],
+        [
+          "frontend/src/components/DataListPage.vue",
+          "ts:../shared/standards/permissions/permissionReason.ts"
         ],
         [
           "frontend/src/components/DataListPage.vue",
@@ -189784,7 +190547,15 @@
         ],
         [
           "frontend/src/components/EntryTable.vue",
+          "ts:../shared/standards/permissions/permissionCatalog.generated.ts"
+        ],
+        [
+          "frontend/src/components/EntryTable.vue",
           "ts:../stores/session"
+        ],
+        [
+          "frontend/src/components/MaterialCreate.vue",
+          "ts:../shared/standards/permissions/permissionCatalog.generated.ts"
         ],
         [
           "frontend/src/components/MaterialCreate.vue",
@@ -189801,6 +190572,18 @@
         [
           "frontend/src/components/TradeOutputMenu.vue",
           "ts:../stores/session"
+        ],
+        [
+          "frontend/src/components/actions/documentActionRules.ts",
+          "ts:../../shared/standards/permissions/permissionReason.ts"
+        ],
+        [
+          "frontend/src/components/actions/documentActionRules.ts",
+          "ts:../../stores/session"
+        ],
+        [
+          "frontend/src/components/fields/ReferencePicker.vue",
+          "ts:../../shared/standards/permissions/permissionCatalog.generated.ts"
         ],
         [
           "frontend/src/components/fields/ReferencePicker.vue",
@@ -189827,12 +190610,20 @@
           "ts:../../stores/session"
         ],
         [
+          "frontend/src/components/ui/AppNoPermission.vue",
+          "ts:../../shared/standards/permissions/permissionReason.ts"
+        ],
+        [
           "frontend/src/components/ui/AppReferenceInput.vue",
           "ts:../../stores/session"
         ],
         [
           "frontend/src/components/ui/referenceSearch.ts",
           "dynamic:df7b621d7eea3479d4ad177bca479fd2d0e1d4189c2c366347bdf4397af66419"
+        ],
+        [
+          "frontend/src/components/useMaterialCatalog.ts",
+          "ts:../shared/standards/permissions/permissionCatalog.generated.ts"
         ],
         [
           "frontend/src/components/useMaterialCatalog.ts",
@@ -189845,6 +190636,10 @@
         [
           "frontend/src/main.ts",
           "ts:./stores/session"
+        ],
+        [
+          "frontend/src/modules/catalog.ts",
+          "ts:../shared/standards/permissions/permissionCatalog.generated.ts"
         ],
         [
           "frontend/src/modules/documents/useDocumentModule.ts",
@@ -189875,6 +190670,10 @@
           "dynamic:98243ff7de88fdd4389fe4088ec38a8c778b9bd06d67738000576d6a5048a46a"
         ],
         [
+          "frontend/src/modules/mobile/mobileModel.ts",
+          "ts:../../shared/standards/permissions/permissionCatalog.generated.ts"
+        ],
+        [
           "frontend/src/modules/mobile/useProduct.ts",
           "ts:../../stores/session"
         ],
@@ -189885,6 +190684,10 @@
         [
           "frontend/src/modules/shell/QuickHelp.vue",
           "ts:../../stores/session"
+        ],
+        [
+          "frontend/src/modules/shell/homeNavigation.ts",
+          "ts:../../shared/standards/permissions/permissionCatalog.generated.ts"
         ],
         [
           "frontend/src/modules/shell/useShellSession.ts",
@@ -190133,6 +190936,18 @@
         [
           "frontend/src/services/workspaceApi.ts",
           "dynamic:f97dec59cbc84d840aaced136ee12cf3097b66a41130e8c877bed4fc4c2ea265"
+        ],
+        [
+          "frontend/src/shared/ui-constitution/DualTrackMaterialPicker.vue",
+          "ts:../../shared/standards/permissions/permissionCatalog.generated.ts"
+        ],
+        [
+          "frontend/src/shared/ui-constitution/DualTrackMaterialPicker.vue",
+          "ts:../../shared/standards/permissions/permissionReason.ts"
+        ],
+        [
+          "frontend/src/shared/ui-constitution/permissionMatrixModel.ts",
+          "ts:../../shared/standards/permissions/permissionCatalog.generated.ts"
         ]
       ],
       "upstreamTestIds": [
@@ -190149,6 +190964,8 @@
         "DbPerTenantHttpSecurityTest.sanitizedErrors",
         "DbPerTenantHttpSecurityTest.trackingCsvSafety",
         "DbPerTenantHttpSecurityTest.wrongAndAbsentAccount",
+        "DocumentPermissionPolicyTest.allGroupsAndActions",
+        "DocumentPermissionPolicyTest.readAndWriteAreBothRequiredForLocksAndActions",
         "FixturePasswordHashTest.cachedOnceAndRestricted",
         "FixturePasswordHashTest.realEncodesRemainSalted",
         "Item411SecurityAndInventoryHardeningTest.delegatedScopeAndDocumentLockPolicy",
@@ -190614,6 +191431,7 @@
         "backend/src/main/java/com/bld/erp/system/api/BusinessParamsController.java",
         "backend/src/main/java/com/bld/erp/system/application/BusinessParamsService.java",
         "frontend/src/modules/system/business-params/BusinessParamsPage.vue",
+        "frontend/src/modules/system/business-params/BusinessParamsView.vue",
         "frontend/src/modules/system/business-params/businessParamsApi.ts"
       ],
       "contractFields": [
@@ -190663,7 +191481,23 @@
         ],
         [
           "frontend/src/modules/system/business-params/BusinessParamsPage.vue",
+          "ts:../../../shared/standards/permissions/permissionCatalog.generated.ts"
+        ],
+        [
+          "frontend/src/modules/system/business-params/BusinessParamsPage.vue",
+          "ts:../../../shared/standards/permissions/usePermission"
+        ],
+        [
+          "frontend/src/modules/system/business-params/BusinessParamsPage.vue",
           "ts:../../../stores/session"
+        ],
+        [
+          "frontend/src/modules/system/business-params/BusinessParamsView.vue",
+          "ts:../../../shared/standards/permissions/permissionCatalog.generated.ts"
+        ],
+        [
+          "frontend/src/modules/system/business-params/BusinessParamsView.vue",
+          "ts:../../../shared/standards/permissions/permissionReason.ts"
         ],
         [
           "frontend/src/modules/system/business-params/businessParamsApi.ts",
@@ -190684,6 +191518,8 @@
         "DbPerTenantHttpSecurityTest.sanitizedErrors",
         "DbPerTenantHttpSecurityTest.trackingCsvSafety",
         "DbPerTenantHttpSecurityTest.wrongAndAbsentAccount",
+        "DocumentPermissionPolicyTest.allGroupsAndActions",
+        "DocumentPermissionPolicyTest.readAndWriteAreBothRequiredForLocksAndActions",
         "FixturePasswordHashTest.cachedOnceAndRestricted",
         "FixturePasswordHashTest.realEncodesRemainSalted",
         "Item411SecurityAndInventoryHardeningTest.delegatedScopeAndDocumentLockPolicy",
@@ -190773,7 +191609,9 @@
         "backend/src/main/java/com/bld/erp/masterdata/costing/CostController.java",
         "backend/src/main/java/com/bld/erp/masterdata/costing/CostLedger.java",
         "backend/src/main/java/com/bld/erp/masterdata/costing/CostService.java",
-        "frontend/src/modules/master-data/costing/costApi.ts"
+        "frontend/src/modules/master-data/costing/CostCenter.vue",
+        "frontend/src/modules/master-data/costing/costApi.ts",
+        "frontend/src/modules/master-data/costing/model.ts"
       ],
       "contractFields": [
         [
@@ -190829,12 +191667,24 @@
           "java:com.bld.erp.system.security.OpenAccess.require"
         ],
         [
+          "frontend/src/modules/master-data/costing/CostCenter.vue",
+          "ts:../../../shared/standards/permissions/permissionCatalog.generated.ts"
+        ],
+        [
+          "frontend/src/modules/master-data/costing/CostCenter.vue",
+          "ts:../../../shared/standards/permissions/permissionReason.ts"
+        ],
+        [
           "frontend/src/modules/master-data/costing/costApi.ts",
           "dynamic:cec64da112f46ef0b310ff56cb01f9435afb94f4657e0844dfc10cb129ee6c75"
         ],
         [
           "frontend/src/modules/master-data/costing/costApi.ts",
           "ts:../../../stores/session"
+        ],
+        [
+          "frontend/src/modules/master-data/costing/model.ts",
+          "ts:../../../shared/standards/permissions/permissionCatalog.generated.ts"
         ]
       ],
       "upstreamTestIds": [
@@ -190851,6 +191701,8 @@
         "DbPerTenantHttpSecurityTest.sanitizedErrors",
         "DbPerTenantHttpSecurityTest.trackingCsvSafety",
         "DbPerTenantHttpSecurityTest.wrongAndAbsentAccount",
+        "DocumentPermissionPolicyTest.allGroupsAndActions",
+        "DocumentPermissionPolicyTest.readAndWriteAreBothRequiredForLocksAndActions",
         "FixturePasswordHashTest.cachedOnceAndRestricted",
         "FixturePasswordHashTest.realEncodesRemainSalted",
         "Item411SecurityAndInventoryHardeningTest.delegatedScopeAndDocumentLockPolicy",
@@ -191040,6 +191892,10 @@
         ],
         [
           "frontend/src/modules/production/routing/routingApi.ts",
+          "ts:../../../shared/standards/permissions/permissionCatalog.generated.ts"
+        ],
+        [
+          "frontend/src/modules/production/routing/routingApi.ts",
           "ts:../../../stores/session"
         ]
       ],
@@ -191057,6 +191913,8 @@
         "DbPerTenantHttpSecurityTest.sanitizedErrors",
         "DbPerTenantHttpSecurityTest.trackingCsvSafety",
         "DbPerTenantHttpSecurityTest.wrongAndAbsentAccount",
+        "DocumentPermissionPolicyTest.allGroupsAndActions",
+        "DocumentPermissionPolicyTest.readAndWriteAreBothRequiredForLocksAndActions",
         "FixturePasswordHashTest.cachedOnceAndRestricted",
         "FixturePasswordHashTest.realEncodesRemainSalted",
         "Item411SecurityAndInventoryHardeningTest.delegatedScopeAndDocumentLockPolicy",
@@ -191763,6 +192621,8 @@
         "DbPerTenantHttpSecurityTest.sanitizedErrors",
         "DbPerTenantHttpSecurityTest.trackingCsvSafety",
         "DbPerTenantHttpSecurityTest.wrongAndAbsentAccount",
+        "DocumentPermissionPolicyTest.allGroupsAndActions",
+        "DocumentPermissionPolicyTest.readAndWriteAreBothRequiredForLocksAndActions",
         "FixturePasswordHashTest.cachedOnceAndRestricted",
         "FixturePasswordHashTest.realEncodesRemainSalted",
         "Item411SecurityAndInventoryHardeningTest.delegatedScopeAndDocumentLockPolicy",
@@ -192417,6 +193277,8 @@
         "DbPerTenantHttpSecurityTest.sanitizedErrors",
         "DbPerTenantHttpSecurityTest.trackingCsvSafety",
         "DbPerTenantHttpSecurityTest.wrongAndAbsentAccount",
+        "DocumentPermissionPolicyTest.allGroupsAndActions",
+        "DocumentPermissionPolicyTest.readAndWriteAreBothRequiredForLocksAndActions",
         "FixturePasswordHashTest.cachedOnceAndRestricted",
         "FixturePasswordHashTest.realEncodesRemainSalted",
         "Item411SecurityAndInventoryHardeningTest.delegatedScopeAndDocumentLockPolicy",

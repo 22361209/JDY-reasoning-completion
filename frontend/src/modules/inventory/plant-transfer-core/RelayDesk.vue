@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import AppInput from "../../../components/ui/AppInput.vue"
+import { permissionReason } from "../../../shared/standards/permissions/permissionReason.ts"
+import { PERMISSIONS } from "../../../shared/standards/permissions/permissionCatalog.generated.ts"
 import { appFeedback } from "../../../components/ui/useAppFeedback.ts";
 import ActionBar from "../../../components/ActionBar.vue"
 import { defineAction } from "../../../components/actions/actionRegistry"
@@ -40,6 +43,7 @@ async function changeStation(event:Event) {
 watch(key,()=>{notice.value="";});
 watch(selected,s=>{limit.value=String(s?.threshold??"");});
 function save() {
+  if (!can(PERMISSIONS.PRODUCTION_TASK_AUDIT)) return
   void run(async()=>{
     const station=selected.value;
     if(!station) return;
@@ -65,10 +69,10 @@ function save() {
         <option v-for="s in stations" :key="id(s)" :value="id(s)">{{s.taskNo}} · {{s.operation}} · {{s.warehouse}}</option>
       </select>
       <form v-if="selected && !blocked" @submit.prevent="save">
-        <label>开工阈值 <input v-model.trim="limit" :placeholder="selected.board.targetSets" inputmode="numeric" :disabled="busy||!can('production.task.audit')"> 套</label>
+        <label>开工阈值 <AppInput v-model.trim="limit" :placeholder="String(selected.board.targetSets)" inputmode="numeric" :disabled="busy||!can(PERMISSIONS.PRODUCTION_TASK_AUDIT)" /> 套</label>
       </form>
       <ActionBar desk :actions="[
-        defineAction('save', { label: '保存阈值', visible: !!selected && !blocked && can('production.task.audit'), enabled: !busy, run: () => save() }),
+        defineAction('save', { label: '保存阈值', visible: !!selected && !blocked, enabled: !busy && can(PERMISSIONS.PRODUCTION_TASK_AUDIT), title: can(PERMISSIONS.PRODUCTION_TASK_AUDIT) ? undefined : permissionReason(PERMISSIONS.PRODUCTION_TASK_AUDIT), run: () => save() }),
         defineAction('refresh', { enabled: !busy && !blocked, run: async () => await discardLimit() && run(refresh) })
       ]" />
     </header>

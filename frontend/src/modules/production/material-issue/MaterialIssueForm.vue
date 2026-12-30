@@ -204,6 +204,7 @@
 </template>
 
 <script setup lang="ts">
+import { PERMISSIONS } from "../../../shared/standards/permissions/permissionCatalog.generated.ts"
 import { formatNumber } from "../../../shared/ui-constitution/numberFormat";
 import { taskRowKey } from "../multiparent/taskBinding";
 import { previousHeat, weightWarning } from "../../workspace/lineHints";
@@ -466,7 +467,7 @@ async function loadTask(rowNumber = "") {
     const parentLineNo = rowNumber ? Number(rowNumber) : undefined;
     let parentLineId: string | undefined;
     if (parentLineNo !== undefined) {
-      if (!props.hasPermission("production.task.read")) { document.message.value = "按行号加载需要生产任务查看权限，请从来源单据选择。"; return; }
+      if (!props.hasPermission(PERMISSIONS.PRODUCTION_TASK_READ)) { document.message.value = "按行号加载需要生产任务查看权限，请从来源单据选择。"; return; }
       const info = await taskRead.run(signal => fetchProductionTaskDetail(billNo,signal));
       if (!wrapperActive || seq !== loadTaskSeq || context !== sourceContextRevision.value || props.locked || !document.canEdit.value) return;
       if (!info) { document.message.value = "任务查询超时，请重试"; return; }
@@ -631,7 +632,6 @@ function normalizedOptionalInt(value: unknown) {
 async function loadByBillNo(billNo: string) {
   await document.loadByBillNo(billNo);
 }
-
 
 function applyDetail(detail: DocumentDetail, message = "", sourceLineNo: number | null = null) {
   return document.applyDetail(detail, message, sourceLineNo);

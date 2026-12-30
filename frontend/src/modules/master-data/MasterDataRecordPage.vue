@@ -139,6 +139,8 @@
 
 <script setup lang="ts">
 import { downloadBlob, captureOutputSession } from "../../services/outputPipeline.ts"
+import { permissionReason } from "../../shared/standards/permissions/permissionReason.ts"
+import { PERMISSIONS } from "../../shared/standards/permissions/permissionCatalog.generated.ts"
 import StatusStamp from "../../components/ui/StatusStamp.vue"
 import AppLoading from "../../components/ui/AppLoading.vue"
 import { formatDecimal } from "../../shared/ui-constitution/numberFormat"
@@ -309,25 +311,26 @@ const pageClasses = computed(() => ({
   "master-record-page--product": props.recordId.startsWith("product-master-list")
 }));
 const recordActions = computed<ActionBarItem[]>(() => [
-  defineAction("create", { visible: props.canMaintain, enabled: props.canMaintain, testId: "master-record-new" }),
+  defineAction("create", { title: props.canMaintain ? undefined : permissionReason(props.masterType === "product" ? PERMISSIONS.MASTER_PRODUCT_WRITE : PERMISSIONS.MASTER_DATA_MANAGE), enabled: props.canMaintain, testId: "master-record-new" }),
   defineAction("copy", { label: "复制新增", order: 16, testId: "master-record-copy",
     visible: props.masterType === "product" && props.persisted && props.canMaintain,
     enabled: !props.dirty && props.versionValid }),
   defineAction("edit", {
     label: isAuditedMaintenance.value ? "维护" : "编辑",
-    visible: props.readOnly && props.canMaintain && canEdit.value,
+    visible: props.readOnly && (!props.canMaintain || canEdit.value),
     enabled: canEdit.value,
-    title: props.canMaintain && isMasterDataAudited(protectedAuditStatus.value) && !isAuditedMaintenance.value
+    title: !props.canMaintain ? permissionReason(props.masterType === "product" ? PERMISSIONS.MASTER_PRODUCT_WRITE : PERMISSIONS.MASTER_DATA_MANAGE) : isMasterDataAudited(protectedAuditStatus.value) && !isAuditedMaintenance.value
       ? props.masterType === "productCategory" ? "已审核分类可直接改名或修改默认项，调整上级请先反审核" : "已审核资料请先反审核"
       : undefined,
     testId: "master-record-edit"
   }),
-  defineAction("save", { visible: props.canMaintain && !props.readOnly, label: "保存", enabled: canSave.value, testId: "master-record-save" }),
+  defineAction("save", { visible: !props.readOnly, title: props.canMaintain ? undefined : permissionReason(props.masterType === "product" ? PERMISSIONS.MASTER_PRODUCT_WRITE : PERMISSIONS.MASTER_DATA_MANAGE), label: "保存", enabled: canSave.value, testId: "master-record-save" }),
   defineAction("audit", {
-    visible: props.auditState.canMaintain && (!props.readOnly || isMasterDataDraft(protectedAuditStatus.value)),
+    visible: !props.readOnly || isMasterDataDraft(protectedAuditStatus.value),
+    title: props.auditState.canMaintain ? undefined : permissionReason(props.masterType === "product" ? PERMISSIONS.MASTER_PRODUCT_AUDIT : PERMISSIONS.MASTER_DATA_MANAGE),
     enabled: canAudit.value, testId: "master-record-audit"
   }),
-  defineAction("reverse", { visible: props.auditState.canMaintain, enabled: props.versionValid && props.auditState.canMaintain && props.persisted && !props.dirty && auditStatusText.value === "已审核", testId: "master-record-reverse-audit" }),
+  defineAction("reverse", { title: props.auditState.canMaintain ? undefined : permissionReason(props.masterType === "product" ? PERMISSIONS.MASTER_PRODUCT_AUDIT : PERMISSIONS.MASTER_DATA_MANAGE), visible: props.auditState.canMaintain, enabled: props.versionValid && props.auditState.canMaintain && props.persisted && !props.dirty && auditStatusText.value === "已审核", testId: "master-record-reverse-audit" }),
   defineAction(statusText.value === "禁用" ? "enable" : "disable", { visible: props.canMaintain, enabled: canToggleStatus.value, label: statusActionLabel.value, testId: "master-record-toggle-status" }),
   defineAction("delete", { visible: props.allowDelete, enabled: canEditSavedDraft.value, testId: "master-record-delete" }),
   defineAction("cost", { visible: Boolean(canCost.value), label: rights.value.prices ? "算重与核价" : "参数算重", order: 175 }),

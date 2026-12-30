@@ -1,4 +1,6 @@
 <template>
+  <AppNoPermission v-if="!canManage" :code="PERMISSIONS.SYSTEM_NUMBERING_RULE_MANAGE" />
+  <template v-else>
   <SettingsShell data-testid="numbering-rule-settings-page">
     <DocumentCommandHeader title="单据编号规则" class="settings-command">
       <template #actions>
@@ -22,9 +24,9 @@
           <StatusBadge v-if="column.key === 'enabled'" appearance="text" :status="numberingCellValue(rule, column.key)"
             :data-testid="`numbering-enabled-${rule.documentType}`" />
           <AppButton size="xs" variant="link"
-            v-else-if="column.key === 'operation'"
+            v-else-if="column.key === 'operation' && canManage"
             type="button"
-            :disabled="!canManage || loading || saving"
+            :disabled="loading || saving"
             :data-testid="`numbering-edit-${rule.documentType}`"
             @click="requestSelectRule(rule)"
           >编辑规则</AppButton>
@@ -107,9 +109,13 @@
         </DialogFooter>
     </SettingsDialog>
   </SettingsShell>
+  </template>
 </template>
 
 <script setup lang="ts">
+import AppNoPermission from "../../../components/ui/AppNoPermission.vue"
+import { usePermission, permissionReason } from "../../../shared/standards/permissions/usePermission"
+import { PERMISSIONS } from "../../../shared/standards/permissions/permissionCatalog.generated.ts"
 import StatusBadge from "../../../components/ui/StatusBadge.vue"
 import AppEmpty from "../../../components/ui/AppEmpty.vue"
 import SettingsShell from "../../../components/SettingsShell.vue";
@@ -126,6 +132,9 @@ import { fetchNumberingRules, saveNumberingRule, type NumberingRule } from "../.
 const props = defineProps<{
   canManage: boolean;
 }>();
+const granted = usePermission().can(PERMISSIONS.SYSTEM_NUMBERING_RULE_MANAGE)
+const canManage = computed(() => props.canManage && granted.value)
+
 const emit = defineEmits<{
   dirtyChange: [dirty: boolean];
 }>();
@@ -180,7 +189,8 @@ const numberingEditorHeadActions = computed<ActionBarItem[]>(() => [
   defineAction("save", {
     order: 70,
     label: saving.value ? "保存中…" : "保存该规则",
-    enabled: props.canManage && dirty.value && !saving.value,
+    title: !canManage.value ? permissionReason(PERMISSIONS.SYSTEM_NUMBERING_RULE_MANAGE) : "请先修改编号规则",
+    enabled: canManage.value && dirty.value && !saving.value,
     testId: "numbering-save-selected"
   })
 ]);
@@ -201,7 +211,7 @@ onMounted(() => {
 });
 
 async function loadRules() {
-  if (loading.value) return;
+  if (!canManage.value || loading.value) return;
   loading.value = true;
   message.value = "";
   const result = await fetchNumberingRules();
@@ -301,7 +311,7 @@ function requestRefresh() {
 }
 
 function requestSave() {
-  if (!props.canManage || saving.value || !dirty.value || !validateDraft()) return;
+  if (!canManage.value || saving.value || !dirty.value || !validateDraft()) return;
   pendingDialog.value = "save";
 }
 
@@ -367,7 +377,7 @@ function confirmDialog() {
 }
 
 async function persistSelectedRule() {
-  if (!draftRule.value || !props.canManage || saving.value || !validateDraft()) return;
+  if (!draftRule.value || !canManage.value || saving.value || !validateDraft()) return;
   saving.value = true;
   message.value = "正在保存编号规则…";
   const result = await saveNumberingRule({ ...draftRule.value });

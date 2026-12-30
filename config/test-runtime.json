@@ -21,5 +21,5 @@
     "synchronous_commit": "on"
   },
   "limitsMiB": {"hostDisk": 6144, "dockerDisk": 3072, "jvm": 1536, "node": 2048, "chrome": 1024},
-  "expected": {"classes": 79, "cases": 743, "nodeFiles": 91, "nodeTests": 1542}
+  "expected": {"classes": 80, "cases": 745, "nodeFiles": 93, "nodeTests": 1555}
 }

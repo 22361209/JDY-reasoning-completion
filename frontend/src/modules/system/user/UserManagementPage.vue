@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import AppNoPermission from "../../../components/ui/AppNoPermission.vue"
+import { usePermission } from "../../../shared/standards/permissions/usePermission"
+import { PERMISSIONS } from "../../../shared/standards/permissions/permissionCatalog.generated.ts"
 import StatusBadge from "../../../components/ui/StatusBadge.vue"
 import AppSearchTagInput from "../../../components/ui/AppSearchTagInput.vue"
 import AppSearchEmpty from "../../../components/ui/AppSearchEmpty.vue"
@@ -11,12 +14,15 @@ import { useUserManagementPage } from "./useUserManagementPage";
 import PermissionMatrixPage from "../permission/PermissionMatrixPage.vue";
 const searchBox = ref<InstanceType<typeof AppSearchTagInput>>()
 const props=defineProps<{canManage:boolean;currentAccountSetCode:string;initialGroups:boolean}>();
+const granted = usePermission().can(PERMISSIONS.SYSTEM_ROLE_PERMISSION_MANAGE)
+const canManage = computed(() => props.canManage && granted.value)
+
 const emit=defineEmits<{signOut:[username:string];"dirty-change":[value:boolean]}>();
 const employeeBox = ref<InstanceType<typeof AppSearchTagInput>>()
 const matrix=ref<InstanceType<typeof PermissionMatrixPage>>();
 const {directoryLoading,question,respond,searching,dirty,availableGroups,links,resetTarget,chooseRequest,groups,busy,message,modal,directory,departments,roles,permissions,dept,selected,search,page,status,role,batch,candidates,
   keyword,employeePage,login,password,note,draft,original,link,pending,tree,filtered,mayLeave,choose,load,browse,selectDepartment,
-  editDepartment,storeDepartment,findEmployee,pick,applyGroup,save,rename,secure}=useUserManagementPage(props,name=>emit("signOut",name));
+  editDepartment,storeDepartment,findEmployee,pick,applyGroup,save,rename,secure}=useUserManagementPage({ get canManage(){ return canManage.value }, get currentAccountSetCode(){ return props.currentAccountSetCode }, initialGroups:props.initialGroups },name=>emit("signOut",name));
 const sortedRoles=computed(()=>orderedRoles(roles.value));
 const sortedAvailable=computed(()=>orderedRoles(availableGroups.value));
 function closeModal(){
@@ -47,6 +53,8 @@ async function switchTab(next:boolean) {
 }
 </script>
 <template>
+  <AppNoPermission v-if="!canManage" :code="PERMISSIONS.SYSTEM_ROLE_PERMISSION_MANAGE" />
+  <template v-else>
 <SettingsShell v-if="canManage" class="organization">
   <div class="row org-tabs" :inert="matrix?.modalOpen" :aria-hidden="matrix?.modalOpen || undefined">
     <AppButton size="sm" variant="ghost" class="org-tab" :aria-pressed="!groups" @click="switchTab(false)">用户账户</AppButton>
@@ -196,6 +204,7 @@ async function switchTab(next:boolean) {
     </DialogFooter>
   </SettingsDialog>
 </SettingsShell>
+  </template>
 </template>
 <style>
 .organization :is(fieldset,article,aside,main){min-width:0;min-height:0;border:none;margin:0;padding:0}

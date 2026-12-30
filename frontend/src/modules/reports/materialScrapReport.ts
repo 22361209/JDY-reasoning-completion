@@ -1,3 +1,4 @@
+import { PERMISSIONS } from "../../shared/standards/permissions/permissionCatalog.generated.ts"
 import type { ReportDefinition } from "./reportTypes";
 
 /**
@@ -10,7 +11,7 @@ export const materialScrapReport: ReportDefinition = {
   reportKey: "material-scrap-summary",
   title: "材料报废统计表",
   module: "生产管理",
-  permission: "production.document.read",
+  permission: PERMISSIONS.PRODUCTION_DOCUMENT_READ,
   description: "只统计已审核材料报废单；按生产车间、物料和单位快照汇总，不跨单位合计。",
   defaultSortField: "workshopCode",
   defaultSortOrder: "asc",

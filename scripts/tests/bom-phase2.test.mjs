@@ -1,4 +1,5 @@
 import { outputFixture, signIn } from "./output-fixture.mjs"
+import { PERMISSIONS } from "../../frontend/src/shared/standards/permissions/permissionCatalog.generated.ts"
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -64,7 +65,7 @@ test("F062 has a dedicated reachable shell and four independent read grants", ()
   assert.equal(policy.accessible,true);
   const read = path => readFileSync("frontend/src/"+path,"utf8");
   const line = read("modules/catalog.ts").split("\n").find(s=>s.includes('"bom-query"'));
-  const permissions = JSON.parse(line.match(/permissions: (\[.*?\])/)[1]);
+  const permissions = Array.from(line.matchAll(/PERMISSIONS\.(\w+)/g), m=>PERMISSIONS[m[1]]);
   for (const grant of ["master.data.manage","production.task.read","production.task.create","inventory.stock.view"])
     assert.equal(hasEntryPermission({permissions},p=>p===grant),true);
   assert.equal(hasEntryPermission({permissions},()=>false),false);

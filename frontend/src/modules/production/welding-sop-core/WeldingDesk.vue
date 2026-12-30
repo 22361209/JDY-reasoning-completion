@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import AppNoPermission from "../../../components/ui/AppNoPermission.vue"
+import { PERMISSIONS } from "../../../shared/standards/permissions/permissionCatalog.generated.ts"
+import { usePermission } from "../../../shared/standards/permissions/usePermission"
 import { resolveStatus } from "../../../shared/standards/status/statusRegistry"
 import StatusBadge from "../../../components/ui/StatusBadge.vue"
 import AppEmpty from "../../../components/ui/AppEmpty.vue"
@@ -23,9 +26,14 @@ const searchBox = ref<InstanceType<typeof AppSearchTagInput>>()
 const props=defineProps<{active:boolean;mobile?:boolean;initialCode?:string}>()
 const emit=defineEmits<{dirty:[value:boolean];writing:[value:boolean];leave:[]}>()
 const session=useSessionStore()
-const manage=!props.mobile && session.hasPermission("production.welding_sop.manage")
-const view=session.hasPermission("production.welding_sop.view")
-const canPublish=session.hasPermission("production.welding_sop.publish")
+const {can,guardAction}=usePermission()
+const author=can(PERMISSIONS.PRODUCTION_WELDING_SOP_MANAGE)
+const manage=computed(()=>!props.mobile && author.value)
+const view=can(PERMISSIONS.PRODUCTION_WELDING_SOP_VIEW)
+const pageAllowed = computed(()=>view.value || manage.value)
+
+const canPublish=can(PERMISSIONS.PRODUCTION_WELDING_SOP_PUBLISH)
+const createGuard=guardAction(PERMISSIONS.PRODUCTION_WELDING_SOP_MANAGE,()=>!writeBusy.value,"请等待当前操作完成")
 const identity=()=>weldingIdentity(session)
 const scope=identity(), controller=new AbortController()
 const api=weldingApi(session.accountSetId.value,controller.signal)
@@ -150,13 +158,13 @@ function list(newOnly=false) {
   choosing.value=newOnly
   rows.value=[]
   return read(async signal=>{
-    const result=await weldingApi(session.accountSetId.value,signal).list(search.value,manage,newOnly)
+    const result=await weldingApi(session.accountSetId.value,signal).list(search.value,manage.value,newOnly)
     signal.throwIfAborted()
     rows.value=result
   })
 }
 function refreshCurrent() {
-  if(!props.active || document.hidden) {
+  if(!pageAllowed.value || !props.active || document.hidden) {
     stopReading()
     cancel()
     if(!editing.value) clear()
@@ -211,6 +219,8 @@ defineExpose({goBack})
 </script>
 
 <template>
+  <AppNoPermission v-if="!pageAllowed" :code="PERMISSIONS.PRODUCTION_WELDING_SOP_VIEW" />
+  <template v-else>
   <section class="welding-desk" :class="{mobile}" aria-label="焊接图解 SOP">
     <template v-if="opened">
       <div class="scroll">
@@ -234,7 +244,7 @@ defineExpose({goBack})
         <AppSearchTagInput ref="searchBox" v-model="search" :disabled="writeBusy" aria-label="搜索物料" placeholder="物料编码、物料名称或 BOM 编码" @query="list(choosing)" />
         <span v-if="!mobile" class="uc-pager">{{ rows.length===500?"前 500":rows.length }} 条</span>
         <ActionBar desk :actions="[
-          defineAction('create', { label: '+ 新建 SOP', visible: manage && !choosing, enabled: !writeBusy, run: () => { search=[]; list(true) } }),
+          defineAction('create', { label: '+ 新建 SOP', visible: !mobile && !choosing, enabled: createGuard.allowed, title: createGuard.reason, run: () => { search=[]; list(true) } }),
           defineAction('query', { label: reading ? '查询中…' : '查询', enabled: !writeBusy, run: () => searchBox?.submit() }),
           defineAction('showList', { visible: choosing || !!(!mobile && reading && currentCode), label: '返回列表', enabled: !choosing || !writeBusy, run: () => { if (choosing) { search=[]; list() } else back() } })
         ]" />
@@ -264,6 +274,7 @@ defineExpose({goBack})
       </TableCore>
     </template>
   </section>
+  </template>
 </template>
 
 <style scoped>

@@ -1,4 +1,5 @@
 import { outputFixture, signIn } from "./output-fixture.mjs"
+import { PERMISSIONS } from "../../frontend/src/shared/standards/permissions/permissionCatalog.generated.ts"
 import test from "node:test"
 import { resolveDocumentStatus } from "../../frontend/src/shared/standards/status/statusRegistry.ts"
 import assert from "node:assert/strict"
@@ -80,7 +81,7 @@ function harness(t,initial={active:true}) {
     pending.push({...request,...options,url})
     return request.promise
   })
-  const env={ref:vue.ref,computed:vue.computed,watch:vue.watch,nextTick:vue.nextTick,window,readWithin,
+  const env={PERMISSIONS,ref:vue.ref,computed:vue.computed,watch:vue.watch,nextTick:vue.nextTick,window,readWithin,
     useSessionStore:()=>session,isDeliveryEntryAccessible:()=>true,groupGuidance,currentStep,resequence,
     defineProps:()=>props,defineEmits:()=>(...args)=>{events.push(args);if(args[0]==="consumed")props.target=undefined},
     withDefaults:(values,defaults)=>Object.assign({},defaults,values),defineExpose:()=>{},
@@ -369,7 +370,7 @@ test("returning to an audited production task from a warning or a tab restores l
   const session={accountSetId:vue.ref("FIRST"),accountSetCode:vue.ref("FIRST"),masterDataSessionKey:vue.ref("first"),
     permissionCodes:vue.ref(["production.task.read"])}
   let stockRows
-  const env={...vue,resolveDocumentStatus,useSessionStore:()=>session,useTabStore:()=>({activeTab:{value:tab}}),
+  const env={PERMISSIONS,...vue,resolveDocumentStatus,useSessionStore:()=>session,useTabStore:()=>({activeTab:{value:tab}}),
     stockColumns:[],useLineStockPreview(kind,enabled,document,targets) {
       assert.equal(kind,"productionTask")
       stockRows=targets

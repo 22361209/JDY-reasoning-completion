@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { PERMISSIONS } from "../../../shared/standards/permissions/permissionCatalog.generated.ts"
 import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue";
 import FieldRenderer from "../../../components/fields/FieldRenderer.vue";
 import { useSessionStore } from "../../../stores/session";
@@ -12,7 +13,7 @@ const props = defineProps<{ field: MasterDataField; categoryId?: string; value: 
 const emit = defineEmits<{ start: []; input: [text: string]; blur: []; select: [row: Record<string, unknown>] }>();
 const session = useSessionStore();
 const category = computed(() => props.field.name === "category");
-const allowed = computed(() => !props.disabled && session.hasPermission("master.data.manage"));
+const allowed = computed(() => !props.disabled && session.hasPermission(PERMISSIONS.MASTER_DATA_MANAGE));
 
 const read = useReadChannel(15000);
 const open = ref(false);

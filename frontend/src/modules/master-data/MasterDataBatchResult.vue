@@ -6,9 +6,9 @@
         <p data-testid="master-batch-summary" role="status">{{ summary }}</p>
       </div>
       <div class="master-batch-result__actions">
-        <button type="button" data-testid="master-batch-retry" :disabled="busy || !canMaintain || hasUnknown || !hasFailed" @click="$emit('retry')">仅重试确定失败</button>
-        <button type="button" data-testid="master-batch-continue" :disabled="busy || !canMaintain || hasUnknown || !hasPending" @click="$emit('continue')">继续未执行</button>
-        <button type="button" data-testid="master-batch-verify" :disabled="busy || !canMaintain || !hasUnknown" @click="$emit('verify')">只读核实未确认项</button>
+        <button type="button" data-testid="master-batch-retry"  :title="!canMaintain ? permissionReason(receipt.listKey === 'product-master-list' ? PERMISSIONS.MASTER_PRODUCT_WRITE : PERMISSIONS.MASTER_DATA_MANAGE) : undefined" :disabled="busy || !canMaintain || hasUnknown || !hasFailed" @click="$emit('retry')">仅重试确定失败</button>
+        <button type="button" data-testid="master-batch-continue"  :title="!canMaintain ? permissionReason(receipt.listKey === 'product-master-list' ? PERMISSIONS.MASTER_PRODUCT_WRITE : PERMISSIONS.MASTER_DATA_MANAGE) : undefined" :disabled="busy || !canMaintain || hasUnknown || !hasPending" @click="$emit('continue')">继续未执行</button>
+        <button type="button" data-testid="master-batch-verify"  :title="!canMaintain ? permissionReason(receipt.listKey === 'product-master-list' ? PERMISSIONS.MASTER_PRODUCT_WRITE : PERMISSIONS.MASTER_DATA_MANAGE) : undefined" :disabled="busy || !canMaintain || !hasUnknown" @click="$emit('verify')">只读核实未确认项</button>
         <button type="button" data-testid="master-batch-dismiss" :disabled="busy || hasUnknown" @click="$emit('dismiss')">结束本次结果</button>
       </div>
     </div>
@@ -36,6 +36,8 @@
 </template>
 
 <script setup lang="ts">
+import { permissionReason } from "../../shared/standards/permissions/permissionReason.ts"
+import { PERMISSIONS } from "../../shared/standards/permissions/permissionCatalog.generated.ts"
 import StatusBadge from "../../components/ui/StatusBadge.vue"
 import { computed } from "vue";
 import TableCore, { type TableCoreColumn } from "../../components/table/TableCore.vue";

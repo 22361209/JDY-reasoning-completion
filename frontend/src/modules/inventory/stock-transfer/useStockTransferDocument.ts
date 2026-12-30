@@ -1,3 +1,4 @@
+import { PERMISSIONS } from "../../../shared/standards/permissions/permissionCatalog.generated.ts"
 import { initialStockTransferForm } from "../../../app/documentModel";
 import type { MasterOption } from "../../../app/documentModel";
 import { useDocumentModule } from "../../documents/useDocumentModule";
@@ -16,7 +17,7 @@ export function useStockTransferDocument(
     partyKind: "organization",
     partyLabel: "",
     partyOptions: organizationOptions,
-    auditPermission: "inventory.stock_transfer.audit",
+    auditPermission: PERMISSIONS.INVENTORY_STOCK_TRANSFER_AUDIT,
     billPrefix: "ZJDB",
     defaultDepartment: "仓储部",
     defaultPartyCode: "",

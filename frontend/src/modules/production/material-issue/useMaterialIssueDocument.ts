@@ -1,3 +1,4 @@
+import { PERMISSIONS } from "../../../shared/standards/permissions/permissionCatalog.generated.ts"
 import { initialMaterialIssueForm } from "../../../app/documentModel";
 import { useDocumentModule } from "../../documents/useDocumentModule";
 
@@ -10,7 +11,7 @@ export function useMaterialIssueDocument(options: Parameters<typeof useDocumentM
     testPrefix: "material-issue",
     partyKind: "customer",
     partyLabel: "来源",
-    auditPermission: "production.document.audit",
+    auditPermission: PERMISSIONS.PRODUCTION_DOCUMENT_AUDIT,
     billPrefix: "SOUT",
     defaultDepartment: "生产部",
     defaultPartyCode: "",

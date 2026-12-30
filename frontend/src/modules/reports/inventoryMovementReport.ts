@@ -1,3 +1,4 @@
+import { PERMISSIONS } from "../../shared/standards/permissions/permissionCatalog.generated.ts"
 import type { ReportDefinition } from "./reportTypes";
 
 export const inventoryMovementReport: ReportDefinition = {
@@ -6,7 +7,7 @@ export const inventoryMovementReport: ReportDefinition = {
   serverColumnFilters: true,
   title: "商品收发明细",
   module: "库存管理",
-  permission: "inventory.stock.view",
+  permission: PERMISSIONS.INVENTORY_STOCK_VIEW,
   description: "按业务日期查询正式库存流水；历史业务日期缺失时明确标注记账日期降级。",
   defaultSortField: "businessDate",
   defaultSortOrder: "desc",

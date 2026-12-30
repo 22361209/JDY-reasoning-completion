@@ -8,17 +8,17 @@
     :locked="false"
     :dirty="dirty"
     :message="message"
-    :can-create="!busy && hasPermission('finance.cash_transfer.audit')"
+    :can-create="!busy && transferAllowed"
     :can-save="canEdit"
     :can-audit="canAudit"
     :can-reverse="canReverse"
     :can-void="false"
     :can-delete="false"
     :can-output="false"
-    :show-create="hasPermission('finance.cash_transfer.audit')"
-    :show-save="hasPermission('finance.cash_transfer.audit')"
-    :show-audit="hasPermission('finance.cash_transfer.audit')"
-    :show-reverse="hasPermission('finance.cash_transfer.audit')"
+    :show-create="transferAllowed"
+    :show-save="transferAllowed"
+    :show-audit="transferAllowed"
+    :show-reverse="transferAllowed"
     :show-red-reverse="false"
     :show-void="false"
     :show-close="false"
@@ -68,6 +68,7 @@
 </template>
 
 <script setup lang="ts">
+import { usePermission } from "../../shared/standards/permissions/usePermission"
 import AppLoading from "../../components/ui/AppLoading.vue"
 import DocumentFacts from "../../components/DocumentFacts.vue";
 import { backdateMessage, dateAllowed } from "../../app/documentHeader";
@@ -80,6 +81,7 @@ import { provide, computed, watch, onBeforeUnmount, onMounted, reactive, ref } f
 import StandardDocument from "../../components/StandardDocument.vue";
 import { fetchSnapshotListRows } from "../../services/listApi";
 
+const transferAllowed = usePermission().canDoc("cashTransfer", "audit");
 const props = defineProps<{ title: string; subtitle: string; statusClass: string; dirty: boolean; hasPermission: (permission: string) => boolean }>();
 const emit = defineEmits<{ markDirty: []; clearDirty: [] }>();
 type Account = { id: string; code: string; name: string; currency: "CNY" | "USD" };
@@ -100,7 +102,7 @@ function invalidate() {
   retryMessage.value = "";
   busy.value = false;
 }
-watch(() => JSON.stringify([session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value, props.hasPermission("finance.cash_transfer.audit")]), () => {
+watch(() => JSON.stringify([session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value, transferAllowed.value]), () => {
   accountEpoch++;
   accounts.value = [];
   accountsLoadPromise = null;
@@ -108,9 +110,9 @@ watch(() => JSON.stringify([session.masterDataSessionKey.value, session.accountS
 }, { flush: "sync" });
 onBeforeUnmount(() => { accountEpoch++; invalidate(); });
 const statusLabel = computed(() => form.status === "AUDITED" ? "已审核" : "草稿");
-const canEdit = computed(() => !busy.value && props.hasPermission("finance.cash_transfer.audit") && form.status === "DRAFT");
+const canEdit = computed(() => !busy.value && transferAllowed.value && form.status === "DRAFT");
 const canAudit = computed(() => canEdit.value && Boolean(form.billNo) && !props.dirty);
-const canReverse = computed(() => !busy.value && props.hasPermission("finance.cash_transfer.audit") && form.status === "AUDITED");
+const canReverse = computed(() => !busy.value && transferAllowed.value && form.status === "AUDITED");
 const targetAccounts = computed(() => accounts.value.filter((account) => !form.sourceAccountId || account.id === form.sourceAccountId || account.currency === form.currency));
 
 let accountsLoadPromise: Promise<void> | null = null;

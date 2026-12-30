@@ -1,5 +1,5 @@
 {
-  "app/App.vue": ["layout-shift-feedback:0c7e2a9436f4c722a92d","layout-shift-feedback:97ecedb73e8f1017d37d","raw-modal-markup:b37ff65d0510324b0c6e"],
+  "app/App.vue": ["layout-shift-feedback:97ecedb73e8f1017d37d","raw-modal-markup:b37ff65d0510324b0c6e"],
   "app/LoginShell.vue": ["layout-shift-feedback:23dd3f76c959a4bcaca5","layout-shift-feedback:b9e5988e53594b2ced57"],
   "components/ActionConfirm.vue": ["layout-shift-feedback:66a8e48ef1b19bc72875","raw-modal-markup:e0d60665ebe29a7abbd6"],
   "components/BillDate.vue": ["raw-modal-markup:9982e0203d0bedbfade3"],

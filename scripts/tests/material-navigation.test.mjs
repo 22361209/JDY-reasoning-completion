@@ -1,4 +1,5 @@
 import { outputFixture, signIn } from "./output-fixture.mjs"
+import { PERMISSIONS } from "../../frontend/src/shared/standards/permissions/permissionCatalog.generated.ts"
 import { overrideFields, overrideValue, serializeCreateOverrides } from "../../frontend/src/modules/master-data/product/overrides.ts";
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -19,7 +20,7 @@ function compile(source, dependencies = {}) {
   const exports = {};
   const { code: outputText } = transformSync(stripTypeScriptTypes(source), { format: "cjs", target: "es2022" });
   const module = { exports };
-  Function("module", "exports", "require", outputText)(module, exports, key => dependencies[key]);
+  Function("module", "exports", "require", outputText)(module, exports, key => key.endsWith("permissionCatalog.generated.ts") ? { PERMISSIONS } : dependencies[key]);
   return module.exports;
 }
 const nav = compile(read("modules/master-data/materialNavigation.ts"));
@@ -175,6 +176,7 @@ function section(source, start, end) {
   return source.slice(from, to);
 }
 function drive(source, dependencies, exposed) {
+  dependencies = { PERMISSIONS, ...dependencies };
   const outputText = stripTypeScriptTypes(source);
   return Function(...Object.keys(dependencies), outputText + "\nreturn {" + exposed + "};")(...Object.values(dependencies));
 }
@@ -1009,8 +1011,9 @@ test("collision inspection controls and outgoing parameters require manage", asy
     vue: { ...vue, onBeforeUnmount() {} },
     "../../../services/productFitmentApi": { fitmentApi: () => ({ request(url) { requests.push(url); return []; } }) }
   });
-  const fields = page.slice(page.indexOf("const visibleIssues"), page.indexOf("watch(() => props.manage"));
+  const fields = page.slice(page.indexOf("const visibleIssues"), page.indexOf("watch(manage,"));
   const visible = compile(`export function filters(computed, props, issues) {
+    const manage = computed(()=>props.manage);
     ${fields}
     return visibleIssues.value;
   }`).filters;
@@ -1248,7 +1251,7 @@ test("车型合并预览可取消、关闭和超时重试，旧响应不回填�
 test("cancelled collision preview clears the previous error", async () => {
   const source = read("modules/master-data/fitment/FitmentEditor.vue");
   const { attempt } = compile(`export async function attempt(ref) {
-    const error = ref("上次失败"), busy = ref(false), writing = ref(false), draft = ref({});
+    const editable = ref(true), error = ref("上次失败"), busy = ref(false), writing = ref(false), draft = ref({});
     const controller = new AbortController(), cancel = () => {}, confirmShared = () => false;
     const api = { preview: async () => ({ sources: [{}] }) };
     ${source.slice(source.indexOf("async function save"), source.indexOf("</script>"))}
@@ -1407,7 +1410,7 @@ test("跟踪下载保留服务端防公式转义、负数、引号和跨行文�
 test("367 all ten master definitions share the saved draft guard, including version zero", () => {
   const registry = read("modules/master-data/registry.ts");
   const { canAuditMasterDraft } = compile(read("modules/master-data/auditedMaintenance.ts"));
-  const types = Array.from(registry.matchAll(/type: "(\w+)",\s*maintainPermission: (?:MASTER_DATA_MAINTAIN_PERMISSION|"master.product.write")/g), m=>m[1]);
+  const types = Array.from(registry.matchAll(/type: "(\w+)",\s*maintainPermission: (?:MASTER_DATA_MAINTAIN_PERMISSION|PERMISSIONS\.MASTER_PRODUCT_WRITE)/g), m=>m[1]);
   assert.equal(new Set(types).size, 10);
   const record = { id:"row", code:"ABC", version:0, auditStatus:"草稿", canMaintain:true, dirty:false, busy:false,
     attachmentBlocked:false, switching:false, sessionKey:"user", recordSession:"user", accountId:"account", recordAccount:"account" };
@@ -2206,7 +2209,7 @@ test("391 product lookups share a restricted selector and never fetch the ledger
   for(const key of ["product-master-list","product-master-selector"]) await api.fetchMasterCandidates(key,{});
   await api.fetchProductCandidates({},"bomParent");
   assert.deepEqual(requests,Array(3).fill("product-master-selector"));
-  assert.match(read("components/useMaterialCatalog.ts"),/hasPermission\("master.product.read"\) \? collect/);
+  assert.match(read("components/useMaterialCatalog.ts"),/hasPermission\(PERMISSIONS.MASTER_PRODUCT_READ\) \? collect/);
 });
 
 test("391 losing product write discards new records and restores persisted records before read is revoked", () => {
@@ -2263,7 +2266,7 @@ test("391 material sidebar, ledger and retry permissions stay independent",()=>{
   assert.equal(categoryUI.value.manage,false);
   assert.match(list,/:can-maintain="allowedMasterAction\(masterMaintenance.receipt.value.action\)"/);
   assert.match(list,/categoryUI.value.manage[^]*?presetCreate.value = undefined/);
-  assert.match(list,/props.listKey === "product-master-list"\) return session.hasPermission\("master.product.read"\)/);
+  assert.match(list,/props.listKey === "product-master-list"\) return session.hasPermission\(PERMISSIONS.MASTER_PRODUCT_READ\)/);
 });
 
 test("391 ActionConfirm cancellation invalidates a pending mount and releases the open layer",async()=>{

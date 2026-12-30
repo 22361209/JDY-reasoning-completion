@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { PERMISSIONS } from "../../../shared/standards/permissions/permissionCatalog.generated.ts"
+import { permissionReason } from "../../../shared/standards/permissions/permissionReason.ts"
 import { appFeedback } from "../../../components/ui/useAppFeedback.ts";
 import SettingsShell from "../../../components/SettingsShell.vue";
 import FeedbackToast from "../../../components/FeedbackToast.vue";
@@ -82,13 +84,13 @@ defineExpose({ beforeLeave });
   <form class="business-params" @submit.prevent="submit">
     <DocumentCommandHeader class="settings-command" title="业务参数">
       <template #actions>
-        <span class="settings-caption">当前账套 · 版本 {{ draft.version }}{{ !canManage ? ' · 只读' : dirty ? ' · 未保存' : '' }}</span>
+        <span class="settings-caption">当前账套 · 版本 {{ draft.version }}{{ !canManage ? ' · 只读（无编辑权限）' : dirty ? ' · 未保存' : '' }}</span>
         <AppButton variant="secondary" type="button" popovertarget="BusinessParamsView-help">说明</AppButton>
         <div popover id="BusinessParamsView-help" class="inline-help">仅影响当前账套后续保存和审核的单据，已审核记录保持原样。仅账套或平台管理员可修改。</div>
         <AppButton variant="secondary" type="button" :disabled="busy || (!dirty && !stale)" @click="reset">
           {{ stale ? '载入最新版本' : '重置' }}
         </AppButton>
-        <AppButton variant="primary" type="submit" :disabled="!saveable">{{ busy ? '保存中…' : '保存' }}</AppButton>
+        <AppButton variant="primary" type="submit" :disabled="!saveable" :disabled-reason="!canManage ? permissionReason(PERMISSIONS.SYSTEM_BUSINESS_PARAMS_MANAGE) + '（仅管理员）' : '请先修改参数并检查输入'">{{ busy ? '保存中…' : '保存' }}</AppButton>
       </template>
     </DocumentCommandHeader>
     <FeedbackToast :persistent="stale" :message="stale ? '参数已有新版本。请核对修改后载入最新版本，这会放弃本页草稿。' : error" />

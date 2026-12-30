@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { PERMISSIONS } from "../shared/standards/permissions/permissionCatalog.generated.ts"
 import { dialogDismiss, showLayer } from "../modules/workspace/overlayStack";
 let releaseDialog: (() => void) | undefined;
 import { onBeforeUnmount, watch, reactive, ref } from "vue";
@@ -51,7 +52,7 @@ const initialForm = JSON.stringify(form);
 const backdrop = dialogDismiss(close, () => !active || saving.value || reading.value, () => JSON.stringify(form) !== initialForm);
 function close() { if (!saving.value) emit("close"); }
 async function save() {
-  if (!active || reading.value || saving.value || !session.hasPermission("master.product.write")) return;
+  if (!active || reading.value || saving.value || !session.hasPermission(PERMISSIONS.MASTER_PRODUCT_WRITE)) return;
   if (!openedAccount || openedAccount !== session.accountSetId.value) { close(); return; }
   for (const field of productMasterFields) {
     if (field.required && !form[field.name]?.trim()) { error.value="请填写"+field.label; return; }

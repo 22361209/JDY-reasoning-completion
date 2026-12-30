@@ -1,3 +1,4 @@
+import { PERMISSIONS } from "../../../shared/standards/permissions/permissionCatalog.generated.ts";
 import { computed, onBeforeUnmount, ref, watch, type Ref } from "vue";
 import { showLayer } from "../../workspace/overlayStack";
 import { useSessionStore } from "../../../stores/session";
@@ -6,7 +7,7 @@ import { transferApi, ScopeConflict, TransferError } from "./transferApi";
 export function useTransfer(receiving=false,active=()=>true) {
   const session=useSessionStore();
   const key=()=>JSON.stringify([session.accountSetId.value,session.masterDataSessionKey.value,receiving
-    ? [session.hasPermission("inventory.transfer.receive"),session.hasPermission("inventory.stock_transfer.audit")]
+    ? [session.hasPermission(PERMISSIONS.INVENTORY_TRANSFER_RECEIVE),session.hasPermission(PERMISSIONS.INVENTORY_STOCK_TRANSFER_AUDIT)]
     : session.permissionCodes.value]);
   const scope=key(), account=session.accountSetId.value;
   const controller=new AbortController();

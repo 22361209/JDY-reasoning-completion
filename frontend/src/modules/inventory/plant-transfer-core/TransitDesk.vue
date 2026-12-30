@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { triggerBrowserPrint, formatOutputFilename } from "../../../services/outputPipeline.ts"
+import { permissionReason } from "../../../shared/standards/permissions/permissionReason.ts"
+import { PERMISSIONS } from "../../../shared/standards/permissions/permissionCatalog.generated.ts"
 import StatusBadge from "../../../components/ui/StatusBadge.vue"
 import StatusStamp from "../../../components/ui/StatusStamp.vue"
 import { appFeedback } from "../../../components/ui/useAppFeedback.ts";
@@ -50,8 +52,10 @@ const home:Kind=props.entryId?.startsWith("transfer-in")?"IN":"OUT";
 const kind=ref<Kind>(home);
 const incoming=computed(()=>kind.value==="IN");
 const title=computed(()=>incoming.value?"调拨入库单":"调拨出库单");
-const permitted=(action:string)=>can("inventory.stock_transfer."+action);
-const writable=computed(()=>incoming.value?can("inventory.transfer.receive"):permitted("create"));
+const transferRights = { create:PERMISSIONS.INVENTORY_STOCK_TRANSFER_CREATE, audit:PERMISSIONS.INVENTORY_STOCK_TRANSFER_AUDIT,
+  reverse:PERMISSIONS.INVENTORY_STOCK_TRANSFER_REVERSE, delete:PERMISSIONS.INVENTORY_STOCK_TRANSFER_DELETE };
+const permitted=(action:keyof typeof transferRights)=>can(transferRights[action]);
+const writable=computed(()=>incoming.value?can(PERMISSIONS.INVENTORY_TRANSFER_RECEIVE):permitted("create"));
 const bill=ref<Bill>();
 watch(()=>[props.active,bill.value?.billNo,kind.value,!!bill.value,blocked.value],()=>{
   if(!props.active || !props.entryId) return;
@@ -79,7 +83,7 @@ useTransferDirty(()=>!blocked.value && (writing.value || changed.value),emit);
 const visible=computed(()=>editing.value && !picking.value);
 const accountToday=ref("");
 const originalDate=ref("");
-const dateFloor=computed(()=>can("document.date.backdate")?"":accountToday.value);
+const dateFloor=computed(()=>can(PERMISSIONS.DOCUMENT_DATE_BACKDATE)?"":accountToday.value);
 function columns(labels:Record<string,string>,filterable=false):TableCoreColumn[] {
   const widths:Record<string,number>={index:48,code:editing.value&&!incoming.value?145:96,name:104,spec:108,
     unit:72,remark:incoming.value?150:128,tools:72,available:128,due:80,qty:incoming.value?105:88,difference:108,printCount:100,stage:105,maker:102};
@@ -348,7 +352,7 @@ async function printBill() {
             <AppSearchTagInput ref="searchBox" :disabled="busy" v-model="search" placeholder="单号、仓库、制单人员或备注" aria-label="查询条件" @query="read(showList)" />
           </form>
           <ActionBar desk :actions="[
-            defineAction('create', { visible: writable, run: () => read(signal=>create(home,signal)) }),
+            defineAction('create', { enabled: writable, title: writable ? undefined : permissionReason(incoming ? PERMISSIONS.INVENTORY_TRANSFER_RECEIVE : PERMISSIONS.INVENTORY_STOCK_TRANSFER_CREATE), run: () => read(signal=>create(home,signal)) }),
             defineAction('query', { run: () => searchBox?.submit() })
           ]" />
         </template>
@@ -358,11 +362,11 @@ async function printBill() {
             defineAction('save', { visible: editing, run: () => save() }),
             defineAction('saveNew', { visible: editing, run: () => save(true) }),
             defineAction('sourceSelect', { visible: incoming && !bill.id, run: () => read(selectSource) }),
-            defineAction('edit', { visible: !editing && !bill.archived && bill.status==='DRAFT' && writable, run: () => edit() }),
-            defineAction('audit', { visible: !editing && !bill.archived && bill.status==='DRAFT' && (incoming || permitted('audit')), run: () => mutate('AUDIT') }),
+            defineAction('edit', { visible: !editing && !bill.archived && bill.status==='DRAFT', enabled: writable, title: writable ? undefined : permissionReason(incoming ? PERMISSIONS.INVENTORY_TRANSFER_RECEIVE : PERMISSIONS.INVENTORY_STOCK_TRANSFER_CREATE), run: () => edit() }),
+            defineAction('audit', { visible: !editing && !bill.archived && bill.status==='DRAFT', enabled: incoming || permitted('audit'), title: incoming || permitted('audit') ? undefined : permissionReason(PERMISSIONS.INVENTORY_STOCK_TRANSFER_AUDIT), run: () => mutate('AUDIT') }),
             defineAction('delete', { visible: !editing && !bill.archived && bill.status==='DRAFT' && permitted('delete'), run: () => mutate('DELETE_DRAFT') }),
             defineAction('reverse', { visible: !editing && !bill.archived && bill.status!=='DRAFT' && permitted('reverse'), run: () => mutate('REVERSE_AUDIT') }),
-            defineAction('pushDown', { label: '下推调拨入库单', visible: !editing && !bill.archived && bill.status!=='DRAFT' && !incoming && can('inventory.transfer.receive') && !bill.progress?.endsWith('已关闭') && bill.progress!=='差异待处理', run: () => read(signal=>selectSource(signal,true)) }),
+            defineAction('pushDown', { label: '下推调拨入库单', visible: !editing && !bill.archived && bill.status!=='DRAFT' && !incoming && can(PERMISSIONS.INVENTORY_TRANSFER_RECEIVE) && !bill.progress?.endsWith('已关闭') && bill.progress!=='差异待处理', run: () => read(signal=>selectSource(signal,true)) }),
             defineAction('print', { label: !incoming && permitted('audit') ? '打印 / 跟车联' : '打印', visible: !editing && !bill.archived && bill.status!=='DRAFT', run: () => printBill() }),
             defineAction('refresh', { visible: !editing, order: 130, run: () => read(signal=>open(bill!.id!,signal)) }),
             defineAction('refreshStock', { visible: editing && !incoming, run: () => read(availability) }),

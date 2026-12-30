@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import AppNoPermission from "../../../components/ui/AppNoPermission.vue"
+import { usePermission } from "../../../shared/standards/permissions/usePermission"
+import { PERMISSIONS } from "../../../shared/standards/permissions/permissionCatalog.generated.ts"
 import FeedbackToast from "../../../components/FeedbackToast.vue";
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { useSessionStore } from "../../../stores/session";
@@ -7,14 +10,15 @@ import { accountRequest, AccountConflict, VersionConflict } from "./businessPara
 import { ParameterInputError, type BusinessParams } from "./businessParamsModel";
 import BusinessParamsView from "./BusinessParamsView.vue";
 
+const pageAllowed = usePermission().can(PERMISSIONS.SYSTEM_BUSINESS_PARAMS_READ)
 const props = defineProps<{ paused: boolean }>();
 const session = useSessionStore();
 const tab = useTabStore().tabs.value.find(item => item.id === "business-params");
 const account = session.accountSetId.value;
 const controller = new AbortController();
-const current = () => !controller.signal.aborted && account === session.accountSetId.value;
+const current = () => pageAllowed.value && !controller.signal.aborted && account === session.accountSetId.value;
 const api = accountRequest(account, controller.signal, () => session.accountSetId.value);
-const canManage = computed(() => session.hasPermission("system.businessParams.manage")
+const canManage = computed(() => session.hasPermission(PERMISSIONS.SYSTEM_BUSINESS_PARAMS_MANAGE)
   && (session.userRoleCode.value === "ADMIN" || session.isPlatformAdmin.value));
 const params = ref<BusinessParams>();
 const busy = ref(false), blocked = ref(false), retry = ref(false);
@@ -58,12 +62,15 @@ onMounted(() => sync());
 onBeforeUnmount(() => controller.abort());
 </script>
 <template>
+  <AppNoPermission v-if="!pageAllowed" :code="PERMISSIONS.SYSTEM_BUSINESS_PARAMS_READ" />
+  <template v-else>
   <div class="params-page">
     <FeedbackToast :message="message || (!params ? '正在读取账套参数…' : '')" :persistent="retry || blocked" />
     <button v-if="retry" class="doc-retry" type="button" :disabled="busy || paused" @click="sync()">重新读取</button>
     <BusinessParamsView v-if="params" :params="params" :can-manage="canManage && !blocked"
       :busy="busy || paused" @save="sync" @dirty-change="dirty" />
   </div>
+  </template>
 </template>
 <style scoped>
 .params-page { display:flex; flex-direction:column; height:100%; min-height:0; overflow:auto; }

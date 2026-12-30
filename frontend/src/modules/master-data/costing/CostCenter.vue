@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import AppNoPermission from "../../../components/ui/AppNoPermission.vue"
+import { permissionReason } from "../../../shared/standards/permissions/permissionReason.ts"
+import { PERMISSIONS } from "../../../shared/standards/permissions/permissionCatalog.generated.ts"
 import StatusBadge from "../../../components/ui/StatusBadge.vue"
 import AppLoading from "../../../components/ui/AppLoading.vue"
 import AppEmpty from "../../../components/ui/AppEmpty.vue"
@@ -77,6 +80,7 @@ function reset(){preview.value=undefined;request.value=undefined}
 watch([gradeId,rule,kilo,ton],reset,{deep:true,flush:"sync"})
 let pendingRefresh=false
 async function run(fn:()=>Promise<void>){
+  if (!rights.value.prices) return
   if(busy.value){
     if(fn===refresh)pendingRefresh=true
     return
@@ -139,6 +143,7 @@ function edit(r?:Rule){
   rule.value=r?{...r}:{id:clientUuid(),shape:"ROUND_TUBE",stateCode:"",axis:"STATE",extraKg:"",lo:null,hi:null,enabled:true}
 }
 async function plan(){
+  if (!rights.value.manage) return
   const r=rule.value
   const change={requestId:clientUuid(),gradeId:gradeId.value,expectedRevision:market.value!.revision,
     ...(r?{rule:{...r,lo:r.axis==="STATE"?null:r.lo,hi:r.axis==="STATE"?null:r.hi||null}}:{price:kilo.value,unit:"KG"})}
@@ -148,6 +153,7 @@ async function plan(){
   request.value=change
 }
 async function confirmMarket(){
+  if (!rights.value.manage) return
   await api("market/confirm",{...request.value,expectedImpactDigest:preview.value!.impactDigest,reason:reason.value})
   if(!active)return
   reset();rule.value=undefined;reason.value="";market.value=undefined;all.value=[]
@@ -173,11 +179,13 @@ function close(){selected.value=undefined;dirty.value=false}
 function savedGrade(g:Grade){gradeDialog.value="";gradeId.value=g.id;run(refresh)}
 </script>
 <template>
+  <AppNoPermission v-if="!rights.prices" :code="PERMISSIONS.MASTER_SUPPLIER_MATERIAL_PRICE_READ" />
+  <template v-else>
 <section class="cost center master-workspace query-page" v-if="rights.prices">
 <div class="cost-bar cost-switch">
   <span class="error" role="status">{{error}}</span><span v-if="busy">处理中…</span>
   <ActionBar desk :actions="[
-    defineAction('previewPrice', { visible: !!(rights.manage && !bulk && market && !preview), enabled: !busy && !!(rule || (kilo && ton)), run: () => run(plan) }),
+    defineAction('previewPrice', { visible: !!(!bulk && market && !preview), title: rights.manage ? undefined : permissionReason(PERMISSIONS.MASTER_SUPPLIER_MATERIAL_PRICE_MANAGE), enabled: rights.manage && !busy && !!(rule || (kilo && ton)), run: () => run(plan) }),
     defineAction('steelMarket', { pressed: !bulk, run: () => bulk=false }),
     defineAction('factoryPrices', { pressed: bulk, label: '全厂核价 · '+all.length, run: () => bulk=true }),
     defineAction('priceAudit', { visible: rights.manage, enabled: !busy, run: () => history(1) }),
@@ -192,14 +200,15 @@ function savedGrade(g:Grade){gradeDialog.value="";gradeId.value=g.id;run(refresh
 <small v-if="market">{{market.grade.density}} g/cm³</small>
 <AppButton size="sm" variant="secondary" v-if="rights.geometry && market" @click="gradeDialog='edit'">维护密度</AppButton>
 <AppButton size="sm" variant="secondary" class="end" v-if="rights.geometry" @click="gradeDialog='new'">+ 新增牌号</AppButton></div>
-<div class="fields" v-if="market">
+<small v-if="!rights.manage">只读（无编辑权限）</small>
+<fieldset class="fields" v-if="market" :disabled="!rights.manage">
 <label>含税元/吨<input v-model.trim="ton" :disabled="!rights.manage || !!rule" @input="kilo=convert(($event.target as HTMLInputElement).value.trim(),true)"></label>
 <label>含税元/kg<input v-model.trim="kilo" :disabled="!rights.manage || !!rule" @input="ton=convert(($event.target as HTMLInputElement).value.trim(),false)"></label>
-<label v-if="rights.manage">调价原因<input v-model.trim="reason" maxlength="500"></label></div>
+<label v-if="rights.manage">调价原因<input v-model.trim="reason" maxlength="500"></label></fieldset>
 </div>
 <div class="cost-grid"><div class="cost-bar"><strong>工艺与阶梯加价</strong><small>元/kg</small>
-<AppButton size="sm" variant="secondary" class="end" v-if="rights.manage && market" :disabled="!!rule || busy" @click="edit()">＋ 规则</AppButton></div>
-<div v-if="rule" class="cost-row">
+<AppButton size="sm" variant="secondary" class="end" v-if="market" :disabled="!rights.manage || !!rule || busy" :disabled-reason="rights.manage ? undefined : permissionReason(PERMISSIONS.MASTER_SUPPLIER_MATERIAL_PRICE_MANAGE)" @click="edit()">＋ 规则</AppButton></div>
+<div v-if="rule && rights.manage" class="cost-row">
 <select v-model="rule.shape" @change="rule.axis='STATE'"><option v-for="s in Object.keys(shapes).slice(0,3)" :key="s" :value="s">{{shapes[s]}}</option></select>
 <input v-model.trim="rule.stateCode" placeholder="工艺状态" size="9">
 <select v-model="rule.axis"><option value="STATE">状态</option><option v-if="rule.shape==='ROUND_TUBE'" value="OD">外径</option><option v-if="rule.shape==='SHEET_STAMPING'" value="SHEET_THICKNESS">板厚</option><option v-else value="WALL_THICKNESS">壁厚</option></select>
@@ -215,7 +224,7 @@ function savedGrade(g:Grade){gradeDialog.value="";gradeId.value=g.id;run(refresh
   <template #overlay><AppEmpty variant="table" v-if="!ruleRows.length" class="query-empty">暂无加价规则</AppEmpty></template>
 </TableCore>
 </div>
-<div v-if="preview" class="cost-grid impact">
+<div v-if="rights.manage && preview" class="cost-grid impact">
 <div class="cost-bar pinned"><strong>{{ market?.grade.code }} · {{ market?.grade.name }} · 调价影响 · {{preview.impacts.length}} 项</strong><ActionBar desk :actions="[defineAction('confirm', { label: '确认生效', enabled: !!reason && !busy, run: () => run(confirmMarket) })]" /></div>
 <TableCore :loading="busy" class="master-grid" test-id="market-impact" fill-column="name" :columns="impactColumns" :rows="impacts"
   :row-key="row=>row.productId" :cell-title="(row,col)=>row[col.key]">
@@ -249,4 +258,5 @@ function savedGrade(g:Grade){gradeDialog.value="";gradeId.value=g.id;run(refresh
 <div class="cost-row"><button :disabled="page===1 || auditLoading" @click="history(page-1)">上一页</button>{{page}}<button :disabled="audit.length<25 || auditLoading" @click="history(page+1)">下一页</button></div>
 </CostDialog>
 </section>
+  </template>
 </template>

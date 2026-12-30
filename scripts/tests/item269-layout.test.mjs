@@ -161,7 +161,7 @@ test("blank form entry stays clean and a superseded requisition cannot release a
 
 test("22 张单据均在写入或回执未完成时阻止保存并新增", () => {
   const exceptional = {
-    CashTransferForm: "!busy && hasPermission('finance.cash_transfer.audit')",
+    CashTransferForm: "!busy && transferAllowed",
     OutsourcingDocumentForm: "canCreate && !submitting",
     PurchaseRequisitionForm: "canCreate && !busy",
     ProductionTaskForm: "canCreate && !saving && !pushing && !reading",

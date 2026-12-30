@@ -1,3 +1,4 @@
+import { PERMISSIONS } from "../../frontend/src/shared/standards/permissions/permissionCatalog.generated.ts"
 import test from "node:test"
 import assert from "node:assert/strict"
 import { createRequire,stripTypeScriptTypes } from "node:module"
@@ -11,7 +12,7 @@ import { employeeMasterFields } from "../../frontend/src/modules/master-data/emp
 const root=new URL("../../",import.meta.url)
 const vue=createRequire(new URL("frontend/package.json",root))("vue")
 const read=path=>readFileSync(new URL("frontend/src/"+path,root),"utf8")
-const run=(code,env,out)=>Function(...Object.keys(env),stripTypeScriptTypes(code)+";return {"+out+"}")(...Object.values(env))
+const run=(code,env,out)=>Function("PERMISSIONS",...Object.keys(env),stripTypeScriptTypes(code)+";return {"+out+"}")(PERMISSIONS,...Object.values(env))
 
 test("仓库和车间共用选人，员工按公司路径分辨重名部门，岗位仍可输入",async t=>{
   for(const fields of [warehouseMasterFields,productionDepartmentFields])

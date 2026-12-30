@@ -1,3 +1,4 @@
+import { PERMISSIONS } from "../../frontend/src/shared/standards/permissions/permissionCatalog.generated.ts"
 import test from "node:test";
 import assert from "node:assert/strict";
 import {groupSources, validate, saveFields} from "../../frontend/src/modules/inventory/plant-transfer-core/transferBillModel.ts";
@@ -31,6 +32,7 @@ import { transferApi } from "../../frontend/src/modules/inventory/plant-transfer
 
 const source=path=>readFileSync(new URL("../../frontend/src/"+path,import.meta.url),"utf8");
 function load(path,names,imports={}) {
+  imports={PERMISSIONS,...imports}
   const js=stripTypeScriptTypes(source(path).replace(/^import .*$/gm,"").replace(/^export /gm,""));
   return Function(...Object.keys(imports),js+";return {"+names+"}")(...Object.values(imports));
 }
@@ -100,7 +102,7 @@ function mountedDesk(t,entryId="transfer-in") {
     return task.promise;
   });
   const events=[];
-  const env={matchesTerms,ref:vue.ref,computed:vue.computed,watch:vue.watch,nextTick:vue.nextTick,transferApi,TransferError,ScopeConflict,
+  const env={PERMISSIONS,matchesTerms,ref:vue.ref,computed:vue.computed,watch:vue.watch,nextTick:vue.nextTick,transferApi,TransferError,ScopeConflict,
     routingAccess:()=>({read:vue.ref(false)}),useSessionStore:()=>session,onBeforeUnmount:fn=>cleanup.push(fn),defineProps:()=>props,defineEmits:()=>(...args)=>events.push(args),
     clientUuid:()=>"id",quantity,groupSources,blank:()=>({})};
   function setup(file,names) {

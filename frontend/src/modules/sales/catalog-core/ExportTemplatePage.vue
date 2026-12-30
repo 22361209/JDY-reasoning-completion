@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import AppNoPermission from "../../../components/ui/AppNoPermission.vue"
+import { usePermission } from "../../../shared/standards/permissions/usePermission"
+import { PERMISSIONS } from "../../../shared/standards/permissions/permissionCatalog.generated.ts"
 import StatusBadge from "../../../components/ui/StatusBadge.vue"
 import ActionBar from "../../../components/ActionBar.vue"
 import { defineAction } from "../../../components/actions/actionRegistry"
@@ -8,6 +11,7 @@ import { col, useSales, writeRequest, englishText } from "./salesApi"
 import FeedbackToast from "../../../components/FeedbackToast.vue"
 import SalesDialog from "./SalesDialog.vue"
 
+const pageAllowed = usePermission().can(PERMISSIONS.SYSTEM_PRINT_TEMPLATE_MANAGE)
 defineProps<{active:boolean}>()
 const emit=defineEmits<{dirty:[value:boolean],writing:[value:boolean]}>()
 const logoInput=ref<HTMLInputElement>()
@@ -40,6 +44,7 @@ const savedDefault=ref(false)
 const snapshot=()=>JSON.stringify([draft.value,order.value])
 watch(()=>!!draft.value && snapshot()!==initial.value,dirty=>emit("dirty",dirty),{flush:"sync"})
 async function load(n=page.value) {
+  if (!pageAllowed.value) return
   const items=await api<Summary[]>(path+"?size="+size+"&page="+n)
   if (!items.length && n>1) { more.value=false; return }
   page.value=n
@@ -103,6 +108,7 @@ function upload(event:Event) {
   }))
 }
 async function persist(value:Template) {
+  if (!pageAllowed.value) return
   if (value.language==="en" && (!englishText(value.heading) || value.contact!==englishText(value.contact)))
     throw Error("英文模板的抬头和联系方式请使用英文")
   emit("writing",true)
@@ -121,6 +127,8 @@ function save() {
 </script>
 
 <template>
+  <AppNoPermission v-if="!pageAllowed" :code="PERMISSIONS.SYSTEM_PRINT_TEMPLATE_MANAGE" />
+  <template v-else>
   <section class="sales-pane templates">
     <header class="uc-bar"><strong>导出模板管理</strong><span>产品目录</span>
       <ActionBar desk :actions="[
@@ -181,6 +189,7 @@ function save() {
       </template>
     </SalesDialog>
   </section>
+  </template>
 </template>
 
 <style scoped>

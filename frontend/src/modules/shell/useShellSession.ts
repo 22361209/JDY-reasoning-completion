@@ -88,7 +88,7 @@ export function useShellSession(handles: {
     window.addEventListener(SESSION_EXPIRED_EVENT, handleSessionExpired);
     window.addEventListener("storage", handleSessionStorageEvent);
     window.addEventListener("focus", verifyActiveSession);
-    window.addEventListener("partner-permission-refresh", verifyActiveSession);
+    window.addEventListener("partner-permission-refresh", refreshPermissions);
     const remoteSession = await fetchSystemSession();
     if (!isCurrentSessionRequest(context)) return;
     if (remoteSession?.authenticated) {
@@ -110,7 +110,7 @@ export function useShellSession(handles: {
     window.removeEventListener(SESSION_EXPIRED_EVENT, handleSessionExpired);
     window.removeEventListener("storage", handleSessionStorageEvent);
     window.removeEventListener("focus", verifyActiveSession);
-    window.removeEventListener("partner-permission-refresh", verifyActiveSession);
+    window.removeEventListener("partner-permission-refresh", refreshPermissions);
   });
 
   function advanceSessionRequestContext() {
@@ -304,6 +304,14 @@ export function useShellSession(handles: {
     }
   }
 
+  let refreshing: object | undefined;
+  async function refreshPermissions(event: Event) {
+    if (refreshing === sessionRequestContext) return;
+    const owner = refreshing = sessionRequestContext;
+    try { await verifyActiveSession(event); }
+    finally { if (refreshing === owner) refreshing = undefined; }
+  }
+
   async function verifyActiveSession(event?: Event) {
     if (disposed || !isAuthenticated.value || sessionTransitionPending) {
       return;
@@ -327,6 +335,7 @@ export function useShellSession(handles: {
     }
     const verified = sessionRequestContext;
     applySystemSession(remoteSession);
+    if (event?.type === "partner-permission-refresh") appFeedback.warn("权限已变更或无权执行该操作，已同步最新权限");
     const result = await fetchAccountSets();
     if (isCurrentSessionRequest(verified) && request === sessionVerificationRequest && epoch === accountRefreshEpoch && result.accountSets.length) {
       accountSets.value = result.accountSets.filter(row => row.status === "READY");
@@ -386,6 +395,10 @@ export function useShellSession(handles: {
         }
       } finally {
         if (owner?.documentType) owner.pendingWrites=Math.max(0,(owner.pendingWrites ?? 1)-1);
+      }
+      if (privateApi && response.status === 403 && context && context === runtimeWindow.__bldSessionRequestContext
+          && account === session.accountSetId.value && !init?.signal?.aborted) {
+        window.dispatchEvent(new Event("partner-permission-refresh"));
       }
       if (privateApi && response.status === 409 && response.headers?.get?.("X-Account-Conflict") === "true"
           && context === runtimeWindow.__bldSessionRequestContext) {

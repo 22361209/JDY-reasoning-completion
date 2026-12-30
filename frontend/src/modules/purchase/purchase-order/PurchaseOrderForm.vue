@@ -179,7 +179,7 @@
     @confirm="confirmSourceSelector"
     @reset-columns="resetSourceColumns"
   />
-  <PurchasePlanForm v-if="historyPlan && hasPermission('purchase.order.read')" :key="historyPlan"
+  <PurchasePlanForm v-if="historyPlan && hasPermission(PERMISSIONS.PURCHASE_ORDER_READ)" :key="historyPlan"
     :bill-no="historyPlan" @close="historyPlan = ''" />
   <DocumentDialogs correction-required :correction-message="document.message.value" v-bind="dialogBindings" v-on="dialogHandlers" />
   <PurchaseConflict v-if="document.canRead.value && document.versionConflict.value && document.form.billNo"
@@ -191,6 +191,7 @@
 </template>
 
 <script setup lang="ts">
+import { PERMISSIONS } from "../../../shared/standards/permissions/permissionCatalog.generated.ts"
 import StatusBadge from "../../../components/ui/StatusBadge.vue"
 import { appFeedback } from "../../../components/ui/useAppFeedback.ts";
 import { overReceiptLabel } from "../../../shared/ui-constitution/numberFormat";
@@ -245,7 +246,7 @@ const session = useSessionStore();
 function clearHistory() { historyPlan.value = ""; }
 onDeactivated(clearHistory);
 watch([() => document.form.billNo, () => session.accountSetId.value,
-  () => props.hasPermission("purchase.order.read")], clearHistory, { flush: "sync" });
+  () => props.hasPermission(PERMISSIONS.PURCHASE_ORDER_READ)], clearHistory, { flush: "sync" });
 const sourcePurchasePlanNos = computed(() => Array.from(new Set(
   document.form.lines
     .map((line) => String(line.sourcePurchasePlanNo ?? "").trim())
@@ -390,8 +391,6 @@ const dialogHandlers = {
   cancelPendingEntryPaste: document.cancelPendingEntryPaste,
   confirmPendingEntryPaste: document.confirmPendingEntryPaste
 };
-
-
 
 async function openSourceSelector() {
   if (!document.canEdit.value || props.locked) return;

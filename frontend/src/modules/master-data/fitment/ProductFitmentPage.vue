@@ -1,4 +1,6 @@
 <template>
+  <AppNoPermission v-if="!pageAllowed" :code="PERMISSIONS.MASTER_FITMENT_READ" />
+  <template v-else>
   <section class="fitment-page master-workspace" data-testid="product-fitment">
     <StandardListPage class="query-page" title="车型与 OE 适配" :switchable="false" :detail="false"
       :page="page" :pages="page + Number(count >= 20)" :busy="busy" :left-tree="false"
@@ -14,6 +16,7 @@
         <span class="issues" title="缺失项匹配任一，其他条件同时满足">
           <label v-for="(label,key) in visibleIssues" :key="key"><input v-model="missing" type="checkbox" :value="key" @change="load()" />{{ label }}</label>
         </span>
+        <small v-if="!manage">只读（无编辑权限）</small>
         <AppButton size="compact" v-if="manage" @click="grouped = !grouped; load()">{{ grouped ? '返回总表' : 'OE 撞码分组' }}</AppButton>
       </form>
       </template>
@@ -37,8 +40,12 @@
       </MasterDialog>
     </StandardListPage>
   </section>
+  </template>
 </template>
 <script setup lang="ts">
+import AppNoPermission from "../../../components/ui/AppNoPermission.vue"
+import { usePermission } from "../../../shared/standards/permissions/usePermission"
+import { PERMISSIONS } from "../../../shared/standards/permissions/permissionCatalog.generated.ts"
 import StatusBadge from "../../../components/ui/StatusBadge.vue"
 import AppEmpty from "../../../components/ui/AppEmpty.vue"
 import { appFeedback } from "../../../components/ui/useAppFeedback.ts";
@@ -56,17 +63,21 @@ import { issues, useFitment } from "./useFitment";
 type Selection = { id: string; code: string };
 const searchBox = ref<InstanceType<typeof AppSearchTagInput>>()
 const props = defineProps<{ account: string; active?: boolean; manage: boolean; revision: number }>();
+const pageAllowed = usePermission().canAny([PERMISSIONS.MASTER_FITMENT_READ,PERMISSIONS.MASTER_FITMENT_MANAGE])
+const writable = usePermission().can(PERMISSIONS.MASTER_FITMENT_MANAGE)
+const manage = computed(()=>props.manage && writable.value)
+
 const emit = defineEmits<{ dirty: [value: boolean]; writing: [value: boolean]; saved: [] }>();
 const selected = ref<Selection>();
 const dirty = ref(false);
-const { rows, q, enabled, missing, grouped, page, error, busy, hint, load, reset, show, pin, leave, hide } = useFitment(props.account, () => props.manage);
+const { rows, q, enabled, missing, grouped, page, error, busy, hint, load, reset, show, pin, leave, hide } = useFitment(props.account, () => manage.value);
 const count = computed(() => grouped.value ? Number(rows.value.at(-1)?.bucket || 0) : rows.value.length);
 const editor = ref<InstanceType<typeof FitmentEditor>>();
 const visibleIssues = computed(() => Object.fromEntries(
-  Object.entries(issues).filter(([key]) => key !== "collision" || props.manage)
+  Object.entries(issues).filter(([key]) => key !== "collision" || manage.value)
 ));
-watch(() => props.manage, reset);
-watch(() => props.revision, () => load(page.value));
+watch(manage, () => { if (pageAllowed.value) reset() });
+watch(() => props.revision, () => pageAllowed.value && load(page.value));
 function change(value: boolean) { dirty.value = value; emit("dirty", value); }
 async function close() {
   if (editor.value?.busy) return false;
@@ -83,7 +94,7 @@ const columns = computed(() => {
   fields.push(["enabled","状态",80],["action","操作",78]);
   return fields.map(([key,title,width]) => ({ key,title,width,filterable:false }));
 });
-void load();
+if (pageAllowed.value) void load();
 </script>
 <style scoped>
 .fitment-page .query-tools .search { flex:1; min-width:136px; max-width:340px }

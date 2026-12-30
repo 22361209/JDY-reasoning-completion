@@ -37,7 +37,6 @@ export function catalogRead(account:string, rights:MobileRights, signal:AbortSig
     if (response.status===409 && response.headers.get("X-Account-Conflict")==="true")
       throw new AccountConflict("账套已切换，请刷新后重试")
     if (response.status===403) {
-      window.dispatchEvent(new Event("partner-permission-refresh"))
       throw Error("无权读取该资料，请核对权限")
     }
     if (response.status===404) throw Error("资料不存在或已移除，请重新查询")

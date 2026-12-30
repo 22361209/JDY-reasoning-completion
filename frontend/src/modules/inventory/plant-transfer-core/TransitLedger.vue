@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { triggerBrowserPrint, formatOutputFilename } from "../../../services/outputPipeline.ts"
+import { PERMISSIONS } from "../../../shared/standards/permissions/permissionCatalog.generated.ts"
 import StatusBadge from "../../../components/ui/StatusBadge.vue"
 import { dialogDismiss } from "../../workspace/overlayStack";
 import ActionBar from "../../../components/ActionBar.vue"
@@ -17,7 +18,7 @@ import { quantity, type Shipment, type Variance } from "./transferApi";
 
 const props=defineProps<{active:boolean}>();
 const {attempt,api,run,current,can,error,blocked,busy,writing,read,cancelRead}=useTransfer(false,()=>props.active);
-const send=can("inventory.stock_transfer.audit"), manage=can("inventory.transfer.variance.manage");
+const send=computed(()=>can(PERMISSIONS.INVENTORY_STOCK_TRANSFER_AUDIT)), manage=computed(()=>can(PERMISSIONS.INVENTORY_TRANSFER_VARIANCE_MANAGE));
 const records=ref<Shipment[]>([]), cases=ref<Variance[]>([]), manifest=ref<Shipment[]>([]);
 const routing=routingAccess();
 const instructions=ref<Guidance[][]>([]);
@@ -41,7 +42,7 @@ const shipments=computed(()=>records.value.map(r=>({...r,stage:r.expired?"票据
 const actions=["审核发运","作废草稿","撤销发运","换发跟车票"];
 const inFlight="DISPATCHED_IN_TRANSIT";
 async function load(signal?:AbortSignal) {
-  const [a,b]=await Promise.all([send?api.dispatches(bill.value,signal):[],manage?api.variances(signal):[]]);
+  const [a,b]=await Promise.all([send.value?api.dispatches(bill.value,signal):[],manage.value?api.variances(signal):[]]);
   if(current() && !signal?.aborted){ records.value=a; cases.value=b; }
 }
 watch(()=>props.active,on=>{ if(on) void read(load); else close(); },{immediate:true,flush:"sync"});
@@ -145,7 +146,7 @@ function display(row:Record<string,string>,key:string) {
         <template v-if="action==='差异核销' && resolution">
           <p>{{selected.material}} · {{selected.source}} → {{selected.destination}} · 待核 {{quantity(resolution.variancePending)}}</p>
           <div class="leg">
-            <label>处理方式<select v-model="kind"><option value="RETURN">退回源仓</option><option v-if="can('inventory.transfer.receive')" value="SUPPLEMENT">补到目标仓</option><option value="LOSS">授权核损</option></select></label>
+            <label>处理方式<select v-model="kind"><option value="RETURN">退回源仓</option><option v-if="can(PERMISSIONS.INVENTORY_TRANSFER_RECEIVE)" value="SUPPLEMENT">补到目标仓</option><option value="LOSS">授权核损</option></select></label>
             <label>本次数量<input v-model="amount" inputmode="decimal"></label>
             <label>原因{{kind==='LOSS'?'（必填）':''}}<input v-model="reason"></label>
           </div>

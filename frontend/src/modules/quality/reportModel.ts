@@ -1,3 +1,5 @@
+import { PERMISSIONS } from "../../shared/standards/permissions/permissionCatalog.generated.ts"
+import { permissionReason } from "../../shared/standards/permissions/permissionReason.ts"
 import { resolveStatus } from "../../shared/standards/status/statusRegistry.ts"
 import { defineAction } from "../../components/actions/actionRegistry.ts"
 import { interval, judge, signedDeviation, type Reading } from "./tolerance.ts"
@@ -22,15 +24,17 @@ export function verdict(doc?:Inspection){
 export function reportActions(doc:Inspection|undefined,rights:{record:boolean;view:boolean},busy:boolean,dirty:boolean,ready:boolean){
   const draft=!doc || doc.status==="DRAFT"
   const edit=rights.record && draft && ready
+  const recordReason=rights.record ? undefined : permissionReason(PERMISSIONS.QUALITY_INSPECTION_RECORD)
+  const manageReason=recordReason ?? (!rights.view ? permissionReason(PERMISSIONS.QUALITY_INSPECTION_VIEW) : !doc?.canManageReport ? "当前角色无权管理检验报告" : undefined)
   const manage=rights.view && rights.record && !!doc?.canManageReport
   const print=!!doc && (rights.view || rights.record && draft && !!doc.ownDraft)
   return [
-    defineAction("save",{enabled:rights.record && draft}),
-    defineAction("saveNew",{label:draft?"保存并新增":"新增",enabled:rights.record && (!dirty || edit)}),
-    defineAction("audit",{enabled:edit}),
-    defineAction("unaudit",{enabled:manage && (doc?.status==="PASSED" || doc?.status==="FAILED")}),
-    defineAction("void",{enabled:manage && doc?.status!=="VOIDED"}),
-    defineAction("delete",{enabled:rights.record && !!doc?.canDelete && doc.deleteRequiresReason===!draft}),
+    defineAction("save",{title:recordReason,enabled:rights.record && draft}),
+    defineAction("saveNew",{label:draft?"保存并新增":"新增",title:recordReason,enabled:rights.record && (!dirty || edit)}),
+    defineAction("audit",{title:recordReason,enabled:edit}),
+    defineAction("unaudit",{title:manageReason,enabled:manage && (doc?.status==="PASSED" || doc?.status==="FAILED")}),
+    defineAction("void",{title:manageReason,enabled:manage && doc?.status!=="VOIDED"}),
+    defineAction("delete",{title:recordReason,enabled:rights.record && !!doc?.canDelete && doc.deleteRequiresReason===!draft}),
     defineAction("print",{enabled:print,visible:print || !doc && rights.record,title:dirty?"打印上次保存的报告":"打印预览"})
   ].map(a=>({...a,enabled:a.enabled && !busy}))
 }

@@ -1,5 +1,6 @@
 import { formatOutputFilename, sanitizeOutputFilename } from "../../frontend/src/services/outputPipeline.ts"
 import { outputFixture, signIn } from "./output-fixture.mjs"
+import { permissionModules } from "./permission-fixture.mjs"
 import { assertSharedDialog } from "./dialog-contract.mjs"
 import { formatDecimal } from "../../frontend/src/shared/ui-constitution/numberFormat.ts";
 import { dateAllowed, headerOrder, todayIn } from "../../frontend/src/app/documentHeader.ts";
@@ -21,6 +22,7 @@ function transfer(reply) {
   const calls = [], events = [];
   const noop = () => {};
   const state = execute(source + "\nreturn { save, audit, reverse, accounts, form, message, validationAttempt };", {
+    ...permissionModules(()=>({hasPermission:()=>true}))["../../../shared/standards/permissions/usePermission"],
     defineProps: () => ({ hasPermission: () => true }), defineEmits: () => event => events.push(event),
     ref: value => ({ value }), reactive: value => value, computed: fn => ({ get value() { return fn(); } }),
     provide:noop, rememberForm:noop, dateAllowed, useSessionStore: ()=>({minimumDate:{},accountToday:{value:"2026-12-28"}}), watch: noop, onMounted: noop, onBeforeUnmount: noop, defineExpose: noop,
@@ -525,7 +527,7 @@ test("模板监听在权限声明后同步初始化，切账套或角色清空�
   handle(items,0).onKeydown({...evt,key:"Escape"});
   drop(items,1).onDrop(evt);
   assert.deepEqual(items,[2,3,1]);
-  assert.match(designer,/disabled="!current[^"]*">真实预演/);
+  assert.match(designer,/disabled="!current[^"]*" :disabled-reason="[^"]+">真实预演/);
   upgraded.table.columns[0].widthMm+=0.01;
   assert.equal(v2.isPrintLayoutV2(upgraded),false);
   assert.equal(source.table.columns[0].widthPct,33.33);
@@ -638,7 +640,7 @@ test("模板监听在权限声明后同步初始化，切账套或角色清空�
   layout.table.columns.forEach(c=>c.visible=false);
   assert.match(validate(layout),/至少/);
   for (const [tag] of controls) assert.match(tag, /@(input|change)="printTemplateEdited = true"/);
-  assert.equal(app.match(/menuOnly: true, enabled: !printBusy && printTemplatesReady/g).length,4);
+  assert.equal(app.match(/menuOnly: true, title: printReason, enabled: !printBusy && printTemplatesReady/g).length,4);
   assert.equal(app.match(/defineAction\('(?:save|publish)', \{ .*enabled: !printBusy && printTemplatesReady && !printTemplateForm.isBuiltin/g).length,2);
   assert.equal(read("modules/print/PrintTemplateList.vue").match(/<select[^>]+:disabled="busy"/g).length,2);
   assert.match(saves,/restore \? current\?\.version/);

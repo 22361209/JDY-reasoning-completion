@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { PERMISSIONS } from "../../../shared/standards/permissions/permissionCatalog.generated.ts"
 import AppReferenceInput from "../../../components/ui/AppReferenceInput.vue";
 import AppInput from "../../../components/ui/AppInput.vue"
 import AppSelect from '../../../components/ui/AppSelect.vue'
@@ -43,7 +44,7 @@ watch(picked, (next,previous)=>{
 })
 const result=ref<{succeeded:number,skipped:{code:string,reason:string}[]}>()
 async function apply() {
-  if (!session.hasPermission("master.product.write")) throw Error("物料维护权限已变化")
+  if (!session.hasPermission(PERMISSIONS.MASTER_PRODUCT_WRITE)) throw Error("物料维护权限已变化")
   const changes:Record<string,string|boolean|null>={}
   for (const field of fields.value) {
     const key=field.name

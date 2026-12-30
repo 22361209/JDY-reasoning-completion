@@ -110,6 +110,7 @@
 </template>
 
 <script setup lang="ts">
+import { PERMISSIONS } from "../../../shared/standards/permissions/permissionCatalog.generated.ts"
 import { resolveDocumentStatus } from "../../../shared/standards/status/statusRegistry";
 import { appFeedback } from "../../../components/ui/useAppFeedback.ts";
 import AppReferenceInput from "../../../components/ui/AppReferenceInput.vue";
@@ -217,7 +218,7 @@ const canEdit = computed(() => !pushing.value && !saving.value && isDraft.value 
 const requestedLines = computed(() => entryLines.value.filter((line) => line.productCode.trim()));
 const planId=ref("");
 const legacySales=ref(false);
-const canSales=computed(()=>canRead.value && session.hasPermission("sales.order.read"));
+const canSales=computed(()=>canRead.value && session.hasPermission(PERMISSIONS.SALES_ORDER_READ));
 import UnifiedSourcePickerModal from "../../../shared/ui-constitution/UnifiedSourcePickerModal.vue";
 import { projectSourceRow } from "../../../shared/ui-constitution/sourceProjection";
 import { validateBasket, type SourceLine } from "../../../shared/ui-constitution/sourcePickerModel";
@@ -342,7 +343,6 @@ watch(() => [session.masterDataSessionKey.value, session.accountSetId.value, ses
   closeProductSelector(); productApplyRequestSeq.clear();
 }, { flush: "sync" });
 onBeforeUnmount(() => { planDetailRead.cancel(); actionConfirm.value?.cancel(); closeSources(); active.value = false; accessEpoch += 1; closeProductSelector(); productApplyRequestSeq.clear(); });
-
 
 function closeSources() {
   sourceEpoch++;

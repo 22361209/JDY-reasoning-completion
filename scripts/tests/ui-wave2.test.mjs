@@ -601,7 +601,7 @@ test("资料弹窗仅在当前页签注册并在保存时阻止关闭", () => {
   }
   const page=read("modules/master-data/partner-price/PartnerPricePage.vue");
   assert.match(page,/function clearDrawer\(\) \{[^]*?\[partnerRead, productRead, auditRead\]\) channel.cancel\(\)/);
-  assert.match(page,/:disabled="saving \|\| choosing \|\| !manage">保存/);
+  assert.match(page,/:disabled="saving \|\| choosing \|\| !manage" :title="writeReason">保存/);
   const adjustment=read("modules/master-data/partner-price/PartnerPriceAdjustmentDialog.vue");
   assert.match(adjustment,/previewRead.cancel\(\);\s*emit\("close"\)/);
   assert.match(adjustment,/return previewRead.run\([^]*?signal\)<Preview>\("adjustments\/preview"[^]*?saving.value = true;[^]*?"adjustments\/confirm"/);

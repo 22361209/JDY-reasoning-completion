@@ -69,7 +69,7 @@
       <div class="pt-bar erp-settings-toolbar">
         <AppButton variant="secondary" aria-controls="pt-settings-panel" :aria-expanded="!collapsed" @click="collapsed=!collapsed">{{ collapsed?'展开配置':'收起配置' }}</AppButton>
         <input v-model.trim="bill" placeholder="输入单号用真实单据预演" :disabled="!canRead" />
-        <AppButton variant="secondary" @click="load(bill)" :disabled="!current || !canRead || !bill">真实预演</AppButton>
+        <AppButton variant="secondary" @click="load(bill)" :disabled="!current || !canRead || !bill" :disabled-reason="!canRead ? readReason || '请先选择支持预演的单据类型' : '请先选择模板并输入单号'">真实预演</AppButton>
         <AppButton variant="secondary" :disabled="!current" @click="bill=''; load('')">脱敏样例</AppButton>
         <select v-model="zoom" aria-label="缩放"><option :value="0">适应宽度</option><option :value=".75">75%</option><option :value="1">100%</option><option :value="1.25">125%</option></select>
         <AppButton variant="secondary" v-if="real && data && form.enabled" @click="large=true">大图预览已发布版</AppButton>
@@ -121,7 +121,7 @@ import PrintRenderer from "./PrintRenderer.vue";
 import "./printControls.css";
 
 const session = useSessionStore();
-const props = defineProps<{form:PrintTemplateConfig; capability?:PrintCapability; busy:boolean; dirty:boolean; canRead:boolean; trade:boolean}>();
+const props = defineProps<{form:PrintTemplateConfig; capability?:PrintCapability; busy:boolean; dirty:boolean; canRead:boolean; readReason?:string; trade:boolean}>();
 const emit = defineEmits<{edit:[];copy:[]}>();
 const editable = () => !props.busy && !props.form.isBuiltin && !!props.form.editLayout;
 function guardEdit(event:Event) {

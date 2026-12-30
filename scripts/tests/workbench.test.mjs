@@ -1,3 +1,4 @@
+import { PERMISSIONS } from "../../frontend/src/shared/standards/permissions/permissionCatalog.generated.ts"
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -11,7 +12,7 @@ const read = path => readFileSync(new URL("../../" + path, import.meta.url), "ut
 function load(path, imports = {}, fetch, window) {
   const module = {exports:{}};
   const js = transformSync(stripTypeScriptTypes(read("frontend/src/modules/" + path + ".ts")), {format:"cjs"}).code;
-  Function("module", "exports", "require", "fetch", "window", js)(module,module.exports,id => imports[id],fetch,window);
+  Function("module", "exports", "require", "fetch", "window", js)(module,module.exports,id => id.endsWith('permissionCatalog.generated.ts') ? { PERMISSIONS } : imports[id],fetch,window);
   return module.exports;
 }
 
@@ -24,7 +25,9 @@ test("menu keys and any-of permissions match the tenant pin whitelist", () => {
   const java = read("backend/src/main/java/com/bld/erp/workbench/WorkbenchEntries.java");
   const allowed = Object.fromEntries([...java.matchAll(/MENU\.put\("([^"]+)", List\.of\(([^)]*)\)/g)]
     .map(([,id,codes]) => [id,JSON.parse("["+codes+"]")]));
-  assert.deepEqual(allowed,menu);
+  // Desktop capture uses the controller's anyOf contract. Server-side pinning still requires view.
+  assert.deepEqual(menu["sales-shipment-photos"],["sales.shipment_photo.view","sales.shipment_photo.capture"]);
+  assert.deepEqual(allowed,{...menu, "sales-shipment-photos":["sales.shipment_photo.view"]});
   for (const card of [...model.metrics,...model.warnings]) assert.ok(menu[card.entry]);
 });
 

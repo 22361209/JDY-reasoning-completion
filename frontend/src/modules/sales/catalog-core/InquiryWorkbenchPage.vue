@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { appFeedback } from "../../../components/ui/useAppFeedback.ts"
+import { PERMISSIONS } from "../../../shared/standards/permissions/permissionCatalog.generated.ts"
 import StatusBadge from "../../../components/ui/StatusBadge.vue"
 import { formatDateTime } from "../../../shared/ui-constitution/dateFormat"
 import AppNumberInput from "../../../components/ui/AppNumberInput.vue";
@@ -175,7 +176,7 @@ async function confirmChoice() {
     issued.add(numberKey(submitted))
     close()
     notice.value="已发送新品评估任务给 "+item.name
-  } else if (dialog.value==="追加号码" && can("sales.catalog.manage")) {
+  } else if (dialog.value==="追加号码" && can(PERMISSIONS.SALES_CATALOG_MANAGE)) {
     await api(path+"/feedback",{number:number.value,kind:kind.value,productId:item.id,expectedVersion:item.version})
     close()
     notice.value="已追加至 "+item.code
@@ -233,7 +234,7 @@ async function records() {
       <label v-if="mode==='USD'">汇率<input v-model.trim="exchange" :disabled="busy" placeholder="人民币 / 美元"></label>
       <input v-if="mode==='TAX_INCLUDED'" :disabled="busy" v-model.trim="taxNote" style="width:240px" placeholder="含税对外备注（选填）" maxlength="500">
       <ActionBar desk :actions="[
-        defineAction('quickProspect', { label: '＋ 快速建档', visible: can('sales.prospect.manage'), enabled: !busy, run: () => prospects(true) }),
+        defineAction('quickProspect', { label: '＋ 快速建档', visible: can(PERMISSIONS.SALES_PROSPECT_MANAGE), enabled: !busy, run: () => prospects(true) }),
         defineAction('pickCustomer', { visible: party.customerType!=='TEMP', label: party.name || '选择客户', title: party.name, enabled: !busy, run: () => party.customerType==='CUSTOMER' ? pick('选择正式客户') : prospects() }),
         defineAction('prospectPool', { enabled: !busy, run: () => prospects() }),
         defineAction('inquiryHistory', { enabled: !busy, run: () => run(records) })
@@ -253,7 +254,7 @@ async function records() {
         defineAction('matchPreview', { label: busy ? '处理中…' : result ? '重新预览' : '匹配预览', enabled: !busy, run: () => run(preview) }),
         defineAction('pasteText', { pressed: source==='text', enabled: !busy, run: () => source='text' }),
         defineAction('uploadExcel', { pressed: source==='file', enabled: !busy, run: () => source='file' }),
-        defineAction('drawingPackage', { visible: can('quality.drawing.view'), enabled: !blocked && !busy, run: () => run(drawings) }),
+        defineAction('drawingPackage', { visible: can(PERMISSIONS.QUALITY_DRAWING_VIEW), enabled: !blocked && !busy, run: () => run(drawings) }),
         defineAction('export', { label: '导出回执 Excel', enabled: !blocked && !busy, run: () => { dialog='确认报价'; error='' } })
       ]" />
     </div>
@@ -299,7 +300,7 @@ async function records() {
         <span v-else-if="key==='action'">
           <mark v-if="r.input.warnings.length" :title="warning(r.input.warnings)"><ControlIcon v-if="r.status==='UNMATCHED' && r.input.number" name="warning" /><template v-else>{{ warning(r.input.warnings) }}</template></mark>
           <template v-if="r.unmatchedNumbers.length">
-            <AppButton size="xs" variant="link" v-if="can('sales.catalog.manage')" :disabled="busy" @click="pick('追加号码',r)">追加号码</AppButton>
+            <AppButton size="xs" variant="link" v-if="can(PERMISSIONS.SALES_CATALOG_MANAGE)" :disabled="busy" @click="pick('追加号码',r)">追加号码</AppButton>
             <AppButton size="xs" variant="link" :disabled="busy||allIssued(r)" @click="pick('新品评估',r)">{{ allIssued(r)?'已发评估':'新品评估' }}</AppButton>
           </template>
         </span>

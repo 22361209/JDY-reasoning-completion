@@ -1,3 +1,4 @@
+import { PERMISSIONS } from "../../../shared/standards/permissions/permissionCatalog.generated.ts"
 import { initialOtherStockOutForm } from "../../../app/documentModel";
 import { useDocumentModule } from "../../documents/useDocumentModule";
 
@@ -10,7 +11,7 @@ export function useOtherStockOutDocument(options: Parameters<typeof useDocumentM
     testPrefix: "other-stock-out",
     partyKind: "customer",
     partyLabel: "客户",
-    auditPermission: "inventory.other_stock_out.audit",
+    auditPermission: PERMISSIONS.INVENTORY_OTHER_STOCK_OUT_AUDIT,
     billPrefix: "QTCK",
     defaultDepartment: "仓储部",
     defaultPartyCode: "",

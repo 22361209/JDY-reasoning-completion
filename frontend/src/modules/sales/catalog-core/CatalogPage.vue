@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import AppNoPermission from "../../../components/ui/AppNoPermission.vue"
+import { PERMISSIONS } from "../../../shared/standards/permissions/permissionCatalog.generated.ts"
+import { usePermission } from "../../../shared/standards/permissions/usePermission"
 import StatusBadge from "../../../components/ui/StatusBadge.vue"
 import AppEmpty from "../../../components/ui/AppEmpty.vue"
 import { appFeedback } from "../../../components/ui/useAppFeedback.ts";
@@ -38,9 +41,12 @@ watch(()=>props.inCatalog,active=>{
     closeDialog()
   }
 })
-const { api, picture, run, can, busy, error, notice, requestsFor, outputTask }=useSales()
-const prices=can("sales.catalogPrice.read"), priceEdit=can("sales.catalogPrice.manage")
-const manage=can("sales.catalog.manage"), packEdit=can("master.product.write") && can("sales.catalog.read")
+const { api, picture, run, busy, error, notice, requestsFor, outputTask }=useSales()
+const { can, canAll }=usePermission()
+const prices=can(PERMISSIONS.SALES_CATALOG_PRICE_READ), priceEdit=can(PERMISSIONS.SALES_CATALOG_PRICE_MANAGE)
+const manage=can(PERMISSIONS.SALES_CATALOG_MANAGE)
+const packEdit=canAll([PERMISSIONS.MASTER_PRODUCT_WRITE, PERMISSIONS.SALES_CATALOG_READ])
+const catalogRead=can(PERMISSIONS.SALES_CATALOG_READ)
 const path="sales/catalog"
 const keyword = ref<string[]>([])
 const pageSize=ref(50),jump=ref(1)
@@ -64,11 +70,11 @@ const columns=computed(()=>[
   col("photo","首图",62,"center"),col("bld","物料编码",104),col("brand","品牌系列",98),
   col("item","物料名称",126),col("spec","规格型号",110),col("oeNo1","OE 号",116),col("oeNo2","品牌号",104),
   col("models","适用车型",148),col("state","产品状态",88),
-  ...(prices?[col("price","目录价（含税）",110,"right")]:[]),
+  ...(prices.value?[col("price","目录价（含税）",110,"right")]:[]),
   col("netWeightKg","净重 kg",76,"right"),col("grossWeightKg","毛重 kg",76,"right"),
   col("packQty","装箱数",72,"right"),col("outerBoxSpec","外箱 mm",112),
   col("innerBagSpec","内袋 mm",84),col("unitVolumeCbm","体积 m³",95,"right"),col("visibility","可见",76),
-  ...(manage||packEdit||priceEdit||props.fitmentManage?[{...col("actions","维护",props.fitmentManage?174:136),fixed:"right" as const}]:[])
+  ...(manage.value||packEdit.value||priceEdit.value||props.fitmentManage?[{...col("actions","维护",props.fitmentManage?174:136),fixed:"right" as const}]:[])
 ])
 const rows=computed(()=>items.value.map(r=>({
   ...r,brand:english.value?englishText(r.brandSeriesEn):r.brandSeries,item:english.value?englishText(r.itemNameEn):r.itemNameZh,
@@ -77,7 +83,7 @@ const rows=computed(()=>items.value.map(r=>({
   outerBoxSpec:english.value?englishText(r.outerBoxSpec):r.outerBoxSpec,
   innerBagSpec:english.value?englishText(r.innerBagSpec):r.innerBagSpec,
   state:r.enabled?(english.value?englishText(r.productStateEn):r.productState):(english.value?"Discontinued":"已停用"),
-  price:prices?decimal(r.standardCatalogPrice):"",visibility:[r.catalogVisibleZh?"中":"",r.catalogVisibleEn?"英":""].filter(Boolean).join(" / ")
+  price:prices.value?decimal(r.standardCatalogPrice):"",visibility:[r.catalogVisibleZh?"中":"",r.catalogVisibleEn?"英":""].filter(Boolean).join(" / ")
 })))
 let epoch=0
 function release() {
@@ -114,7 +120,7 @@ async function load(n=page.value, query=applied,size=pageSize.value):Promise<voi
   void images(result,epoch)
 }
 function query() { void run(()=>load(1,searchParams(keyword.value))) }
-onMounted(query)
+onMounted(()=>{ if(catalogRead.value) query() })
 let refreshPending=false
 watch([()=>props.revision,busy], ([revision,pending],[previous])=>{
   if (revision!==previous) refreshPending=true
@@ -145,27 +151,32 @@ function open(kind:Exclude<typeof edit.value,undefined>,row:Item) {
   draft.value=Object.fromEntries(Object.keys(fields).map(k=>[k,row[k as keyof typeof fields] || ""]))
   zh.value=row.catalogVisibleZh
   en.value=row.catalogVisibleEn
-  amount.value=prices?decimal(row.standardCatalogPrice):""
+  amount.value=prices.value?decimal(row.standardCatalogPrice):""
   for (const key of Object.keys(packaging) as (keyof Packaging)[]) {
     const v=row[packaging[key]]
     pack.value[key]=key==="carton" || key==="bag"?v || "":decimal(v)
   }
   originalEdit.value = editSnapshot()
 }
+watch([manage,packEdit,priceEdit,catalogRead],()=>{
+  if (!catalogRead.value || (edit.value==="profile" && !manage.value) || (edit.value==="packaging" && !packEdit.value)
+      || (edit.value==="price" && !priceEdit.value)) closeDialog()
+})
 async function save() {
+  if (!catalogRead.value) return
   const row=current.value!
   let url=path+"/"+row.productId
   let payload:object
-  if (edit.value==="packaging" && packEdit) {
+  if (edit.value==="packaging" && packEdit.value) {
     const msg=packagingError(pack.value)
     if (msg) throw new Error(msg)
     payload={expectedVersion:row.version,...Object.fromEntries(Object.entries(packaging).map(([k,v])=>[v,pack.value[k as keyof Packaging] || null]))}
     url+="/packaging"
-  } else if (edit.value==="price" && priceEdit) {
+  } else if (edit.value==="price" && priceEdit.value) {
     checkPrice(amount.value)
     payload={expectedVersion:row.profileVersion,standardCatalogPrice:amount.value || null}
     url+="/price"
-  } else if (edit.value==="profile" && manage) {
+  } else if (edit.value==="profile" && manage.value) {
     payload={...draft.value,expectedVersion:row.profileVersion,catalogVisibleZh:zh.value,catalogVisibleEn:en.value}
   } else return
   writing.value=true
@@ -201,7 +212,7 @@ function cancelChoices() {
 }
 defineExpose({cancelChoices})
 onBeforeUnmount(cancelChoices)
-const inCatalog=computed(()=>props.active!==false && props.inCatalog!==false && can("sales.catalog.read"))
+const inCatalog=computed(()=>props.active!==false && props.inCatalog!==false && catalogRead.value)
 watch([inCatalog,()=>props.account],()=>{
   cancelChoices()
   if (edit.value==="export") closeDialog()
@@ -225,7 +236,7 @@ async function chooseTemplate() {
   request.signal.addEventListener("abort",()=>clearTimeout(timer),{once:true})
   try {
     const result=await requestsFor(request.signal).api<Choice[]>(path+"/templates")
-    if (request.signal.aborted || epoch!==choiceEpoch || !inCatalog.value || !can("sales.catalog.read")
+    if (request.signal.aborted || epoch!==choiceEpoch || !inCatalog.value || !catalogRead.value
         || edit.value || fitment.value || dirty.value || busy.value) return
     templates.value=result
     language.value=english.value?"en":"zh"
@@ -256,6 +267,8 @@ async function output() {
 }
 </script>
 <template>
+  <AppNoPermission v-if="!catalogRead" :code="PERMISSIONS.SALES_CATALOG_READ" />
+  <template v-else>
   <section class="sales-pane" aria-label="产品目录">
     <form class="uc-bar tools" @submit.prevent="searchBox?.submit()">
       <AppSearchTagInput ref="searchBox" v-model="keyword" :disabled="busy" aria-label="统一搜索" placeholder="编码、OE、品牌号、品名、规格、品牌系列、车型" @query="query()" />
@@ -330,6 +343,7 @@ async function output() {
       </template>
     </SalesDialog>
   </section>
+  </template>
 </template>
 
 <style scoped>

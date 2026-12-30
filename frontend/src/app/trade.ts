@@ -1,3 +1,4 @@
+import { PERMISSIONS } from "../shared/standards/permissions/permissionCatalog.generated.ts";
 import { appFeedback } from "../components/ui/useAppFeedback.ts";
 import { toRaw } from "vue";
 import { partnerLabels } from "./displayMode";
@@ -89,7 +90,10 @@ function identity(form: OrderForm, line: OrderLineForm) {
 export function canLookup(form:OrderForm) {
   const session=useSessionStore();
   const side=form.tradeType?.startsWith("purchase")?"supplier":"customer";
-  return ["read","manage"].some(p=>session.hasPermission("master."+side+"MaterialPrice."+p));
+  const rights = side === "supplier"
+    ? [PERMISSIONS.MASTER_SUPPLIER_MATERIAL_PRICE_READ, PERMISSIONS.MASTER_SUPPLIER_MATERIAL_PRICE_MANAGE]
+    : [PERMISSIONS.MASTER_CUSTOMER_MATERIAL_PRICE_READ, PERMISSIONS.MASTER_CUSTOMER_MATERIAL_PRICE_MANAGE];
+  return rights.some(code => session.hasPermission(code));
 }
 export async function lookup(form: OrderForm, line: OrderLineForm, reverse?: string, history=false) {
   if (!form.tradeType || priceLocked(line) || (reverse !== undefined && sourceLocked(line))) return;
@@ -112,7 +116,7 @@ export async function lookup(form: OrderForm, line: OrderLineForm, reverse?: str
   const api = partnerMaterialPriceApi(side,account,controller.signal);
   try {
     if (history) {
-      if (side!=="customer" || !session.hasPermission("sales.order.read") || !line.productCode) return;
+      if (side!=="customer" || !session.hasPermission(PERMISSIONS.SALES_ORDER_READ) || !line.productCode) return;
       const result = await historyPrices(form.partyCode,currencyCode,[line],controller.signal);
       if (!current()) return;
       const value = result?.get(line)?.recentPrice?.value;

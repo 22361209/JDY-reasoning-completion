@@ -5,7 +5,7 @@
     <template v-if="draft">
       <p v-if="!draft.enabled">物料已停用，仅可查看。</p>
       <p v-else-if="!manage">仅可查看适配资料。</p>
-      <section v-for="kind in kinds" :key="kind">
+      <fieldset v-for="kind in kinds" :key="kind" :disabled="!editable">
         <header>{{ kind === 'vehicles' ? '适配车型' : 'OE 互换码' }}
           <AppButton size="xs" variant="link" v-if="editable && !draft[kind].length" type="button" :disabled="busy" @click="add(kind,-1)">新增一行</AppButton>
         </header>
@@ -31,16 +31,18 @@
           第 {{ draft.vehicles.indexOf(active)+1 }} 行候选
           <AppButton size="xs" variant="link" v-for="m in options" :key="m.id" :disabled="busy" @click="active && choose(active,m)">{{ m.nameZh }} · {{ m.nameEn }}</AppButton>
         </div>
-      </section>
-      <footer v-if="editable">
-        <button class="uc-btn" :disabled="busy" @click="reset">撤销修改</button>
-        <button class="uc-btn" data-kind="primary" :disabled="busy" @click="editable && !busy && save()">保存适配</button>
+      </fieldset>
+      <footer>
+        <button v-if="editable" class="uc-btn" :disabled="busy" @click="reset">撤销修改</button>
+        <AppButton variant="primary" :disabled="busy || !editable" :disabled-reason="!manage ? permissionReason(PERMISSIONS.MASTER_FITMENT_MANAGE) : '物料已停用或正在处理'" @click="editable && !busy && save()">保存适配</AppButton>
       </footer>
     </template>
   </section>
 </template>
 
 <script setup lang="ts">
+import { PERMISSIONS } from "../../../shared/standards/permissions/permissionCatalog.generated.ts"
+import { permissionReason } from "../../../shared/standards/permissions/permissionReason.ts"
 import AppEmpty from "../../../components/ui/AppEmpty.vue"
 import { appFeedback } from "../../../components/ui/useAppFeedback.ts";
 import TableCore from "../../../components/table/TableCore.vue";
@@ -156,6 +158,7 @@ async function confirmShared(sources: {code: string}[]) {
 }
 
 async function save(confirmation?: string): Promise<void> {
+  if (!editable.value) return;
   error.value = "";
   cancel();
   busy.value = true;
@@ -186,6 +189,7 @@ async function save(confirmation?: string): Promise<void> {
 </script>
 
 <style scoped>
+:where(.fitment fieldset) { margin:0; padding:0; border:0; min-width:0 }
 .fitment header { display:flex; gap:10px; align-items:center; min-height:34px; font-weight:600 }
 .fitment .master-grid { height:clamp(140px,26vh,290px) }
 .fitment input:not([type=radio]) { width:100%; height:28px; box-sizing:border-box; border:0; font:inherit; background:none; color:inherit; opacity:1 }

@@ -19,10 +19,6 @@
     :can-delete="canVoid && !submitting && kind==='workOrder'" @delete-document="removeDraft"
     :can-output="canRead && !!form.billNo && ['DRAFT','AUDITED'].includes(rawStatus)"
     :print-target="{type:printTypes[kind],billNo:form.billNo,version:String(version ?? '')+':'+rawStatus}"
-    :show-reverse="hasAction('reverse')"
-    :show-audit="hasAction('audit')"
-    :show-save="canCreate"
-    :show-create="canCreate"
     :show-red-reverse="false"
     :show-void="canVoid"
     settlement

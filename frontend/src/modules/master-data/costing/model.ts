@@ -1,8 +1,9 @@
+import { PERMISSIONS } from "../../../shared/standards/permissions/permissionCatalog.generated.ts"
 export const shapes: Record<string,string> = {ROUND_TUBE:"圆管",RECT_TUBE:"方矩管",SHEET_STAMPING:"板材冲压",MANUAL_FALLBACK:"锻打 / 异形"}
 export function access(has:(key:string)=>boolean) {
-  const manage=has("master.supplierMaterialPrice.manage")
-  const prices=manage || has("master.supplierMaterialPrice.read")
-  const geometry=has("master.data.manage")
+  const manage=has(PERMISSIONS.MASTER_SUPPLIER_MATERIAL_PRICE_MANAGE)
+  const prices=manage || has(PERMISSIONS.MASTER_SUPPLIER_MATERIAL_PRICE_READ)
+  const geometry=has(PERMISSIONS.MASTER_DATA_MANAGE)
   return {manage,prices,geometry,read:geometry || prices}
 }
 export function convert(value:string, fromTon:boolean) {

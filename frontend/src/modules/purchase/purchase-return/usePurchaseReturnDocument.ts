@@ -1,3 +1,4 @@
+import { PERMISSIONS } from "../../../shared/standards/permissions/permissionCatalog.generated.ts";
 import { computed, nextTick, onBeforeUnmount, ref, shallowRef, watch } from "vue";
 import { initialPurchaseReturnForm } from "../../../app/documentModel";
 import { fetchDocumentDetail, type DocumentDetail } from "../../../services/documentApi";
@@ -17,7 +18,7 @@ export function usePurchaseReturnDocument(options: Parameters<typeof useDocument
     testPrefix: "purchase-return",
     partyKind: "supplier",
     partyLabel: "供应商",
-    auditPermission: "purchase.return.audit",
+    auditPermission: PERMISSIONS.PURCHASE_RETURN_AUDIT,
     billPrefix: "CGTH",
     defaultDepartment: "采购部",
     defaultPartyCode: "",
@@ -57,12 +58,12 @@ export function usePurchaseReturnDocument(options: Parameters<typeof useDocument
   const busy = computed(() => document.writing.value || previewBusy.value || reviewBusy.value || documentLoading.value);
   const canOpen = computed(() => Boolean(document.form.billNo) && !busy.value
     && documentSession.value === sessionContext.value
-    && options.hasPermission("purchase.return.audit") && !options.isLocked());
+    && options.hasPermission(PERMISSIONS.PURCHASE_RETURN_AUDIT) && !options.isLocked());
   const canConfirm = computed(() => Boolean(preview.value?.canConfirm && preview.value.snapshotToken)
     && preview.value?.status === "LEGACY_PENDING" && !busy.value && !needsPreview.value
     && document.form.status === "AUDITED" && !options.isDirty?.()
     && documentSession.value === sessionContext.value
-    && options.hasPermission("purchase.return.audit") && !options.isLocked());
+    && options.hasPermission(PERMISSIONS.PURCHASE_RETURN_AUDIT) && !options.isLocked());
   const statusLabel = computed(() => replenishmentStatusLabel(preview.value?.status));
 
   function resetContext() {
@@ -80,7 +81,7 @@ export function usePurchaseReturnDocument(options: Parameters<typeof useDocument
 
   async function refreshPreview() {
     if (reviewBusy.value || documentLoading.value || !document.form.billNo
-      || documentSession.value !== sessionContext.value || !options.hasPermission("purchase.return.audit")) return;
+      || documentSession.value !== sessionContext.value || !options.hasPermission(PERMISSIONS.PURCHASE_RETURN_AUDIT)) return;
     const context = requestContext.value;
     const seq = ++requestSeq;
     const billNo = document.form.billNo;

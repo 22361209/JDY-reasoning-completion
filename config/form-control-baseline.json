@@ -33,7 +33,7 @@
   "modules/inventory/opening-stock/OpeningStockPage.vue": ["raw-form-control:1e0c2d8c24bde99cc4fd","raw-form-control:8a1acc30aaf495d72738","raw-form-control:c7ae044f078093ff8cd3","raw-form-control:fd9c0199767507a4b936"],
   "modules/inventory/plant-transfer-core/DirectDispatch.vue": ["raw-form-control:1e109305ed436dfaa048","raw-form-control:90676d7198d254c47137"],
   "modules/inventory/plant-transfer-core/MobileTransferReceiveView.vue": ["raw-form-control:413cb2be7199bfbc1357","raw-form-control:6f772ea6138c08209cd5","raw-form-control:e0a323c19ca5ce0c0187"],
-  "modules/inventory/plant-transfer-core/RelayDesk.vue": ["raw-form-control:304a23fb12dae593f0b4","raw-form-control:518b04caddea3bfc81db"],
+  "modules/inventory/plant-transfer-core/RelayDesk.vue": ["raw-form-control:304a23fb12dae593f0b4"],
   "modules/inventory/plant-transfer-core/TransitDesk.vue": ["raw-form-control:13a067ec145122e77814","raw-form-control:1e567b4420fd3ee0eaa8","raw-form-control:21288259be78042acc43","raw-form-control:397d4258849b94724ffe","raw-form-control:6192eaa5227cd4174c0e","raw-form-control:81bcad2f4dd9613b14c8","raw-form-control:83f376d63426e8a867f7","raw-form-control:86b34d07754cca032a10","raw-form-control:c7e4f33cfcbaf8cdcdf5","raw-form-control:d237cb2e1bd843ada64d","raw-form-control:e0efcdd6c8fad5490bf1","raw-form-control:f7784418124c97b957ff"],
   "modules/inventory/plant-transfer-core/TransitLedger.vue": ["raw-form-control:0dd6fe80dab99c7062fa","raw-form-control:2246a16c3aaca1a9abd9","raw-form-control:717e54e894aef9c84b1a","raw-form-control:a594ed50da79b8f3238b","raw-form-control:ae255a8f9ac7497e75dd"],
   "modules/inventory/stock-count/StockCountForm.vue": ["raw-form-control:aafabccb5a8b6af79a1c"],

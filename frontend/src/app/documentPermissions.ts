@@ -1,48 +1,23 @@
+import { DOCUMENT_PERMISSION_MAP, type PermissionCode } from "../shared/standards/permissions/permissionCatalog.generated.ts";
+
 export type DocumentPermissionAction = "read" | "create" | "audit" | "reverse" | "delete" | "lock";
+const writes = ["create", "audit", "reverse", "delete"] as const;
+type DocumentRights = Partial<Record<Exclude<DocumentPermissionAction, "lock">, PermissionCode>>;
 
-const permissionGroups: Readonly<Record<string, string>> = Object.freeze({
-  salesQuote: "sales.order",
-  salesOrder: "sales.order",
-  deliveryNotice: "sales.out",
-  salesOut: "sales.out",
-  salesReturn: "sales.out",
-  purchaseRequisition: "purchase.order",
-  purchasePlan: "purchase.order",
-  purchaseOrder: "purchase.order",
-  purchaseIn: "purchase.in",
-  purchaseReturn: "purchase.return",
-  productionPlan: "production.task",
-  productionTask: "production.task",
-  materialIssue: "production.document",
-  materialReturn: "production.document",
-  materialScrap: "production.document",
-  productIn: "production.document",
-  otherStockIn: "inventory.other_stock_in",
-  otherStockOut: "inventory.other_stock_out",
-  stockTransfer: "inventory.stock_transfer",
-  stockCount: "inventory.stock_count",
-  stockCountGain: "inventory.stock_count_gain",
-  stockCountLoss: "inventory.stock_count_loss",
-  outsourcingWorkOrder: "production.document",
-  outsourcingIssue: "production.document",
-  outsourcingReturn: "production.document",
-  outsourcingIn: "production.document",
-  outsourcingScrap: "production.document"
-});
+export function documentRights(type: string): DocumentRights | undefined {
+  if (!Object.hasOwn(DOCUMENT_PERMISSION_MAP, type)) return;
+  return DOCUMENT_PERMISSION_MAP[type as keyof typeof DOCUMENT_PERMISSION_MAP];
+}
 
-const writeActions = ["create", "audit", "reverse", "delete"] as const;
-
-/** Permission intent is separate from lifecycle, lock and output capabilities. */
 export function hasDocumentPermission(
   hasPermission: (code: string) => boolean,
   type: string,
   action: DocumentPermissionAction
 ): boolean {
-  const group = Object.prototype.hasOwnProperty.call(permissionGroups, type) ? permissionGroups[type] : undefined;
-  if (!group || !["read", ...writeActions, "lock"].includes(action)) return false;
-  if (!hasPermission(`${group}.read`)) return false;
+  const rights = documentRights(type);
+  if (!rights?.read || !hasPermission(rights.read)) return false;
   if (action === "read") return true;
   if (type === "stockTransfer") return false;
-  if (action === "lock") return writeActions.some(write => hasPermission(`${group}.${write}`));
-  return hasPermission(`${group}.${action}`);
+  const permitted = (write: typeof writes[number]) => !!rights[write] && hasPermission(rights[write]);
+  return action === "lock" ? writes.some(permitted) : writes.includes(action) && permitted(action);
 }

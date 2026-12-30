@@ -1,3 +1,4 @@
+import { permissionModules } from "./permission-fixture.mjs"
 import * as dateFormat from "../../frontend/src/shared/ui-constitution/dateFormat.ts"
 import * as registry from "../../frontend/src/components/actions/actionRegistry.ts"
 import test from "node:test"
@@ -146,6 +147,7 @@ function setup(t, filename, initial, overrides = {}) {
   })
   const unmount = []
   const modules = {
+    ...permissionModules(overrides["../../../stores/session"]?.useSessionStore),
     "../../../components/ActionBar.vue": {}, "../../../components/actions/actionRegistry": registry,
     "../../../shared/standards/status/statusRegistry":statusRegistry,
     "../../../components/ui/StatusBadge.vue":{}, "../../../components/ui/AppEmpty.vue":{}, "../../../shared/ui-constitution/dateFormat":dateFormat,

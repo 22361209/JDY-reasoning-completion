@@ -1,3 +1,4 @@
+import { PERMISSIONS } from "../../../shared/standards/permissions/permissionCatalog.generated.ts"
 import { initialStockCountLossForm } from "../../../app/documentModel";
 import { useDocumentModule } from "../../documents/useDocumentModule";
 
@@ -10,7 +11,7 @@ export function useStockCountLossDocument(options: Parameters<typeof useDocument
     testPrefix: "stock-count-loss",
     partyKind: "supplier",
     partyLabel: "盘点仓",
-    auditPermission: "inventory.stock_count_loss.audit",
+    auditPermission: PERMISSIONS.INVENTORY_STOCK_COUNT_LOSS_AUDIT,
     billPrefix: "PK",
     defaultDepartment: "仓储部",
     defaultPartyCode: "",

@@ -1,3 +1,4 @@
+import { PERMISSIONS } from "../../shared/standards/permissions/permissionCatalog.generated.ts"
 import ProductMasterForm from "./product/ProductMasterForm.vue";
 import { productMasterFields } from "./product/fields";
 import { productNameFields } from "./product-name/fields";
@@ -14,9 +15,9 @@ import { employeeMasterFields } from "./employee/fields";
 import { financialAccountMasterFields } from "./financial-account/fields";
 import type { MasterDataDefinition } from "./types";
 
-export const fitmentPermissions = { read: "master.fitment.read", manage: "master.fitment.manage" } as const;
+export const fitmentPermissions = { read: PERMISSIONS.MASTER_FITMENT_READ, manage: PERMISSIONS.MASTER_FITMENT_MANAGE } as const;
 
-const MASTER_DATA_MAINTAIN_PERMISSION = "master.data.manage";
+const MASTER_DATA_MAINTAIN_PERMISSION = PERMISSIONS.MASTER_DATA_MANAGE;
 
 const employeeDefinition: Omit<MasterDataDefinition, "listKey"> = {
   type: "employee",
@@ -106,7 +107,7 @@ export const masterDataDefinitions: Record<string, MasterDataDefinition> = {
   "product-master-list": {
     listKey: "product-master-list",
     type: "product",
-    maintainPermission: "master.product.write",
+    maintainPermission: PERMISSIONS.MASTER_PRODUCT_WRITE,
     title: "物料资料",
     keywordPlaceholder: "物料编码、物料名称、规格型号",
     statuses: ["启用", "禁用"],

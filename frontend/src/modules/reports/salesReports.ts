@@ -1,3 +1,4 @@
+import { PERMISSIONS } from "../../shared/standards/permissions/permissionCatalog.generated.ts"
 import type { ReportDefinition, ReportSourceDrillDefinition } from "./reportTypes";
 
 import { currencies as codes } from "../../services/partnerMaterialPriceApi";
@@ -39,7 +40,7 @@ export const salesReportDefinitions: readonly ReportDefinition[] = [
     serverColumnFilters: true,
     title: "销售明细",
     module: "销售管理",
-    permission: "sales.order.read",
+    permission: PERMISSIONS.SALES_ORDER_READ,
     description: "按日期查询已审核销售出库与退货；退货只负向一次，金额合计按币种分别展示。",
     defaultSortField: "billDate",
     defaultSortOrder: "desc",
@@ -91,7 +92,7 @@ export const salesReportDefinitions: readonly ReportDefinition[] = [
     serverColumnFilters: true,
     title: "销售汇总",
     module: "销售管理",
-    permission: "sales.order.read",
+    permission: PERMISSIONS.SALES_ORDER_READ,
     description: "按客户或物料与单位汇总销售事实；数量不跨单位，金额不跨币种。",
     defaultSortField: "rowKey",
     defaultSortOrder: "asc",
@@ -145,7 +146,7 @@ export const salesReportDefinitions: readonly ReportDefinition[] = [
     serverColumnFilters: true,
     title: "销售订单跟踪",
     module: "销售管理",
-    permission: "sales.order.read",
+    permission: PERMISSIONS.SALES_ORDER_READ,
     description: "按订单行跟踪发货与生产，逾期未交付的行优先显示。仓库可发为当前可用库存。",
     defaultSortField: "overdue",
     defaultSortOrder: "desc",

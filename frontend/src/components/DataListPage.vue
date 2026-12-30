@@ -1,6 +1,6 @@
 <template>
-  <OrderTracking v-if="listKey === 'purchase-order-tracking' && !masterContextSwitching && session.hasPermission('purchase.order.read')"
-    :key="JSON.stringify([session.masterDataSessionKey.value,session.accountSetId.value,session.hasPermission('purchase.order.audit'),session.hasPermission('purchase.in.create')])"
+  <OrderTracking v-if="listKey === 'purchase-order-tracking' && !masterContextSwitching && session.hasPermission(PERMISSIONS.PURCHASE_ORDER_READ)"
+    :key="JSON.stringify([session.masterDataSessionKey.value,session.accountSetId.value,session.hasPermission(PERMISSIONS.PURCHASE_ORDER_AUDIT),session.hasPermission(PERMISSIONS.PURCHASE_IN_CREATE)])"
     :columns="definition.columns" @order="row => emit('openDocument',{type:'purchaseOrder',row})"
     @requisition="billNo => emit('createListRecord',{listKey:'purchase-requisition-list',row:{billNo}})"
     @receive="(row,notify) => emit('pushDownPurchaseIn',row,notify)" />
@@ -325,7 +325,7 @@
               <StatusBadge v-else-if="column.key === 'stockInStatus'" appearance="text" domain="inventory" :status="String(row[column.key] ?? '')" />
               <StatusBadge v-else-if="isStatusColumn(column.key)" appearance="text" :status="documentLifecycleStatusLabelForRow(row, column.key, documentListType)" />
               <AppButton size="xs" variant="link" v-else-if="listKey==='task-track-report' && column.key==='sourceScrapCompletionBillNo'
-                  && row.sourceScrapCompletionBillNo && session.hasPermission('production.document.read')"
+                  && row.sourceScrapCompletionBillNo && session.hasPermission(PERMISSIONS.PRODUCTION_DOCUMENT_READ)"
                   type="button" @click.stop="emit('openDocument',{type:'productIn',row:{billNo:row.sourceScrapCompletionBillNo}})">
                 {{ row.sourceScrapCompletionBillNo }}
               </AppButton>
@@ -477,27 +477,29 @@
       <div class="dialog stock-alert-settings-dialog">
         <ModalClose layer :disabled="stockAlertSettingsBusy" @close="closeStockAlertSettings" />
         <h3>安全库存设置</h3>
-        <AppInlineNotice data-testid="stock-alert-readonly-hint"><span v-if="!canMaintainStockAlert">当前仅可查看按仓设置，没有库存预警维护权限。</span></AppInlineNotice>
+        <AppInlineNotice data-testid="stock-alert-readonly-hint"><span v-if="!canMaintainStockAlert">只读（无编辑权限）· 当前仅可查看按仓设置，没有库存预警维护权限。</span></AppInlineNotice>
         <form class="stock-alert-settings-form" @submit.prevent="submitStockAlertSetting">
-          <label>
-            物料编码
-            <AppReferenceInput kind="product" product-selection="inventory" label="预警物料" v-model="stockAlertSettingForm.productCode" :readonly="Boolean(activeStockAlertProduct)" :disabled="!canMaintainStockAlert || stockAlertSettingsBusy" data-testid="stock-alert-product-code" />
-          </label>
-          <label>
-            仓库编码
-            <AppReferenceInput kind="warehouse" label="预警仓库" v-model="stockAlertSettingForm.warehouseCode" :disabled="!canMaintainStockAlert || stockAlertSettingsBusy" data-testid="stock-alert-warehouse-code" />
-          </label>
-          <label>
-            最低安全量
-            <input v-model="stockAlertSettingForm.safetyQty" :disabled="!canMaintainStockAlert || stockAlertSettingsBusy" type="text" inputmode="decimal" data-testid="stock-alert-safety-qty" />
-          </label>
-          <label>
-            库存上限
-            <input v-model="stockAlertSettingForm.maxQty" :disabled="!canMaintainStockAlert || stockAlertSettingsBusy" type="text" inputmode="decimal" data-testid="stock-alert-max-qty" />
-          </label>
+          <fieldset :disabled="!canMaintainStockAlert || stockAlertSettingsBusy">
+            <label>
+              物料编码
+              <AppReferenceInput kind="product" product-selection="inventory" label="预警物料" v-model="stockAlertSettingForm.productCode" :readonly="Boolean(activeStockAlertProduct)" :disabled="!canMaintainStockAlert || stockAlertSettingsBusy" data-testid="stock-alert-product-code" />
+            </label>
+            <label>
+              仓库编码
+              <AppReferenceInput kind="warehouse" label="预警仓库" v-model="stockAlertSettingForm.warehouseCode" :disabled="!canMaintainStockAlert || stockAlertSettingsBusy" data-testid="stock-alert-warehouse-code" />
+            </label>
+            <label>
+              最低安全量
+              <input v-model="stockAlertSettingForm.safetyQty" :disabled="!canMaintainStockAlert || stockAlertSettingsBusy" type="text" inputmode="decimal" data-testid="stock-alert-safety-qty" />
+            </label>
+            <label>
+              库存上限
+              <input v-model="stockAlertSettingForm.maxQty" :disabled="!canMaintainStockAlert || stockAlertSettingsBusy" type="text" inputmode="decimal" data-testid="stock-alert-max-qty" />
+            </label>
+          </fieldset>
           <div class="dialog-actions">
             <button type="button" :disabled="stockAlertSettingsBusy" @click="closeStockAlertSettings">关闭</button>
-            <button class="primary-action" type="submit" :disabled="!canMaintainStockAlert || stockAlertSettingsBusy" data-testid="stock-alert-save">保存</button>
+            <button class="primary-action" type="submit" :disabled="!canMaintainStockAlert || stockAlertSettingsBusy" :title="masterContextSwitching ? '正在切换账套' : !canMaintainStockAlert ? permissionReason(PERMISSIONS.INVENTORY_STOCK_ALERT_MANAGE) : stockAlertSettingsBusy ? '正在保存' : undefined" data-testid="stock-alert-save">保存</button>
           </div>
           <FeedbackToast :message="stockAlertSettingsMessage" :attempt="stockAlertAttempt" tone="info" />
         </form>
@@ -507,8 +509,8 @@
             :row-attrs="row => ({'data-testid': `stock-alert-setting-${row.productCode}-${row.warehouseCode}`})">
             <template #cell="{ row: setting, column }">
               <template v-if="column.key === 'actions'">
-                  <AppButton size="xs" variant="link" type="button" :disabled="!canMaintainStockAlert || stockAlertSettingsBusy" :data-testid="`stock-alert-edit-${setting.productCode}-${setting.warehouseCode}`" @click="editStockAlertSetting(setting)">编辑</AppButton>
-                  <AppButton size="xs" variant="link" tone="danger" type="button" :disabled="!canMaintainStockAlert || stockAlertSettingsBusy" :data-testid="`stock-alert-delete-${setting.productCode}-${setting.warehouseCode}`" @click="removeStockAlertSetting(setting.id)">删除</AppButton>
+                  <AppButton size="xs" variant="link" type="button" v-if="canMaintainStockAlert" :disabled="stockAlertSettingsBusy" :data-testid="`stock-alert-edit-${setting.productCode}-${setting.warehouseCode}`" @click="editStockAlertSetting(setting)">编辑</AppButton>
+                  <AppButton size="xs" variant="link" tone="danger" type="button" v-if="canMaintainStockAlert" :disabled="stockAlertSettingsBusy" :data-testid="`stock-alert-delete-${setting.productCode}-${setting.warehouseCode}`" @click="removeStockAlertSetting(setting.id)">删除</AppButton>
               </template>
               <span v-else>{{ setting[column.key] ?? "—" }}</span>
             </template>
@@ -569,6 +571,10 @@
 <script setup lang="ts">
 import { useOutputTask } from "../composables/useOutputTask.ts"
 import { downloadBlob } from "../services/outputPipeline.ts"
+import { documentRights } from "../app/documentPermissions"
+
+import { permissionReason } from "../shared/standards/permissions/permissionReason.ts"
+import { PERMISSIONS } from "../shared/standards/permissions/permissionCatalog.generated.ts"
 import { resolveStatus } from "../shared/standards/status/statusRegistry";
 import StatusBadge from "./ui/StatusBadge.vue"
 import AppLoading from "./ui/AppLoading.vue"
@@ -862,7 +868,7 @@ const kitEmptyState = computed(() => {
     ? { title: "暂无执行中任务用料", message: "仅统计已审核且未关闭、未冻结的任务及用料行。可切换到计划总需求估算。" }
     : { title: "暂无已审核计划需求", message: "已审核计划的用料需求会显示在这里。" };
 });
-const { billDefinition, definition, detailColumnsForList } = useDataListDefinition(() => props.listKey, () => kitAnalysisMode.value, () => session.hasPermission("production.document.read"));
+const { billDefinition, definition, detailColumnsForList } = useDataListDefinition(() => props.listKey, () => kitAnalysisMode.value, () => session.hasPermission(PERMISSIONS.PRODUCTION_DOCUMENT_READ));
 // The material scrap API accepts these fields for display/sorting, but rejects them as filters.
 const scrapPageFields = new Set(["scrapQty", "reissueQty", "lineNo", "issueQty", "availableScrapQty"]);
 // Other detail views derive this value in cellValue; server filters there see an empty field.
@@ -877,7 +883,7 @@ function afterProductBatch() {
   masterMaintenance.clearSelection();
   void reload();
 }
-watch(() => [props.listKey,session.accountSetId.value,session.masterDataSessionKey.value,session.hasPermission("master.product.write"),props.masterContextSwitching],()=>{ batchProducts.value=undefined; },{flush:"sync"});
+watch(() => [props.listKey,session.accountSetId.value,session.masterDataSessionKey.value,session.hasPermission(PERMISSIONS.MASTER_PRODUCT_WRITE),props.masterContextSwitching],()=>{ batchProducts.value=undefined; },{flush:"sync"});
 const isProductMasterList = computed(() => props.listKey === "product-master-list");
 const isBomList = computed(() => props.listKey === "bom-list");
 const isDetailView = ref(false);
@@ -991,35 +997,35 @@ const isPurchaseOrderList = computed(() => props.listKey === "purchase-order-for
 const isOperationLogList = computed(() => props.listKey === "operation-log-list");
 const canViewOperationLogPlatformScopes = computed(() =>
   session.isPlatformAdmin.value
-    && session.hasPermission("system.audit_log.view")
-    && session.hasPermission("system.account_set.manage")
+    && session.hasPermission(PERMISSIONS.SYSTEM_AUDIT_LOG_VIEW)
+    && session.hasPermission(PERMISSIONS.SYSTEM_ACCOUNT_SET_MANAGE)
 );
 const isStockAlertList = computed(() => props.listKey === "stock-alert-list");
 const isInventoryList = computed(() => isStockAlertList.value || props.listKey === "inventory-query-list");
 const auditPermissionByListKey: Partial<Record<string, string>> = {
-  "production-plan-list": "production.task.audit",
-  "production-task-form-list": "production.task.audit",
-  "sales-quote-form-list": "sales.order.audit",
-  "sales-order-form-list": "sales.order.audit",
-  "delivery-notice-form-list": "sales.out.audit",
-  "sales-out-list": "sales.out.audit",
-  "sales-out-form-list": "sales.out.audit",
-  "sales-return-form-list": "sales.out.audit",
-  "purchase-requisition-list": "purchase.order.audit",
-  "purchase-order-form-list": "purchase.order.audit",
-  "purchase-in-list": "purchase.in.audit",
-  "purchase-in-form-list": "purchase.in.audit",
-  "purchase-return-form-list": "purchase.return.audit",
-  "material-issue-form-list": "production.document.audit",
-  "material-return-form-list": "production.document.audit",
-  "material-scrap-form-list": "production.document.audit",
-  "product-in-form-list": "production.document.audit",
-  "other-in-form-list": "inventory.other_stock_in.audit",
-  "other-out-form-list": "inventory.other_stock_out.audit",
-  "stock-transfer-form-list": "inventory.stock_transfer.audit",
-  "stock-count-form-list": "inventory.stock_count.audit",
-  "stock-count-gain-form-list": "inventory.stock_count_gain.audit",
-  "stock-count-loss-form-list": "inventory.stock_count_loss.audit",
+  "production-plan-list": PERMISSIONS.PRODUCTION_TASK_AUDIT,
+  "production-task-form-list": PERMISSIONS.PRODUCTION_TASK_AUDIT,
+  "sales-quote-form-list": PERMISSIONS.SALES_ORDER_AUDIT,
+  "sales-order-form-list": PERMISSIONS.SALES_ORDER_AUDIT,
+  "delivery-notice-form-list": PERMISSIONS.SALES_OUT_AUDIT,
+  "sales-out-list": PERMISSIONS.SALES_OUT_AUDIT,
+  "sales-out-form-list": PERMISSIONS.SALES_OUT_AUDIT,
+  "sales-return-form-list": PERMISSIONS.SALES_OUT_AUDIT,
+  "purchase-requisition-list": PERMISSIONS.PURCHASE_ORDER_AUDIT,
+  "purchase-order-form-list": PERMISSIONS.PURCHASE_ORDER_AUDIT,
+  "purchase-in-list": PERMISSIONS.PURCHASE_IN_AUDIT,
+  "purchase-in-form-list": PERMISSIONS.PURCHASE_IN_AUDIT,
+  "purchase-return-form-list": PERMISSIONS.PURCHASE_RETURN_AUDIT,
+  "material-issue-form-list": PERMISSIONS.PRODUCTION_DOCUMENT_AUDIT,
+  "material-return-form-list": PERMISSIONS.PRODUCTION_DOCUMENT_AUDIT,
+  "material-scrap-form-list": PERMISSIONS.PRODUCTION_DOCUMENT_AUDIT,
+  "product-in-form-list": PERMISSIONS.PRODUCTION_DOCUMENT_AUDIT,
+  "other-in-form-list": PERMISSIONS.INVENTORY_OTHER_STOCK_IN_AUDIT,
+  "other-out-form-list": PERMISSIONS.INVENTORY_OTHER_STOCK_OUT_AUDIT,
+  "stock-transfer-form-list": PERMISSIONS.INVENTORY_STOCK_TRANSFER_AUDIT,
+  "stock-count-form-list": PERMISSIONS.INVENTORY_STOCK_COUNT_AUDIT,
+  "stock-count-gain-form-list": PERMISSIONS.INVENTORY_STOCK_COUNT_GAIN_AUDIT,
+  "stock-count-loss-form-list": PERMISSIONS.INVENTORY_STOCK_COUNT_LOSS_AUDIT,
 };
 const documentPermissionTypeByListKey: Readonly<Record<string, string>> = {
   "sales-quote-form-list": "salesQuote",
@@ -1063,58 +1069,58 @@ const readOnlyDocumentListTypes: Readonly<Record<string, string>> = {
 };
 const canReadCurrentList = computed(() => {
   if (isOperationLogList.value) return query.scope === "current"
-    ? session.hasPermission("system.audit_log.view") : canViewOperationLogPlatformScopes.value;
-  if (["role-list", "user-role-list"].includes(props.listKey)) return session.hasPermission("system.role_permission.manage");
-  if (props.listKey === "purchase-order-tracking") return session.hasPermission("purchase.order.read");
-  if (props.listKey === "product-master-list") return session.hasPermission("master.product.read");
-  if (props.listKey === "employee-master-list" && session.hasPermission("system.role_permission.manage")) return true;
-  if (maintainPermissionByListKey[props.listKey] === "master.data.manage") return session.hasPermission("master.data.manage");
-  if (isInventoryList.value) return session.hasPermission("inventory.stock.view");
-  if (props.listKey === "bom-list") return session.hasPermission("master.data.manage");
+    ? session.hasPermission(PERMISSIONS.SYSTEM_AUDIT_LOG_VIEW) : canViewOperationLogPlatformScopes.value;
+  if (["role-list", "user-role-list"].includes(props.listKey)) return session.hasPermission(PERMISSIONS.SYSTEM_ROLE_PERMISSION_MANAGE);
+  if (props.listKey === "purchase-order-tracking") return session.hasPermission(PERMISSIONS.PURCHASE_ORDER_READ);
+  if (props.listKey === "product-master-list") return session.hasPermission(PERMISSIONS.MASTER_PRODUCT_READ);
+  if (props.listKey === "employee-master-list" && session.hasPermission(PERMISSIONS.SYSTEM_ROLE_PERMISSION_MANAGE)) return true;
+  if (maintainPermissionByListKey[props.listKey] === PERMISSIONS.MASTER_DATA_MANAGE) return session.hasPermission(PERMISSIONS.MASTER_DATA_MANAGE);
+  if (isInventoryList.value) return session.hasPermission(PERMISSIONS.INVENTORY_STOCK_VIEW);
+  if (props.listKey === "bom-list") return session.hasPermission(PERMISSIONS.MASTER_DATA_MANAGE);
   const reportType = readOnlyDocumentListTypes[props.listKey];
   if (reportType) return hasDocumentPermission(session.hasPermission, reportType, "read");
   return hasListDocumentAction("read");
 });
 const maintainPermissionByListKey: Partial<Record<string, string>> = {
-  "product-master-list": "master.product.write",
-  "product-name-list": "master.data.manage",
-  "product-category-list": "master.data.manage",
-  "unit-master-list": "master.data.manage",
-  "customer-master-list": "master.data.manage",
-  "supplier-master-list": "master.data.manage",
-  "warehouse-master-list": "master.data.manage",
-  "production-department-list": "master.data.manage",
-  "employee-master-list": "master.data.manage",
-  "financial-account-master-list": "master.data.manage",
-  "bom-list": "master.data.manage",
-  "production-plan-list": "production.task.audit",
-  "production-task-form-list": "production.task.audit",
-  "outsourcing-work-order-list": "production.document.audit",
-  "outsourcing-issue-list": "production.document.audit",
-  "outsourcing-receipt-list": "production.document.audit",
-  "outsourcing-return-list": "production.document.audit",
-  "outsourcing-scrap-list": "production.document.audit",
-  "sales-quote-form-list": "sales.order.audit",
-  "sales-order-form-list": "sales.order.audit",
-  "delivery-notice-form-list": "sales.out.audit",
-  "sales-out-list": "sales.out.audit",
-  "sales-out-form-list": "sales.out.audit",
-  "sales-return-form-list": "sales.out.audit",
-  "purchase-order-form-list": "purchase.order.audit",
-  "purchase-in-list": "purchase.in.audit",
-  "purchase-in-form-list": "purchase.in.audit",
-  "purchase-return-form-list": "purchase.return.audit",
-  "material-issue-form-list": "production.document.audit",
-  "material-return-form-list": "production.document.audit",
-  "material-scrap-form-list": "production.document.audit",
-  "product-in-form-list": "production.document.audit",
-  "other-in-form-list": "inventory.other_stock_in.audit",
-  "other-out-form-list": "inventory.other_stock_out.audit",
-  "stock-transfer-form-list": "inventory.stock_transfer.audit",
-  "stock-count-form-list": "inventory.stock_count.audit",
-  "stock-count-gain-form-list": "inventory.stock_count_gain.audit",
-  "stock-count-loss-form-list": "inventory.stock_count_loss.audit",
-  "stock-alert-list": "inventory.stock_alert.manage"
+  "product-master-list": PERMISSIONS.MASTER_PRODUCT_WRITE,
+  "product-name-list": PERMISSIONS.MASTER_DATA_MANAGE,
+  "product-category-list": PERMISSIONS.MASTER_DATA_MANAGE,
+  "unit-master-list": PERMISSIONS.MASTER_DATA_MANAGE,
+  "customer-master-list": PERMISSIONS.MASTER_DATA_MANAGE,
+  "supplier-master-list": PERMISSIONS.MASTER_DATA_MANAGE,
+  "warehouse-master-list": PERMISSIONS.MASTER_DATA_MANAGE,
+  "production-department-list": PERMISSIONS.MASTER_DATA_MANAGE,
+  "employee-master-list": PERMISSIONS.MASTER_DATA_MANAGE,
+  "financial-account-master-list": PERMISSIONS.MASTER_DATA_MANAGE,
+  "bom-list": PERMISSIONS.MASTER_DATA_MANAGE,
+  "production-plan-list": PERMISSIONS.PRODUCTION_TASK_AUDIT,
+  "production-task-form-list": PERMISSIONS.PRODUCTION_TASK_AUDIT,
+  "outsourcing-work-order-list": PERMISSIONS.PRODUCTION_DOCUMENT_AUDIT,
+  "outsourcing-issue-list": PERMISSIONS.PRODUCTION_DOCUMENT_AUDIT,
+  "outsourcing-receipt-list": PERMISSIONS.PRODUCTION_DOCUMENT_AUDIT,
+  "outsourcing-return-list": PERMISSIONS.PRODUCTION_DOCUMENT_AUDIT,
+  "outsourcing-scrap-list": PERMISSIONS.PRODUCTION_DOCUMENT_AUDIT,
+  "sales-quote-form-list": PERMISSIONS.SALES_ORDER_AUDIT,
+  "sales-order-form-list": PERMISSIONS.SALES_ORDER_AUDIT,
+  "delivery-notice-form-list": PERMISSIONS.SALES_OUT_AUDIT,
+  "sales-out-list": PERMISSIONS.SALES_OUT_AUDIT,
+  "sales-out-form-list": PERMISSIONS.SALES_OUT_AUDIT,
+  "sales-return-form-list": PERMISSIONS.SALES_OUT_AUDIT,
+  "purchase-order-form-list": PERMISSIONS.PURCHASE_ORDER_AUDIT,
+  "purchase-in-list": PERMISSIONS.PURCHASE_IN_AUDIT,
+  "purchase-in-form-list": PERMISSIONS.PURCHASE_IN_AUDIT,
+  "purchase-return-form-list": PERMISSIONS.PURCHASE_RETURN_AUDIT,
+  "material-issue-form-list": PERMISSIONS.PRODUCTION_DOCUMENT_AUDIT,
+  "material-return-form-list": PERMISSIONS.PRODUCTION_DOCUMENT_AUDIT,
+  "material-scrap-form-list": PERMISSIONS.PRODUCTION_DOCUMENT_AUDIT,
+  "product-in-form-list": PERMISSIONS.PRODUCTION_DOCUMENT_AUDIT,
+  "other-in-form-list": PERMISSIONS.INVENTORY_OTHER_STOCK_IN_AUDIT,
+  "other-out-form-list": PERMISSIONS.INVENTORY_OTHER_STOCK_OUT_AUDIT,
+  "stock-transfer-form-list": PERMISSIONS.INVENTORY_STOCK_TRANSFER_AUDIT,
+  "stock-count-form-list": PERMISSIONS.INVENTORY_STOCK_COUNT_AUDIT,
+  "stock-count-gain-form-list": PERMISSIONS.INVENTORY_STOCK_COUNT_GAIN_AUDIT,
+  "stock-count-loss-form-list": PERMISSIONS.INVENTORY_STOCK_COUNT_LOSS_AUDIT,
+  "stock-alert-list": PERMISSIONS.INVENTORY_STOCK_ALERT_MANAGE
 };
 const canAuditCurrentList = computed(() => {
   const permission = auditPermissionByListKey[props.listKey];
@@ -1128,13 +1134,13 @@ const canMaintainCurrentList = computed(() => {
 function allowedMasterAction(action: string) {
   if (!canReadCurrentList.value) return false;
   if (props.listKey !== "product-master-list") return canMaintainCurrentList.value;
-  if (action === "audit" || action === "reverse") return session.hasPermission("master.product.audit");
-  if (action === "delete") return session.hasPermission("master.product.delete");
+  if (action === "audit" || action === "reverse") return session.hasPermission(PERMISSIONS.MASTER_PRODUCT_AUDIT);
+  if (action === "delete") return session.hasPermission(PERMISSIONS.MASTER_PRODUCT_DELETE);
   return canMaintainCurrentList.value;
 }
 const categoryCollapsed = ref(false);
 const categoryUI = computed(() => categoryControls(isProductMasterList.value,
-  session.hasPermission("master.data.manage") && !props.masterContextSwitching, categoryCollapsed.value));
+  session.hasPermission(PERMISSIONS.MASTER_DATA_MANAGE) && !props.masterContextSwitching, categoryCollapsed.value));
 const masterMaintenance = useMasterDataMaintenance(
   computed(() => props.listKey), rows, selectedRows, reload, canMaintainCurrentList,
   computed(() => session.masterDataSessionKey.value),
@@ -1146,7 +1152,7 @@ const usesSparseMasterPatch = masterMaintenance.usesSparsePatch;
 const canDeleteMaster = masterMaintenance.canDelete;
 const supportsMasterDataImport = computed(() => masterDataImportListKeys.has(props.listKey));
 const canMaintainStockAlert = computed(() => isStockAlertList.value && canReadCurrentList.value
-  && !props.masterContextSwitching && session.hasPermission("inventory.stock_alert.manage"));
+  && !props.masterContextSwitching && session.hasPermission(PERMISSIONS.INVENTORY_STOCK_ALERT_MANAGE));
 const supportsCreateCurrentList = computed(() => !isStockAlertList.value && (isMasterList.value || Boolean(openableDocumentType.value) || canCreateListRecord(props.listKey)));
 const supportsAuditCurrentList = computed(() => !isStockAlertList.value && Boolean(auditPermissionByListKey[props.listKey]));
 const documentOpenTypeByListKey: Partial<Record<string, OpenableDocumentType>> = {
@@ -1283,7 +1289,8 @@ const selectedPreset = computed(() => operationLogPresets.value.find((preset) =>
 const selectedContainsLockedRow = computed(() => false);
 const listToolbarActions = computed<ActionBarItem[]>(() => [
   defineAction("create", {
-    visible: canReadCurrentList.value && supportsCreateCurrentList.value && (!isMasterList.value || canMaintainCurrentList.value) && (!documentPermissionTypeByListKey[props.listKey] || hasListDocumentAction("create")),
+    visible: canReadCurrentList.value && supportsCreateCurrentList.value && documentPermissionTypeByListKey[props.listKey] !== "stockTransfer",
+    title: canMaintainCurrentList.value ? undefined : permissionReason(documentRights(documentPermissionTypeByListKey[props.listKey])?.create ?? maintainPermissionByListKey[props.listKey] ?? ""),
     enabled: canReadCurrentList.value && canMaintainCurrentList.value,
     testId: "list-create"
   }),
@@ -1297,24 +1304,28 @@ const listToolbarActions = computed<ActionBarItem[]>(() => [
     label: "安全库存设置",
     order: 20,
     visible: isStockAlertList.value,
+    title: canReadCurrentList.value ? undefined : permissionReason(PERMISSIONS.INVENTORY_STOCK_VIEW),
     enabled: canReadCurrentList.value && !props.masterContextSwitching,
     testId: "stock-alert-settings"
   }),
   defineAction("edit", {
     label: masterMaintenance.editLabel.value,
-    visible: isMasterList.value && canMaintainCurrentList.value,
-    enabled: masterMaintenance.canEditSelected.value,
+    visible: isMasterList.value,
+    title: canMaintainCurrentList.value ? undefined : permissionReason(maintainPermissionByListKey[props.listKey] ?? ""),
+    enabled: canMaintainCurrentList.value && masterMaintenance.canEditSelected.value,
     testId: "master-edit"
   }),
   defineAction("copy", {
     label: "复制",
     order: 24,
     visible: canCopyCurrentRecord.value && canMaintainCurrentList.value,
+    title: canMaintainCurrentList.value ? undefined : permissionReason(maintainPermissionByListKey[props.listKey] ?? ""),
     enabled: canMaintainCurrentList.value && selectedRows.value.length === 1,
     testId: isBomList.value ? "bom-copy" : "master-copy"
   }),
   defineAction("audit", {
     visible: isMasterList.value && allowedMasterAction("audit"),
+    title: allowedMasterAction("audit") ? undefined : permissionReason(props.listKey === "product-master-list" ? PERMISSIONS.MASTER_PRODUCT_AUDIT : PERMISSIONS.MASTER_DATA_MANAGE),
     enabled: allowedMasterAction("audit")
       && selectedRows.value.length > 0
       && isMasterList.value && selectedRows.value.every(isSavedMasterDraft),
@@ -1322,6 +1333,7 @@ const listToolbarActions = computed<ActionBarItem[]>(() => [
   }),
   defineAction("reverse", {
     visible: isMasterList.value && allowedMasterAction("audit"),
+    title: allowedMasterAction("audit") ? undefined : permissionReason(props.listKey === "product-master-list" ? PERMISSIONS.MASTER_PRODUCT_AUDIT : PERMISSIONS.MASTER_DATA_MANAGE),
     enabled: allowedMasterAction("audit")
       && selectedRows.value.length > 0
       && (!usesSparseMasterPatch.value || selectedRows.value.every(isAuditedMasterRow)),
@@ -1329,11 +1341,13 @@ const listToolbarActions = computed<ActionBarItem[]>(() => [
   }),
   defineAction("enable", {
     visible: (isMasterList.value || isBomList.value) && canMaintainCurrentList.value,
+    title: canMaintainCurrentList.value ? undefined : permissionReason(maintainPermissionByListKey[props.listKey] ?? ""),
     enabled: isBomList.value ? canEnableSelectedBom.value : masterMaintenance.canToggleSelectedStatus.value,
     testId: isBomList.value ? "bom-enable" : "master-enable"
   }),
   defineAction("disable", {
     visible: (isMasterList.value || isBomList.value) && canMaintainCurrentList.value,
+    title: canMaintainCurrentList.value ? undefined : permissionReason(maintainPermissionByListKey[props.listKey] ?? ""),
     enabled: isBomList.value ? canDisableSelectedBom.value : masterMaintenance.canToggleSelectedStatus.value,
     testId: isBomList.value ? "bom-disable" : "master-disable"
   }),
@@ -1346,11 +1360,13 @@ const listToolbarActions = computed<ActionBarItem[]>(() => [
   }),
   defineAction("batchAudit", {
     label: ["production-plan-list", "production-task-form-list"].includes(props.listKey) ? "批量审核" : "审核",
-    visible: supportsBatchAudit.value && hasListDocumentAction("audit"),
-    enabled: canBatchAudit.value,
+    visible: supportsBatchAudit.value,
+    enabled: hasListDocumentAction("audit") && canBatchAudit.value,
+    title: hasListDocumentAction("audit") ? undefined : permissionReason(documentRights(documentPermissionTypeByListKey[props.listKey])?.audit ?? ""),
     testId: "batch-audit"
   }),
   defineAction("batchReverse", {
+    title: !documentPermissionTypeByListKey[props.listKey] || hasListDocumentAction("reverse") ? undefined : permissionReason(documentRights(documentPermissionTypeByListKey[props.listKey])?.reverse ?? ""),
     label: ["production-plan-list", "production-task-form-list"].includes(props.listKey) ? "批量反审核" : "反审核",
     visible: isReverseableDocumentList.value && hasListDocumentAction("reverse"),
     enabled: canBatchReverse.value,
@@ -1369,26 +1385,31 @@ const listToolbarActions = computed<ActionBarItem[]>(() => [
     testId: "push-purchase-in"
   }),
   defineAction("batchClose", {
+    title: !documentPermissionTypeByListKey[props.listKey] || hasListDocumentAction("audit") ? undefined : permissionReason(documentRights(documentPermissionTypeByListKey[props.listKey])?.audit ?? ""),
     visible: supportsBatchCloseFreeze.value && hasListDocumentAction("audit"),
     enabled: canBatchClose.value,
     testId: "batch-close"
   }),
   defineAction("batchUnclose", {
+    title: !documentPermissionTypeByListKey[props.listKey] || hasListDocumentAction("audit") ? undefined : permissionReason(documentRights(documentPermissionTypeByListKey[props.listKey])?.audit ?? ""),
     visible: supportsBatchCloseFreeze.value && hasListDocumentAction("audit"),
     enabled: canBatchUnclose.value,
     testId: "batch-unclose"
   }),
   defineAction("batchFreeze", {
+    title: !documentPermissionTypeByListKey[props.listKey] || hasListDocumentAction("audit") ? undefined : permissionReason(documentRights(documentPermissionTypeByListKey[props.listKey])?.audit ?? ""),
     visible: supportsBatchCloseFreeze.value && hasListDocumentAction("audit"),
     enabled: canBatchFreeze.value,
     testId: "batch-freeze"
   }),
   defineAction("batchUnfreeze", {
+    title: !documentPermissionTypeByListKey[props.listKey] || hasListDocumentAction("audit") ? undefined : permissionReason(documentRights(documentPermissionTypeByListKey[props.listKey])?.audit ?? ""),
     visible: supportsBatchCloseFreeze.value && hasListDocumentAction("audit"),
     enabled: canBatchUnfreeze.value,
     testId: "batch-unfreeze"
   }),
   defineAction("batchVoid", {
+    title: !documentPermissionTypeByListKey[props.listKey] || hasListDocumentAction("delete") ? undefined : permissionReason(documentRights(documentPermissionTypeByListKey[props.listKey])?.delete ?? ""),
     visible: Boolean(currentLifecyclePolicy.value?.voidAllowed) && hasListDocumentAction("delete"),
     enabled: canBatchVoid.value,
     testId: "batch-void"
@@ -1405,14 +1426,17 @@ const listToolbarActions = computed<ActionBarItem[]>(() => [
 const listMoreActions = computed<ActionBarItem[]>(() => [
   defineAction("importData", {
     visible: supportsMasterDataImport.value && canMaintainCurrentList.value,
+    title: canMaintainCurrentList.value ? undefined : permissionReason(maintainPermissionByListKey[props.listKey] ?? ""),
     enabled: canMaintainCurrentList.value && !masterMaintenance.busy.value,
     testId: "list-import"
   }),
   defineAction("export", {
+    title: canReadCurrentList.value ? undefined : "需要当前列表的读取权限，请联系管理员",
     enabled: !exporting.value && canReadCurrentList.value && !props.masterContextSwitching && !listFilters.value.conflict && (!isStockReport.value || Boolean(appliedReport.value)),
     testId: "list-export"
   }),
   defineAction("batchDelete", {
+    title: !documentPermissionTypeByListKey[props.listKey] || hasListDocumentAction("delete") ? undefined : permissionReason(documentRights(documentPermissionTypeByListKey[props.listKey])?.delete ?? ""),
     visible: documentPermissionTypeByListKey[props.listKey]
       ? supportsBatchDelete.value && hasListDocumentAction("delete")
       : isMasterList.value && allowedMasterAction("delete") && canDeleteMaster.value,
@@ -1434,7 +1458,7 @@ const displayedActions = computed(() => {
   const documentActions = ["batchAudit", "batchDelete", ...lifecycleKeys];
   return [...listToolbarActions.value, ...listMoreActions.value].flatMap(action => {
     if (action.key === "create") return [];
-    if (!empty || alwaysVisible.includes(action.key)) return [action];
+    if (!empty || action.title || alwaysVisible.includes(action.key)) return [action];
     if (isMasterList.value && action.key === "audit") {
       return [{ ...action, enabled: false, title: "请先勾选未审核记录" }];
     }
@@ -2016,8 +2040,8 @@ function resetProductionColumns() {
 watch(() => JSON.stringify([
   canReadCurrentList.value, hasListDocumentAction("create"), hasListDocumentAction("audit"),
   hasListDocumentAction("reverse"), hasListDocumentAction("delete"),
-  (props.listKey==="task-track-report" || isKitAnalysisList.value) && session.hasPermission("production.document.read"),
-  isInventoryList.value && session.hasPermission("inventory.stock_alert.manage")
+  (props.listKey==="task-track-report" || isKitAnalysisList.value) && session.hasPermission(PERMISSIONS.PRODUCTION_DOCUMENT_READ),
+  isInventoryList.value && session.hasPermission(PERMISSIONS.INVENTORY_STOCK_ALERT_MANAGE)
 ]), () => {
   if (props.listKey === "task-track-report" || isKitAnalysisList.value) resetProductionColumns();
   invalidateListState();
@@ -3082,8 +3106,8 @@ function openCreateDialog() {
 }
 
 function canCreateListRecord(listKey: string) {
-  if (listKey === "purchase-requisition-list") return hasListDocumentAction("create");
   return [
+    "purchase-requisition-list",
     "bom-list",
     "production-plan-list",
     "production-task-form-list",
@@ -3299,6 +3323,7 @@ function normalizeListRow(row: Record<string, unknown>) {
 </script>
 
 <style scoped>
+:where(.stock-alert-settings-form fieldset) { display: contents; }
 .kit-analysis-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
 .kit-analysis-controls form input { width: 122px; height: 28px; border: 0; border-bottom: 1px solid #bbc8d7; border-radius: 0; }
 .kit-analysis-controls form button { height: 28px; min-height: 28px; padding-inline: 9px; }

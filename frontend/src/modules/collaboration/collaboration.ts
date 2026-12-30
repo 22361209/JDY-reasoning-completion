@@ -1,3 +1,4 @@
+import { PERMISSIONS } from "../../shared/standards/permissions/permissionCatalog.generated.ts";
 import { computed, onBeforeUnmount, ref, watch, type InjectionKey } from "vue";
 import { useSessionStore } from "../../stores/session";
 import { useTabStore } from "../../stores/tabs";
@@ -226,6 +227,6 @@ export function createCollaboration(allowed:(type:string)=>boolean,switching:()=
   }
   const focused=computed(()=>tab.value.collaborationContext ? tab.value.sourceLineNo : undefined);
   return {writing,available,focused,scope,revision,doc,drawer,compose,link,urgent,banner,dismissed,lines,candidates,count,pending,message,refresh,request,read,begin,toggle,group,fail,
-    canWatch:computed(()=>session.hasPermission("production.task.create")&&session.hasPermission("production.task.read"))};
+    canWatch:computed(()=>session.hasPermission(PERMISSIONS.PRODUCTION_TASK_CREATE)&&session.hasPermission(PERMISSIONS.PRODUCTION_TASK_READ))};
 }
 export const collaborationKey:InjectionKey<ReturnType<typeof createCollaboration>>=Symbol("collaboration");

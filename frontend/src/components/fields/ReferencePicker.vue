@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { PERMISSIONS } from "../../shared/standards/permissions/permissionCatalog.generated.ts"
 import { computed, nextTick, onBeforeUnmount, ref, useId, watch } from "vue"
 import { useSessionStore } from "../../stores/session"
 import { readScope } from "../../services/readScope"
@@ -14,7 +15,7 @@ const canClear=computed(()=>!props.preventClear && !props.required)
 const emit=defineEmits<{"update:modelValue":[value:string,code:string]}>()
 const session=useSessionStore(), list=useId(), reads=readScope()
 const readonly=computed(()=>props.readonly || ((props.kind==="employee" || props.kind==="department") &&
-  (!session.accountSetId.value || !session.hasPermission("master.data.manage"))))
+  (!session.accountSetId.value || !session.hasPermission(PERMISSIONS.MASTER_DATA_MANAGE))))
 const input=ref<HTMLInputElement>(), menu=ref<HTMLElement>()
 const open=ref(false), query=ref(""), message=ref(""), cursor=ref(-2)
 const choices=ref<ReferenceChoice[]>([]), selected=ref<ReferenceChoice>()

@@ -1,3 +1,4 @@
+import { PERMISSIONS } from "../../../shared/standards/permissions/permissionCatalog.generated.ts";
 import type { useSessionStore } from "../../../stores/session";
 import type { MasterDataField } from "../types";
 
@@ -14,7 +15,7 @@ export function overrideValue(text:string) {
 }
 
 export function maySetOverrides(session: Pick<ReturnType<typeof useSessionStore>, "hasPermission" | "isPlatformAdmin" | "userRoleCode">) {
-  return session.hasPermission("master.product.write") && (session.isPlatformAdmin.value || session.userRoleCode.value === "ADMIN");
+  return session.hasPermission(PERMISSIONS.MASTER_PRODUCT_WRITE) && (session.isPlatformAdmin.value || session.userRoleCode.value === "ADMIN");
 }
 
 export function serializeCreateOverrides(payload: Record<string,string>, allowed: boolean) {

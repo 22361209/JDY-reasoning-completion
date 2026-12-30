@@ -1,4 +1,5 @@
 import { signIn } from "./output-fixture.mjs"
+import { PERMISSIONS } from "../../frontend/src/shared/standards/permissions/permissionCatalog.generated.ts"
 import { clientUuid } from "../../frontend/src/services/clientUuid.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -383,10 +384,10 @@ test("welding form gates, cleanup and async generations", async () => {
   const document={form:{status:"AUDITED",billNo:"C",version:"1",lines:[{lineId:"L",isFinalScrapOutput:true,remainingReplenishQty:"1.0000"}]},
     canRead:ref(true),versionConflict:ref(false),message:ref(""),loadByBillNo:async()=>false};
   let calls=0,resolve;
-  const state=Function("document","props","ref","computed","hasDocumentPermission","replenishProductIn","cleanProductionReason",
+  const state=Function("PERMISSIONS","document","props","ref","computed","hasDocumentPermission","replenishProductIn","cleanProductionReason",
     stripTypeScriptTypes(source.slice(a,b))+
     "return {canReplenish,openReplenishment,replenish,requestedQty,requestedReason,resetReplenishment,replenishing,replenishMessage,replenishDialog}")(
-    document,{hasPermission:()=>true},ref,f=>({get value(){return f()}}),()=>true,()=>{calls++;return new Promise(r=>resolve=r)},s=>s.trim());
+    PERMISSIONS,document,{hasPermission:()=>true},ref,f=>({get value(){return f()}}),()=>true,()=>{calls++;return new Promise(r=>resolve=r)},s=>s.trim());
   let open=false;
   state.replenishDialog.value={showModal(){open=true},close(){open=false}};
   for(const [key,val] of [["billNo"," "],["frozenStatus","FROZEN"],["closeStatus","CLOSED"]]) {

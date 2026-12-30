@@ -187,7 +187,7 @@ def verify_reports(directory, identity, run_id, sha, classes, status):
 PARALLEL = tuple(frozenset("com.bld.erp." + name for name in names.split()) for names in (
     """
     AccountSetModernizationTest ArapCutTest OpenApiTest ArchitectureTest BldErpApplicationTests BomQuantityPolicyTest
-    ContextClassOrdererTest ControlArmKitHttpTest DbPerTenantIsolationTest FixturePasswordHashTest
+    ContextClassOrdererTest ControlArmKitHttpTest DbPerTenantIsolationTest DocumentPermissionPolicyTest FixturePasswordHashTest
     ImportDrainRaceTest ImportHttpTest Item401And405BackendUnitTest OutsourcingBaselineIT
     PrintRoleOptionsTest ProductionHttpTest ProductionPreviewTest quality.InspectionDeletionTest StockSnapshotQueryTest
     inventory.planttransfer.InTransitTransferPolicyTest inventory.planttransfer.TransferBillsTest

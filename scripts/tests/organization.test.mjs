@@ -169,7 +169,7 @@ test("SSS 仅供核心展示，选择与保存始终用真实身份，账套授�
   assert.ok(page.includes("select(sortedRoles.value[0])") && page.includes("r.code===target"));
   assert.ok(page.includes("{{rankBadge(g)}}") && page.includes("{{g.code}}"));
   assert.match(page,/group\.value\.identityOnly \|\| busy\.value \? \[\]/);
-  assert.ok(page.includes('group.value.code === "ADMIN" && code === "system.role_permission.manage"'));
+  assert.ok(page.includes('group.value.code === "ADMIN" && code === PERMISSIONS.SYSTEM_ROLE_PERMISSION_MANAGE'));
   assert.match(source("modules/system/user/useUserManagementPage.ts"),/filter\(g=>g.enabled && !g.identityOnly\)/);
   assert.equal(source("modules/system/user/UserManagementPage.vue").match(/{{roleOption\(g\)}}/g).length,3);
 });
