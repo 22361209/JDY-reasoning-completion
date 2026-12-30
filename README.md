@@ -1,4 +1,5 @@
 # 博莱德 BLD ERP
+**开发必读 · [BLD ERP 顶层开发总纲](docs/BLD-ERP顶层开发总纲.md)**
 
 面向控制臂和摆臂工厂的生产、采购、销售与库存管理系统。生产环境仅配置 `BLD_*`。本机开发未设置新变量时可读同名 `JDY_*` 旧值。试算密钥为 `BLD_PRODUCTION_PREVIEW_KEY`，打印公开地址为 `BLD_PUBLIC_BASE_URL`，前端使用 `BLD_WEB_PORT`、`BLD_API_BASE`。
 

@@ -1,4 +1,5 @@
 # JDY 推理补完：Codex 项目执行约束
+**开发必读 · [BLD ERP 顶层开发总纲](docs/BLD-ERP顶层开发总纲.md)**
 
 ## 项目阶段
 
