@@ -39,6 +39,7 @@
   </section>
 </template>
 <script setup lang="ts">
+import { appFeedback } from "../../../components/ui/useAppFeedback.ts";
 import AppSearchTagInput from "../../../components/ui/AppSearchTagInput.vue"
 import AppSearchEmpty from "../../../components/ui/AppSearchEmpty.vue"
 import { computed, ref, watch } from "vue";
@@ -65,9 +66,9 @@ const visibleIssues = computed(() => Object.fromEntries(
 watch(() => props.manage, reset);
 watch(() => props.revision, () => load(page.value));
 function change(value: boolean) { dirty.value = value; emit("dirty", value); }
-function close() {
+async function close() {
   if (editor.value?.busy) return false;
-  if (dirty.value && !window.confirm("放弃未保存的适配修改？")) return false;
+  if (dirty.value && !await appFeedback.confirm({ title: "确认操作", message: "放弃未保存的适配修改？", danger: true })) return false;
   hide();
   change(false);
   selected.value = undefined;

@@ -1,3 +1,4 @@
+import { assertSharedDialog } from "./dialog-contract.mjs"
 import '../../frontend/src/features/shipment-photo/model.test.mjs'
 import * as model from '../../frontend/src/features/shipment-photo/model.ts'
 import { shipmentPhotoApi } from '../../frontend/src/features/shipment-photo/shipmentPhotoApi.ts'
@@ -101,7 +102,7 @@ test('关闭单环节不影响其他环节，只有已放行才能下载', () =>
 
 test('弹窗集中管理焦点、关闭、遮罩手势和写锁',()=>{
   const dialog=feature('ShipmentDialog.vue')
-  for(const pattern of [/ModalClose inline :disabled="busy"/,/modalLayer\(element, close\)/,/try \{ element.showModal\(\) \}\s*catch/,/flush:"post"/,/@cancel.prevent>/,/dialog.value\?\.close\(\)\s+release\?\.\(\)/]) assert.match(dialog,pattern)
+  assertSharedDialog(dialog)
   assert.doesNotMatch(dialog,/@click.self/)
   assert.match(page,/function toggleCreate[\s\S]*?if \(writing.value\) return\s+cancel\(\)/)
   assert.equal((desk.match(/<ShipmentDialog /g)??[]).length,3)

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { appFeedback } from "./ui/useAppFeedback.ts";
 import { isReadOnlyDocument } from "./actions/documentActionRules";
 import ControlIcon from "./ui/ControlIcon.vue";
 import { computed, inject, nextTick, onDeactivated, ref, watch, type ComputedRef } from "vue";
@@ -16,10 +17,10 @@ const toggle = ref<Pick<HTMLButtonElement, "focus">>();
 const tone = computed(() => /作废|红冲|禁用/.test(props.statusLabel) ? "danger"
   : /已审核|已完成|已下达/.test(props.statusLabel) ? "success"
   : /草稿|未审核|待审/.test(props.statusLabel) ? "pending" : "muted");
-function turn(page:number) {
+async function turn(page:number) {
   if (!sequence?.value.current || sequence.value.busy) return;
-  if (props.dirty && !window.confirm("当前单据尚未保存，切换后保留在原页签。继续翻单？")) return;
-  sequence.value.go(page);
+  if (props.dirty && !await appFeedback.confirm({ title: "确认操作", message: "当前单据尚未保存，切换后保留在原页签。继续翻单？", danger: true })) return;
+  if (sequence.value.current && !sequence.value.busy) sequence.value.go(page);
 }
 function toggleFull() {
   full.value = !full.value;

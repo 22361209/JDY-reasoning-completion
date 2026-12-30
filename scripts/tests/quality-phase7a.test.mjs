@@ -418,7 +418,7 @@ test("撤销查看保留录入时立即隔离在途记录和详情，即使旧�
     const start = new Function(...Object.keys(env),setup+"\nreturn {run,detail,rows,doc,source,photos,photoPreview,busy,mode}")
     const work = scope.run(()=>start(...Object.values(env)))
     assert.equal(exposed.busy,work.busy)
-    assert.equal(exposed.leave(),true)
+    assert.equal(await exposed.leave(),true)
     record.value=true
     assert.ok(requests[0].signal.aborted)
     await tick()

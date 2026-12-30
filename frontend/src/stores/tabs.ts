@@ -1,3 +1,4 @@
+import { appFeedback } from "../components/ui/useAppFeedback.ts";
 import { computed, ref } from "vue";
 
 export type WorkTabKind = "home" | "panel" | "list" | "form" | "report" | "shell";
@@ -77,15 +78,33 @@ function allowLeave(next: string) {
     overflowMessage.value = "正在提交单据，请稍后切换。";
     return false;
   }
-  if (!current?.discardOnLeave || current.id === next) return true;
-  if (!window.confirm(current.discardOnLeave)) return false;
+  return !current?.discardOnLeave || current.id === next;
+}
+// Keep openTab/openDocumentTab synchronous for callers that initialize a newly
+// created tab. Perform the only asynchronous guard before entering that path.
+async function confirmLeave(next: string) {
+  const current = tabs.value.find(tab => tab.id === selectedId.value);
+  if (!current?.discardOnLeave || current.id === next) return allowLeave(next);
+  if (tabs.value.length >= maxTabs && !tabs.value.some(tab => tab.id === next || tab.entryId === next)) {
+    overflowMessage.value = "已打开太多页签了，请关闭部分页签后再试！";
+    return false;
+  }
+  const message = current.discardOnLeave;
+  if (current.pendingWrites || current.settling || !await appFeedback.confirm({
+    title: "放弃未保存更改？", message, danger: true
+  })) return false;
+  if (!tabs.value.includes(current) || selectedId.value !== current.id ||
+      current.discardOnLeave !== message || current.pendingWrites || current.settling) return false;
   current.dirty = false;
   current.discardOnLeave = undefined;
   return true;
 }
 const activeTabId = computed({
   get: () => selectedId.value,
-  set: (id: string) => { if (allowLeave(id)) selectedId.value = id; }
+  set: (id: string) => { if (allowLeave(id)) selectedId.value = id;
+    else if (tabs.value.some(tab => tab.id === id)) void confirmLeave(id).then(ok => {
+      if (ok && tabs.value.some(tab => tab.id === id) && allowLeave(id)) selectedId.value = id;
+    }); }
 });
 const overflowMessage = ref("");
 const pendingCloseTab = ref<WorkTab | null>(null);
@@ -176,6 +195,7 @@ export function useTabStore() {
   }
 
   return {
+    confirmLeave,
     openDocumentTab,
     resetTabsSilently() {
       tabSessions.reset();

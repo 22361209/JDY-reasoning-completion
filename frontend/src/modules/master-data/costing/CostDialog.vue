@@ -1,20 +1,14 @@
 <script setup lang="ts">
-import {ref,inject,watch} from "vue"
-import {modalLayer} from "../../workspace/overlayStack"
-const props=defineProps<{title:string;wide?:boolean;busy?:boolean}>()
-const emit=defineEmits<{close:[]}>()
-function close(){if(!props.busy)emit("close")}
-const panel=ref<HTMLElement>()
-const visible=inject("costVisible",ref(true))
-watch([panel,visible],([element,shown],_,cleanup)=>{
-  if(element && shown)cleanup(modalLayer(element,close))
-},{flush:"post"})
+import AppDialog from "../../../components/ui/AppDialog.vue"
+import { inject, ref } from "vue"
+const visible = inject("costVisible", ref(true))
+defineProps<{ title: string; busy?: boolean; dirty?: boolean; wide?: boolean }>()
+const emit = defineEmits<{ close: [] }>()
 </script>
 <template>
-<Teleport to="body"><div v-show="visible" class="modal-mask cost-mask" @click.self="close">
-<section class="cost cost-panel" :class="{wide}" role="dialog" aria-modal="true" :aria-label="title" ref="panel">
-<header class="cost-bar"><strong>{{title}}</strong><ModalClose inline :disabled="busy" @close="close" /></header>
-<slot/>
-</section></div></Teleport>
+  <AppDialog :title="title" :busy="busy" :dirty="dirty" class="cost cost-panel" header-class="cost-bar" :class="{ wide }" :active="visible" :size="wide ? 'full' : 'md'" @close="emit('close')">
+    <slot />
+  </AppDialog>
 </template>
+
 <style src="./cost.css"></style>

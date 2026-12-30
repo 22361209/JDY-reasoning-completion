@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { appFeedback } from "../../../components/ui/useAppFeedback.ts";
 import RoutingGuide from "../../production/routing/RoutingGuide.vue";
 import { computed, onBeforeUnmount, nextTick, ref, watch, type Ref } from "vue";
 import MobileScanButton from "../../mobile/MobileScanButton.vue";
@@ -38,8 +39,8 @@ const returning=useTransferDialog(returnDialog,closeReturn);
 const switching=useTransferDialog(switchDialog,cancelSwitch);
 const edited=computed(()=>!!chosen.value && actual.value!==chosen.value.dispatchQty);
 useTransferDirty(()=>edited.value,emit);
-function leave(){
-  if(!edited.value || window.confirm("实收数量尚未提交，放弃修改并返回？")) emit("leave");
+async function leave(){
+  if(!edited.value || await appFeedback.confirm({ title: "确认操作", message: "实收数量尚未提交，放弃修改并返回？", danger: true })) emit("leave");
 }
 watch(uncertain,pending=>{
   if(!pending) message.value="";
@@ -196,11 +197,16 @@ function reload() {
   message.value = "";
   void props.refresh();
 }
-defineExpose({scanTicket,goBack(){
-  if(!chosen.value) return false;
-  if(!busy.value && !uncertain.value && (!edited.value || window.confirm("实收数量尚未提交，放弃修改并返回？"))) {
+async function leaveReceipt(){
+  const owner=generation;
+  if(!busy.value && !uncertain.value && (!edited.value || await appFeedback.confirm({ title: "确认操作", message: "实收数量尚未提交，放弃修改并返回？", danger: true }))) {
+    if(owner!==generation || busy.value || uncertain.value) return;
     generation++; chosen.value=undefined; actual.value=""; message.value="";
   }
+}
+defineExpose({scanTicket,goBack(){
+  if(!chosen.value) return false;
+  void leaveReceipt();
   return true;
 }});
 </script>

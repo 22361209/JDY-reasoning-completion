@@ -31,8 +31,7 @@
 .sales-pane .bad,.sales-pane [role=alert],.sales-dialog [role=alert] {color:var(--uc-danger)}
 .sales-pane .push,.sales-dialog header button {margin-left:auto}
 .sales-pane .sales-result {color:var(--uc-primary); font-weight:600}
-.sales-dialog {border:1px solid var(--uc-border);border-radius:8px; width:min(520px,94vw); padding:0; box-shadow:0 12px 44px #182c4838}
-.sales-dialog.wide {width:min(1100px,94vw)}
+.sales-dialog {border:1px solid var(--uc-border);border-radius:8px; padding:0; box-shadow:0 12px 44px #182c4838}
 .sales-dialog::backdrop {background:#112a452f}
 .sales-dialog>header {background:var(--uc-sidebar)}
 .sales-dialog>.sales-body {padding:16px}

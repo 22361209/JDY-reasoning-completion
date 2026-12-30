@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import FeedbackToast from "../../components/FeedbackToast.vue"
 import ActionBar from "../../components/ActionBar.vue"
 import { defineAction } from "../../components/actions/actionRegistry"
 import { computed, reactive, ref, watch } from 'vue'
@@ -85,7 +86,7 @@ async function toggle(enabled: boolean) {
         defineAction('showList', { enabled: !writing, run: () => emit('back') })
       ]" />
     </header>
-    <div v-if="error" class="sp-alert sp-error" role="alert">{{ error }}</div>
+    <FeedbackToast :message="rejecting || closing ? '' : error" tone="error" />
     <div v-if="doc" class="sp-body">
       <aside>
         <section class="sp-requirements">
@@ -141,7 +142,7 @@ async function toggle(enabled: boolean) {
       :busy="writing" @close="zoom=false">
       <div><img :src="image" :alt="current.label"></div>
     </ShipmentDialog>
-    <ShipmentDialog v-if="active && rejecting && current" title="驳回重拍" class="sp-switch"
+    <ShipmentDialog v-if="active && rejecting && current" title="驳回重拍" class="sp-switch" :dirty="!!draft.trim()"
       :busy="writing" :error="error" @close="rejecting=false">
       <form @submit.prevent="review(false)">
         <label>{{ current.label }} · 驳回原因<input v-model="draft" :disabled="writing" required autofocus maxlength="240"></label>

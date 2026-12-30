@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { dialogDismiss } from "../../workspace/overlayStack";
 import ActionBar from "../../../components/ActionBar.vue"
 import { defineAction } from "../../../components/actions/actionRegistry"
 import FeedbackToast from "../../../components/FeedbackToast.vue";
@@ -22,9 +23,11 @@ const bill=ref(""),message=ref(""),dialog=ref<HTMLDialogElement>();
 const action=ref(""), selected=ref<Shipment>(), resolution=ref<Variance>();
 const kind=ref("RETURN"),amount=ref(""),reason=ref(""),returned=ref(false);
 const emit=defineEmits<{dirty:[value:boolean]}>();
-const visible=useTransferDialog(dialog,()=>{if(!writing.value) close();});
-useTransferDirty(()=>!blocked.value && (writing.value || (visible.value && action.value==="差异核销" && (kind.value!=="RETURN" || !!reason.value ||
-    amount.value!==quantity(resolution.value?.variancePending??"")))),emit);
+const varianceDirty=()=>action.value==="差异核销" && (kind.value!=="RETURN" || !!reason.value ||
+  amount.value!==quantity(resolution.value?.variancePending??""));
+const dismiss=dialogDismiss(close,()=>writing.value,varianceDirty);
+const visible=useTransferDialog(dialog,dismiss.close);
+useTransferDirty(()=>!blocked.value && (writing.value || (visible.value && varianceDirty())),emit);
 const labels:Record<string,string>={DRAFT:"草稿",DISPATCHED_IN_TRANSIT:"在途",CANCELLED:"已撤销",RECEIVED:"已签收",RECEIVED_WITH_VARIANCE:"差异签收"};
 // Leave room for the permanent collaboration sidebar. TableCore gives surplus space to the fill column.
 const widths:Record<string,number>={billNo:150,dispatchQty:95,receivedQty:95};
@@ -127,7 +130,7 @@ function display(row:Record<string,string>,key:string) {
       </section>
     </template>
     <dialog ref="dialog" @cancel.prevent :aria-label="action">
-      <ModalClose :disabled="writing" @close="close" />
+      <ModalClose :disabled="writing" @close="dismiss.close" />
       <h2>{{action}} {{selected?.billNo}}</h2>
       <FeedbackToast :message="error" :attempt="attempt" :persistent="blocked" />
       <fieldset v-if="!blocked && selected" :disabled="busy">
@@ -155,7 +158,7 @@ function display(row:Record<string,string>,key:string) {
           </article>
         </template>
       </fieldset>
-      <footer><button :disabled="writing" @click="close">关闭</button>
+      <footer><button :disabled="writing" @click="dismiss.close">关闭</button>
         <button v-if="action==='跟车小票'" :disabled="!manifest.some(l=>l.ticket)||blocked" @click="printTickets">打印小票</button>
         <button v-else :class="action===actions[1] || action===actions[2] ? 'danger-action' : 'blue primary-action'" :disabled="busy||blocked||(selected?.state==='DRAFT' && !manifest.length)||(action===actions[2]&&!returned)" @click="submit">{{"确认"+action}}</button>
       </footer>

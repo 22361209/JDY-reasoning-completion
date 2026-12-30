@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { dialogDismiss } from "../../workspace/overlayStack";
 import FeedbackToast from "../../../components/FeedbackToast.vue";
 import { ref } from "vue";
 import type { OrderForm } from "../../../app/documentModel";
@@ -13,7 +14,8 @@ const {attempt,run,current,api,error,busy,blocked}=useTransfer();
 const dialog=ref<HTMLDialogElement>(), warehouses=ref<Option[]>([]);
 const lines=ref<{label:string;limit:string;completionLineId:string;productId:string;sourceId:string;targetId:string;qty:string}[]>([]);
 function close(){ if(!busy.value) visible.value=false; }
-const visible=useTransferDialog(dialog,close);
+const dismiss=dialogDismiss(close,()=>busy.value,()=>lines.value.some(line=>!!(line.targetId||line.qty)));
+const visible=useTransferDialog(dialog,dismiss.close);
 let command="",requestId="";
 function open() {
   lines.value=[];
@@ -54,7 +56,7 @@ function post() {
 <template>
   <button type="button" :disabled="busy||blocked" @click="open">审核并直送下厂区</button>
   <dialog ref="dialog" aria-label="审核并直送下厂区" @cancel.prevent>
-    <ModalClose :disabled="busy" @close="close" />
+    <ModalClose :disabled="busy" @close="dismiss.close" />
     <h2>审核并直送下厂区</h2>
     <p>仅填写需要发运的行。审核后先进入在途，签收后才增加目标仓库存。</p>
     <FeedbackToast :message="error" :attempt="attempt" :persistent="blocked" />
@@ -68,7 +70,7 @@ function post() {
         <input v-model="line.qty" aria-label="直发量" placeholder="直发量" inputmode="decimal">
       </div>
     </fieldset>
-    <button type="button" :disabled="busy" @click="close">取消</button>
+    <button type="button" :disabled="busy" @click="dismiss.close">取消</button>
     <button type="button" :disabled="busy||blocked||!lines.length" class="post primary-action" @click="post">确认审核并发运</button>
   </dialog>
 </template>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { appFeedback } from "../../components/ui/useAppFeedback.ts";
 import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue"
 import ActionConfirm from "../../components/ActionConfirm.vue"
 import FeedbackToast from "../../components/FeedbackToast.vue"
@@ -111,9 +112,10 @@ async function reload(){
 }
 async function choose(item:Product){
   if(!editable.value || doc.value)return
-  if(product.value && (rows.value.some(r=>r.value) || uploads.value.length) && !window.confirm("更换物料将清空当前读数和照片，确定更换？")){
+  if(product.value && (rows.value.some(r=>r.value) || uploads.value.length) && !await appFeedback.confirm({ title: "确认操作", message: "更换物料将清空当前读数和照片，确定更换？", danger: true })){
     product.value={...product.value};return
   }
+  if (!editable.value || doc.value || signal.aborted) return
   clearPhotos()
   product.value=item;spec.value=undefined;checked.value=[];rows.value=[]
   page.value=1;focus.value="";filter.value="全部";message.value=""
@@ -446,7 +448,7 @@ async function act(key:string){
         </footer>
       </section>
     </div>
-    <SettingsDialog v-if="voiding" class="ir-void" label="作废检验报告" @close="voiding=false">
+    <SettingsDialog v-if="voiding" class="ir-void" size="sm" label="作废检验报告" @close="voiding=false">
       <strong>确定作废这张检验报告？</strong>
       <p>作废后只能查看和打印，未保存的修改将丢弃。</p>
       <textarea maxlength="400" v-model="reason" placeholder="作废原因（选填）" aria-label="作废原因"/>
@@ -456,10 +458,10 @@ async function act(key:string){
         <template #confirm><AppButton variant="danger" :disabled="Array.from(reason.trim()).length>200" @click="act('void')">确认作废</AppButton></template>
       </DialogFooter>
     </SettingsDialog>
-    <SettingsDialog v-if="photoPreview" label="现场照片" @close="photoPreview=''">
+    <SettingsDialog v-if="photoPreview" size="full" label="现场照片" @close="photoPreview=''">
       <img :src="photoPreview" alt="现场照片大图" style="max-width:90vw;max-height:85vh"/>
     </SettingsDialog>
-    <SettingsDialog v-if="preview && printDoc" class="pt-overlay" label="检验报告打印预览" :busy="printing" @close="closePrint">
+    <SettingsDialog v-if="preview && printDoc" class="pt-overlay" size="full" label="检验报告打印预览" :busy="printing" @close="closePrint">
       <header class="pt-bar erp-settings-toolbar">
         <strong>打印预览 · {{ printDoc.reportNo }} · A4</strong>
         <span v-if="dirty">仅打印上次保存的内容</span>

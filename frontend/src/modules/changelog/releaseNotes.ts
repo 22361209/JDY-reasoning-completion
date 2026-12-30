@@ -13,6 +13,15 @@ export type ReleaseNote = {
 // 新版本排在最前。同一天多次发布时，末尾序号越大越新。
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    version: "2026.12.30-8",
+    date: "2026-12-30",
+    title: "全站弹窗和抽屉统一操作，误点也能保住草稿",
+    items: [
+      { tag: "improve", module: "弹窗和抽屉", text: "按 Esc 就能退出最上层弹窗。表单有未保存的修改时，点到遮罩或按 Esc 会先询问，选继续编辑就能接着填。" },
+      { tag: "fix", module: "操作提示", text: "确认操作和填写原因都在系统里完成，不再弹出浏览器提示框。常用页面的报错和成功提示浮在上方，不会把表格和按钮往下挤。" }
+    ]
+  },
+  {
     version: "2026.12.30-7",
     date: "2026-12-30",
     title: "填单时按中文或编码选资料，减少手填出错",

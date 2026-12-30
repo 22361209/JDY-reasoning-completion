@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { appFeedback } from "../../../components/ui/useAppFeedback.ts";
+import FeedbackToast from "../../../components/FeedbackToast.vue"
 import AppSearchTagInput from "../../../components/ui/AppSearchTagInput.vue"
 import AppSearchEmpty from "../../../components/ui/AppSearchEmpty.vue"
 import { matchesTerms, searchParams } from "../../../components/ui/searchTerms.ts"
@@ -175,9 +177,9 @@ function command(action:string,extra:object={},requestId=clientUuid()) {
   });
 }
 function mark() { if(editing.value) changed.value=true; }
-function abandon() { return !changed.value || window.confirm("放弃尚未保存的调拨明细？"); }
+async function abandon() { return !changed.value || await appFeedback.confirm({ title: "确认操作", message: "放弃尚未保存的调拨明细？", danger: true }); }
 async function exit() {
-  if(!abandon()) return;
+  if(changed.value && !await abandon()) return;
   if(lease.value && !await run(async()=>{
     try { await command("RELEASE"); }
     catch(e) {
@@ -230,13 +232,14 @@ async function save(addAnother=false) {
 async function mutate(action:string) {
   const description=action==="DELETE_DRAFT"?"删除草稿":action==="AUDIT"?"审核并记账":"反审核并冲回库存";
   const b=bill.value!;
-  if(!window.confirm("确认"+description+"（"+b.billNo+"）？")) return;
+  if(!await appFeedback.confirm({ title: "确认操作", danger: action!=="AUDIT", message: "确认"+description+"（"+b.billNo+"）？" })) return;
+  if(!current() || b !== bill.value || busy.value) return;
   if(!await run(()=>command(action)) || !current() || b!==bill.value) return;
   if(action==="DELETE_DRAFT") { bill.value=undefined; await read(showList); }
   else await read(signal=>open(b.id!,signal));
 }
 async function selectSource(signal:AbortSignal,push=false) {
-  if(!abandon()) return;
+  if(changed.value && !await abandon()) return;
   const rows=await api.read<Source[]>(base+"sources"+(push?"?dispatch="+bill.value!.id:""),signal);
   checkPage(signal);
   groups.value=groupSources(rows);
@@ -326,7 +329,7 @@ async function print() {
 <template>
   <TransitLedger v-if="!entryId" :active="active" @dirty="value=>emit('dirty',value)" />
   <section v-else class="transfer-desk">
-    <p v-if="error" role="alert">{{ error }}</p>
+    <FeedbackToast :message="error" tone="error" />
     <fieldset v-if="!blocked" :disabled="busy">
       <header>
         <h2>{{ title }}{{ bill ? "" : "列表" }}</h2>
@@ -432,7 +435,7 @@ async function print() {
         <ActionBar desk :actions="[defineAction('query', { run: () => sourceSearch?.submit() })]" />
       </header>
       <AppSearchEmpty v-if="!busy && !error && !choices.length" :terms="sourceTerms" @clear="sourceSearch?.clear()">未找到可选出库单</AppSearchEmpty>
-      <p v-if="error" role="alert">{{error}}</p>
+
       <TableCore test-id="transfer-source" :columns="sourceColumns" :min-width="690" :show-tools="false"
         :rows="sourceRows" :row-key="row=>row.lineId" fill-column="name">
         <template #cell="{row,column}">

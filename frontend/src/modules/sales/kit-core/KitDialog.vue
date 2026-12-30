@@ -1,26 +1,12 @@
 <script setup lang="ts">
-import { onBeforeUnmount, watch, provide, ref } from "vue";
-import ModalClose from "../../../components/ui/ModalClose.vue";
-import { modalLayer } from "../../workspace/overlayStack";
-const props = defineProps<{ title: string; busy?: boolean; wide?: boolean }>();
-const emit = defineEmits<{ close: [] }>();
-const dialog = ref<HTMLDialogElement>();
-provide("kit-dialog", true);
-let release: (() => void) | undefined;
-watch(dialog, element => {
-  if (!element || release) return;
-  release = modalLayer(element, () => { if (!props.busy) emit("close"); });
-  try { element.showModal(); }
-  catch { release?.(); release = undefined; emit("close"); }
-}, { flush: "post" });
-onBeforeUnmount(() => { dialog.value?.close(); release?.(); release = undefined; });
+import AppDialog from "../../../components/ui/AppDialog.vue"
+import { provide } from "vue"
+provide("kit-dialog", true)
+withDefaults(defineProps<{ title: string; busy?: boolean; dirty?: boolean; wide?: boolean }>(), { dirty: undefined })
+const emit = defineEmits<{ close: [] }>()
 </script>
 <template>
-  <dialog ref="dialog" class="kit-dialog" :class="{ wide }" :aria-label="title" @cancel.prevent>
-    <header class="kit-bar">
-      <b>{{ title }}</b>
-      <ModalClose inline :disabled="busy" @close="emit('close')" />
-    </header>
+  <AppDialog :title="title" :busy="busy" :dirty="dirty" class="kit-dialog" header-class="kit-bar" :class="{ wide }" :size="wide ? 'xl' : 'md'" @close="emit('close')">
     <slot />
-  </dialog>
+  </AppDialog>
 </template>

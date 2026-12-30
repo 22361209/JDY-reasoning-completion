@@ -1,3 +1,4 @@
+import { assertSharedDialog } from "./dialog-contract.mjs"
 import "../../frontend/src/modules/sales/kit-core/kitModel.test.mjs"
 import test from "node:test"
 import assert from "node:assert/strict"
@@ -39,9 +40,7 @@ test("套装入口、装箱、快建与弹窗均独立受控",()=>{
   assert.match(desk,/manage && session\.hasPermission\("master\.data\.manage"\)/)
   assert.match(desk,/checked\.length===boxes/)
   const modal=read("sales/kit-core/KitDialog.vue")
-  assert.match(modal,/modalLayer\([\s\S]+showModal\(\)[\s\S]+flush: "post"/)
-  assert.match(modal,/@cancel\.prevent>/)
-  assert.match(modal,/<ModalClose inline :disabled="busy" @close=/)
+  assertSharedDialog(modal)
 })
 
 const src=path=>readFileSync(new URL("../../frontend/src/"+path,import.meta.url),"utf8")
@@ -90,12 +89,8 @@ test("读取 15 秒超时中止请求，失活取消，写入完成不得后台�
 })
 
 test("原生弹窗仅由栈处理 Esc，重入和 showModal 失败均释放，卸载先关闭",()=>{
-  const modal=core("KitDialog.vue")
-  assert.match(modal,/if \(!element \|\| release\) return;/)
-  assert.match(modal,/modalLayer\(element,[\s\S]*try \{ element\.showModal\(\); \}\s*catch \{ release\?\.\(\); release = undefined; emit\("close"\)/)
-  assert.match(modal,/onBeforeUnmount\(\(\) => \{ dialog\.value\?\.close\(\); release\?\.\(\); release = undefined;/)
-  assert.match(modal,/@cancel\.prevent>/)
-  assert.doesNotMatch(modal,/@cancel\.prevent\s*=|@keydown\.esc/)
+  assertSharedDialog(core("KitDialog.vue"))
+  assert.match(core("KitDialog.vue"),/provide\("kit-dialog", true\)/)
 })
 
 test("账套会话与最小权限定义页签身份，撤权关闭并释放脏标记和写锁",()=>{

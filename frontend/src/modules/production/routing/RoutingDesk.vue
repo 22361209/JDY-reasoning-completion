@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { appFeedback } from "../../../components/ui/useAppFeedback.ts";
 import AppSearchTagInput from "../../../components/ui/AppSearchTagInput.vue"
 import AppSearchEmpty from "../../../components/ui/AppSearchEmpty.vue"
 import ActionBar from "../../../components/ActionBar.vue"
@@ -70,10 +71,8 @@ function reset() {
   dirty(false)
   error.value=""
 }
-function close() {
-  if (!writing.value && (!changed.value || window.confirm("放弃本次修改？"))) reset()
-}
-const dismiss=dialogDismiss(close,()=>writing.value)
+const dismiss=dialogDismiss(reset,()=>writing.value,()=>changed.value)
+function close() { void dismiss.close() }
 onBeforeUnmount(()=>{
   writeController.abort()
   reset()
@@ -236,18 +235,18 @@ function save() {
     })
   },draft.value.id?page.value:1)
 }
-function toggleStatus(row:RouteRow) {
+async function toggleStatus(row:RouteRow) {
   if (busy.value || !write.value) return
   const status=row.status==="ENABLED"?"DISABLED":"ENABLED"
-  if(!window.confirm((status==="ENABLED"?"启用":"停用")+"「"+row.name+"」？关联物料 "+row.boundCount+" 个。")) return
+  if(!await appFeedback.confirm({ title: "确认操作", message: (status==="ENABLED"?"启用":"停用")+"「"+row.name+"」？关联物料 "+row.boundCount+" 个。", danger: true })) return
   void mutate(async signal=>{
     await request("/"+row.id+"/status",signal,"PUT",{status,version:row.version})
   })
 }
-function remove(row:RouteRow) {
+async function remove(row:RouteRow) {
   if (busy.value) return
   if (row.boundCount) {error.value="已有绑定物料，请先解绑再删除";return}
-  if (!write.value || !window.confirm("确定删除工艺路线「"+row.name+"」？")) return
+  if (!write.value || !await appFeedback.confirm({ title: "确认操作", message: "确定删除工艺路线「"+row.name+"」？", danger: true })) return
   void mutate(async signal=>{
     await request("/"+row.id+"?version="+row.version,signal,"DELETE")
   },1)
@@ -267,10 +266,11 @@ function toggle(p:Product) {
   else selected.value.push(p)
   dirty(!!selected.value.length)
 }
-function bind() {
+async function bind() {
   const d=draft.value
   if (busy.value || !write.value || !selected.value.length || selected.value.length>500) return
-  if (!unbinding.value && selected.value.some(p=>p.routingId) && !window.confirm("选中物料已有其他路线，确认改绑到「"+d.name+"」？")) return
+  if (!unbinding.value && selected.value.some(p=>p.routingId) && !await appFeedback.confirm({ title: "确认操作", message: "选中物料已有其他路线，确认改绑到「"+d.name+"」？", danger: true })) return
+  if (busy.value || !write.value || d!==draft.value || !selected.value.length) return
   void mutate(async signal=>{
     const items=selected.value.map(({productId,routingId,routingVersion})=>({productId,routingId,routingVersion}))
     await request("/"+d.id+"/bindings",signal,"PUT",{version:d.version,unbind:unbinding.value,products:items})

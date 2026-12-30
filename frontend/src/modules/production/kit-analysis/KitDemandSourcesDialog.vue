@@ -1,6 +1,6 @@
 <template>
   <Teleport to="body">
-    <div class="kit-source-mask" @click.self="close">
+    <div class="kit-source-mask" v-backdrop="close">
       <section
         ref="dialog"
         class="kit-source-dialog"
@@ -68,7 +68,7 @@
 
 <script setup lang="ts">
 import { useReadChannel } from "../../master-data/useReadChannel";
-import { modalLayer } from "../../workspace/overlayStack";
+import { modalLayer, vBackdrop } from "../../workspace/overlayStack";
 import { onBeforeUnmount, onMounted, ref, watch } from "vue";
 import TableCore, { type TableCoreColumn } from "../../../components/table/TableCore.vue";
 import { fetchListRows } from "../../../services/listApi";

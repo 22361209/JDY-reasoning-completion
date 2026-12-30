@@ -58,7 +58,7 @@ for (const event of ["storage", "focus", "conflict", "expired", "restore", "logo
         return new Response(null, { status: ["expired","restore"].includes(event) ? 401 : 200 });
       }
     };
-    const env = { ...vue, window, Headers, URL, Request, Response, CustomEvent,
+    const env = { ...vue, appFeedback:{error(){}}, window, Headers, URL, Request, Response, CustomEvent,
       onMounted: fn => { mount = fn; }, onBeforeUnmount() {},
       localStorage: { setItem: (_, value) => { broadcast = JSON.parse(value).reason; } },
       sessionStorage: { removeItem: key => { removed = key; } },

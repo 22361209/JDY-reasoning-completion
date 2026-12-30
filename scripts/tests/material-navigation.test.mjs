@@ -553,7 +553,7 @@ function editor(type, fields, editing = true, overrides = {}) {
     ...compile(read("modules/master-data/useReadChannel.ts"), {vue}),
     documentTypeByFormTabId: () => undefined, isMasterFieldVisible: () => true, isMasterFieldRequired: () => false,
     ...compile(read("modules/master-data/auditedMaintenance.ts")), clearInactiveMasterFields() {},
-    markActiveDirty() {}, updateMasterTabTitle() {}, window: { confirm: () => true },
+    markActiveDirty() {}, updateMasterTabTitle() {}, appFeedback: { confirm: async () => true },
     productAttachmentGroup: () => null, isProductReferencePriceField: () => false,
     overrideFields, overrideValue, serializeCreateOverrides, canSetOverrides:{value:true}, ...overrides
   }, "updateActiveMasterField,saveActiveMasterRecord,auditActiveMasterRecord,reverseAuditActiveMasterRecord,toggleActiveMasterStatus,deleteActiveMasterRecord"));
@@ -767,7 +767,8 @@ test("unsaved record cost card guards the inner tab, workspace navigation and cl
     const source=read("modules/"+page);
     assert.match(source,/watch\(\(\) => JSON.stringify.*permissionCodes.value.*sort/);
   }
-  const stores = compile(read("stores/tabs.ts"), { vue });
+  const appFeedback = { confirm: async () => discard };
+  const stores = compile(read("stores/tabs.ts"), { vue, "../components/ui/useAppFeedback.ts": { appFeedback } });
   const { useTabStore, tabSessions } = stores;
   const registry = useTabStore();
   tabSessions.reset("account-A/session-1");
@@ -957,7 +958,7 @@ test("unsaved record cost card guards the inner tab, workspace navigation and cl
     tabs.openTab({ id: "record" });
     const handler = app.slice(app.indexOf("function markRecordCostDirty"), app.indexOf("const catalogScope"));
     const guard = record.slice(record.indexOf("const showCost"), record.indexOf("watch(", record.indexOf("const showCost")));
-    const build = compile(`export function setup(tabs, ref) {
+    const build = compile(`export function setup(tabs, ref, appFeedback) {
       ${handler}
       const props = { recordId: "record" };
       const emit = (event, id, value) => markRecordCostDirty(id, value);
@@ -966,10 +967,10 @@ test("unsaved record cost card guards the inner tab, workspace navigation and cl
     }`).setup;
     assert.match(record, /@dirty="markDraft"/);
     assert.match(app, /@cost-dirty="markRecordCostDirty"/);
-    const page = build(tabs, vue.ref);
+    const page = build(tabs, vue.ref, appFeedback);
     page.showCost.value = true;
     page.markDraft(true);
-    page.returnToRecord();
+    await page.returnToRecord();
     assert.equal(page.showCost.value, true);
     tabs.activeTabId.value = "home";
     assert.equal(tabs.activeTabId.value, "record");
@@ -978,10 +979,11 @@ test("unsaved record cost card guards the inner tab, workspace navigation and cl
     assert.equal(tabs.pendingCloseTab.value.id, "record");
     tabs.cancelClose();
     discard = true;
-    page.returnToRecord();
+    await page.returnToRecord();
     assert.equal(page.showCost.value, false);
     assert.equal(tabs.activeTab.value.dirty, false);
     page.markDraft(true);
+    assert.equal(await tabs.confirmLeave("next"),true);
     assert.equal(tabs.openTab({ id: "next" }), true);
     assert.equal(tabs.tabs.value.find(t => t.id === "record").dirty, false);
   } finally {
@@ -1738,8 +1740,8 @@ test("an exact name on a later page prevents duplicate creation", async () => {
 
 test("native inline preset dialog uses the shared layer, bare IME cancel and write-only close guard", () => {
   assert.match(presetDialog, /<dialog [^>]*@cancel\.prevent(?:\s|>)/);
-  assert.match(presetDialog, /<ModalClose :disabled="writing" @close="close"/);
-  assert.match(presetDialog, /watch\(dialog,[^]*showLayer\(element, close\)[^]*flush: "post"/);
+  assert.match(presetDialog, /<ModalClose :disabled="writing" @close="backdrop.close"/);
+  assert.match(presetDialog, /watch\(dialog,[^]*showLayer\(element, backdrop.close\)[^]*flush: "post"/);
   assert.match(presetDialog, /onBeforeUnmount\(\(\) => \{[^]*release\?\.\(\)/);
   assert.match(read("modules/workspace/overlayStack.ts"), /release = modalLayer\(dialog, close\)[^]*try \{ dialog.showModal\(\)[^]*dialog.close\(\); release\(\)/);
   assert.doesNotMatch(presetDialog + presetField, /:inert/);
@@ -1866,7 +1868,7 @@ test("copy from product details starts a separate draft without identity or atta
   const source = { code:"P", systemNo:"42", category:"成品", categoryId:"cat", name:"球销", remark:"保留",
     defaultWorkshop:"冲压",defaultWorkshopCode:"CY",drawingFileName:"a.pdf",imageFileNames:"b.png",
     drawingFileData:"pdf",imageFileData:"png",auditStatus:"已审核" };
-  const {newMasterForm}=drive(section(app,"function newMasterForm","function openMasterRecord"),{
+  const {newMasterForm}=drive(section(app,"function newMasterForm","async function openMasterRecord"),{
     masterDataDefinitions:{"product-master-list":{type:"product",fields:materialFields}},
     normalizeMasterStatus: v=>v,normalizeMasterAuditStatus:v=>v,
     productAttachmentFields: compile(read("modules/master-data/product/attachments.ts")).productAttachmentFields
@@ -2151,7 +2153,7 @@ test("material lookups keep readable secondary text and backdrop guards, measure
     assert.match(source,/@pointerdown\.capture="backdrop.pointerdown" @pointercancel="backdrop.pointercancel" @click="backdrop.click"/);
     const busy=vue.ref(false), events=[];
     const {backdrop} = drive(section(source,"const backdrop =",end), {
-      dialogDismiss,writing:busy,saving:busy,read:{cancel:()=>events.push("abort")},emit:event=>events.push(event)
+      dialogDismiss,active:true,form:{},initialForm:"{}",reading:busy,writing:busy,saving:busy,read:{cancel:()=>events.push("abort")},emit:event=>events.push(event)
     },"backdrop");
     const gesture=(down,up)=>{ backdrop.pointerdown(down); backdrop.click(up); };
     gesture(padding,padding);
@@ -2254,7 +2256,7 @@ test("391 ActionConfirm cancellation invalidates a pending mount and releases th
   const src=read("components/ActionConfirm.vue");
   const panel=vue.ref({}); let opens=0,closed=0,fail=false;
   const {ask,finish}=drive(section(src,"const message =","defineExpose"),{
-    panel,ref:vue.ref,nextTick:vue.nextTick,onBeforeUnmount(){},dialogDismiss:close=>({close}),
+    panel,options:vue.ref({}),ref:vue.ref,nextTick:vue.nextTick,onBeforeUnmount(){},dialogDismiss:close=>({close}),
     showLayer(){if(fail)throw Error("closed");opens++;return ()=>closed++;},
   },"ask,finish");
   const first=ask("A");finish();

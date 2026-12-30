@@ -1,6 +1,12 @@
 @import "../shared/ui-constitution/constitution.css";
 
 :root {
+  --z-sticky: 10;
+  --z-header: 20;
+  --z-dropdown: 100;
+  --z-drawer: 200;
+  --z-popover: 300;
+  --z-toast: 900;
   --erp-font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
   --erp-font-size-xs: 12px;
   --erp-font-size-sm: 13px;

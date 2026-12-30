@@ -90,7 +90,7 @@ test("only a persisted clean draft with void permission can be confirmed", () =>
   });
   assert.equal(api.canVoidDraft(true, "VOID", "B", false, 1), false);
   assert.match(form, /canVoidDraft\(hasAction\("delete"\)/);
-  assert.match(form, /async function voidDraft\(\) \{\s*await submitOnce\(async \(\) => \{\s*if \(!canVoid\.value \|\| version\.value == null \|\| !window\.confirm/);
+  assert.match(form, /async function voidDraft\(\) \{\s*await submitOnce\(async \(\) => \{\s*if \(!canVoid\.value \|\| version\.value == null \|\| !await appFeedback\.confirm/);
 });
 
 test("outsourcing void uses only the standard danger menu and disables during submission", () => {
@@ -382,7 +382,7 @@ function poolWindow(returns=false) {
   const script=source.slice(source.indexOf("const props="),source.indexOf("</script>"));
   const calls=[];
   const state={
-    validQuantity:api.validQuantity,postJson:api.postJson,defineExpose(){},defineProps:()=>({returns}),dateAllowed,useSessionStore:()=>({accountToday:{value:"2026-12-28"},minimumDate:{},hasPermission:()=>true}),
+    dialogDismiss:(close,busy)=>({close:()=>{if(!busy())close()}}),validQuantity:api.validQuantity,postJson:api.postJson,defineExpose(){},defineProps:()=>({returns}),dateAllowed,useSessionStore:()=>({accountToday:{value:"2026-12-28"},minimumDate:{},hasPermission:()=>true}),
     ref:value=>({value}),computed:fn=>({get value(){return fn();}}),
     watch:(_,fn)=>{state.switchAccount=fn;},onBeforeUnmount(){},
     URLSearchParams,AbortController,setTimeout,clearTimeout,fetch:(url,{signal}={})=>{
@@ -636,7 +636,7 @@ function section(source, start, end) {
 test("pool navigation opens the catalog tab and loads the corresponding vendor view", async () => {
   const app = frontendSource("app/App.vue");
   const moduleBody = path => frontendSource(path).replace(/^import .*$/gm, "").replace(/^export /gm, "");
-  const tabs = { activeTabId: {value:""}, openTab(tab) { this.activeTabId.value = tab.id; return true; } };
+  const tabs = { activeTab:{value:{}}, activeTabId: {value:""}, openTab(tab) { this.activeTabId.value = tab.id; return true; } };
   const state = {
     tabs, stockAlertListEntry, deliveryEntryPolicies, hasEntryPermission, hasDocumentPermission,
     session: {hasPermission: code => code === "production.document.read"},
@@ -831,7 +831,7 @@ test("挂起的只读流水可立即关闭，中止旧请求不清除新查询�
   const source=readFileSync(new URL("../../frontend/src/modules/outsourcing/VendorPool.vue",import.meta.url),"utf8")
   assert.match(source,/<ModalClose inline @close="dismiss" \/>/)
   assert.match(source,/modalLayer\(element,dismiss\)/)
-  assert.match(source,/@click.self="dismiss"/)
+  assert.match(source,/v-backdrop="guard.close"/)
 })
 
 test("退料提交时禁止关闭，仓库标识不进入列表标题或筛选值",()=>{

@@ -15,14 +15,15 @@ const base=computed(()=>allocateFx(props.form.lines.map(l=>
     ? {amount:l.amount,priceTaxTotal:l.priceTaxTotal}
     : tradeAmounts(l.qty,l.unitPrice,l.taxRate,l.taxIncluded)
 ),props.form.exchangeRate)?.header);
-function change(event:Event) {
+async function change(event:Event) {
   const input=event.target as HTMLSelectElement;
   const form=props.form;
-  if (locked.value || !confirmCurrency(form)) {
+  const currency = input.value;
+  if (locked.value || !await confirmCurrency(form) || locked.value || form !== props.form) {
     input.value=form.currency ?? "";
     return;
   }
-  changeCurrency(form,input.value);
+  changeCurrency(form,currency);
   form.lines.forEach(l=>void lookup(form,l));
   emit("dirty");
 }

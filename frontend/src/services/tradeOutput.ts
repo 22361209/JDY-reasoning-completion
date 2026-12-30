@@ -1,3 +1,4 @@
+import { appFeedback } from "../components/ui/useAppFeedback.ts";
 import { onBeforeUnmount, onDeactivated, watch } from "vue";
 import { useTabStore } from "../stores/tabs";
 import { clientUuid } from "./clientUuid";
@@ -29,7 +30,7 @@ export async function tradeOutput(form:OrderForm, path:string, allowed:boolean, 
     else {link.target="_blank"; link.rel="noopener";}
     try { link.click(); } finally { setTimeout(()=>URL.revokeObjectURL(link.href),60000); }
     if (path==="print.pdf" && response.headers.has("X-Print-Count")) return Math.max(form.printCount??0,Number(response.headers.get("X-Print-Count")));
-  } catch { if (!signal?.aborted && active()) window.alert("单据打印或引出失败，请重试"); }
+  } catch { if (!signal?.aborted && active()) appFeedback.error("单据打印或引出失败，请重试"); }
 }
 
 export function useTradeOutput(form:()=>OrderForm, allowed:()=>boolean) {

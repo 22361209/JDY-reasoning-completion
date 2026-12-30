@@ -1,7 +1,7 @@
 <template>
-  <div v-if="dialog.passwordDialogOpen.value" class="modal-mask" data-testid="password-change-dialog">
-    <form class="dialog password-dialog" @submit.prevent="submitPasswordForm">
-      <ModalClose layer :disabled="writing" @close="dialog.closePasswordDialog" />
+  <AppDialog v-if="dialog.passwordDialogOpen.value" size="sm" class="dialog" title="修改密码" custom-header
+    data-testid="password-change-dialog" :busy="writing" :dirty="Object.values(dialog.passwordForm).some(Boolean)" :close-on-backdrop="false" @close="dialog.closePasswordDialog">
+    <form class="password-dialog" @submit.prevent="submitPasswordForm">
       <h3>修改密码</h3>
       <label>
         <span>当前密码</span>
@@ -24,10 +24,11 @@
         <button :disabled="writing" class="primary-action" type="submit" data-testid="password-submit">保存</button>
       </div>
     </form>
-  </div>
+  </AppDialog>
 </template>
 
 <script setup lang="ts">
+import AppDialog from "../../../components/ui/AppDialog.vue"
 import { ref } from "vue";
 import type { PasswordPolicySettings } from "../../../services/systemApi";
 import { usePasswordChangeDialog } from "./useAuthForms";

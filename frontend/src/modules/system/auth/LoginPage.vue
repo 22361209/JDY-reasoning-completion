@@ -51,9 +51,9 @@
         <button class="linear-button" type="submit" :disabled="submitting" data-testid="login-submit">{{ submitting ? "登录中…" : "登录" }}</button>
       </form>
     </section>
-    <div v-if="auth.passwordResetRequestDialogOpen.value" class="modal-mask" data-testid="password-reset-request-dialog">
-      <form class="dialog password-dialog" @submit.prevent="submitPasswordForm">
-        <ModalClose layer :disabled="writing" @close="auth.closePasswordResetRequestDialog" />
+    <AppDialog v-if="auth.passwordResetRequestDialogOpen.value" size="sm" class="dialog" title="找回密码" custom-header
+      data-testid="password-reset-request-dialog" :busy="writing" :dirty="false" :close-on-backdrop="false" @close="auth.closePasswordResetRequestDialog">
+      <form class="password-dialog" @submit.prevent="submitPasswordForm">
         <h3>找回密码</h3>
         <label>
           <span>账号</span>
@@ -69,11 +69,12 @@
           <button :disabled="writing" class="primary-action" type="submit" data-testid="password-reset-submit">提交申请</button>
         </div>
       </form>
-    </div>
+    </AppDialog>
   </section>
 </template>
 
 <script setup lang="ts">
+import AppDialog from "../../../components/ui/AppDialog.vue"
 import { ref, watch } from "vue";
 import ShellBrand from "../../shell/ShellBrand.vue";
 import ShellIcon from "../../shell/ShellIcon.vue";

@@ -51,6 +51,7 @@
   </StandardListPage>
 </template>
 <script setup lang="ts">
+import { appFeedback } from "../../../components/ui/useAppFeedback.ts";
 import AppSearchTagInput from "../../../components/ui/AppSearchTagInput.vue"
 import AppSearchEmpty from "../../../components/ui/AppSearchEmpty.vue"
 import { matchesTerms } from "../../../components/ui/searchTerms.ts"
@@ -116,8 +117,8 @@ function cancel() {
   error.value = "";
 }
 function edit(row?: Model) { draft.value = row ? { ...row } : {}; }
-function reload() {
-  if ((!draft.value && !source.value) || window.confirm("放弃当前修改并刷新车型字典？")) void refresh();
+async function reload() {
+  if ((!draft.value && !source.value) || await appFeedback.confirm({ title: "确认操作", message: "放弃当前修改并刷新车型字典？", danger: true })) void refresh();
 }
 async function refresh() {
   if (busy.value) return;

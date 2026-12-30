@@ -20,12 +20,13 @@ const locked = ref(false);
 const error = ref("");
 let active = true;
 let release: (() => void) | undefined;
-const backdrop = dialogDismiss(close, () => writing.value);
+const initialForm = JSON.stringify(form);
+const backdrop = dialogDismiss(close, () => !active || writing.value, () => JSON.stringify(form) !== initialForm);
 function close() {
   if (!writing.value) emit("close");
 }
 watch(dialog, element => {
-  if (element) release = showLayer(element, close);
+  if (element) release = showLayer(element, backdrop.close);
 }, { flush: "post" });
 onBeforeUnmount(() => {
   active = false;
@@ -58,7 +59,7 @@ async function save() {
   <Teleport to="body">
     <dialog ref="dialog" class="preset-dialog" :aria-label="title" @cancel.prevent
       @pointerdown.capture="backdrop.pointerdown" @pointercancel="backdrop.pointercancel" @click="backdrop.click">
-      <ModalClose :disabled="writing" @close="close" />
+      <ModalClose :disabled="writing" @close="backdrop.close" />
       <h3>{{ title }}</h3>
       <form @submit.prevent="save">
         <fieldset :disabled="writing || locked">

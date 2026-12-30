@@ -4184,7 +4184,13 @@
     "frontend/src/components/ui/AppTextarea.vue": "F098",
     "frontend/src/components/ui/accountDateTime.ts": "F098",
     "frontend/src/components/ui/fieldState.ts": "F098",
-    "frontend/src/components/ui/referenceSearch.ts": "F098"
+    "frontend/src/components/ui/referenceSearch.ts": "F098",
+    "frontend/src/components/ui/AppConfirmHost.vue": "F098",
+    "frontend/src/components/ui/AppDialog.vue": "F098",
+    "frontend/src/components/ui/AppDrawer.vue": "F098",
+    "frontend/src/components/ui/AppFeedbackHost.vue": "F098",
+    "frontend/src/components/ui/AppInlineNotice.vue": "F098",
+    "frontend/src/components/ui/useAppFeedback.ts": "F098"
   },
   "callers": {
     "backend/src/main/java/com/bld/erp/system/security/CurrentSessionService.java": [
@@ -9937,6 +9943,7 @@
       "frontend/src/components/report/ReportQueryPage.vue",
       "frontend/src/components/report/useReportQuery.ts",
       "frontend/src/components/table/columnScope.ts",
+      "frontend/src/components/ui/AppConfirmHost.vue",
       "frontend/src/components/ui/AppDateInput.vue",
       "frontend/src/components/ui/AppReferenceInput.vue",
       "frontend/src/components/useMaterialCatalog.ts",
@@ -10111,23 +10118,22 @@
       "frontend/src/components/DocumentDialogs.vue",
       "frontend/src/components/MaterialCreate.vue",
       "frontend/src/components/PartnerCandidateModal.vue",
-      "frontend/src/components/SettingsDialog.vue",
       "frontend/src/components/SourceSelectorDialog.vue",
       "frontend/src/components/StandardDocPage.vue",
       "frontend/src/components/TradeOutputMenu.vue",
       "frontend/src/components/report/ReportQueryPage.vue",
       "frontend/src/components/table/ColumnFilterPopover.vue",
-      "frontend/src/components/table/ColumnSettingsDialog.vue",
+      "frontend/src/components/ui/AppDialog.vue",
       "frontend/src/components/ui/ModalClose.vue",
-      "frontend/src/features/shipment-photo/ShipmentDialog.vue",
       "frontend/src/features/shipment-photo/model.ts",
       "frontend/src/modules/collaboration/Bell.vue",
       "frontend/src/modules/entry/EntryTools.vue",
+      "frontend/src/modules/inventory/plant-transfer-core/DirectDispatch.vue",
+      "frontend/src/modules/inventory/plant-transfer-core/TransitLedger.vue",
       "frontend/src/modules/inventory/plant-transfer-core/useTransfer.ts",
+      "frontend/src/modules/master-data/MasterDataFormDialog.vue",
       "frontend/src/modules/master-data/MasterDataRecordPage.vue",
-      "frontend/src/modules/master-data/MasterDialog.vue",
       "frontend/src/modules/master-data/MasterLookupDialog.vue",
-      "frontend/src/modules/master-data/costing/CostDialog.vue",
       "frontend/src/modules/master-data/product-category/CategoryReferenceField.vue",
       "frontend/src/modules/master-data/product/ProductPresetDialog.vue",
       "frontend/src/modules/mobile/MobileScanButton.vue",
@@ -10146,9 +10152,6 @@
       "frontend/src/modules/purchase/purchase-plan/PurchasePlanForm.vue",
       "frontend/src/modules/purchase/purchase-requisition/RequisitionConversion.vue",
       "frontend/src/modules/quality/QualityWorkbench.vue",
-      "frontend/src/modules/sales/catalog-core/SalesDialog.vue",
-      "frontend/src/modules/sales/export-doc-core/ExportDialog.vue",
-      "frontend/src/modules/sales/kit-core/KitDialog.vue",
       "frontend/src/modules/sales/lean3doc-core/PackingReportDialog.vue",
       "frontend/src/modules/sales/lean3doc-core/ShortShipForkDialog.vue",
       "frontend/src/modules/shell/HomeFeatureSearch.vue",
@@ -10519,12 +10522,21 @@
     ],
     "frontend/src/components/FeedbackToast.vue": [
       "frontend/src/components/DataListPage.vue",
+      "frontend/src/components/SourceSelectorDialog.vue",
       "frontend/src/components/StandardDocument.vue",
       "frontend/src/components/report/ReportQueryPage.vue",
+      "frontend/src/features/shipment-photo/ShipmentDialog.vue",
+      "frontend/src/features/shipment-photo/ShipmentPhotoPage.vue",
+      "frontend/src/features/shipment-photo/ShipmentPhotoReviewDesk.vue",
+      "frontend/src/modules/collaboration/Bell.vue",
       "frontend/src/modules/inventory/opening-stock/OpeningStockPage.vue",
       "frontend/src/modules/inventory/plant-transfer-core/DirectDispatch.vue",
+      "frontend/src/modules/inventory/plant-transfer-core/ReceiveDesk.vue",
       "frontend/src/modules/inventory/plant-transfer-core/RelayDesk.vue",
+      "frontend/src/modules/inventory/plant-transfer-core/TransitDesk.vue",
       "frontend/src/modules/inventory/plant-transfer-core/TransitLedger.vue",
+      "frontend/src/modules/inventory/stock-count/StockCountForm.vue",
+      "frontend/src/modules/master-data/MasterDataFormDialog.vue",
       "frontend/src/modules/master-data/MasterDataRecordPage.vue",
       "frontend/src/modules/master-data/costing/CostCardEditor.vue",
       "frontend/src/modules/master-data/import/MasterDataImportPage.vue",
@@ -10543,6 +10555,8 @@
       "frontend/src/modules/sales/catalog-core/CatalogPage.vue",
       "frontend/src/modules/sales/catalog-core/ExportTemplatePage.vue",
       "frontend/src/modules/sales/catalog-core/InquiryWorkbenchPage.vue",
+      "frontend/src/modules/sales/catalog-core/SalesDialog.vue",
+      "frontend/src/modules/sales/export-doc-core/ExportDialog.vue",
       "frontend/src/modules/sales/kit-core/KitDesk.vue",
       "frontend/src/modules/sales/kit-core/KitEditor.vue",
       "frontend/src/modules/system/account-set/AccountSetSettingsPage.vue",
@@ -11030,16 +11044,12 @@
       "frontend/src/features/shipment-photo/ShipmentPhotoPage.vue"
     ],
     "frontend/src/components/ui/ModalClose.vue": [
-      "frontend/src/features/shipment-photo/ShipmentDialog.vue",
       "frontend/src/main.ts",
       "frontend/src/modules/mobile/MobileWorkspace.vue",
       "frontend/src/modules/mobile/ProductDetail.vue",
-      "frontend/src/modules/production/routing/RoutingDesk.vue",
-      "frontend/src/modules/sales/export-doc-core/ExportDialog.vue",
-      "frontend/src/modules/sales/kit-core/KitDialog.vue"
+      "frontend/src/modules/production/routing/RoutingDesk.vue"
     ],
     "frontend/src/features/shipment-photo/model.ts": [
-      "frontend/src/features/shipment-photo/ShipmentDialog.vue",
       "frontend/src/features/shipment-photo/ShipmentPhotoMobileCapture.vue",
       "frontend/src/features/shipment-photo/ShipmentPhotoPage.vue",
       "frontend/src/features/shipment-photo/ShipmentPhotoReviewDesk.vue",
@@ -11377,7 +11387,6 @@
       "frontend/src/modules/quality/InspectionReport.vue",
       "frontend/src/modules/system/account-set/AccountSetSettingsPage.vue",
       "frontend/src/modules/system/numbering/NumberingRuleSettingsPage.vue",
-      "frontend/src/modules/system/operation-log/OperationLogDetailDrawer.vue",
       "frontend/src/modules/system/permission/PermissionMatrixPage.vue",
       "frontend/src/modules/system/user/UserManagementPage.vue"
     ],
@@ -11511,6 +11520,7 @@
       "frontend/src/modules/mobile/qrWorker.ts"
     ],
     "frontend/src/components/ActionConfirm.vue": [
+      "frontend/src/components/ui/AppConfirmHost.vue",
       "frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue",
       "frontend/src/modules/production/material-scrap/MaterialScrapForm.vue",
       "frontend/src/modules/production/production-plan/ProductionPlanForm.vue",
@@ -14307,10 +14317,83 @@
       "frontend/src/modules/master-data/product/ProductBatchDialog.vue"
     ],
     "frontend/src/components/ui/AppTextarea.vue": [
+      "frontend/src/components/ActionConfirm.vue",
       "frontend/src/modules/production/bom/BomForm.vue"
     ],
     "frontend/src/components/ui/AppDateInput.vue": [
       "frontend/src/modules/system/api-tokens/ApiTokensPage.vue"
+    ],
+    "frontend/src/components/ui/useAppFeedback.ts": [
+      "frontend/src/app/App.vue",
+      "frontend/src/app/trade.ts",
+      "frontend/src/components/ActionConfirm.vue",
+      "frontend/src/components/DataListPage.vue",
+      "frontend/src/components/FeedbackToast.vue",
+      "frontend/src/components/StandardDocPage.vue",
+      "frontend/src/components/ui/AppConfirmHost.vue",
+      "frontend/src/components/ui/AppFeedbackHost.vue",
+      "frontend/src/features/shipment-photo/ShipmentPhotoPage.vue",
+      "frontend/src/modules/documents/useDraftReceipt.ts",
+      "frontend/src/modules/inventory/plant-transfer-core/MobileTransferReceiveView.vue",
+      "frontend/src/modules/inventory/plant-transfer-core/RelayDesk.vue",
+      "frontend/src/modules/inventory/plant-transfer-core/TransitDesk.vue",
+      "frontend/src/modules/master-data/MasterDataRecordPage.vue",
+      "frontend/src/modules/master-data/costing/CostCardEditor.vue",
+      "frontend/src/modules/master-data/fitment/FitmentEditor.vue",
+      "frontend/src/modules/master-data/fitment/ProductFitmentPage.vue",
+      "frontend/src/modules/master-data/fitment/VehicleDictionary.vue",
+      "frontend/src/modules/master-data/partner-price/PartnerPriceAdjustmentDialog.vue",
+      "frontend/src/modules/master-data/partner-price/PartnerPricePage.vue",
+      "frontend/src/modules/mobile/MobileWorkspace.vue",
+      "frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue",
+      "frontend/src/modules/outsourcing/VendorPool.vue",
+      "frontend/src/modules/print/PrintSettingsView.vue",
+      "frontend/src/modules/production/bom/BomForm.vue",
+      "frontend/src/modules/production/production-plan/ProductionPlanForm.vue",
+      "frontend/src/modules/production/routing/RoutingDesk.vue",
+      "frontend/src/modules/purchase/purchase-order/PurchaseOrderForm.vue",
+      "frontend/src/modules/purchase/purchase-requisition/PurchaseRequisitionForm.vue",
+      "frontend/src/modules/quality/InspectionReport.vue",
+      "frontend/src/modules/quality/QualityWorkbench.vue",
+      "frontend/src/modules/sales/catalog-core/CatalogPage.vue",
+      "frontend/src/modules/sales/sales-order/SalesOrderAttachments.vue",
+      "frontend/src/modules/shell/CatalogWorkspace.vue",
+      "frontend/src/modules/shell/useShellSession.ts",
+      "frontend/src/modules/system/business-params/BusinessParamsView.vue",
+      "frontend/src/modules/workspace/overlayStack.ts",
+      "frontend/src/services/tradeOutput.ts",
+      "frontend/src/stores/tabs.ts"
+    ],
+    "frontend/src/components/ui/AppFeedbackHost.vue": [
+      "frontend/src/app/App.vue",
+      "frontend/src/modules/mobile/MobileWorkspace.vue"
+    ],
+    "frontend/src/components/ui/AppConfirmHost.vue": [
+      "frontend/src/app/App.vue",
+      "frontend/src/modules/mobile/MobileWorkspace.vue"
+    ],
+    "frontend/src/components/ui/AppInlineNotice.vue": [
+      "frontend/src/components/DataListPage.vue"
+    ],
+    "frontend/src/components/ui/AppDialog.vue": [
+      "frontend/src/components/SettingsDialog.vue",
+      "frontend/src/components/table/ColumnSettingsDialog.vue",
+      "frontend/src/components/ui/AppDrawer.vue",
+      "frontend/src/features/shipment-photo/ShipmentDialog.vue",
+      "frontend/src/modules/inventory/stock-count/StockCountForm.vue",
+      "frontend/src/modules/master-data/MasterDialog.vue",
+      "frontend/src/modules/master-data/costing/CostDialog.vue",
+      "frontend/src/modules/production/bom/BomForm.vue",
+      "frontend/src/modules/purchase/purchase-return/PurchaseReturnReplenishmentDialog.vue",
+      "frontend/src/modules/sales/catalog-core/SalesDialog.vue",
+      "frontend/src/modules/sales/export-doc-core/ExportDialog.vue",
+      "frontend/src/modules/sales/kit-core/KitDialog.vue",
+      "frontend/src/modules/system/auth/LoginPage.vue",
+      "frontend/src/modules/system/auth/PasswordChangeDialog.vue"
+    ],
+    "frontend/src/components/ui/AppDrawer.vue": [
+      "frontend/src/modules/master-data/MasterDialog.vue",
+      "frontend/src/modules/system/operation-log/OperationLogDetailDrawer.vue"
     ]
   },
   "tables": {
@@ -28071,8 +28154,13 @@
         "frontend/src/components/table/useListColumnFilters.ts",
         "frontend/src/components/table/useTableLayout.ts",
         "frontend/src/components/ui/AppButton.vue",
+        "frontend/src/components/ui/AppConfirmHost.vue",
         "frontend/src/components/ui/AppDateInput.vue",
+        "frontend/src/components/ui/AppDialog.vue",
+        "frontend/src/components/ui/AppDrawer.vue",
+        "frontend/src/components/ui/AppFeedbackHost.vue",
         "frontend/src/components/ui/AppField.vue",
+        "frontend/src/components/ui/AppInlineNotice.vue",
         "frontend/src/components/ui/AppInput.vue",
         "frontend/src/components/ui/AppNumberInput.vue",
         "frontend/src/components/ui/AppReferenceInput.vue",
@@ -28088,6 +28176,7 @@
         "frontend/src/components/ui/fieldState.ts",
         "frontend/src/components/ui/referenceSearch.ts",
         "frontend/src/components/ui/searchTerms.ts",
+        "frontend/src/components/ui/useAppFeedback.ts",
         "frontend/src/components/useMaterialCatalog.ts",
         "frontend/src/components/useProductCategoryFacet.ts",
         "frontend/src/components/useProductNameFacet.ts",
@@ -28695,11 +28784,31 @@
           "flow:material-unit-oe-price"
         ],
         [
+          "frontend/src/components/ui/AppConfirmHost.vue",
+          "flow:material-unit-oe-price"
+        ],
+        [
           "frontend/src/components/ui/AppDateInput.vue",
           "flow:material-unit-oe-price"
         ],
         [
+          "frontend/src/components/ui/AppDialog.vue",
+          "flow:material-unit-oe-price"
+        ],
+        [
+          "frontend/src/components/ui/AppDrawer.vue",
+          "flow:material-unit-oe-price"
+        ],
+        [
+          "frontend/src/components/ui/AppFeedbackHost.vue",
+          "flow:material-unit-oe-price"
+        ],
+        [
           "frontend/src/components/ui/AppField.vue",
+          "flow:material-unit-oe-price"
+        ],
+        [
+          "frontend/src/components/ui/AppInlineNotice.vue",
           "flow:material-unit-oe-price"
         ],
         [
@@ -28760,6 +28869,10 @@
         ],
         [
           "frontend/src/components/ui/searchTerms.ts",
+          "flow:material-unit-oe-price"
+        ],
+        [
+          "frontend/src/components/ui/useAppFeedback.ts",
           "flow:material-unit-oe-price"
         ],
         [
@@ -52076,8 +52189,13 @@
         "frontend/src/components/table/useListColumnFilters.ts",
         "frontend/src/components/table/useTableLayout.ts",
         "frontend/src/components/ui/AppButton.vue",
+        "frontend/src/components/ui/AppConfirmHost.vue",
         "frontend/src/components/ui/AppDateInput.vue",
+        "frontend/src/components/ui/AppDialog.vue",
+        "frontend/src/components/ui/AppDrawer.vue",
+        "frontend/src/components/ui/AppFeedbackHost.vue",
         "frontend/src/components/ui/AppField.vue",
+        "frontend/src/components/ui/AppInlineNotice.vue",
         "frontend/src/components/ui/AppInput.vue",
         "frontend/src/components/ui/AppNumberInput.vue",
         "frontend/src/components/ui/AppReferenceInput.vue",
@@ -52093,6 +52211,7 @@
         "frontend/src/components/ui/fieldState.ts",
         "frontend/src/components/ui/referenceSearch.ts",
         "frontend/src/components/ui/searchTerms.ts",
+        "frontend/src/components/ui/useAppFeedback.ts",
         "frontend/src/components/useMaterialCatalog.ts",
         "frontend/src/components/useProductCategoryFacet.ts",
         "frontend/src/components/useProductNameFacet.ts",
@@ -52700,11 +52819,31 @@
           "flow:material-unit-oe-price"
         ],
         [
+          "frontend/src/components/ui/AppConfirmHost.vue",
+          "flow:material-unit-oe-price"
+        ],
+        [
           "frontend/src/components/ui/AppDateInput.vue",
           "flow:material-unit-oe-price"
         ],
         [
+          "frontend/src/components/ui/AppDialog.vue",
+          "flow:material-unit-oe-price"
+        ],
+        [
+          "frontend/src/components/ui/AppDrawer.vue",
+          "flow:material-unit-oe-price"
+        ],
+        [
+          "frontend/src/components/ui/AppFeedbackHost.vue",
+          "flow:material-unit-oe-price"
+        ],
+        [
           "frontend/src/components/ui/AppField.vue",
+          "flow:material-unit-oe-price"
+        ],
+        [
+          "frontend/src/components/ui/AppInlineNotice.vue",
           "flow:material-unit-oe-price"
         ],
         [
@@ -52765,6 +52904,10 @@
         ],
         [
           "frontend/src/components/ui/searchTerms.ts",
+          "flow:material-unit-oe-price"
+        ],
+        [
+          "frontend/src/components/ui/useAppFeedback.ts",
           "flow:material-unit-oe-price"
         ],
         [
@@ -139096,6 +139239,10 @@
         ],
         [
           "frontend/src/modules/collaboration/Bell.vue",
+          "ts:../../components/FeedbackToast.vue"
+        ],
+        [
+          "frontend/src/modules/collaboration/Bell.vue",
           "ts:../../components/ui/ControlIcon.vue"
         ],
         [
@@ -139145,6 +139292,10 @@
         [
           "frontend/src/modules/quality/InspectionReport.vue",
           "ts:../../components/actions/actionRegistry"
+        ],
+        [
+          "frontend/src/modules/quality/InspectionReport.vue",
+          "ts:../../components/ui/useAppFeedback.ts"
         ],
         [
           "frontend/src/modules/quality/InspectionReport.vue",
@@ -139205,6 +139356,10 @@
         [
           "frontend/src/modules/quality/QualityWorkbench.vue",
           "ts:../../components/ui/AppSearchTagInput.vue"
+        ],
+        [
+          "frontend/src/modules/quality/QualityWorkbench.vue",
+          "ts:../../components/ui/useAppFeedback.ts"
         ],
         [
           "frontend/src/modules/quality/QualityWorkbench.vue",
@@ -139879,6 +140034,10 @@
         ],
         [
           "frontend/src/modules/print/PrintSettingsView.vue",
+          "ts:../../components/ui/useAppFeedback.ts"
+        ],
+        [
+          "frontend/src/modules/print/PrintSettingsView.vue",
           "ts:../../services/documentApi"
         ],
         [
@@ -139948,6 +140107,10 @@
         [
           "frontend/src/services/tradeOutput.ts",
           "ts:../app/documentModel"
+        ],
+        [
+          "frontend/src/services/tradeOutput.ts",
+          "ts:../components/ui/useAppFeedback.ts"
         ],
         [
           "frontend/src/services/tradeOutput.ts",
@@ -140359,7 +140522,15 @@
         ],
         [
           "frontend/src/modules/master-data/MasterDataFormDialog.vue",
+          "ts:../../components/FeedbackToast.vue"
+        ],
+        [
+          "frontend/src/modules/master-data/MasterDataFormDialog.vue",
           "ts:../../components/fields/FieldRenderer.vue"
+        ],
+        [
+          "frontend/src/modules/master-data/MasterDataFormDialog.vue",
+          "ts:../workspace/overlayStack"
         ],
         [
           "frontend/src/modules/master-data/MasterDataRecordPage.vue",
@@ -140383,6 +140554,10 @@
         ],
         [
           "frontend/src/modules/master-data/MasterDataRecordPage.vue",
+          "ts:../../components/ui/useAppFeedback.ts"
+        ],
+        [
+          "frontend/src/modules/master-data/MasterDataRecordPage.vue",
           "ts:../../services/listApi"
         ],
         [
@@ -140395,7 +140570,11 @@
         ],
         [
           "frontend/src/modules/master-data/MasterDialog.vue",
-          "ts:../workspace/overlayStack"
+          "ts:../../components/ui/AppDialog.vue"
+        ],
+        [
+          "frontend/src/modules/master-data/MasterDialog.vue",
+          "ts:../../components/ui/AppDrawer.vue"
         ],
         [
           "frontend/src/modules/master-data/MasterLookupDialog.vue",
@@ -140426,6 +140605,10 @@
           "ts:../../../components/table/TableCore.vue"
         ],
         [
+          "frontend/src/modules/master-data/fitment/FitmentEditor.vue",
+          "ts:../../../components/ui/useAppFeedback.ts"
+        ],
+        [
           "frontend/src/modules/master-data/fitment/ProductFitmentPage.vue",
           "ts:../../../components/StandardListPage.vue"
         ],
@@ -140444,6 +140627,10 @@
         [
           "frontend/src/modules/master-data/fitment/ProductFitmentPage.vue",
           "ts:../../../components/ui/AppSearchTagInput.vue"
+        ],
+        [
+          "frontend/src/modules/master-data/fitment/ProductFitmentPage.vue",
+          "ts:../../../components/ui/useAppFeedback.ts"
         ],
         [
           "frontend/src/modules/master-data/fitment/VehicleDictionary.vue",
@@ -140468,6 +140655,10 @@
         [
           "frontend/src/modules/master-data/fitment/VehicleDictionary.vue",
           "ts:../../../components/ui/searchTerms.ts"
+        ],
+        [
+          "frontend/src/modules/master-data/fitment/VehicleDictionary.vue",
+          "ts:../../../components/ui/useAppFeedback.ts"
         ],
         [
           "frontend/src/modules/master-data/masterGrid.ts",
@@ -140824,6 +141015,10 @@
         ],
         [
           "frontend/src/modules/production/bom/BomForm.vue",
+          "ts:../../../components/ui/AppDialog.vue"
+        ],
+        [
+          "frontend/src/modules/production/bom/BomForm.vue",
           "ts:../../../components/ui/AppInput.vue"
         ],
         [
@@ -140833,6 +141028,10 @@
         [
           "frontend/src/modules/production/bom/BomForm.vue",
           "ts:../../../components/ui/AppTextarea.vue"
+        ],
+        [
+          "frontend/src/modules/production/bom/BomForm.vue",
+          "ts:../../../components/ui/useAppFeedback.ts"
         ],
         [
           "frontend/src/modules/production/bom/BomForm.vue",
@@ -141063,6 +141262,10 @@
         ],
         [
           "frontend/src/modules/master-data/partner-price/PartnerPriceAdjustmentDialog.vue",
+          "ts:../../../components/ui/useAppFeedback.ts"
+        ],
+        [
+          "frontend/src/modules/master-data/partner-price/PartnerPriceAdjustmentDialog.vue",
           "ts:../../../services/clientUuid.ts"
         ],
         [
@@ -141156,6 +141359,10 @@
         [
           "frontend/src/modules/master-data/partner-price/PartnerPricePage.vue",
           "ts:../../../components/ui/AppSearchTagInput.vue"
+        ],
+        [
+          "frontend/src/modules/master-data/partner-price/PartnerPricePage.vue",
+          "ts:../../../components/ui/useAppFeedback.ts"
         ],
         [
           "frontend/src/modules/master-data/partner-price/PartnerPricePage.vue",
@@ -141864,15 +142071,19 @@
         ],
         [
           "frontend/src/features/shipment-photo/ShipmentDialog.vue",
-          "ts:../../components/ui/ModalClose.vue"
+          "ts:../../components/FeedbackToast.vue"
         ],
         [
           "frontend/src/features/shipment-photo/ShipmentDialog.vue",
-          "ts:../../modules/workspace/overlayStack"
+          "ts:../../components/ui/AppDialog.vue"
         ],
         [
           "frontend/src/features/shipment-photo/ShipmentPhotoPage.vue",
           "ts:../../components/ActionBar.vue"
+        ],
+        [
+          "frontend/src/features/shipment-photo/ShipmentPhotoPage.vue",
+          "ts:../../components/FeedbackToast.vue"
         ],
         [
           "frontend/src/features/shipment-photo/ShipmentPhotoPage.vue",
@@ -141892,11 +142103,19 @@
         ],
         [
           "frontend/src/features/shipment-photo/ShipmentPhotoPage.vue",
+          "ts:../../components/ui/useAppFeedback.ts"
+        ],
+        [
+          "frontend/src/features/shipment-photo/ShipmentPhotoPage.vue",
           "ts:../../services/clientUuid"
         ],
         [
           "frontend/src/features/shipment-photo/ShipmentPhotoReviewDesk.vue",
           "ts:../../components/ActionBar.vue"
+        ],
+        [
+          "frontend/src/features/shipment-photo/ShipmentPhotoReviewDesk.vue",
+          "ts:../../components/FeedbackToast.vue"
         ],
         [
           "frontend/src/features/shipment-photo/ShipmentPhotoReviewDesk.vue",
@@ -141957,6 +142176,10 @@
         [
           "frontend/src/modules/sales/catalog-core/CatalogPage.vue",
           "ts:../../../components/ui/searchTerms.ts"
+        ],
+        [
+          "frontend/src/modules/sales/catalog-core/CatalogPage.vue",
+          "ts:../../../components/ui/useAppFeedback.ts"
         ],
         [
           "frontend/src/modules/sales/catalog-core/ExportTemplatePage.vue",
@@ -142020,7 +142243,11 @@
         ],
         [
           "frontend/src/modules/sales/catalog-core/SalesDialog.vue",
-          "ts:../../workspace/overlayStack"
+          "ts:../../../components/FeedbackToast.vue"
+        ],
+        [
+          "frontend/src/modules/sales/catalog-core/SalesDialog.vue",
+          "ts:../../../components/ui/AppDialog.vue"
         ],
         [
           "frontend/src/modules/sales/catalog-core/salesApi.ts",
@@ -142084,11 +142311,11 @@
         ],
         [
           "frontend/src/modules/sales/export-doc-core/ExportDialog.vue",
-          "ts:../../../components/ui/ModalClose.vue"
+          "ts:../../../components/FeedbackToast.vue"
         ],
         [
           "frontend/src/modules/sales/export-doc-core/ExportDialog.vue",
-          "ts:../../workspace/overlayStack"
+          "ts:../../../components/ui/AppDialog.vue"
         ],
         [
           "frontend/src/modules/sales/export-doc-core/ExportDocPage.vue",
@@ -142208,11 +142435,7 @@
         ],
         [
           "frontend/src/modules/sales/kit-core/KitDialog.vue",
-          "ts:../../../components/ui/ModalClose.vue"
-        ],
-        [
-          "frontend/src/modules/sales/kit-core/KitDialog.vue",
-          "ts:../../workspace/overlayStack"
+          "ts:../../../components/ui/AppDialog.vue"
         ],
         [
           "frontend/src/modules/sales/kit-core/KitEditor.vue",
@@ -142273,6 +142496,10 @@
         [
           "frontend/src/modules/sales/lean3doc-core/lean3docModel.ts",
           "ts:../../../app/tradeMath.ts"
+        ],
+        [
+          "frontend/src/modules/sales/sales-order/SalesOrderAttachments.vue",
+          "ts:../../../components/ui/useAppFeedback.ts"
         ],
         [
           "frontend/src/modules/sales/sales-order/SalesOrderAttachments.vue",
@@ -143173,6 +143400,10 @@
         ],
         [
           "frontend/src/modules/purchase/purchase-requisition/PurchaseRequisitionForm.vue",
+          "ts:../../../components/ui/useAppFeedback.ts"
+        ],
+        [
+          "frontend/src/modules/purchase/purchase-requisition/PurchaseRequisitionForm.vue",
           "ts:../../../services/clientUuid.ts"
         ],
         [
@@ -143559,6 +143790,10 @@
         [
           "frontend/src/modules/purchase/purchase-order/PurchaseOrderForm.vue",
           "ts:../../../components/table/TableCore.vue"
+        ],
+        [
+          "frontend/src/modules/purchase/purchase-order/PurchaseOrderForm.vue",
+          "ts:../../../components/ui/useAppFeedback.ts"
         ],
         [
           "frontend/src/modules/purchase/purchase-order/PurchaseOrderForm.vue",
@@ -144239,6 +144474,10 @@
         [
           "frontend/src/modules/purchase/purchase-return/PurchaseReturnReplenishmentDialog.vue",
           "ts:../../../components/table/TableCore.vue"
+        ],
+        [
+          "frontend/src/modules/purchase/purchase-return/PurchaseReturnReplenishmentDialog.vue",
+          "ts:../../../components/ui/AppDialog.vue"
         ],
         [
           "frontend/src/modules/purchase/purchase-return/usePurchaseReturnDocument.ts",
@@ -144936,12 +145175,24 @@
           "ts:../../../services/clientUuid"
         ],
         [
+          "frontend/src/modules/inventory/plant-transfer-core/DirectDispatch.vue",
+          "ts:../../workspace/overlayStack"
+        ],
+        [
           "frontend/src/modules/inventory/plant-transfer-core/MobileTransferReceiveView.vue",
           "ts:../../../components/list/displayLabels"
         ],
         [
           "frontend/src/modules/inventory/plant-transfer-core/MobileTransferReceiveView.vue",
+          "ts:../../../components/ui/useAppFeedback.ts"
+        ],
+        [
+          "frontend/src/modules/inventory/plant-transfer-core/MobileTransferReceiveView.vue",
           "ts:../../mobile/MobileScanButton.vue"
+        ],
+        [
+          "frontend/src/modules/inventory/plant-transfer-core/ReceiveDesk.vue",
+          "ts:../../../components/FeedbackToast.vue"
         ],
         [
           "frontend/src/modules/inventory/plant-transfer-core/ReceiveDesk.vue",
@@ -144960,6 +145211,10 @@
           "ts:../../../components/actions/actionRegistry"
         ],
         [
+          "frontend/src/modules/inventory/plant-transfer-core/RelayDesk.vue",
+          "ts:../../../components/ui/useAppFeedback.ts"
+        ],
+        [
           "frontend/src/modules/inventory/plant-transfer-core/TransitDesk.vue",
           "ts:../../../app/documentHeader"
         ],
@@ -144970,6 +145225,10 @@
         [
           "frontend/src/modules/inventory/plant-transfer-core/TransitDesk.vue",
           "ts:../../../components/BillDate.vue"
+        ],
+        [
+          "frontend/src/modules/inventory/plant-transfer-core/TransitDesk.vue",
+          "ts:../../../components/FeedbackToast.vue"
         ],
         [
           "frontend/src/modules/inventory/plant-transfer-core/TransitDesk.vue",
@@ -144994,6 +145253,10 @@
         [
           "frontend/src/modules/inventory/plant-transfer-core/TransitDesk.vue",
           "ts:../../../components/ui/searchTerms.ts"
+        ],
+        [
+          "frontend/src/modules/inventory/plant-transfer-core/TransitDesk.vue",
+          "ts:../../../components/ui/useAppFeedback.ts"
         ],
         [
           "frontend/src/modules/inventory/plant-transfer-core/TransitDesk.vue",
@@ -145022,6 +145285,10 @@
         [
           "frontend/src/modules/inventory/plant-transfer-core/TransitLedger.vue",
           "ts:../../../components/table/TableCore.vue"
+        ],
+        [
+          "frontend/src/modules/inventory/plant-transfer-core/TransitLedger.vue",
+          "ts:../../workspace/overlayStack"
         ],
         [
           "frontend/src/modules/inventory/plant-transfer-core/plantTransferModel.ts",
@@ -145065,11 +145332,19 @@
         ],
         [
           "frontend/src/modules/inventory/stock-count/StockCountForm.vue",
+          "ts:../../../components/FeedbackToast.vue"
+        ],
+        [
+          "frontend/src/modules/inventory/stock-count/StockCountForm.vue",
           "ts:../../../components/entry-table/types"
         ],
         [
           "frontend/src/modules/inventory/stock-count/StockCountForm.vue",
           "ts:../../../components/table/TableCore.vue"
+        ],
+        [
+          "frontend/src/modules/inventory/stock-count/StockCountForm.vue",
+          "ts:../../../components/ui/AppDialog.vue"
         ],
         [
           "frontend/src/modules/inventory/stock-count/StockCountForm.vue",
@@ -145943,6 +146218,10 @@
         ],
         [
           "frontend/src/modules/production/production-plan/ProductionPlanForm.vue",
+          "ts:../../../components/ui/useAppFeedback.ts"
+        ],
+        [
+          "frontend/src/modules/production/production-plan/ProductionPlanForm.vue",
           "ts:../../../services/readScope"
         ],
         [
@@ -146659,6 +146938,10 @@
         ],
         [
           "frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue",
+          "ts:../../components/ui/useAppFeedback.ts"
+        ],
+        [
+          "frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue",
           "ts:../../services/clientUuid.ts"
         ],
         [
@@ -146736,6 +147019,10 @@
         [
           "frontend/src/modules/outsourcing/VendorPool.vue",
           "ts:../../components/ui/AppSearchTagInput.vue"
+        ],
+        [
+          "frontend/src/modules/outsourcing/VendorPool.vue",
+          "ts:../../components/ui/useAppFeedback.ts"
         ],
         [
           "frontend/src/modules/outsourcing/VendorPool.vue",
@@ -147351,6 +147638,10 @@
         [
           "frontend/src/modules/system/business-params/BusinessParamsView.vue",
           "ts:../../../components/SettingsShell.vue"
+        ],
+        [
+          "frontend/src/modules/system/business-params/BusinessParamsView.vue",
+          "ts:../../../components/ui/useAppFeedback.ts"
         ]
       ],
       "upstreamTestIds": [
@@ -147438,6 +147729,10 @@
           "ts:../../../components/table/TableCore.vue"
         ],
         [
+          "frontend/src/modules/master-data/costing/CostCardEditor.vue",
+          "ts:../../../components/ui/useAppFeedback.ts"
+        ],
+        [
           "frontend/src/modules/master-data/costing/CostCenter.vue",
           "ts:../../../components/ActionBar.vue"
         ],
@@ -147467,7 +147762,7 @@
         ],
         [
           "frontend/src/modules/master-data/costing/CostDialog.vue",
-          "ts:../../workspace/overlayStack"
+          "ts:../../../components/ui/AppDialog.vue"
         ],
         [
           "frontend/src/modules/master-data/costing/GradeDialog.vue",
@@ -147644,6 +147939,10 @@
         [
           "frontend/src/modules/production/routing/RoutingDesk.vue",
           "ts:../../../components/ui/ModalClose.vue"
+        ],
+        [
+          "frontend/src/modules/production/routing/RoutingDesk.vue",
+          "ts:../../../components/ui/useAppFeedback.ts"
         ],
         [
           "frontend/src/modules/production/routing/RoutingDesk.vue",
@@ -147845,6 +148144,7 @@
         "frontend/src/modules/system/account-set/AccountSetSettingsPage.vue",
         "frontend/src/modules/system/api-tokens/ApiTokensPage.vue",
         "frontend/src/modules/system/auth/LoginPage.vue",
+        "frontend/src/modules/system/auth/PasswordChangeDialog.vue",
         "frontend/src/modules/system/auth/useAuthForms.ts",
         "frontend/src/modules/system/notification/NotificationProviderSettingsPage.vue",
         "frontend/src/modules/system/operation-log/OperationLogDetailDrawer.vue",
@@ -148557,11 +148857,19 @@
         ],
         [
           "frontend/src/modules/system/auth/LoginPage.vue",
+          "ts:../../../components/ui/AppDialog.vue"
+        ],
+        [
+          "frontend/src/modules/system/auth/LoginPage.vue",
           "ts:../../shell/ShellBrand.vue"
         ],
         [
           "frontend/src/modules/system/auth/LoginPage.vue",
           "ts:../../shell/ShellIcon.vue"
+        ],
+        [
+          "frontend/src/modules/system/auth/PasswordChangeDialog.vue",
+          "ts:../../../components/ui/AppDialog.vue"
         ],
         [
           "frontend/src/modules/system/auth/useAuthForms.ts",
@@ -148589,11 +148897,11 @@
         ],
         [
           "frontend/src/modules/system/operation-log/OperationLogDetailDrawer.vue",
-          "ts:../../../components/SettingsDialog.vue"
+          "ts:../../../components/list/displayLabels"
         ],
         [
           "frontend/src/modules/system/operation-log/OperationLogDetailDrawer.vue",
-          "ts:../../../components/list/displayLabels"
+          "ts:../../../components/ui/AppDrawer.vue"
         ],
         [
           "frontend/src/modules/system/operation-log/OperationLogDetailDrawer.vue",
@@ -152193,8 +152501,13 @@
         "frontend/src/components/table/useListColumnFilters.ts",
         "frontend/src/components/table/useTableLayout.ts",
         "frontend/src/components/ui/AppButton.vue",
+        "frontend/src/components/ui/AppConfirmHost.vue",
         "frontend/src/components/ui/AppDateInput.vue",
+        "frontend/src/components/ui/AppDialog.vue",
+        "frontend/src/components/ui/AppDrawer.vue",
+        "frontend/src/components/ui/AppFeedbackHost.vue",
         "frontend/src/components/ui/AppField.vue",
+        "frontend/src/components/ui/AppInlineNotice.vue",
         "frontend/src/components/ui/AppInput.vue",
         "frontend/src/components/ui/AppNumberInput.vue",
         "frontend/src/components/ui/AppReferenceInput.vue",
@@ -152210,6 +152523,7 @@
         "frontend/src/components/ui/fieldState.ts",
         "frontend/src/components/ui/referenceSearch.ts",
         "frontend/src/components/ui/searchTerms.ts",
+        "frontend/src/components/ui/useAppFeedback.ts",
         "frontend/src/components/useMaterialCatalog.ts",
         "frontend/src/components/useProductCategoryFacet.ts",
         "frontend/src/components/useProductNameFacet.ts",
@@ -152817,11 +153131,31 @@
           "flow:tenant-grants-routing-backup"
         ],
         [
+          "frontend/src/components/ui/AppConfirmHost.vue",
+          "flow:tenant-grants-routing-backup"
+        ],
+        [
           "frontend/src/components/ui/AppDateInput.vue",
           "flow:tenant-grants-routing-backup"
         ],
         [
+          "frontend/src/components/ui/AppDialog.vue",
+          "flow:tenant-grants-routing-backup"
+        ],
+        [
+          "frontend/src/components/ui/AppDrawer.vue",
+          "flow:tenant-grants-routing-backup"
+        ],
+        [
+          "frontend/src/components/ui/AppFeedbackHost.vue",
+          "flow:tenant-grants-routing-backup"
+        ],
+        [
           "frontend/src/components/ui/AppField.vue",
+          "flow:tenant-grants-routing-backup"
+        ],
+        [
+          "frontend/src/components/ui/AppInlineNotice.vue",
           "flow:tenant-grants-routing-backup"
         ],
         [
@@ -152882,6 +153216,10 @@
         ],
         [
           "frontend/src/components/ui/searchTerms.ts",
+          "flow:tenant-grants-routing-backup"
+        ],
+        [
+          "frontend/src/components/ui/useAppFeedback.ts",
           "flow:tenant-grants-routing-backup"
         ],
         [
@@ -175937,8 +176275,13 @@
         "frontend/src/components/table/useListColumnFilters.ts",
         "frontend/src/components/table/useTableLayout.ts",
         "frontend/src/components/ui/AppButton.vue",
+        "frontend/src/components/ui/AppConfirmHost.vue",
         "frontend/src/components/ui/AppDateInput.vue",
+        "frontend/src/components/ui/AppDialog.vue",
+        "frontend/src/components/ui/AppDrawer.vue",
+        "frontend/src/components/ui/AppFeedbackHost.vue",
         "frontend/src/components/ui/AppField.vue",
+        "frontend/src/components/ui/AppInlineNotice.vue",
         "frontend/src/components/ui/AppInput.vue",
         "frontend/src/components/ui/AppNumberInput.vue",
         "frontend/src/components/ui/AppReferenceInput.vue",
@@ -175954,6 +176297,7 @@
         "frontend/src/components/ui/fieldState.ts",
         "frontend/src/components/ui/referenceSearch.ts",
         "frontend/src/components/ui/searchTerms.ts",
+        "frontend/src/components/ui/useAppFeedback.ts",
         "frontend/src/components/useMaterialCatalog.ts",
         "frontend/src/components/useProductCategoryFacet.ts",
         "frontend/src/components/useProductNameFacet.ts",
@@ -176561,11 +176905,31 @@
           "flow:session-controller-print-import"
         ],
         [
+          "frontend/src/components/ui/AppConfirmHost.vue",
+          "flow:session-controller-print-import"
+        ],
+        [
           "frontend/src/components/ui/AppDateInput.vue",
           "flow:session-controller-print-import"
         ],
         [
+          "frontend/src/components/ui/AppDialog.vue",
+          "flow:session-controller-print-import"
+        ],
+        [
+          "frontend/src/components/ui/AppDrawer.vue",
+          "flow:session-controller-print-import"
+        ],
+        [
+          "frontend/src/components/ui/AppFeedbackHost.vue",
+          "flow:session-controller-print-import"
+        ],
+        [
           "frontend/src/components/ui/AppField.vue",
+          "flow:session-controller-print-import"
+        ],
+        [
+          "frontend/src/components/ui/AppInlineNotice.vue",
           "flow:session-controller-print-import"
         ],
         [
@@ -176626,6 +176990,10 @@
         ],
         [
           "frontend/src/components/ui/searchTerms.ts",
+          "flow:session-controller-print-import"
+        ],
+        [
+          "frontend/src/components/ui/useAppFeedback.ts",
           "flow:session-controller-print-import"
         ],
         [
@@ -187300,6 +187668,7 @@
         "frontend/src/components/fields/ReferencePicker.vue",
         "frontend/src/components/fields/referenceChoices.ts",
         "frontend/src/components/table/columnScope.ts",
+        "frontend/src/components/ui/AppConfirmHost.vue",
         "frontend/src/components/ui/AppDateInput.vue",
         "frontend/src/components/ui/AppReferenceInput.vue",
         "frontend/src/components/ui/referenceSearch.ts",
@@ -188443,6 +188812,10 @@
         ],
         [
           "frontend/src/components/table/columnScope.ts",
+          "ts:../../stores/session"
+        ],
+        [
+          "frontend/src/components/ui/AppConfirmHost.vue",
           "ts:../../stores/session"
         ],
         [

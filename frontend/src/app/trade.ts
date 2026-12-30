@@ -1,3 +1,4 @@
+import { appFeedback } from "../components/ui/useAppFeedback.ts";
 import { toRaw } from "vue";
 import { partnerLabels } from "./displayMode";
 import { chooseMapping } from "./partnerCandidates";
@@ -116,7 +117,8 @@ export async function lookup(form: OrderForm, line: OrderLineForm, reverse?: str
       if (!current()) return;
       const value = result?.get(line)?.recentPrice?.value;
       if (value==null) line.priceHint="暂无历史成交";
-      else if (window.confirm("使用历史成交单价 "+value+" 覆盖当前单价？")) {
+      else if (await appFeedback.confirm({ title: "确认操作", message: "使用历史成交单价 "+value+" 覆盖当前单价？", danger: true })) {
+        if (!current() || controller.signal.aborted || session.accountSetId.value !== account) return;
         manual(line);
         line.priceSource="HISTORY";
         line.unitPrice=String(value);
@@ -182,9 +184,9 @@ export function sourceFx(input: object) {
   return { currency, exchangeRate:String(row.exchangeRate ?? (currency==="CNY" ? "1" : "")), fxStatus:row.fxStatus };
 }
 
-export function confirmCurrency(form:OrderForm) {
+export async function confirmCurrency(form:OrderForm) {
   const affected=form.lines.flatMap((l,i)=>l.productCode || l.unitPrice!=null ? [i+1] : []);
-  return !affected.length || window.confirm("换币将重新查价并清除手工价，请重新录入。受影响行 "+affected.join("、")+"。确认换币？");
+  return !affected.length || await appFeedback.confirm({ title: "确认操作", message: "换币将重新查价并清除手工价，请重新录入。受影响行 "+affected.join("、")+"。确认换币？", danger: true });
 }
 export function sourceError(rows:object[],form:OrderForm) {
   const first=sourceFx(rows[0]);

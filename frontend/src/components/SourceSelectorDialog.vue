@@ -84,7 +84,7 @@
           </TableCore>
         </div>
       </div>
-      <p v-if="message" class="form-error" :data-testid="`${testPrefix}-source-selector-message`">{{ message }}</p>
+      <FeedbackToast :message="message" tone="error" />
       <div class="source-selector-footer">
         <div v-if="!singleLookup" class="source-selector-summary" :data-testid="`${testPrefix}-source-selector-summary`">
           <span v-if="loading" class="strong">明细加载中...</span>
@@ -151,6 +151,7 @@
 </template>
 
 <script setup lang="ts">
+import FeedbackToast from "./FeedbackToast.vue"
 import AppSearchTagInput from "./ui/AppSearchTagInput.vue"
 import AppSearchEmpty from "./ui/AppSearchEmpty.vue"
 import UnifiedSourcePickerModal from "../shared/ui-constitution/UnifiedSourcePickerModal.vue";

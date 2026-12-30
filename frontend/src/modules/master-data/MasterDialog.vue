@@ -1,48 +1,18 @@
 <script setup lang="ts">
-import { inject, ref, watch } from "vue";
-import { modalLayer } from "../workspace/overlayStack";
-
-const props = withDefaults(defineProps<{ title: string; busy: boolean; active?: boolean }>(), { active: true });
-const emit = defineEmits<{ close: [] }>();
-const panel = ref<HTMLElement>();
-const rail = inject("workspace-rail-width", ref(0));
-let outside: number | undefined;
-function start(event: PointerEvent) {
-  outside = !props.busy && event.button === 0 && event.target === event.currentTarget ? event.pointerId : undefined;
-}
-function finish(event: PointerEvent) {
-  const dismiss = outside === event.pointerId && event.target === event.currentTarget;
-  outside = undefined;
-  if (dismiss && document.elementFromPoint(event.clientX, event.clientY) === event.currentTarget) close();
-}
-watch(() => [props.active, props.busy], () => { outside = undefined; }, {flush:"sync"});
-function close() {
-  if (!props.busy) emit("close");
-}
-watch([panel, () => props.active], ([element, active], _, cleanup) => {
-  if (element && active) cleanup(modalLayer(element, close));
-}, { flush: "post" });
+import AppDialog from "../../components/ui/AppDialog.vue"
+import AppDrawer from "../../components/ui/AppDrawer.vue"
+withDefaults(defineProps<{ title: string; busy?: boolean; dirty?: boolean; active?: boolean; drawer?: boolean }>(), { active: true })
+const emit = defineEmits<{ close: [] }>()
 </script>
-
 <template>
-  <Teleport to="body">
-    <div v-show="active" class="modal-mask master-mask" :style="{ '--rail-gap': rail + 'px' }"
-      @pointerdown.capture="start" @pointerup.capture="finish" @pointercancel.capture="outside=undefined">
-      <section ref="panel" class="master-panel query-page" role="dialog" aria-modal="true" :aria-label="title">
-        <header><strong>{{ title }}</strong>
-          <ModalClose inline :disabled="busy" @close="close" />
-        </header>
-        <slot />
-      </section>
-    </div>
-  </Teleport>
+  <component :title="title" :busy="busy" :dirty="dirty" :is="drawer ? AppDrawer : AppDialog" class="master-panel query-page" size="lg" :active="active" @close="emit('close')">
+    <slot />
+  </component>
 </template>
 
 <style>
-.modal-mask.master-mask { position:fixed; inset:0; display:grid; grid-template: minmax(0,1fr) / minmax(0,1fr); place-items:center; padding:0; z-index:1250 }
-.master-panel { box-sizing:border-box; width:min(960px,96vw); max-width:calc(100vw - 2 * var(--rail-gap,0px) - 24px); max-height:94dvh; overflow:auto; background:white; color:var(--uc-ink); padding:0 16px 14px; font-size:13px; border-radius:5px }
+.master-panel { box-sizing:border-box; max-width:calc(100vw - 2 * var(--rail-gap,0px) - 24px); max-height:94dvh; overflow:auto; background:white; color:var(--uc-ink); padding:0 16px 14px; font-size:13px; border-radius:5px }
 .master-panel > header { display:flex; justify-content:space-between; align-items:center; position:sticky; top:0; z-index:6; background:white; height:42px; border-bottom:1px solid var(--uc-border); margin-bottom:10px }
-.master-panel:has(.price-edit) { width:min(560px,96vw) }
 .master-panel :is(.price-form,.price-edit) { display:flex; flex-direction:column; gap:12px }
 .master-panel fieldset { display:flex; flex-wrap:wrap; align-items:center; gap:8px; border:0; margin:0; padding:0; min-width:0 }
 .master-panel fieldset.body { display:grid; grid-template-columns:minmax(0,1fr) }

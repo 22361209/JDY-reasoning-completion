@@ -41,6 +41,7 @@
 </template>
 
 <script setup lang="ts">
+import { appFeedback } from "../../../components/ui/useAppFeedback.ts";
 import TableCore from "../../../components/table/TableCore.vue";
 import { masterColumns } from "../masterGrid";
 import EntryRowActions from "../../../components/EntryRowActions.vue";
@@ -148,9 +149,9 @@ function search(row: FitmentRow, side: "nameZh" | "nameEn") {
   },250);
 }
 
-function confirmShared(sources: {code: string}[]) {
+async function confirmShared(sources: {code: string}[]) {
   const codes = [...new Set(sources.map(s => s.code))].join("、");
-  return window.confirm("以下物料也使用了本次 OE 号：" + codes + "。确认共用？");
+  return await appFeedback.confirm({ title: "确认操作", message: "以下物料也使用了本次 OE 号：" + codes + "。确认共用？" });
 }
 
 async function save(confirmation?: string): Promise<void> {
@@ -161,7 +162,8 @@ async function save(confirmation?: string): Promise<void> {
     if (!confirmation) {
       const preview = await api.preview(draft.value!);
       if (controller.signal.aborted) return;
-      if (preview.sources.length && !confirmShared(preview.sources)) return;
+      if (preview.sources.length && !await confirmShared(preview.sources)) return;
+      if (controller.signal.aborted) return;
       confirmation = preview.confirmation;
     }
     writing.value = true;
@@ -174,7 +176,7 @@ async function save(confirmation?: string): Promise<void> {
     if (controller.signal.aborted) return;
     const failure = cause as { sources?: {code: string}[]; confirmation?: string; message?: string };
     if (failure.sources && failure.confirmation) {
-      if (confirmShared(failure.sources)) {
+      if (await confirmShared(failure.sources) && !controller.signal.aborted) {
         await save(failure.confirmation);
       }
     } else error.value = failure.message || "保存失败，请刷新物料后重试。";

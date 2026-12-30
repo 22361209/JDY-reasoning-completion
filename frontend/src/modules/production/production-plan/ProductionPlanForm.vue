@@ -110,6 +110,7 @@
 </template>
 
 <script setup lang="ts">
+import { appFeedback } from "../../../components/ui/useAppFeedback.ts";
 import AppReferenceInput from "../../../components/ui/AppReferenceInput.vue";
 import { useLineStockPreview, stockTarget } from "../../documents/useLineStockPreview";
 import WorkshopInput from "../WorkshopInput.vue";
@@ -353,17 +354,20 @@ function closeSources() {
   hasNext.value=false; sourcePage.value=1;
   sourceNotice.value="";
 }
-function changeSource(event:Event) {
+async function changeSource(event:Event) {
   const input=event.target as HTMLSelectElement;
-  if (!canEdit.value || (input.value==="SALES" && !canSales.value) ||
-      ((requestedLines.value.length || form.planReason.trim() || entryLines.value.some(line=>line.lineRemark.trim())) && !window.confirm("切换来源会清除当前分录及销售关联，是否继续？"))) {
+  const nextSource=input.value;
+  const owner=accessEpoch;
+  if (!canEdit.value || (nextSource==="SALES" && !canSales.value) ||
+      ((requestedLines.value.length || form.planReason.trim() || entryLines.value.some(line=>line.lineRemark.trim())) && !await appFeedback.confirm({ title: "确认操作", message: "切换来源会清除当前分录及销售关联，是否继续？", danger: true }))) {
     input.value=form.sourceType;
     return;
   }
+  if (owner !== accessEpoch || !canEdit.value || (nextSource==="SALES" && !canSales.value)) { input.value=form.sourceType; return; }
   closeSources();
   closeProductSelector();
   productApplyRequestSeq.clear();
-  form.sourceType=input.value;
+  form.sourceType=nextSource;
   form.planReason="";
   legacySales.value=false;
   entryLines.value=[blankLine()];
@@ -402,7 +406,9 @@ async function pickSource(row:SalesLine) {
   if (picking.value || index===null || !canSales.value || !canEdit.value) return;
   const original=entryLines.value[index];
   if (!original) { closeSources(); return; }
-  if (original.sourceSalesOrderLineId && !window.confirm("替换原销售行和计划数量？")) return;
+  const selectionEpoch = sourceEpoch;
+  if (original.sourceSalesOrderLineId && !await appFeedback.confirm({ title: "确认操作", message: "替换原销售行和计划数量？", danger: true })) return;
+  if (sourceEpoch !== selectionEpoch || picking.value || !canSales.value || !canEdit.value || entryLines.value[index] !== original) return;
   const epoch=++sourceEpoch;
   picking.value=true;
   sourceNotice.value="正在核对当前 BOM…";

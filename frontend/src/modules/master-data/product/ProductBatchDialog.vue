@@ -70,7 +70,7 @@ async function apply() {
 </script>
 
 <template>
-  <MasterDialog :title="'批量修改属性 · '+rows.length+' 条物料'" :busy="busy" @close="emit('close')">
+  <MasterDialog :dirty="picked.length > 0" :title="'批量修改属性 · '+rows.length+' 条物料'" :busy="busy" @close="emit('close')">
     <template v-if="result">
       <strong role="status">成功 {{ result.succeeded }} 条，跳过 {{ result.skipped.length }} 条</strong>
       <article v-for="(item,index) in result.skipped" :key="index">{{ item.code }} · {{ item.reason }}</article>

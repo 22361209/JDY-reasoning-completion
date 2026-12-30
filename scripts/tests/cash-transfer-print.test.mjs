@@ -1,3 +1,4 @@
+import { assertSharedDialog } from "./dialog-contract.mjs"
 import { dateAllowed, headerOrder, todayIn } from "../../frontend/src/app/documentHeader.ts";
 import { printColumnLabel } from "../../frontend/src/app/displayMode.ts";
 import { test } from "node:test";
@@ -308,7 +309,7 @@ test("模板监听在权限声明后同步初始化，切账套或角色清空�
     const printTemplates={value:rows},printTemplateMessage={};
     const mutation=async()=>({ok:scenario==="refresh",status:409,accountConflict:scenario==="account"});
     const runAction=execute(actionSource+"\nreturn templateAction;",{printBusy:{},printTemplateEdited:{},printDesigning:{},
-      printTemplates,printTemplateMessage,confirm:()=>true,selectPrintTemplate(){},beginTemplateSave:()=>({current:()=>true,finish(){}}),
+      printTemplates,printTemplateMessage,appFeedback:{confirm:async()=>true},selectPrintTemplate(){},beginTemplateSave:()=>({current:()=>true,finish(){}}),
       renamePrintTemplate:mutation,archivePrintTemplate:mutation,fetchPrintTemplates:async()=>({ok:false})});
     await runAction(action,row,"改名");
     assert.equal(printTemplates.value,rows);
@@ -847,24 +848,7 @@ test("角色刷新只接收同页签、同权限、同账套和同角色的最�
 
 test("设置弹窗在原生打开前入栈，忙时阻止关闭，卸载先关闭再释放焦点", () => {
   const vue=read("components/SettingsDialog.vue");
-  const setup=vue.split('<script setup lang="ts">')[1].split("</script>")[0].replace(/^import .*$/gm,"");
-  const calls=[], props={busy:true}, dialog={value:{showModal:()=>calls.push("open"),close:()=>calls.push("close")}};
-  let mount, unmount, escape;
-  execute(setup,{
-    defineOptions(){},defineProps:()=>props,defineEmits:()=>event=>calls.push("emit:"+event),ref:()=>dialog,
-    watch:(target,callback,options)=>{assert.equal(target,dialog);assert.equal(options.flush,"post");mount=()=>callback(dialog.value);},
-    modalLayer:(el,close)=>{assert.equal(el,dialog.value);escape=close;calls.push("layer");return ()=>calls.push("release");},
-    onBeforeUnmount:callback=>{unmount=callback;}
-  });
-  mount();
-  escape();
-  assert.deepEqual(calls,["layer","open"]);
-  props.busy=false;
-  escape();
-  unmount();
-  assert.deepEqual(calls,["layer","open","emit:close","close","release"]);
-  assert.match(vue,/@cancel\.prevent[\s>]/);
-  assert.doesNotMatch(vue,/@keydown\.esc/);
+  assertSharedDialog(vue)
   const history=read("modules/print/PrintTemplateDesigner.vue");
   assert.doesNotMatch(history, /:(?:busy|disabled)="historyLoading"/);
   assert.match(history, /revisionRequest\?\.abort\(\)/);
@@ -893,7 +877,7 @@ test("V1 缺少签字项及 V2 打开后直接返回均不升级、不补项、�
     const form = {};
     const events = [];
     const apply = app.slice(app.indexOf("function applyPrintTemplateToForm("),app.indexOf("let printSaveEpoch ="));
-    const back = view.slice(view.indexOf("function back()"),view.indexOf("</script>"));
+    const back = view.slice(view.indexOf("async function back()"),view.indexOf("</script>"));
     execute(apply + back + "\napplyPrintTemplateToForm(row); back();",{
       row:{editLayout:layout,roleCode:"OLD"},printTemplateForm:form,props:{dirty:false,busy:false},emit:event=>events.push(event)
     });

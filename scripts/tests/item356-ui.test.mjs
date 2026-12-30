@@ -164,7 +164,7 @@ function mountRead(t, type) {
   let code=parse(source).descriptor.scriptSetup.content;
   let result="panel,open:compare,close:reset,message,loading,value:()=>latest.value?.document.version";
   if (kit) {
-    assert.match(source, /@click\.self="close"/);
+    assert.match(source, /v-backdrop="close"/);
     assert.match(source, /<ModalClose inline [^>]*@close="close"/);
     result="dialog,open:loadSources,close,message,loading,goPage,changePageSize,value:()=>rows.value[0]?.id";
   } else if (history) {

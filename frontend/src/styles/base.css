@@ -3285,7 +3285,6 @@ th {
 }
 
 .password-dialog {
-  width: min(440px, calc(100vw - 40px));
   display: grid;
   gap: 10px;
 }

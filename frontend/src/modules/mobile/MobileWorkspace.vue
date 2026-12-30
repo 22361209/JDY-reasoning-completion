@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import { appFeedback } from "../../components/ui/useAppFeedback.ts";
+import AppFeedbackHost from "../../components/ui/AppFeedbackHost.vue"
+import AppConfirmHost from "../../components/ui/AppConfirmHost.vue"
+
 import { asyncPage } from "../../app/asyncPage"
 import { computed, onBeforeUnmount, provide, ref, watch } from "vue"
 import { isDeliveryEntryAccessible } from "../../app/deliveryEntryPolicy"
@@ -143,20 +147,20 @@ function protect(event:BeforeUnloadEvent) {
 }
 window.addEventListener("beforeunload",protect)
 onBeforeUnmount(()=>window.removeEventListener("beforeunload",protect))
-function navigate(target:MobilePage|"desktop"|"logout",confirmed=false, ticket="") {
+async function navigate(target:MobilePage|"desktop"|"logout",confirmed=false, ticket="") {
   closeMenu()
   if (locked.value || page.value===target) return
-  if (collab.writing.value) return window.alert("请等待协同操作完成。")
-  if (weldingWriting.value) return window.alert("请等待焊接操作完成。")
-  if (photoWriting.value) return window.alert("请等待货照上传完成。")
+  if (collab.writing.value) return void appFeedback.warn("请等待协同操作完成。")
+  if (weldingWriting.value) return void appFeedback.warn("请等待焊接操作完成。")
+  if (photoWriting.value) return void appFeedback.warn("请等待货照上传完成。")
   if (!confirmed && receive.value) {
-    if (receive.value.writing || receive.value.uncertain) return window.alert("请先完成签收核对。")
-    if (receive.value.edited && !window.confirm("实收数量尚未提交，放弃修改并返回？")) return
+    if (receive.value.writing || receive.value.uncertain) return void appFeedback.warn("请先完成签收核对。")
+    if (receive.value.edited && !await appFeedback.confirm({ title: "确认操作", message: "实收数量尚未提交，放弃修改并返回？", danger: true })) return
   }
-  if (quality.value?.writing) return window.alert("请等待检验操作完成。")
-  if (target==="logout" && !window.confirm("确认退出登录？")) return
+  if (quality.value?.writing) return void appFeedback.warn("请等待检验操作完成。")
+  if (target==="logout" && !await appFeedback.confirm({ title: "确认操作", message: "确认退出登录？", danger: true })) return
   if (target==="desktop" || target==="logout") {
-    if (quality.value && !quality.value.leave()) return
+    if (quality.value && !await quality.value.leave()) return
     if (target==="desktop") emit("desktop")
     else emit("logout")
     return
@@ -171,6 +175,8 @@ function navigate(target:MobilePage|"desktop"|"logout",confirmed=false, ticket="
 </script>
 
 <template>
+  <AppFeedbackHost />
+  <AppConfirmHost />
   <main class="mw" :data-page="page">
     <section v-if="locked" role="alert" class="mw-home">账套已切换，请刷新后再操作。<button @click="reload">刷新</button></section>
     <template v-else>

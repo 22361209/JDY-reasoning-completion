@@ -83,7 +83,7 @@ function harness(t,initial={active:true}) {
     defineProps:()=>props,defineEmits:()=>(...args)=>{events.push(args);if(args[0]==="consumed")props.target=undefined},
     withDefaults:(values,defaults)=>Object.assign({},defaults,values),defineExpose:()=>{},
     onBeforeUnmount:fn=>cleanups.push(fn),onMounted:fn=>mounted.push(fn),
-    showLayer:()=>{events.push(["opened"]);return ()=>events.push(["closed"])},dialogDismiss:()=>({}),
+    showLayer:()=>{events.push(["opened"]);return ()=>events.push(["closed"])},dialogDismiss:(close,busy)=>({close:()=>{if(!busy())close()}}),
     ScopeConflict,TransferError}
   function setup(path,names,source=read(path).split("</script>")[0]) {
     const script=source.replace(/^<script setup lang="ts">/,"").replace(/^import .*$/gm,"").replace(/^export /gm,"")

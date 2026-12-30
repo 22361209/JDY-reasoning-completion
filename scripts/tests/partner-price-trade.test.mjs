@@ -10,12 +10,13 @@ function load(name,imports={}) {
   const names=Array.from(source.matchAll(/^export (?:async )?(?:function|const) (\w+)/gm),m=>m[1]);
   const code=source.replace(/^import (\{[^}]*\}) from "([^"]+)";/gm,'const $1 = modules["$2"] ?? {};').replace(/^export /gm,"");
   return Function("modules",code+"\nreturn {"+names.join(",")+"}")({vue:{toRaw:value=>value},
+    "../components/ui/useAppFeedback.ts":{appFeedback:{confirm:async ({message})=>window.confirm(message)}},
     "./displayMode":displayMode,"../../app/displayMode":displayMode,...imports});
 }
 const math = load("tradeMath");
 test("six-place price and HALF_UP for both tax bases", () => {
   const bar = read("components/TradeBar.vue");
-  const calc = bar.slice(bar.indexOf("const base="),bar.indexOf("function change("));
+  const calc = bar.slice(bar.indexOf("const base="),bar.indexOf("async function change("));
   const line = {qty:1,unitPrice:"10",taxRate:13,amount:"10.00",priceTaxTotal:"11.30",sourceOrderNo:"OUT"};
   const form = {billNo:"RETURN",lines:[line],exchangeRate:"1"};
   const evaluate = Function("props","computed","allocateFx","tradeAmounts",stripTypeScriptTypes(calc)+"return base")(
@@ -316,13 +317,13 @@ test("nonblocking candidate order, cancel, reselect, abort and exact reverse",as
   await trade.lookup(form,line," A-2 ");assert.match(calls.at(-1).path,/partnerCode=A-2/);
   assert.equal(line.partnerMappingId,"m");
 });
-test("switch currency only on confirmation, corrupted preferences revert to OWN",t=>{
+test("switch currency only on confirmation, corrupted preferences revert to OWN",async t=>{
   t.after(()=>{delete globalThis.window;delete globalThis.localStorage;});
   const trade=load("trade",{"./documentModel":{normalizeDocumentCurrency:v=>v}});
   const form={currency:"USD",exchangeRate:"7",lines:[{productCode:"P",unitPrice:"1"}]};
   for(const accept of [false,true]){
     globalThis.window={confirm:msg=>{assert.match(msg,/受影响行 1/);return accept;}};
-    if(trade.confirmCurrency(form)) trade.changeCurrency(form,"JPY");
+    if(await trade.confirmCurrency(form)) trade.changeCurrency(form,"JPY");
     assert.equal(form.currency,accept?"JPY":"USD");
     assert.equal(form.exchangeRate,accept?"":"7");
   }

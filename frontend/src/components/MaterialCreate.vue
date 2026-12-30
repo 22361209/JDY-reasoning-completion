@@ -44,10 +44,11 @@ async function fileInput(field: MasterDataField, event: Event) {
   }
 }
 watch(dialog, element => {
-  if (element) releaseDialog = showLayer(element, close);
+  if (element) releaseDialog = showLayer(element, backdrop.close);
 }, { flush: "post" });
 onBeforeUnmount(()=>{active=false; releaseDialog?.();});
-const backdrop = dialogDismiss(close, () => saving.value);
+const initialForm = JSON.stringify(form);
+const backdrop = dialogDismiss(close, () => !active || saving.value || reading.value, () => JSON.stringify(form) !== initialForm);
 function close() { if (!saving.value) emit("close"); }
 async function save() {
   if (!active || reading.value || saving.value || !session.hasPermission("master.product.write")) return;
@@ -73,8 +74,8 @@ async function save() {
   <dialog ref="dialog" aria-label="新增物料" @cancel.prevent
       @pointerdown.capture="backdrop.pointerdown" @pointercancel="backdrop.pointercancel" @click="backdrop.click">
     <ProductMasterForm embedded open :editing="false" title="物料资料" :form="form" :error="error" :busy="saving || reading" :saving="saving" @file-input="fileInput"
-      @update-field="(name,value)=>form[name]=value" @close="close" @save="save">
-      <template #close><ModalClose inline :disabled="saving" @close="close" /></template>
+      @update-field="(name,value)=>form[name]=value" @close="backdrop.close" @save="save">
+      <template #close><ModalClose inline :disabled="saving" @close="backdrop.close" /></template>
     </ProductMasterForm>
   </dialog>
   </Teleport>

@@ -297,10 +297,10 @@ test("explicit child replacement requires confirmation and transmits the selecte
   handlers(form,["chooseChildVersion"],s);
   s.isAudited = {value:false};
   s.fetchCurrentBom = async () => ({ok:true,data:{code:"B",versionNo:2,bomId:"child-2"}});
-  s.window = {confirm:()=>false};
+  s.appFeedback = {confirm:async()=>false};
   await s.chooseChildVersion(s.form.lines[0]);
   assert.equal(s.form.lines[0].childBomId,"child-1");
-  s.window.confirm = () => true;
+  s.appFeedback.confirm = async () => true;
   await s.chooseChildVersion(s.form.lines[0]);
   await s.save();
   assert.equal(s.calls[0][2].lines[0].childBomId,"child-2");

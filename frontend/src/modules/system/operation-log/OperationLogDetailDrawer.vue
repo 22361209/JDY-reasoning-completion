@@ -1,5 +1,5 @@
 <template>
-  <SettingsDialog v-if="open" class="audit-drawer" label="操作日志详情" @close="$emit('close')" data-testid="operation-log-detail-drawer">
+  <AppDrawer v-if="open" class="erp-settings-dialog audit-drawer" custom-header title="操作日志详情" @close="$emit('close')" data-testid="operation-log-detail-drawer">
     <aside class="operation-log-detail-drawer">
       <header>
         <div>
@@ -36,11 +36,11 @@
         </details>
       </template>
     </aside>
-  </SettingsDialog>
+  </AppDrawer>
 </template>
 
 <script setup lang="ts">
-import SettingsDialog from "../../../components/SettingsDialog.vue";
+import AppDrawer from "../../../components/ui/AppDrawer.vue";
 import { auditLabel, displayTime } from "../../../components/list/displayLabels";
 import { computed } from "vue";
 import type { OperationLogDetail } from "../../../services/listApi";
@@ -80,7 +80,6 @@ function stateText(state: Record<string, unknown> | null) {
 </script>
 
 <style scoped>
-:global(.erp-settings-dialog.audit-drawer) { width:min(580px,92vw); margin:0 0 0 auto; height:100dvh; max-height:100dvh; border-radius:0; }
 .operation-log-detail-drawer { padding:14px; overflow:auto; }
 header { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; margin-bottom: 24px; }
 h3, h4 { margin: 4px 0 0; }

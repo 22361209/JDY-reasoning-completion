@@ -169,31 +169,29 @@
     @select="selectParentMaterialRow"
   />
 
-  <div v-if="pendingCopiedAuditConfirm" class="modal-mask" data-testid="bom-copy-audit-confirm-dialog">
-    <div class="dialog risky-action-dialog">
-      <ModalClose layer @close="cancelAuditConfirm" />
+  <AppDialog v-if="pendingCopiedAuditConfirm" class="dialog risky-action-dialog" size="sm" custom-header title="BOM 版本确认"
+    data-testid="bom-copy-audit-confirm-dialog" @close="cancelAuditConfirm">
       <h3>BOM 版本确认</h3>
       <p>{{ pendingAuditPreviewMessage || "该母件已有已审核 BOM，当前草稿的子件物料编码与当前版本不同。审核后会新增该母件的新版本，并禁用旧版本。" }}</p>
       <div class="dialog-actions">
         <button type="button" data-testid="bom-copy-audit-cancel" @click="cancelAuditConfirm">取消</button>
         <button class="primary-action" type="button" data-testid="bom-copy-audit-confirm" @click="confirmCopiedAudit">继续审核</button>
       </div>
-    </div>
-  </div>
+  </AppDialog>
 
-  <div v-if="pendingAuditBlocked" class="modal-mask" data-testid="bom-audit-block-dialog">
-    <div class="dialog risky-action-dialog">
-      <ModalClose layer @close="closeAuditBlock" />
+  <AppDialog v-if="pendingAuditBlocked" class="dialog risky-action-dialog" size="sm" custom-header title="BOM 审核提示"
+    data-testid="bom-audit-block-dialog" @close="closeAuditBlock">
       <h3>BOM 审核提示</h3>
       <p>{{ pendingAuditBlockMessage || "当前草稿的子件物料与当前版本 BOM 完全一致，请核对后重新提交或关闭。" }}</p>
       <div class="dialog-actions">
         <button class="primary-action" type="button" data-testid="bom-audit-block-ok" @click="closeAuditBlock">确定</button>
       </div>
-    </div>
-  </div>
+  </AppDialog>
 </template>
 
 <script setup lang="ts">
+import AppDialog from "../../../components/ui/AppDialog.vue"
+import { appFeedback } from "../../../components/ui/useAppFeedback.ts";
 import AppInput from "../../../components/ui/AppInput.vue";
 import { useId } from "vue";
 import AppTextarea from "../../../components/ui/AppTextarea.vue";
@@ -495,7 +493,8 @@ async function chooseChildVersion(line: BomEntryLine) {
       message.value = result.message || "该子件没有当前可用 BOM。";
       return;
     }
-    if (!window.confirm(`将子件 ${line.materialCode} 绑定到 ${child.code} V${child.versionNo}？`)) return;
+    if (!await appFeedback.confirm({ title: "确认操作", message: `将子件 ${line.materialCode} 绑定到 ${child.code} V${child.versionNo}？` })) return;
+    if (!current() || !form.lines.includes(line) || material !== line.materialCode) return;
     line.childBomCode = text(child.code);
     line.childBomId = text(child.bomId);
     line.childBomVersionNo = text(child.versionNo);
@@ -650,9 +649,10 @@ async function performAudit(current: WriteGuard, confirmation?: BomAuditConfirma
 
 async function reverseAudit() {
   await guardedWrite(async current => {
-    if (!window.confirm("反审核后该 BOM 将不再作为当前可用版本，确认继续？")) {
+    if (!await appFeedback.confirm({ title: "确认操作", message: "反审核后该 BOM 将不再作为当前可用版本，确认继续？", danger: true })) {
       return;
     }
+    if (!current()) return;
     const result = await reverseBom(form.id, form.revision);
     if (!current(result)) return;
     handleWriteResult(result, "BOM 已反审核，状态回到草稿。");
@@ -669,9 +669,10 @@ async function toggleStatus() {
 
 async function remove() {
   await guardedWrite(async current => {
-    if (!window.confirm("确定删除当前未审核 BOM 吗？")) {
+    if (!await appFeedback.confirm({ title: "确认操作", message: "确定删除当前未审核 BOM 吗？", danger: true })) {
       return;
     }
+    if (!current()) return;
     const result = await deleteBom(form.id, form.revision);
     if (!current()) return;
     if (!result.ok) {

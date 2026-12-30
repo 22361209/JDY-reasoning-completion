@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { appFeedback } from "../../../components/ui/useAppFeedback.ts";
 import ActionBar from "../../../components/ActionBar.vue"
 import { defineAction } from "../../../components/actions/actionRegistry"
 import FeedbackToast from "../../../components/FeedbackToast.vue"
@@ -101,7 +102,7 @@ async function save(){
   }catch(e){if((e as Error).name!=="AbortError")error.value=(e as Error).message}
   finally{busy.value=false}
 }
-function windowConfirm(){return window.confirm("放弃未保存的修改？")}
+async function windowConfirm(){return await appFeedback.confirm({ title: "确认操作", message: "放弃未保存的修改？", danger: true })}
 function added(x:Grade){grades.value.push(x);g.value.gradeId=x.id;adding.value=false}
 function addOperation(index: number) {
   if (!canEditPricing.value || p.value.operations.length >= 100) return;
@@ -121,7 +122,7 @@ defineExpose({busy})
 <span class="end">{{dirty?"未保存":version<0?"未建卡":"已保存"}}</span>
   <ActionBar desk :actions="[
     defineAction('save', { label: rights.manage ? '保存核价卡' : '保存算重', visible: rights.geometry || canEditPricing, enabled: ready && !busy, run: () => save() }),
-    defineAction('refresh', { enabled: !busy, run: () => (!dirty || windowConfirm()) && load() })
+    defineAction('refresh', { enabled: !busy, run: async () => (!dirty || await windowConfirm()) && load() })
   ]" />
 </div>
 <div v-if="repair || error" role="alert"><span v-if="repair" class="error">算重参数异常，请修复</span><span v-if="error" class="error">{{error}}</span></div>

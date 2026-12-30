@@ -67,7 +67,7 @@
 .ir-photos span { gap:3px; }
 .ir-photos img { width:30px; height:26px; object-fit:cover; vertical-align:middle; }
 .ir-photos button { padding:0 3px; }
-.ir-void.erp-settings-dialog { padding:18px; width:min(390px,94vw); gap:12px; }
+.ir-void.erp-settings-dialog { padding:18px; gap:12px; }
 .ir-void textarea { min-height:64px; font:inherit; }
 .ir-void footer { justify-content:flex-end; }
 @container(max-width:900px) {

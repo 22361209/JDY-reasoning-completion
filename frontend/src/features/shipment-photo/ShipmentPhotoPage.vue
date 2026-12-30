@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { appFeedback } from "../../components/ui/useAppFeedback.ts";
+import FeedbackToast from "../../components/FeedbackToast.vue"
 import AppSearchTagInput from "../../components/ui/AppSearchTagInput.vue"
 import AppSearchEmpty from "../../components/ui/AppSearchEmpty.vue"
 import ActionBar from "../../components/ActionBar.vue"
@@ -87,8 +89,9 @@ function toggleCreate(show:boolean) {
   emit('dirty', show)
   if (show) void load()
 }
-function open(id:string) {
-  if (writing.value || locked.value || (edited.value && !window.confirm('放弃未提交的审核原因并返回列表？'))) return
+async function open(id:string) {
+  if (writing.value || locked.value || (edited.value && !await appFeedback.confirm({ title: "确认操作", message: '放弃未提交的审核原因并返回列表？', danger: true }))) return
+  if (unmounted || writing.value || locked.value) return
   cancel()
   edited.value = false
   emit('dirty',false)
@@ -149,7 +152,7 @@ defineExpose({goBack(){
         ]" />
       </form>
       <AppSearchEmpty v-if="!reading && !error && !visible.length" :terms="query" @clear="searchBox?.clear()" />
-      <div v-if="error && !creating" class="sp-error sp-alert" role="alert">{{ error }}</div>
+      <FeedbackToast :message="(error && !creating) ? (error) : ''" tone="error" />
       <div v-if="mobile" class="sp-cards">
         <button v-for="row in visible" :key="row.id" @click="open(row.id)">
           <strong>{{ row.customer }}</strong><span class="sp-stamp" :data-status="row.status">{{ statuses[row.status as Summary['status']] }}</span>

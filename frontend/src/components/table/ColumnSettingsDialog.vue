@@ -1,7 +1,6 @@
 <template>
-  <div v-if="open" class="modal-mask column-settings-mask" @click.self="emit('cancel')" :data-testid="dialogTestId">
-    <div ref="panel" tabindex="-1" class="dialog column-dialog" role="dialog" aria-modal="true" :aria-label="title || '列设置'">
-      <ModalClose @close="emit('cancel')" />
+  <AppDialog v-if="open" class="dialog column-dialog" size="sm" custom-header title="列设置"
+    :data-testid="dialogTestId" :dirty="JSON.stringify(columns) !== initial" @close="emit('cancel')" v-slot="{ close }">
       <h3>{{ title }}</h3>
       <p class="column-help">勾选显示的列。按住表头文字拖动换序，拖动列边缘调宽。</p>
       <div class="column-setting-list">
@@ -17,22 +16,16 @@
       <span v-if="missingCode(columns)" role="alert">至少保留一个编码列</span>
       <DialogFooter>
         <template #auxiliary><AppButton variant="secondary" @click="emit('reset')">恢复默认</AppButton></template>
-        <template #cancel><AppButton variant="secondary" @click="emit('cancel')">取消</AppButton></template>
+        <template #cancel><AppButton variant="secondary" @click="close">取消</AppButton></template>
         <template #confirm><AppButton variant="primary" :disabled="missingCode(columns) || !columns.some(c => c.configurable !== false && c.visible)" :data-testid="okTestId" @click="emit('confirm')">确定</AppButton></template>
       </DialogFooter>
-    </div>
-  </div>
+  </AppDialog>
 </template>
 
 <script setup lang="ts">
+import AppDialog from "../ui/AppDialog.vue"
 import { ref, watch } from "vue";
-import { modalLayer } from "../../modules/workspace/overlayStack";
-const panel = ref<HTMLElement>();
-watch(panel, (element, _, cleanup) => {
-  if (!element) return;
-  cleanup(modalLayer(element, () => emit("cancel")));
-  element.focus({preventScroll:true});
-}, { flush: "post" });
+const initial = ref("")
 
 function missingCode(columns: ColumnSettingItem[]) {
   const codes = columns.filter(c => ["productCode","partnerMaterialCode"].includes(c.key ?? c.field ?? ""));
@@ -49,7 +42,7 @@ export interface ColumnSettingItem {
   visibilityLocked?: boolean;
 }
 
-withDefaults(defineProps<{
+const props = withDefaults(defineProps<{
   open: boolean;
   allowFixed?: boolean;
   title?: string;
@@ -57,6 +50,10 @@ withDefaults(defineProps<{
   dialogTestId: string;
   okTestId: string;
 }>(), { allowFixed: true });
+
+watch(() => props.open, open => {
+  if (open) initial.value = JSON.stringify(props.columns)
+}, { immediate: true, flush: "sync" })
 
 const emit = defineEmits<{
   cancel: [];

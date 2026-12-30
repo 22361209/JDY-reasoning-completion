@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { appFeedback } from "../../../components/ui/useAppFeedback.ts";
 import ActionBar from "../../../components/ActionBar.vue"
 import { defineAction } from "../../../components/actions/actionRegistry"
 import AppSearchTagInput from "../../../components/ui/AppSearchTagInput.vue"
@@ -75,7 +76,7 @@ const draft = computed(() => {
 const original = ref("");
 const isDirty = computed(() => draft.value !== original.value);
 watch(isDirty, value => emit("dirty", value));
-const discard = () => !saving.value && (!isDirty.value || window.confirm("尚有未保存的修改，确定放弃吗？"));
+const discard = async () => !saving.value && (!isDirty.value || await appFeedback.confirm({ title: "确认操作", message: "尚有未保存的修改，确定放弃吗？", danger: true }));
 const message = (e: unknown) => e instanceof Error ? e.message : "操作失败，请重试";
 
 function readChannel(failure = error) {
@@ -115,8 +116,8 @@ function clearDrawer() {
   error.value = "";
   current.value = undefined;
 }
-function close() {
-  if (discard()) clearDrawer();
+async function close() {
+  if (await discard()) clearDrawer();
 }
 function options(productsOnly: boolean, q = "") {
   if (!props.manage || saving.value) return;
@@ -127,8 +128,8 @@ function options(productsOnly: boolean, q = "") {
     else { partners.value = list; partner.value = ""; }
   });
 }
-function create() {
-  if (!props.manage || !discard()) return;
+async function create() {
+  if (!props.manage || !await discard()) return;
   clearDrawer();
   initial.value = [];
   partner.value = product.value = code.value = name.value = remark.value = "";
@@ -137,8 +138,8 @@ function create() {
   void options(false);
   void options(true);
 }
-function edit(row: Mapping) {
-  if (!props.manage || !discard()) return;
+async function edit(row: Mapping) {
+  if (!props.manage || !await discard()) return;
   clearDrawer();
   current.value = row;
   mode.value = "edit";
@@ -156,14 +157,14 @@ function resetPrice() {
   reason.value = "";
   original.value = draft.value;
 }
-function switchCurrency(event: Event) {
+async function switchCurrency(event: Event) {
   const select = event.target as HTMLSelectElement;
-  if (!props.manage || !discard()) { select.value = currency.value; return; }
+  if (!props.manage || !await discard()) { select.value = currency.value; return; }
   currency.value = select.value;
   resetPrice();
 }
-function price(row: Mapping) {
-  if (!props.manage || !discard()) return;
+async function price(row: Mapping) {
+  if (!props.manage || !await discard()) return;
   clearDrawer();
   current.value = row;
   currency.value = "CNY";
@@ -224,13 +225,14 @@ function save(another = false) {
       taxIncluded: included.value, confirmZeroPrice: zero.value, reason: reason.value }, p?.version ?? null, path)), false, page.value);
   }
 }
-function patch(row: Mapping, change: { enabled?: boolean; isDefault?: boolean; partnerProductName?: string; remark?: string }) {
+async function patch(row: Mapping, change: { enabled?: boolean; isDefault?: boolean; partnerProductName?: string; remark?: string }) {
   if (!props.manage || saving.value) return;
-  if (change.enabled === false && !window.confirm("确定停用此对照吗？停用将清除默认设置，仍不能解除主档反审核限制。")) return;
+  if (change.enabled === false && !await appFeedback.confirm({ title: "确认操作", message: "确定停用此对照吗？停用将清除默认设置，仍不能解除主档反审核限制。", danger: true })) return;
+  if (saving.value || !props.manage) return;
   void write(() => request("mappings/" + row.id, "PATCH", { expectedVersion: row.version, ...change }), false, page.value);
 }
-function audit(row?: Mapping) {
-  if (!discard()) return;
+async function audit(row?: Mapping) {
+  if (!await discard()) return;
   clearDrawer();
   current.value = row;
   mode.value = "audit";
@@ -302,7 +304,7 @@ void load(1);
     </StandardListPage></div>
     <PartnerPriceAdjustmentDialog :active="active" v-if="adjusting && manage" :ids="selected" :account="account" :side="side"
       @dirty="emit('dirty',$event)" @close="adjusting=false" @saved="saved" />
-    <MasterDialog v-if="mode" :active="active" :busy="saving" @close="close"
+    <MasterDialog v-if="mode" :drawer="mode === 'audit'" :active="active" :busy="saving" @close="close"
       :title="mode === 'new' ? '新建对照' : (mode === 'audit' ? '价格审计 · ' : mode === 'edit' ? '编辑 · ' : '调价 · ') + (mode === 'audit' && wholeBatch ? '整批' : current?.partner_product_code ?? '批次')">
       <form :class="mode==='audit' ? 'price-form' : 'price-edit'" novalidate @submit.prevent="save(($event.submitter as HTMLButtonElement)?.value === 'another')">
         <fieldset v-if="mode !== 'audit'" class="body" :disabled="saving || !manage">

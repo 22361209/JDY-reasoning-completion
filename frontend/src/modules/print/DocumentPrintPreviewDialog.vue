@@ -1,5 +1,5 @@
 <template>
-  <SettingsDialog class="pt-overlay" :class="{clean}" label="单据打印预览" :busy="printing" @close="close">
+  <SettingsDialog size="full" class="pt-overlay" :class="{clean}" label="单据打印预览" :busy="printing" @close="close">
       <AppButton variant="secondary" class="pt-exit" v-if="clean" @click="clean=false">退出全屏</AppButton>
       <div v-show="!clean" class="pt-bar erp-settings-toolbar">
         <strong>打印预览 · {{ billNo }}</strong>

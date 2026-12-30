@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { appFeedback } from "../../components/ui/useAppFeedback.ts";
 import { ref, watch } from "vue";
 import CatalogPage from "../sales/catalog-core/CatalogPage.vue";
 import ProductFitmentPage from "../master-data/fitment/ProductFitmentPage.vue";
@@ -27,9 +28,9 @@ function lock(value: boolean) {
   writing.value = value;
   emit("writing", value);
 }
-function select(next: View) {
+async function select(next: View) {
   if (view.value === next || writing.value) return;
-  if (dirty.value && !window.confirm("放弃未保存的适配修改？")) return;
+  if (dirty.value && !await appFeedback.confirm({ title: "确认操作", message: "放弃未保存的适配修改？", danger: true })) return;
   catalogPage.value?.cancelChoices();
   change(false);
   if (next === "catalog") visited.value = true;

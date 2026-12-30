@@ -1867,7 +1867,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     }
   }
 
-  function selectPartyOption(option: MasterOption, selectorId = selectorIdForParty(config.testPrefix)) {
+  async function selectPartyOption(option: MasterOption, selectorId = selectorIdForParty(config.testPrefix)) {
     if (!canEdit.value) return;
     const selectedOption = config.partyKind === "organization"
       ? config.partyOptions?.()[0] ?? option
@@ -1882,7 +1882,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       syncNoticeCustomer(selectedOption.code);
     }
     const prefill = form.tradeType && !form.billNo && !form.sourceOrderNo && !form.lines.some(sourceLocked);
-    if (prefill && defaultCurrency !== form.currency && !confirmCurrency(form)) return;
+    if (prefill && defaultCurrency !== form.currency && (!await confirmCurrency(form) || !canEdit.value)) return;
     if (form.tradeType && (form.partyId!==selectedOption.id || form.partyCode!==selectedOption.code))
       form.lines.forEach(line=>sourceLocked(line) ? clearPartner(line) : clearPrice(line,line.priceSource==="MANUAL"));
     form.partyCode = selectedOption.code;

@@ -125,7 +125,7 @@ test("协同只按账套接收刷新信号，审核任务跟随审核，聚合�
   assert.match(source("modules/system/user/useUserManagementPage.ts"),/invalidRole=!!role.value && !rights.roles.some[\s\S]*params.delete\("roleId"\);\s*params.set\("page","1"\);\s*current=await api<Directory>[\s\S]*if\(invalidRole\) \{ role.value=""; page.value=1;/);
   assert.match(matrix,/<SettingsDialog v-if="members"[^>]*@close="closeMembers"/);
   assert.match(matrix,/if\(request!==memberQuery\) return/);
-  assert.match(source("components/SettingsDialog.vue"),/modalLayer\(el,[^]*if \(!props.busy\)/);
+  assert.match(source("components/SettingsDialog.vue"),/<AppDialog [^>]*:busy="busy"/);
   assert.match(source("components/DataListPage.vue"),/generation===watchGeneration .*kitAnalysisMode.value==="PLAN"/);
   const body=co.split("async function group(id:string,current:()=>boolean){")[1].split("\n  }")[0].replace("request<Line[]>","request");
   let resolve,queries=0,writes=0,plan=true;

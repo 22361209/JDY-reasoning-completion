@@ -236,6 +236,7 @@
 </template>
 
 <script setup lang="ts">
+import { appFeedback } from "../../components/ui/useAppFeedback.ts";
 import AppReferenceInput from "../../components/ui/AppReferenceInput.vue";
 import { stockColumns, isStockColumn, stockTarget, useLineStockPreview } from "../documents/useLineStockPreview";
 import DocumentFacts from "../../components/DocumentFacts.vue";
@@ -763,9 +764,10 @@ function recalculate() {
 async function orderAction(action: string) {
   await submitOnce(async () => {
     const epoch = accessEpoch;
-    const closeReason = action === "close" ? window.prompt("结案后将不能继续发料或入库。可填写结案原因", "") : undefined;
+    const closeReason = action === "close" ? await appFeedback.confirm({ title: "结案", message: "结案后将不能继续发料或入库。", reasonLabel: "结案原因（选填）", danger: true }) : undefined;
     if (closeReason === null) return;
-    if (action === "audit-and-issue" && !window.confirm("确认按全部子件需求从默认发料仓扣减库存？")) return;
+    if (action === "audit-and-issue" && !await appFeedback.confirm({ title: "确认操作", message: "确认按全部子件需求从默认发料仓扣减库存？" })) return;
+    if (!accessStillCurrent(epoch,"audit")) return;
     const result = await postJson(`/api/outsourcing/work-orders/${encodeURIComponent(form.billNo)}/${action}`, { expectedVersion: version.value, closeReason });
     if (!accessStillCurrent(epoch,"audit")) return;
     if (result.ok && result.data) applyDetail(result.data);
@@ -887,7 +889,8 @@ async function removeDraft() {
 
 async function voidDraft() {
   await submitOnce(async () => {
-    if (!canVoid.value || version.value == null || !window.confirm(`确认作废草稿 ${form.billNo}？作废后保留单号且无法恢复。`)) return;
+    if (!canVoid.value || version.value == null || !await appFeedback.confirm({ title: "确认操作", message: `确认作废草稿 ${form.billNo}？作废后保留单号且无法恢复。`, danger: true })) return;
+    if (!canVoid.value || version.value == null) return;
     const epoch = accessEpoch;
     const path = { workOrder: "work-orders", issue: "issues", receipt: "receipts", return: "returns", scrap: "scraps" }[props.kind];
     const result = await voidOutsourcingDraft(path, form.billNo, version.value);

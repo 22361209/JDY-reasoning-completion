@@ -1,3 +1,4 @@
+import { appFeedback } from "../../components/ui/useAppFeedback.ts";
 import { provide, ref, shallowRef, type InjectionKey, type Ref } from "vue";
 import type { DocumentDetail } from "../../services/documentApi";
 
@@ -38,7 +39,8 @@ export function useDraftReceipt(message: Ref<string>) {
     const saved = contents();
     async function load(): Promise<boolean> {
       if (!current()) return false;
-      if (saved !== contents() && !window.confirm("重新加载将覆盖后续修改，是否继续？")) return false;
+      if (saved !== contents() && !await appFeedback.confirm({ title: "确认操作", message: "重新加载将覆盖后续修改，是否继续？", danger: true })) return false;
+      if (!current()) return false;
       const before = contents();
       retry.value = null;
       const result = await fetchDetail();

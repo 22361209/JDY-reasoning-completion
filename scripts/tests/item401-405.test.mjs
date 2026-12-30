@@ -159,7 +159,8 @@ test("BOM forward query uses bomParent, old copy is fixed, and item-401 P2 UI fi
 
   const workspaceCss = read("frontend/src/styles/workspace.css");
   const panelZ = Number(workspaceCss.match(/\.command-panel\s*\{[^}]*z-index:\s*(\d+)/)?.[1]);
-  const toastZ = Number(workspaceCss.match(/\.doc-toast\s*\{[^}]*z-index:\s*(\d+)/)?.[1]);
+  assert.match(workspaceCss,/\.doc-toast\s*\{[^}]*z-index:\s*var\(--z-dropdown\)/);
+  const toastZ = Number(read("frontend/src/styles/tokens.css").match(/--z-dropdown:\s*(\d+)/)?.[1]);
   assert.ok(panelZ > toastZ, `command-panel z-index (${panelZ}) must exceed doc-toast (${toastZ})`);
 
   const vendorPool = read("frontend/src/modules/outsourcing/VendorPool.vue");

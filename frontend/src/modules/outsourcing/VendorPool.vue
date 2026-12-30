@@ -46,7 +46,7 @@
       </TableCore>
     </StandardListPage>
     <Teleport to="body">
-      <div v-if="selected || doc" class="modal-mask vendor-mask" @click.self="dismiss">
+      <div v-if="selected || doc" class="modal-mask vendor-mask" v-backdrop="guard.close">
         <aside v-if="selected" ref="panel" role="dialog" aria-modal="true" aria-label="明细流水" class="dialog vendor-flow">
           <StandardListPage class="query-page vendor-page" title="明细流水" :left-tree="false" :switchable="false" :detail="false"
             :busy="flowBusy" :page="flowPage" :pages="pages(flowTotal)" :pagination="pagination(flowTotal,'flow')" @page="drill(selected!,$event)">
@@ -108,13 +108,14 @@
 </template>
 
 <script setup lang="ts">
+import { appFeedback } from "../../components/ui/useAppFeedback.ts";
 import AppSearchTagInput from "../../components/ui/AppSearchTagInput.vue"
 import AppSearchEmpty from "../../components/ui/AppSearchEmpty.vue"
 import StandardListPage from "../../components/StandardListPage.vue";
 import TableCore, { type TableCoreColumn } from "../../components/table/TableCore.vue";
 import AppButton from "../../components/ui/AppButton.vue";
 import { formatNumber } from "../../shared/ui-constitution/numberFormat";
-import { modalLayer } from "../workspace/overlayStack";
+import { modalLayer, dialogDismiss, vBackdrop } from "../workspace/overlayStack";
 import FeedbackToast from "../../components/FeedbackToast.vue";
 import BillDate from "../../components/BillDate.vue";
 import { computed, ref, watch, onBeforeUnmount } from "vue";
@@ -136,12 +137,17 @@ const view=ref<View>("summary"), kind=ref<"returns"|"scraps">("returns");
 const panel=ref<HTMLElement>();
 const flowBusy=ref(false),attempt=ref(0);
 const creatingReturn=computed(()=>view.value==="returns" && can("create"));
+let initialDoc = ""
+const guard = dialogDismiss(() => {
+  if (selected.value) closeFlow()
+  else closeDetail()
+}, () => busy.value, () => !!doc.value && editable.value && JSON.stringify(doc.value) !== initialDoc, () => documentSeq)
 function dismiss() {
-  if (selected.value) closeFlow();
-  else if (!busy.value) closeDetail();
+  void guard.close()
 }
 watch(panel,(element,_,cleanup)=>{
   if(!element) return;
+  initialDoc = JSON.stringify(doc.value);
   const app=document.getElementById("app");
   const inert=app?.inert ?? false;
   const release=modalLayer(element,dismiss);
@@ -368,7 +374,9 @@ async function save() {
 }
 async function act(row:Row,action:string) {
   const label=action==="audit"?"审核":action==="reverse"?"反审核":"作废";
-  if(busy.value || !window.confirm("确认"+label+"单据 "+row.billNo+"？")) return;
+  const owner=epoch;
+  if(busy.value || !await appFeedback.confirm({ title: "确认操作", message: "确认"+label+"单据 "+row.billNo+"？" })) return;
+  if (owner!==epoch || busy.value || !can(action==="void"?"delete":action)) return;
   busy.value=true;
   const token=epoch;
   const result=await postJson(base+paths[view.value]+"/"+encodeURIComponent(row.billNo)+"/"+action,{expectedVersion:row.version});

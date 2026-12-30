@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { appFeedback } from "../../../components/ui/useAppFeedback.ts";
 import SettingsShell from "../../../components/SettingsShell.vue";
 import FeedbackToast from "../../../components/FeedbackToast.vue";
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
@@ -63,8 +64,8 @@ watch(() => props.params, next => {
 }, { deep: true });
 watch(dirty, value => emit("dirtyChange", value), { flush: "sync" });
 
-function beforeLeave() {
-  return !busy.value && (!dirty.value || window.confirm("业务参数尚未保存，确定放弃修改并离开？"));
+async function beforeLeave() {
+  return !busy.value && (!dirty.value || await appFeedback.confirm({ title: "确认操作", message: "业务参数尚未保存，确定放弃修改并离开？", danger: true }));
 }
 function beforeUnload(event: BeforeUnloadEvent) {
   if (!dirty.value && !busy.value) return;

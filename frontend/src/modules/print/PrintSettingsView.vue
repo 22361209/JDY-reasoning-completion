@@ -11,6 +11,7 @@
   </SettingsShell>
 </template>
 <script setup lang="ts">
+import { appFeedback } from "../../components/ui/useAppFeedback.ts";
 import FeedbackToast from "../../components/FeedbackToast.vue";
 import SettingsShell from "../../components/SettingsShell.vue";
 import DocumentCommandHeader from "../../components/DocumentCommandHeader.vue";
@@ -23,7 +24,7 @@ const props = defineProps<{
   busy: boolean; dirty: boolean; designing: boolean; title: string; message: string
 }>();
 const emit = defineEmits<{ action: [action: string, template: Template, name?: string, scope?: string]; back: [] }>();
-function back() {
-  if (!props.busy && (!props.dirty || confirm("有未保存的修改，确定放弃并返回列表？"))) emit("back");
+async function back() {
+  if (!props.busy && (!props.dirty || await appFeedback.confirm({ title: "确认操作", message: "有未保存的修改，确定放弃并返回列表？", danger: true }))) emit("back");
 }
 </script>

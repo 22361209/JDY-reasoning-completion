@@ -147,7 +147,7 @@ function save() {
       <span>第 {{page}} 页</span>
       <button class="uc-btn" :disabled="busy || !more" @click="run(()=>load(page+1))">下一页</button>
     </footer>
-    <SalesDialog v-if="draft && active" :title="draft.id?'编辑导出模板':'新建导出模板'" :error="error" :busy="busy" wide @close="draft=undefined;error=''">
+    <SalesDialog v-if="draft && active" :dirty="snapshot() !== initial" :title="draft.id?'编辑导出模板':'新建导出模板'" :error="error" :busy="busy" wide @close="draft=undefined;error=''">
       <fieldset class="sales-form editor export-layout" :disabled="busy">
         <label>模板名称<input v-model.trim="draft.name" maxlength="80"></label>
         <label>目录语言<select v-model="draft.language" @change="changeLanguage" :disabled="savedDefault"><option value="zh">中文</option><option value="en">英文</option></select></label>

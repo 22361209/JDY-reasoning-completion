@@ -335,7 +335,7 @@ test("tablet and phone drawer uses modal controls and pending list reads cancel 
   const bell = read("modules/collaboration/Bell.vue");
   assert.match(bell, /!overlay \? 'co-rail' : 'co-layer co-overlay'/);
   assert.match(bell, /overlay.value && drawer.value\?"drawer"/);
-  assert.match(bell, /overlay && close\(\)/);
+  assert.match(bell, /v-backdrop="overlay && !compose \? close : undefined"/);
   assert.match(bell, /cleanup\(\(\)=>controller.abort\(\)\)/);
   assert.match(bell, /readWithin\(signal=>c.read<TaskPage<Task>>\(path,signal\),controller.signal\)/);
   assert.match(bell, /sectionPage<Task>\(key,list.page,status.value,read\)/);
@@ -484,8 +484,10 @@ test("same validation message can reopen without inserting a document banner", (
   assert.match(doc, /<FeedbackToast :message="message" :attempt="validationAttempt" :persistent="persistent"/);
   assert.doesNotMatch(doc, /document-message/);
   assert.match(toast, /props.message, props.attempt, props.persistent/);
-  assert.match(toast, /if \(!visible.value \|\| props.persistent\) return;[^]*?setTimeout[^]*?clearTimeout/);
-  assert.match(toast, /<ModalClose inline aria-label="关闭提示" @close="visible = false"/);
+  assert.match(toast,/cleanup\(remove\)/);
+  const host=read("components/ui/AppFeedbackHost.vue");
+  assert.match(host,/if \(!item.persistent\) timers.set[^]*setTimeout/);
+  assert.match(host,/<ModalClose inline aria-label="关闭提示" @close="remove\(item\)"/);
   for (const page of ["components/DataListPage.vue","components/report/ReportQueryPage.vue","modules/quality/QualityWorkbench.vue"])
     assert.match(read(page), /<FeedbackToast/);
 });
@@ -588,8 +590,9 @@ test("无总数的价格和适配接口只报本页数量，撞码按组翻页",
 test("资料弹窗仅在当前页签注册并在保存时阻止关闭", () => {
   for(const file of ["MasterDialog","costing/CostDialog"]) {
     const dialog=read("modules/master-data/"+file+".vue");
-    assert.match(dialog,/if\s*\(!props.busy\)\s*emit\("close"\)/);
-    assert.match(dialog,/cleanup\(modalLayer\(element,\s*close\)\)/);
+    assert.match(dialog,/:active="(?:active|visible)"/);
+    assert.match(dialog,/:busy="busy"/);
+    assert.match(read("components/ui/AppDialog.vue"),/props.busy[^]*!props.active[^]*showLayer\(el, dismiss.close\)/);
   }
   for(const name of ["PartnerPricePage","PartnerPriceAdjustmentDialog"]) {
     const source=read("modules/master-data/partner-price/"+name+".vue");
@@ -823,18 +826,16 @@ test("建账确认和组织写入先结束表单，目录查询不延长写锁",
 });
 
 test("设置弹窗仅在非忙态且按下与松开均位于遮罩时关闭", () => {
-  const template=read("components/SettingsDialog.vue");
-  assert.match(template,/@pointerdown\.capture="startPress"/);
-  assert.match(template,/@click="finishPress"/);
-  const {transformSync}=createRequire(require.resolve("vite"))("esbuild");
-  const handlers=template.slice(template.indexOf("let backdropPressed"),template.indexOf("watch(dialog,"));
-  const {code}=transformSync(handlers,{loader:"ts"});
+  assert.match(read("components/SettingsDialog.vue"),/<AppDialog [^>]*:busy="busy"/);
+  const template=read("components/ui/AppDialog.vue");
+  assert.match(template,/@pointerdown\.capture="closeOnBackdrop && dismiss.pointerdown/);
+  assert.match(template,/@click="closeOnBackdrop && dismiss.click/);
+  const {dialogDismiss}=load("modules/workspace/overlayStack.ts");
   const el={getBoundingClientRect:()=>({left:100,top:50,right:500,bottom:200})};
   const props={busy:false};
   const events=[];
-  const [down,click]=Function("dialog","props","emit",code+";return [startPress,finishPress]")(
-    {value:el},props,event=>events.push(event));
-  const point=(clientX,clientY,target=el)=>({clientX,clientY,target,button:0});
+  const {pointerdown:down,click}=dialogDismiss(()=>events.push("close"),()=>props.busy);
+  const point=(clientX,clientY,target=el)=>({clientX,clientY,target,currentTarget:el,button:0});
   const padding=point(105,55), input=point(180,100,{}), outside=point(50,100);
   for(const [start,end] of [[padding,padding],[input,input],[input,outside],[padding,outside],[outside,padding]]) {
     down(start);
@@ -1470,8 +1471,8 @@ test("mobile replies lock the fresh issuer identity and preserve the draft after
   assert.equal(s.compose.value,true);
   assert.equal(s.remark.value,"请核对");
   const source=read("modules/collaboration/Bell.vue");
-  assert.match(source,/\.co-toast\{z-index:5200;pointer-events:auto/);
-  assert.match(source,/<ModalClose inline aria-label="关闭提示" @close="message=''"/);
+  assert.match(source,/<FeedbackToast :message="message"/);
+  assert.match(read("components/ui/AppFeedbackHost.vue"),/<ModalClose inline aria-label="关闭提示" @close="remove\(item\)"/);
 });
 
 test("mobile handles quality links, desktop-only hints, multi-user tasks and folded remarks",async t=>{
@@ -1691,7 +1692,7 @@ test("mobile collaboration protects in-flight edits and reserves 44px close targ
     assert.match(bell,new RegExp('<[^>]+v-model="'+field+'"[^>]+:disabled="busy"'));
   for(const action of ["read","cancel","complete"])
     assert.ok(bell.includes(`:disabled="busy" @click="change(t,'${action}')"`));
-  assert.match(bell,/\.doc-toast\.co-toast\[data-mobile=true\] > button\.modal-close\s*\{[^}]*min-width:\s*44px;\s*min-height:\s*44px;\s*width:\s*44px;\s*height:\s*44px/);
+  assert.match(read("components/ui/AppFeedbackHost.vue"),/max-width: 640px[^]*button.modal-close[^]*min-width:44px[^]*min-height:44px/);
   assert.match(bell,/\.co-panel\.co-form\[data-mobile=true\] button.modal-close.modal-close\s*\{[^}]*min-height:\s*44px;\s*padding:\s*0/);
 });
 
@@ -1728,6 +1729,6 @@ test("mobile picker gutters, list bottom and toast align independently of the ra
   assert.match(bell,/\.bill-date button.bill-date-icon\{width:36px;padding:0/);
   assert.match(bell,/\.co-status\{[^}]*border-top:1px solid #e2e8f0;box-shadow:0 -2px 8px/);
   assert.match(bell,/\.co-list\{padding-bottom:32px/);
-  assert.match(bell,/\.doc-toast\.co-toast\{[^}]*left:50%;transform:translateX\(-50%\)/);
+  assert.match(read("components/ui/AppFeedbackHost.vue"),/position:fixed; inset:[^;]+ 0 auto; margin:0 auto/);
   assert.match(bell,/button.co-expand\{[^}]*height:26px[^}]*margin-bottom:4px/);
 });

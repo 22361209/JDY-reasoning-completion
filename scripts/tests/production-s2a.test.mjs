@@ -93,7 +93,7 @@ test("panel invalidates in-flight edits and A/B/A switches, clears all failure s
 test("plan source selection preserves entries and drops stale work on permission and account changes",async()=>{
   const noop=()=>{};
   const s={entryLines:ref([{localId:"a",priority:8,warehouseCode:"W",departmentCode:"D",lineRemark:"note",sourceSalesOrderLineId:"old"}]),
-    requestedLines:ref([]),form:{sourceType:"SELF",planReason:"why"},window:{confirm:()=>false},
+    requestedLines:ref([]),form:{sourceType:"SELF",planReason:"why"},appFeedback:{confirm:async()=>false},
     canSales:ref(true),canEdit:ref(true),sourceIndex:ref(0),sourceEpoch:0,sourceLoading:ref(false),sourceLocalId:ref("a"),
     sourceRows:ref([]),sourceKeyword:ref(""),sourceTerms:ref([]),sourceNotice:ref(""),hasNext:ref(true),sourcePage:ref(1),picking:ref(false),
     invalidateCommand:noop,accessEpoch:0,versionConflict:ref(false),message:ref(""),closeProductLookup:noop,closeProductSelector:noop,
@@ -104,12 +104,12 @@ test("plan source selection preserves entries and drops stale work on permission
     session:{masterDataSessionKey:ref("session"),accountSetId:ref("a"),accountSetCode:ref("code"),permissionCodes:ref(["read"])}};
   load(form,["changeSource","pickSource","searchSources","closeSources"],s);
   const change={target:{value:"SALES"}};
-  s.changeSource(change);
+  await s.changeSource(change);
   assert.equal(change.target.value,"SELF");
   const row={productCode:"P",allocatableQty:"99999999999999.1234",sourceSalesOrderLineId:"new"};
   await s.pickSource(row);
   assert.equal(s.entryLines.value[0].sourceSalesOrderLineId,"old");
-  s.window.confirm=()=>true;
+  s.appFeedback.confirm=async()=>true;
   s.resolveCurrentBom=async()=>({ok:true,bom:{}});
   await s.pickSource(row);
   assert.equal(s.entryLines.value[0].qty,row.allocatableQty);

@@ -16,6 +16,7 @@ import ControlIcon from "/src/components/ui/ControlIcon.vue"
 import DialogFooter from "/src/components/ui/DialogFooter.vue"
 import PaginationBar from "/src/components/ui/PaginationBar.vue"
 import ModalClose from "/src/components/ui/ModalClose.vue"
+import AppFeedbackHost from "/src/components/ui/AppFeedbackHost.vue"
 import Bell from "/src/modules/collaboration/Bell.vue"
 import { collaborationKey } from "/src/modules/collaboration/collaboration"
 import StandardDocPage from "/src/components/StandardDocPage.vue"
@@ -49,6 +50,7 @@ const app = createApp({
       }),
       ...["list","record"].map(mode=>h(PaginationBar,{mode,current:current.value,pages:3,onChange:n=>current.value=n},()=>String(current.value))),
       h(ActionConfirm,{ref:dialog}),
+      h(AppFeedbackHost),
       h(Bell,{user:"fixture",account:"fixture",mobile:true}),
       h(StandardDocPage,{title:"测试单据",statusLabel:"草稿",statusClass:"",dirty:false}),
       ...["primary","danger"].map(v=>button("secondary","打开"+v,{onClick:()=>dialog.value.ask("操作",true,v)})),
@@ -180,7 +182,7 @@ test("焊接正文仅窄屏使用触屏尺寸，动作条始终 32px",async()=>{
 test("手机协同提示 Teleport 到 body 后关闭热区保持 44×44",async()=>{
   await page.setViewportSize({width:390,height:844})
   await page.evaluate(()=>window.notify())
-  const close=page.locator("body > .co-toast > button.modal-close")
+  const close=page.locator("body > .app-feedback .app-notice > button.modal-close")
   assert.deepEqual(await close.evaluate(el=>[el.offsetWidth,el.offsetHeight]),[44,44])
   await close.click()
   await close.waitFor({state:"detached"})

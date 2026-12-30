@@ -1,3 +1,5 @@
+import { appFeedback } from "../../components/ui/useAppFeedback.ts";
+
 type Layer={close:()=>void;modal?:HTMLElement};
 const stack:Layer[]=[];
 function escape(event:KeyboardEvent) {
@@ -9,8 +11,9 @@ function escape(event:KeyboardEvent) {
         .some(el => el!==top.modal && !el.contains(top.modal!) && el.getClientRects().length)) return;
   const other=document.querySelector("dialog[open],[role=dialog]:not([hidden]),[aria-modal=true]");
   if (other && other!==top.modal && (!top.modal || top.modal.contains(other))) return;
-  if (top.modal?.querySelector(":popover-open:not([role=\"status\"])")) return;
-  if (!top.modal && document.querySelector(".modal-mask, .column-filter-popover, .column-bulk-popover, .entry-date-popover, :popover-open:not([role=\"status\"])")) return;
+  const supportsPopover = typeof CSS === "undefined" || CSS.supports("selector(:popover-open)");
+  if (supportsPopover && (top.modal ?? document).querySelector(":popover-open:not([role=\"status\"])")) return;
+  if (!top.modal && document.querySelector(".modal-mask, .column-filter-popover, .column-bulk-popover, .entry-date-popover")) return;
   event.preventDefault();
   event.stopImmediatePropagation();
   if (!event.repeat) top.close();
@@ -56,7 +59,8 @@ export function showLayer(dialog: HTMLDialogElement, close: () => void) {
 }
 
 // Native dialog backdrop events target the dialog itself, as do clicks on its padding.
-export function dialogDismiss(close: () => void, busy: () => boolean = () => false) {
+export function dialogDismiss(close: () => void, busy: () => boolean = () => false, dirty?: () => boolean, generation?: () => number) {
+  let asking = false
   let pressed: EventTarget | null = null
   function outside(event: MouseEvent) {
     if (!event.currentTarget || event.target !== event.currentTarget || event.button !== 0) return false
@@ -64,9 +68,16 @@ export function dialogDismiss(close: () => void, busy: () => boolean = () => fal
     return event.clientX < rect.left || event.clientX > rect.right
       || event.clientY < rect.top || event.clientY > rect.bottom
   }
-  function dismiss() {
+  async function dismiss() {
     pressed = null
-    if (!busy()) close()
+    if (busy() || asking) return
+    const owner = generation?.()
+    if (dirty?.()) {
+      asking = true
+      try { if (!await appFeedback.discard()) return }
+      finally { asking = false }
+    }
+    if (!busy() && owner === generation?.()) close()
   }
   return {
     close: dismiss,
@@ -80,4 +91,23 @@ export function dialogDismiss(close: () => void, busy: () => boolean = () => fal
       if (startedOutside && outside(event)) dismiss()
     }
   }
+}
+
+/** Legacy non-native masks need a press and release on the mask itself.
+ * Only pass a guarded close function for editable content. */
+const maskHandlers = new WeakMap<HTMLElement, () => void>()
+export function vBackdrop(element: HTMLElement, binding: { value?: () => void }) {
+  if (!maskHandlers.has(element)) {
+    let pressed = false
+    element.addEventListener("pointerdown", event => {
+      pressed = event.button === 0 && event.target === element
+    }, true)
+    element.addEventListener("pointercancel", () => { pressed = false })
+    element.addEventListener("click", event => {
+      const outside = pressed && event.target === element && event.button === 0
+      pressed = false
+      if (outside) maskHandlers.get(element)?.()
+    })
+  }
+  maskHandlers.set(element, binding.value ?? (() => {}))
 }

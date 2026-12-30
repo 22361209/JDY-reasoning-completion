@@ -1,5 +1,5 @@
 {
-  "app/App.vue": {"legacy-button-class":2},
+  "app/App.vue": {"legacy-button-class":1},
   "app/LoginShell.vue": {"raw-button-tag":1},
   "app/asyncPage.ts": {"raw-button-tag":1},
   "components/ActionBar.vue": {"legacy-button-class":2},

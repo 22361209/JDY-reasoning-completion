@@ -1,0 +1,78 @@
+<script setup lang="ts">
+import { onBeforeUnmount, onMounted, ref, shallowRef, watchPostEffect } from "vue"
+import { appFeedback, connectNotices, type Notice } from "./useAppFeedback"
+
+const host = ref<HTMLElement>()
+const target = shallowRef<HTMLElement>(document.body)
+const items = shallowRef<Notice[]>([])
+const timers = new Map<Notice, number>()
+function remove(item: Notice) {
+  window.clearTimeout(timers.get(item))
+  timers.delete(item)
+  items.value = items.value.filter(entry => entry !== item)
+}
+const disconnect = connectNotices(item => {
+  items.value = [...items.value, item]
+  if (!item.persistent) timers.set(item, window.setTimeout(() => remove(item), 3800))
+  return () => remove(item)
+})
+// A sibling of a modal is inert even in the top layer. Keep the controls
+// inside the most recently opened dialog, including when it closes first.
+const dialogs: HTMLDialogElement[] = []
+function retarget() {
+  const active = dialogs.filter(dialog => dialog.isConnected && dialog.open)
+  for (const dialog of document.querySelectorAll<HTMLDialogElement>("dialog[open]"))
+    if (!active.includes(dialog)) active.push(dialog)
+  dialogs.splice(0, dialogs.length, ...active)
+  target.value = dialogs.at(-1) ?? document.body
+}
+const observer = new MutationObserver(retarget)
+onMounted(() => {
+  try {
+    const time = sessionStorage.getItem("erp.feedback.accountConflict")
+    if (time) {
+      sessionStorage.removeItem("erp.feedback.accountConflict")
+      if (Math.abs(Date.now() - Number(time)) < 60000) appFeedback.warn("账套已切换，页面已刷新，请核对当前账套后重试。")
+    }
+  } catch { /* Storage is optional. */ }
+  observer.observe(document.body, { attributes: true, attributeFilter: ["open"], subtree: true })
+  retarget()
+})
+watchPostEffect(() => {
+  const el = host.value
+  if (!el?.showPopover || !el.isConnected) return
+  if (el.parentElement === target.value && items.value.length) {
+    if (!el.matches(":popover-open")) el.showPopover()
+  } else el.hidePopover()
+})
+onBeforeUnmount(() => {
+  disconnect()
+  observer.disconnect()
+  timers.forEach(id => window.clearTimeout(id))
+})
+</script>
+<template>
+  <Teleport :to="target">
+    <div v-if="items.length" ref="host" class="app-feedback" popover="manual" role="status" aria-live="polite">
+      <div v-for="(item,index) in items" :key="index" class="app-notice" :data-tone="item.tone">
+        <span>{{ item.message }}</span>
+        <AppButton v-if="item.action" variant="secondary" @click="remove(item); item.action.run()">{{ item.action.label }}</AppButton>
+        <ModalClose inline aria-label="关闭提示" @close="remove(item)" />
+      </div>
+    </div>
+  </Teleport>
+</template>
+<style scoped>
+.app-feedback { position:fixed; inset: max(12px,env(safe-area-inset-top)) 0 auto; margin:0 auto; padding:4px;
+  width:fit-content; max-width:94vw; max-height:45dvh; border:0; background:transparent; z-index:var(--z-toast);
+  pointer-events:none; overflow:auto; font:14px/1.5 var(--erp-font-family); }
+.app-notice { display:flex; align-items:center; gap:10px; padding:6px 10px; margin:4px;
+  pointer-events:auto; background:white; color:#123e79; border:1px solid currentColor; border-radius:6px;
+  box-shadow:var(--erp-shadow-popover); overflow-wrap:anywhere; white-space:pre-line; text-align:left; }
+.app-notice[data-tone=error] { color:#942417 }
+.app-notice[data-tone=warn] { color:#754300 }
+.app-notice[data-tone=success] { color:#075738 }
+@media (max-width: 640px) {
+  .app-notice :deep(button.modal-close.modal-close-inline) { width:44px; min-width:44px; height:44px; min-height:44px }
+}
+</style>

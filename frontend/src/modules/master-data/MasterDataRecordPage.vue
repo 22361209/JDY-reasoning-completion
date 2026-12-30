@@ -138,6 +138,7 @@
 </template>
 
 <script setup lang="ts">
+import { appFeedback } from "../../components/ui/useAppFeedback.ts";
 import RoutingGuide from "../production/routing/RoutingGuide.vue";
 import FeedbackToast from "../../components/FeedbackToast.vue";
 import { isAcceptedFile, readFileAsDataUrl } from "./fileInput";
@@ -213,8 +214,8 @@ function markDraft(value: boolean) {
   draftDirty.value = value;
   emit("costDirty", props.recordId, value);
 }
-function returnToRecord() {
-  if (draftDirty.value && !window.confirm("放弃未保存的算重与核价修改？")) return;
+async function returnToRecord() {
+  if (draftDirty.value && !await appFeedback.confirm({ title: "确认操作", message: "放弃未保存的算重与核价修改？", danger: true })) return;
   if (draftDirty.value) markDraft(false);
   showCost.value=false;
 }

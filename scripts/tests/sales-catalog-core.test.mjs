@@ -1,3 +1,4 @@
+import { assertSharedDialog } from "./dialog-contract.mjs"
 import assert from "node:assert/strict"
 import test from "node:test"
 import { createRequire } from "node:module"
@@ -14,7 +15,7 @@ const { renderToString } = frontend("vue/server-renderer")
 function compile(source, deps = {}) {
   const { code } = transformSync(source, { loader:"ts", format:"cjs", target:"es2022" })
   const module = { exports:{} }
-  Function("module","exports","require",code)(module,module.exports,key => deps[key] ?? frontend(key))
+  Function("module","exports","require",code)(module,module.exports,key => deps[key] ?? (key.endsWith("/useAppFeedback.ts") ? frontend("./src/components/ui/useAppFeedback.ts") : frontend(key)))
   return module.exports
 }
 const model = compile(read("catalogModel.ts"), {
@@ -63,7 +64,11 @@ const dependencies = {
   "../../../components/FeedbackToast.vue":{props:["message"],setup:props=>()=>h("div",props.message)},
   "./salesApi":api,"./inquiryModel":inquiry,"../../../services/clientUuid":{clientUuid:()=>"request"},
   "../../../components/table/TableCore.vue":{props:["columns"],setup:props=>()=>h("div",props.columns.map(c=>c.title).join("|"))},
-  "./SalesDialog.vue":component("SalesDialog.vue",{"../../workspace/overlayStack":compile(read("../../workspace/overlayStack.ts"))})
+  "./SalesDialog.vue":component("SalesDialog.vue",{
+    "../../../components/ui/AppDialog.vue":component("../../../components/ui/AppDialog.vue",{
+      "../../modules/workspace/overlayStack":compile(read("../../workspace/overlayStack.ts"))}),
+    "../../../components/FeedbackToast.vue":{render:()=>null}
+  })
 }
 const pool = component("ProspectPoolDrawer.vue",dependencies)
 const catalog = component("CatalogPage.vue",dependencies)
@@ -317,20 +322,7 @@ test("export switches remove hidden columns and restore the group on explicit op
 })
 
 test("SalesDialog defers Escape while busy and releases its modal layer after close",async()=>{
-  let escape
-  const actions=[],props={busy:true}
-  const view=mountSetup("SalesDialog.vue",{"../../workspace/overlayStack":{modalLayer:(_,close)=>{
-    escape=close
-    return ()=>actions.push("restore")
-  }}},props,action=>actions.push(action))
-  view.state.box.value={showModal:()=>actions.push("open"),close:()=>actions.push("dismiss")}
-  await nextTick()
-  escape()
-  assert.deepEqual(actions,["open"])
-  props.busy=false
-  escape()
-  view.dispose()
-  assert.deepEqual(actions,["open","close","dismiss","restore"])
+  assertSharedDialog(read("SalesDialog.vue"))
   const page=read("InquiryWorkbenchPage.vue")
   assert.match(page,/:busy="busy \|\| poolBusy"/)
   assert.ok(page.includes(':disabled="busy || poolBusy" @click="!(busy || poolBusy) && close()">关闭'))

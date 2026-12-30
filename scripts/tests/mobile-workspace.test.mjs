@@ -231,7 +231,7 @@ function mountDesk(t,kind,record=false,options={}) {
   })
   function unmount(){cleanup.splice(0).forEach(fn=>fn());scope.stop()}
   t.after(unmount)
-  const env={ref:vue.ref,computed:vue.computed,watch:vue.watch,nextTick:vue.nextTick,transferApi,normalizeTicket,TransferError,ScopeConflict,qualityApi,clearOperatorDrafts,
+  const env={appFeedback:{confirm:async()=>true},ref:vue.ref,computed:vue.computed,watch:vue.watch,nextTick:vue.nextTick,transferApi,normalizeTicket,TransferError,ScopeConflict,qualityApi,clearOperatorDrafts,
     defineProps:()=>props,defineEmits:()=>(...args)=>events.push(args),defineExpose(){},clientUuid:()=>"id",
     onBeforeUnmount:fn=>cleanup.push(fn),useSessionStore:()=>session}
   function setup(file,names){
@@ -378,7 +378,7 @@ test("receipt account changes abort pending reads including a late error body",a
   assert.ok(!d.error.value && !d.notice.value && !d.readDenied.value)
 })
 
-test("embedded receiving has one return control, in-flow feedback below the heading and a guarded recovery exit",()=>{
+test("embedded receiving has one return control, floating feedback without layout shift and a guarded recovery exit",()=>{
   const view=read(transferRoot+"MobileTransferReceiveView.vue"), desk=read(transferRoot+"ReceiveDesk.vue")
   assert.match(workspace,/<ReceiveDesk[^>]*active embedded/)
   assert.match(view,/<button v-if="!embedded"[^>]*>返回<\/button>/)
@@ -386,7 +386,7 @@ test("embedded receiving has one return control, in-flow feedback below the head
   assert.match(view,/<article v-if="!unavailable && selected && !code"/)
   assert.match(view,/<template v-if="!unavailable">[^]*?class="item"[^]*?<\/template>/)
   assert.match(desk,/<template v-if="!blocked && !readDenied">[^]*?@click="reissue\(row\)"[^]*?<\/template>/)
-  assert.doesNotMatch(desk,/FeedbackToast/)
+  assert.match(desk,/<FeedbackToast :message=.*uncertain && notice/)
   assert.match(desk,/v-if="recovery && uncertain && forbidden"[^>]*>退出待核/)
   assert.doesNotMatch(desk,/>返回工作台<\/button>/)
 })
@@ -434,6 +434,7 @@ test("a cancelled inspection read preserves the live sheet and the submit write 
   const draft=d.doc.value
   globalValue(t,"window",{confirm:()=>true})
   const read=d.run(()=>d.list())
+  await turn()
   d.props.paused=true
   await read
   d.props.paused=false
@@ -472,7 +473,7 @@ test("mobile shell reserves a separate safe-area return row shared with inspecti
   assert.match(css,/\.mw #mw-actions button[^}]*color:#ffffff; background:transparent/)
   assert.match(css,/button:enabled:active[^}]*rgba\(255,255,255,0\.22\)/)
   assert.match(shell,/<header class="mw-bar">\s*<button ref="toggle" aria-label="页面导航"[^]*?<h1 [^]*?<div id="mw-actions">[^]*?<\/div>\s*<\/header>/)
-  assert.match(workspace,/window.confirm\("确认退出登录/)
+  assert.match(workspace,/await appFeedback.confirm\(.*message: "确认退出登录/)
   assert.doesNotMatch(shell.match(/<header[^]*?<\/header>/)[0],/返回|emit\('back'/)
   assert.match(shell,/<footer v-if="!home" id="mw-bottom">[^]*?class="mw-back" :disabled="backDisabled" @click="\$emit\('back'\)"[^]*?返回/)
   assert.match(sheet,/Teleport v-if="!embedded \|\| !paused" to="#mw-bottom" :disabled="!embedded"[^]*?保存草稿[^]*?提交检验/)

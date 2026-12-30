@@ -3,6 +3,9 @@ import { nextTick, onBeforeUnmount, ref } from "vue";
 import { dialogDismiss, showLayer } from "../modules/workspace/overlayStack";
 import { cleanProductionReason } from "../modules/production/productionReason";
 
+import AppTextarea from "./ui/AppTextarea.vue";
+import type { Confirmation } from "./ui/useAppFeedback";
+const options = ref<Partial<Confirmation>>({});
 const panel = ref<HTMLDialogElement>();
 const message = ref("");
 const danger = ref(false);
@@ -21,8 +24,9 @@ function finish(answer = "") {
 }
 const dismiss = dialogDismiss(() => finish());
 onBeforeUnmount(() => finish());
-function ask(text: string, requireReason: boolean | ReasonRule = false, variant: "primary" | "danger" = "primary"): Promise<string> {
+function ask(text: string, requireReason: boolean | ReasonRule = false, variant: "primary" | "danger" = "primary", config: Partial<Confirmation> = {}): Promise<string> {
   if (!panel.value || pending) return Promise.resolve("");
+  options.value = config;
   message.value = text;
   danger.value = variant === "danger";
   reason.value = error.value = "";
@@ -51,6 +55,9 @@ function confirm() {
       error.value = `请填写${rule.label}（${rule.min} 至 ${rule.max} 字）`;
       return;
     }
+  } else if (!value && options.value.reasonLabel && !options.value.requireReason) {
+    // The empty string is reserved for cancellation in the legacy ask API.
+    return finish(" ");
   } else if (!value || value.length > 1000) {
     error.value = "请填写操作原因，最多1000字。";
     return;
@@ -62,27 +69,28 @@ defineExpose({ ask, cancel: () => finish() });
 
 <template>
   <Teleport to="body">
-    <dialog ref="panel" aria-label="确认操作" class="action-confirm" @cancel.prevent
+    <dialog ref="panel" :aria-label="options.title || '确认操作'" class="action-confirm" @cancel.prevent
       @pointerdown.capture="dismiss.pointerdown" @pointercancel="dismiss.pointercancel" @click="dismiss.click">
-      <header><strong>确认操作</strong><ModalClose inline @close="dismiss.close" /></header>
+      <header><strong>{{ options.title || '确认操作' }}</strong><ModalClose inline @close="dismiss.close" /></header>
       <p>{{ message }}</p>
       <label v-if="typeof withReason === 'object'">{{ withReason.label }}（必填，{{ withReason.min }} 至 {{ withReason.max }} 字）
         <textarea v-model="reason" rows="4" required />
       </label>
-      <label v-else-if="withReason">操作原因<textarea v-model="reason" rows="4" maxlength="1000" /></label>
+      <label v-else-if="withReason">{{ options.reasonLabel || '操作原因' }}<AppTextarea v-model="reason" rows="4" maxlength="1000" :placeholder="options.reasonPlaceholder" /></label>
       <p v-if="error" role="alert">{{ error }}</p>
       <DialogFooter>
-        <template #cancel><AppButton variant="secondary" autofocus @click="dismiss.close">取消</AppButton></template>
-        <template #confirm><AppButton :variant="danger ? 'danger' : 'primary'" @click="confirm">确认</AppButton></template>
+        <template #cancel><AppButton variant="secondary" autofocus @click="dismiss.close">{{ options.cancelLabel || '取消' }}</AppButton></template>
+        <template #confirm><AppButton :variant="danger ? 'danger' : 'primary'" @click="confirm">{{ options.confirmLabel || '确认' }}</AppButton></template>
       </DialogFooter>
     </dialog>
   </Teleport>
 </template>
 
 <style scoped>
-.action-confirm { width:min(400px,90vw); box-sizing:border-box; padding:16px; border:1px solid #a2afbf; border-radius:6px; background:white; color:#1b324a; overflow-wrap:anywhere; }
+.action-confirm { width:min(440px,90vw); box-sizing:border-box; padding:16px; border:1px solid #a2afbf; border-radius:6px; background:white; color:#1b324a; overflow-wrap:anywhere; }
 .action-confirm header,.action-confirm footer { display:flex; align-items:center; justify-content:space-between; gap:10px; }
 .action-confirm footer { justify-content:flex-end; margin-top:14px; }
+.action-confirm p { white-space:pre-line; }
 .action-confirm textarea { display:block; width:100%; box-sizing:border-box; font:inherit; resize:vertical; }
 .action-confirm [role=alert] { color:#942417; }
 </style>

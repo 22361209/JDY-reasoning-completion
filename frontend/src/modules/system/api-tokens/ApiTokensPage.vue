@@ -49,7 +49,8 @@ function cell(row:ApiKeyRow,column:TableCoreColumn) {
 const label=(row:ApiKeyRow,column:TableCoreColumn)=>cell(row,column).join(" ")
 let release:(()=>void)|undefined
 function dismiss() { release?.();release=undefined }
-const backdrop=dialogDismiss(close, () => writing.value)
+const backdrop=dialogDismiss(close, () => writing.value || !title.value,
+  () => !!secret.value || (title.value==="新建 API 密钥" && JSON.stringify(form.value)!==JSON.stringify(blank())))
 const life=new AbortController()
 let readController:AbortController|undefined
 let readSeq=0
@@ -171,7 +172,8 @@ async function revoke() {
   if (!selected.value) return
   const {id,version}=selected.value
   const options=post({id,expectedVersion:version})
-  checked(await fetch("/api/system/api-tokens/revoke",options),options.signal)
+  await checked(await fetch("/api/system/api-tokens/revoke",options),options.signal).text()
+  options.signal.throwIfAborted()
   clearModal()
   void load()
 }
@@ -231,7 +233,7 @@ onBeforeUnmount(invalidate)
       <dialog ref="modal" class="erp-settings-dialog settings-modal" aria-labelledby="token-title" @cancel.prevent @pointerdown="backdrop.pointerdown"
         @pointercancel="backdrop.pointercancel" @click="backdrop.click">
         <header><h3 id="token-title">{{ title }}</h3>
-          <ModalClose inline :disabled="writing" @close="close"/>
+          <ModalClose inline :disabled="writing" @close="backdrop.close"/>
         </header>
         <p v-if="error" role="alert">{{ error }}</p>
         <form v-if="title==='新建 API 密钥'" @submit.prevent="write(create)">
@@ -308,7 +310,7 @@ onBeforeUnmount(invalidate)
 .keys h3{margin:0}.keys fieldset{min-width:0;border:0;padding:0}
 .keys fieldset>label>:is(select,input:not([type=checkbox])){flex:1;margin-left:auto;max-width:75%}
 .keys input[type=checkbox]{height:16px;width:16px}
-.scopes{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
-.keys .scopes label{margin:4px 0}.keys pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f3f6fa;padding:10px}
+.scopes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,184px),1fr))}
+.keys .scopes label{margin:4px 0;min-width:0;white-space:normal;overflow-wrap:anywhere}.keys pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f3f6fa;padding:10px}
 .keys a{margin-left:12px;color:#164d98}.keys dialog div+div{margin-top:10px}
 </style>

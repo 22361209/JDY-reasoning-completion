@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { appFeedback } from "../../../components/ui/useAppFeedback.ts";
 import ActionBar from "../../../components/ActionBar.vue"
 import { defineAction } from "../../../components/actions/actionRegistry"
 import FeedbackToast from "../../../components/FeedbackToast.vue";
@@ -28,12 +29,12 @@ async function refresh() {
   limit.value=String(selected.value?.threshold??"");
 }
 watch(()=>props.active,on=>{if(on&&!edited.value)void run(refresh);},{immediate:true});
-function discardLimit(){
-  return !edited.value || window.confirm("开工阈值尚未保存，放弃修改？");
+async function discardLimit(){
+  return !edited.value || await appFeedback.confirm({ title: "确认操作", message: "开工阈值尚未保存，放弃修改？", danger: true });
 }
-function changeStation(event:Event) {
+async function changeStation(event:Event) {
   const select=event.target as HTMLSelectElement;
-  if(discardLimit()) key.value=select.value;
+  if(await discardLimit()) key.value=select.value;
   else select.value=key.value;
 }
 watch(key,()=>{notice.value="";});
@@ -68,12 +69,12 @@ function save() {
       </form>
       <ActionBar desk :actions="[
         defineAction('save', { label: '保存阈值', visible: !!selected && !blocked && can('production.task.audit'), enabled: !busy, run: () => save() }),
-        defineAction('refresh', { enabled: !busy && !blocked, run: () => discardLimit() && run(refresh) })
+        defineAction('refresh', { enabled: !busy && !blocked, run: async () => await discardLimit() && run(refresh) })
       ]" />
     </header>
     <FeedbackToast :message="error || notice" :attempt="attempt" :persistent="blocked" />
     <nav v-if="!blocked && stations.length>1 && stations.length<=6" aria-label="工位可开工套数与目标套数">
-      <button v-for="s in stations" :key="id(s)" :disabled="busy" :aria-pressed="id(s)===key" @click="id(s)!==key && discardLimit() && (key=id(s))">
+      <button v-for="s in stations" :key="id(s)" :disabled="busy" :aria-pressed="id(s)===key" @click="async () => id(s)!==key && await discardLimit() && (key=id(s))">
         {{s.warehouse}} · {{s.taskNo}}　{{s.board.readySets}} / {{s.board.targetSets}} 套
       </button>
     </nav>

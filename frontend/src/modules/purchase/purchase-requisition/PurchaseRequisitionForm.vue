@@ -109,6 +109,7 @@
 </template>
 
 <script setup lang="ts">
+import { appFeedback } from "../../../components/ui/useAppFeedback.ts";
 import { useLineStockPreview, stockTarget } from "../../documents/useLineStockPreview";
 import DocumentFacts from "../../../components/DocumentFacts.vue";
 import FieldCollapse from "../../../components/FieldCollapse.vue";
@@ -341,8 +342,10 @@ function addProduct(option:MasterOption) {
 
 async function retire(voided:boolean) {
   if(!canRetire.value) return;
-  const reason=voided?window.prompt("请输入作废原因")?.trim():undefined;
-  if(voided?!reason:!window.confirm("确认删除此手工草稿？")) return;
+  const owner=accessEpoch;
+  const reason=voided?(await appFeedback.confirm({ title:"作废请购单", message:"请输入作废原因", danger:true, requireReason:true, reasonLabel:"作废原因" }))?.trim():undefined;
+  if(voided?!reason:!await appFeedback.confirm({ title: "确认操作", message: "确认删除此手工草稿？", danger: true })) return;
+  if (owner!==accessEpoch || !canRetire.value) return;
   const epoch=++accessEpoch;
   const release=beginRequest();
   try {

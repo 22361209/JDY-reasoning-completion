@@ -1,6 +1,6 @@
 <template>
   <AppButton variant="secondary" type="button" @click="open">历史采购清理</AppButton>
-  <SettingsDialog v-if="panel" class="cleanup" label="历史采购清理" :busy="writing" @close="dispose">
+  <SettingsDialog v-if="panel" class="cleanup" size="xl" label="历史采购清理" :busy="writing" @close="dispose">
     <header class="erp-settings-toolbar erp-settings-fields">
       <h2>历史采购清理 · {{ account }}</h2>
       <AppButton variant="secondary" type="button" popovertarget="LegacyPurchaseCleanup-help">说明</AppButton>
@@ -150,7 +150,7 @@ async function submit() {
 }
 </script>
 <style scoped>
-:global(.erp-settings-dialog.cleanup) { width:min(1080px,94vw); height:80vh; padding:12px; gap:8px; }
+:global(.erp-settings-dialog.cleanup) { height:80vh; padding:12px; gap:8px; }
 .table-core-frame { flex:1; }
 h2 { margin:0 auto 0 0; font-size:13px; }
 label { margin:12px 0; }

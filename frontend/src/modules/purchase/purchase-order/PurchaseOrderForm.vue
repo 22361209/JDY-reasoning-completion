@@ -191,6 +191,7 @@
 </template>
 
 <script setup lang="ts">
+import { appFeedback } from "../../../components/ui/useAppFeedback.ts";
 import { overReceiptLabel } from "../../../shared/ui-constitution/numberFormat";
 import DocumentPrintPreviewDialog from "../../print/DocumentPrintPreviewDialog.vue";
 import PurchaseConflict from "../PurchaseConflict.vue";
@@ -408,7 +409,7 @@ function closeSourceSelector() {
   sourceSelector.close();
 }
 
-function confirmSourceSelector() {
+async function confirmSourceSelector() {
   const current = sourceSelector.captureContext();
   if (!current() || !document.canEdit.value || props.locked) return;
   const selectedLines = sourceSelector.selectedRowList.value;
@@ -420,7 +421,8 @@ function confirmSourceSelector() {
   }
   const drafts=selectedLines.filter(row=>scaled(row.inFlightDraftQty,6)>0n)
     .map(row=>`${row.billNo} 第 ${row.lineNo} 行，在途量 ${quantityText(row.inFlightDraftQty)}`);
-  if (drafts.length && !window.confirm(["所选请购行存在在途采购订单草稿",...drafts,"仍要引入吗？"].join("\n"))) return;
+  if (drafts.length && !await appFeedback.confirm({ title: "确认操作", message: ["所选请购行存在在途采购订单草稿",...drafts,"仍要引入吗？"].join("\n") })) return;
+  if (!current() || !document.canEdit.value || props.locked) return;
   const first = selectedLines[0];
   if (!first) {
     return;

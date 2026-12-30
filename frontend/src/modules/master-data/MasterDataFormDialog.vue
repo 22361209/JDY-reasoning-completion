@@ -1,7 +1,7 @@
 <template>
   <div v-if="open" :class="{ 'modal-mask': !embedded }" data-testid="master-create-dialog">
     <div class="dialog master-create-dialog" :class="{ 'product-dialog': product }">
-      <ModalClose v-if="!embedded" layer @close="emit('close')" />
+      <ModalClose v-if="!embedded" layer :disabled="busy || saving" @close="dismiss.close" />
       <header class="master-dialog-head">
         <div>
           <h3>{{ editing ? "编辑" : "新增" }}{{ title }}</h3>
@@ -13,7 +13,7 @@
           <slot v-if="embedded" name="close" />
         </template>
       </header>
-      <p v-if="product && (localError || error)" role="alert" class="form-error" data-testid="master-create-error">{{ localError || error }}</p>
+      <FeedbackToast :message="(product && (localError || error)) ? (localError || error) : ''" tone="error" />
       <div class="master-create-sections">
         <section
           v-for="section in fieldSections"
@@ -61,7 +61,7 @@
         </section>
       </div>
       <MasterLookupDialog v-if="picker" :field="picker" @select="pickRow" @close="picker = undefined" />
-      <p v-if="!product && error" class="form-error" data-testid="master-create-error">{{ error }}</p>
+      <FeedbackToast :message="(!product && error) ? (error) : ''" tone="error" />
       <DialogFooter v-if="!product">
         <template #cancel><AppButton variant="secondary" @click="emit('close')">取消</AppButton></template>
         <template #confirm><AppButton variant="primary" data-testid="master-create-save" @click="emit('save')">保存</AppButton></template>
@@ -71,7 +71,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from "vue";
+import FeedbackToast from "../../components/FeedbackToast.vue"
+import { computed, watch } from "vue";
+import { dialogDismiss } from "../workspace/overlayStack";
 import MasterLookupDialog from "./MasterLookupDialog.vue";
 import { useMasterLookups } from "./useMasterLookups";
 import ProductPresetField from "./product/ProductPresetField.vue";
@@ -99,6 +101,11 @@ const emit = defineEmits<{
   fileInput: [field: MasterDataField, event: Event];
   updateField: [name: string, value: string];
 }>();
+
+let original = ""
+watch(() => props.open, open => { if (open) original = JSON.stringify(props.form) }, { immediate:true })
+const dismiss = dialogDismiss(() => emit("close"), () => !props.open || !!props.busy || !!props.saving,
+  () => !props.embedded && original !== JSON.stringify(props.form))
 
 function isFieldDisabled(field: MasterDataField) {
   return Boolean(props.busy || field.readonly || (props.editing && field.readonlyWhenEditing));

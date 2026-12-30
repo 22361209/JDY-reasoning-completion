@@ -964,9 +964,9 @@ test("订单引入在途提示列出请购单号、行号和精确数量",()=>{
   const form=read("modules/purchase/purchase-order/PurchaseOrderForm.vue");
   const prompts=[];
   const confirm=run(read("app/tradeMath.ts")+"\n"+section(form,"function quantityText","const quantityColumns")+
-    section(form,"function confirmSourceSelector()","  const first = selectedLines")+"}\nconfirmSourceSelector",{
+    section(form,"async function confirmSourceSelector()","  const first = selectedLines")+"}\nconfirmSourceSelector",{
     sourceSelector:{captureContext:()=>()=>true,selectedRowList:ref([{billNo:"PR",lineNo:3,inFlightDraftQty:"0.000001"}])},
-    document:{canEdit:ref(true)},props:{},sourceError:()=>"",window:{confirm:m=>{prompts.push(m);return false;}}});
+    document:{canEdit:ref(true)},props:{},sourceError:()=>"",appFeedback:{confirm:async ({message:m})=>{prompts.push(m);return false;}}});
   confirm();
   assert.match(prompts[0],/PR 第 3 行，在途量 0.000001/);
 });
@@ -1126,7 +1126,7 @@ test("列表批删采购订单防重入，冲突重载，切换丢弃迟到响�
   const off=ref(false),calls=[];
   let gate=Promise.withResolvers(),reads=0;
   const owner={}, context={}, events=[];
-  const state={listOwner:owner,window:{__bldSessionRequestContext:context,confirm:()=>false},
+  const state={listOwner:owner,appFeedback:{confirm:()=>state.window.confirm()},window:{__bldSessionRequestContext:context,confirm:()=>false},
     useTabStore:()=>({tabs:ref([{documentType:"purchaseOrder",billNo:"A",dirty:true}])}),
     useSessionStore:()=>({accountSetId:ref("A")}),publishBatch:(...args)=>events.push(args),
     computed,ref,AbortController,isMasterList:off,listUnmounted:false,masterListContext:()=>"A",
@@ -1153,6 +1153,7 @@ test("列表批删采购订单防重入，冲突重载，切换丢弃迟到响�
   assert.equal(calls.length,0);
   state.window.confirm=()=>true;
   const request=state.submitPendingAction();
+  await Promise.resolve();
   assert.equal(owner.pendingWrites,1);
   state.closePendingAction();
   await state.submitPendingAction();
@@ -1168,6 +1169,7 @@ test("列表批删采购订单防重入，冲突重载，切换丢弃迟到响�
   state.pending.value="删除";
   state.pendingReason.value="核查";
   const next=state.submitPendingAction();
+  await Promise.resolve();
   state.listUnmounted=true;
   assert.equal(owner.pendingWrites,1);
   gate.resolve({ok:true});
@@ -1352,7 +1354,7 @@ test("出库草稿手输后重选同客户保留来源，切换客户同步清�
     section(read("components/DocumentForm.vue"),"function inputDocumentHeadLookup(","function keydownDocumentHeadLookup("),
     section(shared,"function syncNoticeCustomer(","function invalidateEntryPasteForEdit()"),
     section(shared,"function handleMasterInput(","async function searchMasterOptions("),
-    section(shared,"function selectPartyOption(","function masterOptionsForType(")
+    section(shared,"async function selectPartyOption(","function masterOptionsForType(")
   ].join("\n"),state);
   const selectA = () => state.selectPartyOption({code:"A",id:"1"},"party");
   selectA();

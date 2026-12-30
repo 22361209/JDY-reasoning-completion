@@ -50,13 +50,13 @@ function workspace(t) {
   const activeTabId = ref("home"), printTemplateForm = reactive({templateCode:"T", documentType:"sale"});
   const entries = [{id:"outsourcing-material-return-list"}, {id:"outsourcing-vendor-pool"}];
   const env = {
-    ref, computed, watch, active:true, tabs:{activeTabId}, activeEntryId:activeTabId,
+    ref, computed, watch, active:true, tabs:{activeTabId,activeTab:ref({})}, activeEntryId:activeTabId,
     isAuthenticated:ref(true), shellSession:{endingSession:ref(false)}, accountSetSwitching:ref(false),
     session:{loginEpoch:ref(1), masterDataSessionKey:ref("S"), accountSetId:ref("A"), accountSetCode:ref("A")},
     printDesigning:ref(false), printTemplateForm, printTemplatesReady:ref(true), canManagePrintTemplates:ref(true),
     designer:ref(), printBusy:ref(false), printTemplateEdited:ref(false), printTemplates:ref([printTemplateForm]),
     selectPrintTemplate(){}, keyword:ref(""), isRoutableDocument:()=>false, cashTransferTabId:"cash",
-    typedModuleCatalog:[{groups:[{entries}]}], canOpenEntry:()=>true, openEntry:entry=>{activeTabId.value=entry.id;}
+    typedModuleCatalog:[{groups:[{entries}]}], canOpenEntry:()=>true, openEntry:async entry=>{activeTabId.value=entry.id;}
   };
   const fn = name => app.match(new RegExp("async function " + name + "\\([^]*?\\n}"))[0];
   const source = app.slice(app.indexOf("const poolRef ="),app.indexOf("async function openReportSourceDocument")) +

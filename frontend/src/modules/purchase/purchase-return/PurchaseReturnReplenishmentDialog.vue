@@ -1,7 +1,6 @@
 <template>
-  <div v-if="open" class="modal-mask" data-testid="purchase-return-replenishment-dialog">
-    <section class="dialog replenishment-dialog" role="dialog" aria-modal="true" aria-labelledby="purchase-return-replenishment-title">
-      <ModalClose layer :disabled="submitting" @close="emit('close')" />
+  <AppDialog v-if="open" class="dialog replenishment-dialog" size="full" custom-header title="退货补齐记录"
+    data-testid="purchase-return-replenishment-dialog" :busy="submitting" :dirty="!!reason" @close="emit('close')" v-slot="{ close }">
       <h3 id="purchase-return-replenishment-title">{{ preview?.status === 'LEGACY_PENDING' ? '复核历史退货并恢复原单额度' : '查看原单补齐记录' }}</h3>
       <p>请逐行核对退货、来源入库与原采购订单。历史待复核退货尚未释放可继续入库额度。</p>
       <p v-if="busy" role="status" data-testid="purchase-return-replenishment-loading">{{ submitting ? '正在提交复核并刷新单据…' : '正在读取来源与恢复数量…' }}</p>
@@ -52,15 +51,15 @@
       </label>
       <p class="replenishment-help">确认复核将按整单恢复原订单的可入库额度，包含筛选隐藏的行。系统记录复核人、时间和说明，不重复变更库存和退货金额。继续入库仍按普通采购入库处理。</p>
       <div class="dialog-actions">
-        <button type="button" :disabled="submitting" data-testid="purchase-return-replenishment-cancel" @click="emit('close')">关闭</button>
+        <button type="button" :disabled="submitting" data-testid="purchase-return-replenishment-cancel" @click="close">关闭</button>
         <button v-if="needsPreview || error" type="button" :disabled="busy" data-testid="purchase-return-replenishment-refresh" @click="emit('refresh')">重新预览</button>
         <button v-if="preview?.status === 'LEGACY_PENDING'" type="button" class="primary-action" :disabled="!canConfirm || !reason.replace(/[\s\u001c-\u001f\u200b-\u200d]/gu, '')" data-testid="purchase-return-replenishment-confirm" @click="emit('confirm')">确认复核并恢复额度</button>
       </div>
-    </section>
-  </div>
+  </AppDialog>
 </template>
 
 <script setup lang="ts">
+import AppDialog from "../../../components/ui/AppDialog.vue"
 import { computed } from "vue";
 import type { OrderLineForm } from "../../../app/documentModel";
 import TableCore, { type TableCoreColumn } from "../../../components/table/TableCore.vue";
@@ -133,7 +132,7 @@ function cellAttrs(line: PurchaseReturnReplenishmentLine, column: TableCoreColum
 </script>
 
 <style scoped>
-.replenishment-dialog { width: min(1772px, calc(100vw - 48px)); max-height: calc(100vh - 64px); overflow: auto; box-sizing: border-box; }
+.replenishment-dialog { max-height: calc(100vh - 64px); overflow: auto; box-sizing: border-box; }
 .replenishment-dialog > p { line-height: 1.55; }
 .replenishment-grid { max-height: 42vh; }
 .replenishment-grid .app-button--link { text-align: left; overflow-wrap: anywhere; }

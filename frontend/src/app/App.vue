@@ -1,4 +1,6 @@
 <template>
+  <AppFeedbackHost v-if="active" />
+  <AppConfirmHost v-if="active" />
   <div
     v-if="active"
     class="erp-shell"
@@ -187,8 +189,8 @@
           <button v-if="tabsOverflow" type="button" class="tab-page" aria-label="向右滚动页签" @click="scrollTabs(1)">›</button>
         </nav>
         <HomeFeatureSearch v-if="tabs.activeTab.value.kind !== 'home'" :switching="accountSetSwitching" v-model="keyword" :groups="homeSearchGroups" @open="openHomeSearchEntry" @direct="openDirect" />
-        <ReleaseNotesEntry @click="tabs.openTab({ id: 'changelog', title: '更新日志', module: '帮助', kind: 'shell', dirty: false })" />
-        <QuickHelp @rules="tabs.openTab({ id: 'rules', title: '功能 / 规则说明', module: '帮助', kind: 'shell', dirty: false })" />
+        <ReleaseNotesEntry @click="openHelpTab({ id: 'changelog', title: '更新日志', module: '帮助', kind: 'shell', dirty: false })" />
+        <QuickHelp @rules="openHelpTab({ id: 'rules', title: '功能 / 规则说明', module: '帮助', kind: 'shell', dirty: false })" />
         <div id="shell-topbar-collab-slot" data-slot="shell-topbar-collab-slot"></div>
       </header>
       <section class="content-area" :class="{ 'content-area--with-boundary': activeDocumentReadAllowed && Boolean(entryNotice(activeEntryId)) }" data-testid="content-area">
@@ -928,21 +930,14 @@
         <button class="primary-action" type="button" @click="tabs.clearOverflow">确定</button>
       </div>
     </div>
-    <div v-if="tabs.pendingCloseTab.value" ref="dirtyModal" class="modal-mask" data-testid="dirty-close-modal">
-      <div class="dialog">
-        <ModalClose @close="tabs.cancelClose" />
-        <h3>关闭确认</h3>
-        <p>{{ tabs.pendingCloseTab.value.title }} 有未保存内容，关闭后将丢失本次修改。</p>
-        <div class="dialog-actions">
-          <button type="button" @click="tabs.cancelClose">取消</button>
-          <button class="danger-action" type="button" @click="closePendingTabWithoutSaving">不保存</button>
-        </div>
-      </div>
-    </div>
     <PasswordChangeDialog ref="passwordChangeDialogRef" :password-policy="activePasswordPolicy" @changed="handlePasswordChanged" />
   </div>
 </template>
 <script setup lang="ts">
+import { appFeedback } from "../components/ui/useAppFeedback.ts";
+import AppFeedbackHost from "../components/ui/AppFeedbackHost.vue"
+import AppConfirmHost from "../components/ui/AppConfirmHost.vue"
+
 import { clientUuid } from "../services/clientUuid.ts";
 import { snapshot as tradeSnapshot, sourceFx } from "./trade";
 import { asyncPage } from "./asyncPage";
@@ -1183,9 +1178,18 @@ provide("recordSequence", computed(() => {
     }
   };
 }));
-const overflowModal=ref<HTMLElement>(),dirtyModal=ref<HTMLElement>();
+const overflowModal=ref<HTMLElement>();
 watch(overflowModal,(el,_,cleanup)=>{if(el) cleanup(modalLayer(el,()=>tabs.clearOverflow()));},{flush:"post"});
-watch(dirtyModal,(el,_,cleanup)=>{if(el) cleanup(modalLayer(el,()=>tabs.cancelClose()));},{flush:"post"});
+watch(tabs.pendingCloseTab, async pending => {
+  if (!pending) return;
+  const discard = await appFeedback.confirm({
+    title: "关闭确认", message: pending.title + " 有未保存内容，关闭后将丢失本次修改。",
+    danger: true, confirmLabel: "不保存", cancelLabel: "继续编辑"
+  });
+  if (tabs.pendingCloseTab.value !== pending) return;
+  if (!discard || pending.pendingWrites || pending.settling) tabs.cancelClose();
+  else closePendingTabWithoutSaving();
+});
 onBeforeUnmount(bindProductionOwner(() => tabs.activeTab.value));
 const stopMutations = onDocumentMutated(event => {
   if (event.accountSetId !== session.accountSetId.value) return;
@@ -1365,7 +1369,7 @@ const requisitionCache = computed(() => {
     available:()=>isAuthenticated.value && tabs.tabs.value.includes(tab) };
 });
 function logoutCurrentUser() {
-  if (collab.writing.value) return window.alert("请等待协同操作完成。");
+  if (collab.writing.value) return void appFeedback.warn("请等待协同操作完成。");
   if (masterDataImportCommitting.value) return notifyMasterDataImportNavigationBlocked();
   return shellSession.logoutCurrentUser();
 }
@@ -1473,7 +1477,7 @@ const qualityPublication=ref<{id:string}>();
 function switchWorkspace(page:MobilePage="home") {
   if (accountSetSwitching.value) return;
   if (collab.writing.value || masterDataImportCommitting.value || tabs.tabs.value.some(t=>t.dirty || t.pendingWrites || t.settling)) {
-    window.alert("请先完成保存或关闭有未保存修改的页签。");
+    appFeedback.error("请先完成保存或关闭有未保存修改的页签。");
     return;
   }
   closeShellMenus();
@@ -2073,6 +2077,7 @@ async function openDirect(hit: SearchHit) {
   const entry = typedModuleCatalog.flatMap(m=>m.groups.flatMap(g=>g.entries)).find(e=>e.id===id);
   if (!entry || !canOpenEntry(entry) || (hit.kind==="oe" && !fitmentAllowed.value)) return;
   if (id === cashTransferTabId) {
+    if (tabs.activeTab.value?.discardOnLeave && !await tabs.confirmLeave(id)) return;
     const opened = openForm(id,entry.label,entry.module,billNo);
     if (opened && (opened.created || opened.tab.loadFailed)) await refreshTab(opened.tab);
     return;
@@ -2120,6 +2125,7 @@ async function openEntry(entry: ShellEntry, stockAlertProduct: StockAlertProduct
   if (!canOpenEntry(entry)) {
     return;
   }
+  if (tabs.activeTab.value?.discardOnLeave && !await tabs.confirmLeave(entry.id)) return;
   const legacyFitment = entry.id === "product-fitment";
   if (legacyFitment) {
     const catalog = salesEntries.find(item => item.id === "sales-catalog");
@@ -2176,6 +2182,9 @@ async function openEntry(entry: ShellEntry, stockAlertProduct: StockAlertProduct
   suppressNavigationUntil.value = Date.now() + 250;
 }
 
+async function openHelpTab(tab: WorkTab) {
+  if (!tabs.activeTab.value?.discardOnLeave || await tabs.confirmLeave(tab.id)) tabs.openTab(tab);
+}
 function selectWorkTab(id:string) {
   tabs.activeTabId.value=id;
 }
@@ -2227,10 +2236,16 @@ function workspaceReady() {
     !!session.masterDataSessionKey.value && !accountSetSwitching.value;
 }
 function openVendorReturn(entry: ShellEntry, billNo: string, scrap = false) {
-  // Pool tabs are selected synchronously. Register before yielding to the first render.
+  // Preserve synchronous registration for normal navigation and wait for
+  // explicit discard when switching away from a dirty material card.
+  const guarded = !!tabs.activeTab.value?.discardOnLeave;
+  const register = () => {
+    if (workspaceReady() && tabs.activeTabId.value === entry.id)
+      pendingVendorReturn.value = { entry, billNo, scrap };
+  };
   const opening = openEntry(entry);
-  if (workspaceReady() && tabs.activeTabId.value === entry.id)
-    pendingVendorReturn.value = { entry, billNo, scrap };
+  if (guarded) return opening.then(register);
+  register();
   return opening;
 }
 watch([poolRef, pendingVendorReturn], async ([instance, pending]) => {
@@ -2311,7 +2326,7 @@ async function pushMaterialScrapFromIssue(payload: { issueBillNo: string; expect
   }
 }
 
-function openMasterDataImport(payload: { listKey: string; type?: "productVehicle" | "productOe" | "customerMaterialPrice" | "supplierMaterialPrice" }) {
+async function openMasterDataImport(payload: { listKey: string; type?: "productVehicle" | "productOe" | "customerMaterialPrice" | "supplierMaterialPrice" }) {
   if (payload.listKey.endsWith("-material-price") ? !partnerManage(payload.listKey) : !session.hasPermission(payload.listKey === "product-fitment" ? fitmentPermissions.manage : payload.listKey === "product-master-list" ? "master.product.write" : "master.data.manage")) {
     return;
   }
@@ -2319,6 +2334,7 @@ function openMasterDataImport(payload: { listKey: string; type?: "productVehicle
   if (!definition) {
     return;
   }
+  if (tabs.activeTab.value?.discardOnLeave && !await tabs.confirmLeave(masterDataImportTabId)) return;
   const opened = tabs.openTab({
     id: masterDataImportTabId,
     title: "Excel 导入",
@@ -2487,9 +2503,18 @@ async function requestAccountSetSwitch(accountSetCode: string) {
   const confirmMessage = dirtyTabs.length > 0
     ? `当前有未保存页签：${dirtySuffix}。切换账套会关闭并刷新业务页签，未保存内容不会保留。确定切换到「${targetName}」吗？`
     : `确定切换到「${targetName}」吗？切换后当前业务页签会刷新。`;
-  if (!window.confirm(confirmMessage)) {
+  const owner = session.loginEpoch.value;
+  if (!await appFeedback.confirm({ title: "确认操作", message: confirmMessage, danger: true })) {
     selectedAccountSetCode.value = session.accountSetCode.value;
     accountSetSwitchMessage.value = "已取消账套切换。";
+    return;
+  }
+  if (owner !== session.loginEpoch.value || accountSetSwitching.value || collab.writing.value ||
+      masterDataBatchBusy.value || masterDataImportCommitting.value || materialScrapMutationInFlight.value ||
+      materialScrapPushInFlight.value || materialScrapOverrideInFlight.value ||
+      tabs.tabs.value.some(t => t.pendingWrites || t.settling || (t.dirty && !dirtyTabs.includes(t)))) {
+    selectedAccountSetCode.value = session.accountSetCode.value;
+    accountSetSwitchMessage.value = "操作状态已变化，请核对后重新切换。";
     return;
   }
   accountSetSwitching.value = true;
@@ -2623,7 +2648,7 @@ watch(tabs.activeTabId,()=>{
 
 async function refreshTab(tab:WorkTab) {
   if (!tab.billNo || tab.externallyDeleted || tab.loadingDetail || tab.id!==tabs.activeTabId.value) return;
-  if (tab.externalConflict && !window.confirm("重新加载将丢弃当前未保存修改，确认继续？")) return;
+  if (tab.externalConflict && !await appFeedback.confirm({ title: "确认操作", message: "重新加载将丢弃当前未保存修改，确认继续？", danger: true })) return;
   const no=tab.billNo;
   const type=documentTypeByFormTabId(tab.entryId ?? "");
   const current=()=>tabs.activeTab.value===tab && tab.billNo===no && !documentAppUnmounted;
@@ -2675,6 +2700,7 @@ async function openCreateListRecord(payload: { listKey: string; row?: Record<str
   }
   const no=payload.mode==="copy" ? "" : String((payload.listKey==="bom-list" ? payload.row?.id : payload.row?.billNo) ?? "").trim();
   if (payload.row && !no && payload.mode!=="copy") return;
+  if (tabs.activeTab.value?.discardOnLeave && !await tabs.confirmLeave(target.tabId)) return;
   const opened = openForm(target.tabId,target.title,target.module,no);
   activeModuleName.value = target.module;
   if (opened) opened.tab.listKey=payload.listKey;
@@ -2909,7 +2935,7 @@ async function templateAction(action:string,row:PrintTemplateConfig,name?:string
   if(row.isBuiltin || !row.version || !["archive","rename"].includes(action)) return;
   const archive=action==="archive";
   if(archive && row.isDefault) {printTemplateMessage.value="请先切换默认模板，再删除。";return;}
-  if(archive && !confirm("确定删除「"+row.templateName+"」？模板将归档，保留历史修订。")) return;
+  if(archive && !await appFeedback.confirm({ title: "确认操作", message: "确定删除「"+row.templateName+"」？模板将归档，保留历史修订。", danger: true })) return;
   const templateName=name;
   if(!archive && (!templateName || templateName.length>120)) {if(templateName!==undefined) printTemplateMessage.value="名称须为 1 至 120 字";return;}
   const pending=beginTemplateSave();
@@ -3140,6 +3166,7 @@ async function openDocumentFromModule(
   const target=openableDocumentTarget(type);
   const request={entryId:target.tabId,documentType:type,title:target.title,module:target.module,billNo,collaborationContext};
   if (tabs.tabs.value.some(t=>t.documentType===type && t.billNo===billNo)) {
+    if (tabs.activeTab.value?.discardOnLeave && !await tabs.confirmLeave(target.tabId)) return;
     const existing=tabs.openDocumentTab(request);
     if (!existing) return;
     if (existing.tab.loadFailed) await refreshTab(existing.tab);
@@ -3157,6 +3184,7 @@ async function openDocumentFromModule(
   const origin = tabs.activeTabId.value;
   const result=await fetchDocumentDetail(type,billNo);
   if (!current() || tabs.activeTabId.value !== origin) return;
+  if (tabs.activeTab.value?.discardOnLeave && !await tabs.confirmLeave(target.tabId)) return;
   const opened=tabs.openDocumentTab(request);
   if (!opened?.created) {
     if (!opened && payload.createdDraft) tabs.overflowMessage.value=createdDraftTabOverflowMessage(target.title,billNo);
@@ -3617,7 +3645,7 @@ function newMasterForm(listKey: string, row: Record<string, unknown> | null, opt
   return form;
 }
 
-function openMasterRecord(
+async function openMasterRecord(
   payload: { listKey: string; row: Record<string, unknown> | null },
   options: {
     mode: "create" | "view" | "edit" | "copy";
@@ -3647,6 +3675,7 @@ function openMasterRecord(
   const existingRecord = masterRecords[tabId];
   const existingTab = tabs.tabs.value.some((tab) => tab.id === tabId);
   if (existingRecord && existingTab) {
+    if (tabs.activeTab.value?.discardOnLeave && !await tabs.confirmLeave(tabId)) return;
     tabs.activeTabId.value = tabId;
     if (options.mode === "edit") {
       if ((existingRecord.sparsePatch && existingRecord.version === null) || !canEditMasterDataRecord(existingRecord.type, existingRecord.form.auditStatus)) {
@@ -3694,6 +3723,7 @@ function openMasterRecord(
     error: persisted && requiresVersion && version === null ? "资料版本缺失，请返回列表刷新后重试。" : "",
   };
   const actionTitle = options.mode === "view" ? title : options.mode === "edit" ? `编辑${title}` : `新增${title}`;
+  if (tabs.activeTab.value?.discardOnLeave && !await tabs.confirmLeave(tabId)) return;
   const opened = tabs.openTab({
     id: tabId,
     title: actionTitle,
@@ -3847,12 +3877,12 @@ function clearInactiveMasterFields(record: MasterRecordState) {
   });
 }
 
-function openNewActiveMasterRecord() {
+async function openNewActiveMasterRecord() {
   const record = activeMasterRecord.value;
   if (!record || record.saving || record.attachmentBusy || !canMaintainMasterRecord(record)) {
     return;
   }
-  if (tabs.activeTab.value?.dirty && !window.confirm("当前资料有未保存改动，确认新建空白资料？")) {
+  if (tabs.activeTab.value?.dirty && !await appFeedback.confirm({ title: "确认操作", message: "当前资料有未保存改动，确认新建空白资料？" })) {
     return;
   }
   openCreateMasterData({ listKey: record.listKey });
@@ -4224,9 +4254,10 @@ async function deleteActiveMasterRecord() {
     record.error = "存在未保存修改，请先保存或放弃修改后再删除。";
     return;
   }
-  if (!window.confirm(`确定删除当前${record.title}吗？`)) {
+  if (!await appFeedback.confirm({ title: "确认操作", message: `确定删除当前${record.title}吗？`, danger: true })) {
     return;
   }
+  if (record !== activeMasterRecord.value || record.statusUpdating || record.saving || record.attachmentBusy || isMasterRecordDirty(record)) return;
   const target = captureMasterTarget(record, "delete");
   if (!target.tab || !target.valid()) return;
   record.statusUpdating = true;

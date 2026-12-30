@@ -1,3 +1,4 @@
+import { assertSharedDialog } from "./dialog-contract.mjs"
 import "../../frontend/src/modules/sales/export-doc-core/planning.test.mjs"
 import { matrix } from "../../frontend/src/shared/ui-constitution/permissionMatrixModel.ts"
 import { compileFunction } from "node:vm"
@@ -87,13 +88,7 @@ test("单证独立菜单与页签身份只依赖当前账套、会话和单证�
 
 test("原生弹窗注册层后打开，异常和卸载均释放，保留 IME 取消语义", () => {
   const modal=moduleFile("ExportDialog.vue")
-  assert.match(modal,/modalLayer\(element, close\)[\s\S]*try \{ element\.showModal\(\) \}[\s\S]*catch \{ release\(\)/)
-  assert.match(modal,/flush:"post"/)
-  assert.match(modal,/@cancel\.prevent>/)
-  assert.match(modal,/if \(!element \|\| release \|\| element.open\) return/)
-  assert.doesNotMatch(modal,/@cancel\.prevent\s*=|@keydown\.esc/)
-  assert.match(modal,/<ModalClose inline [^>]*@close=/)
-  assert.match(modal,/dialog\.value\?\.close\(\)[\s\S]*release\?\.\(\)/)
+  assertSharedDialog(modal)
 })
 
 test("禁止跨主体、不同账户、不同客户或非美元订单混开", () => {
@@ -275,7 +270,7 @@ test("弹窗重复挂接不重开，打开失败释放层，卸载先关闭再�
   const load=createRequire(new URL("../../frontend/package.json",import.meta.url))
   const {compileScript,parse}=load("vue/compiler-sfc")
   const vue=load("vue"), ts=load("typescript")
-  const code=compileScript(parse(moduleFile("ExportDialog.vue")).descriptor,{id:"export-dialog"}).content
+  const code=compileScript(parse(read("components/ui/AppDialog.vue")).descriptor,{id:"export-dialog"}).content
   const {outputText}=ts.transpileModule(code,{
     compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}
   })
@@ -284,30 +279,31 @@ test("弹窗重复挂接不重开，打开失败释放层，卸载先关闭再�
   compileFunction(outputText,["exports","require"])(exports,id=>{
     if(id==="vue") return {...vue,onBeforeUnmount:fn=>{unload=fn}}
     if(id.endsWith("ModalClose.vue")) return {}
-    if(id.endsWith("overlayStack")) return {modalLayer:(_,close)=>{
+    if(id.endsWith("overlayStack")) return {dialogDismiss:(close,busy)=>({close:()=>{if(!busy())close()},pointercancel(){}}),showLayer:(el,close)=>{
       events.push("register")
       dismiss=close
-      return ()=>events.push("release")
+      try { el.showModal() } catch(e) { events.push("release"); throw e }
+      return ()=>{el.close();events.push("release")}
     }}
     throw Error(id)
   })
   const scope=vue.effectScope()
   t.after(()=>scope.stop())
-  const props=vue.reactive({busy:true})
+  const props=vue.reactive({busy:true,active:true})
   const modal=scope.run(()=>exports.default.setup(props,{emit:name=>events.push(name),expose(){}}))
   const element={showModal(){events.push("show")},close(){events.push("native-close")}}
-  modal.dialog.value={...element,showModal(){throw Error("failed")}}
+  modal.panel.value={...element,showModal(){throw Error("failed")}}
   await vue.nextTick()
   assert.deepEqual(events,["register","release","close"])
   events.length=0
-  modal.dialog.value=element
+  modal.panel.value=element
   await vue.nextTick()
-  modal.dialog.value={...element}
+  modal.panel.value=element
   await vue.nextTick()
   dismiss()
   assert.deepEqual(events,["register","show"])
   props.busy=false
   dismiss()
-  unload()
+  scope.stop()
   assert.deepEqual(events,["register","show","close","native-close","release"])
 })

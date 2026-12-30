@@ -476,7 +476,7 @@
       <div class="dialog stock-alert-settings-dialog">
         <ModalClose layer :disabled="stockAlertSettingsBusy" @close="closeStockAlertSettings" />
         <h3>安全库存设置</h3>
-        <p v-if="!canMaintainStockAlert" class="form-message" data-testid="stock-alert-readonly-hint">当前仅可查看按仓设置，没有库存预警维护权限。</p>
+        <AppInlineNotice data-testid="stock-alert-readonly-hint"><span v-if="!canMaintainStockAlert">当前仅可查看按仓设置，没有库存预警维护权限。</span></AppInlineNotice>
         <form class="stock-alert-settings-form" @submit.prevent="submitStockAlertSetting">
           <label>
             物料编码
@@ -498,7 +498,7 @@
             <button type="button" :disabled="stockAlertSettingsBusy" @click="closeStockAlertSettings">关闭</button>
             <button class="primary-action" type="submit" :disabled="!canMaintainStockAlert || stockAlertSettingsBusy" data-testid="stock-alert-save">保存</button>
           </div>
-          <p v-if="stockAlertSettingsMessage" class="form-message" data-testid="stock-alert-settings-message">{{ stockAlertSettingsMessage }}</p>
+          <FeedbackToast :message="stockAlertSettingsMessage" tone="info" />
         </form>
         <div class="stock-alert-settings-table">
           <TableCore test-id="stock-alert-settings-grid" :columns="stockAlertColumns"
@@ -538,7 +538,7 @@
           <input :disabled="documentBatchBusy" v-model="pendingVoidPassword" data-testid="batch-void-password" type="password" placeholder="请输入密码确认" />
         </label>
         <p v-if="isPurchaseOrderList && ['关闭','反关闭','冻结','解冻'].includes(pendingAction)">仅更改整单状态，明细行的关闭和冻结设置将保留。</p>
-        <p v-if="pendingActionMessage" class="form-message batch-confirm-message" data-testid="batch-action-message">{{ pendingActionMessage }}</p>
+        <FeedbackToast :message="pendingActionMessage" tone="info" />
         <div class="dialog-actions">
           <button type="button" :disabled="documentBatchBusy" @click="closePendingAction">取消</button>
           <button class="danger-action" type="button" :disabled="documentBatchBusy" @click="submitPendingAction">确定</button>
@@ -566,6 +566,8 @@
 </template>
 
 <script setup lang="ts">
+import { appFeedback } from "./ui/useAppFeedback.ts";
+import AppInlineNotice from "./ui/AppInlineNotice.vue"
 import AppReferenceInput from "./ui/AppReferenceInput.vue";
 import ControlIcon from "./ui/ControlIcon.vue";
 import { activeAuditChoice, selectAuditChoice, type AuditChoice } from "./list/auditQuickFilter";
@@ -2027,8 +2029,11 @@ async function exportCurrentList() {
   if (exporting.value) return;
   if (isStockReport.value && !appliedReport.value) return;
   if (listUnmounted || !canReadCurrentList.value || props.masterContextSwitching || listFilters.value.conflict) return;
+  const beforeConfirm = exportSerial;
   const localFilters = pageFilterLabels.value;
-  if (localFilters && !window.confirm(`“${localFilters}”仅筛选本页。引出文件会包含服务端查询条件下的所有页，包括被这些列筛选隐藏的行。是否继续引出？`)) return;
+  if (localFilters && !await appFeedback.confirm({ title: "确认操作", message: `“${localFilters}”仅筛选本页。引出文件会包含服务端查询条件下的所有页，包括被这些列筛选隐藏的行。是否继续引出？` })) return;
+  if (beforeConfirm !== exportSerial || exporting.value || listUnmounted || !canReadCurrentList.value ||
+      props.masterContextSwitching || localFilters !== pageFilterLabels.value) return;
   const context = masterListContext();
   const serial = ++exportSerial;
   const listKey = props.listKey;
@@ -2748,7 +2753,11 @@ async function submitPendingAction() {
     const targetType=type ?? singleDocumentType();
     const selected=new Set(selectedUniqueBillRows.value.map(row=>String(row.billNo)));
     const dirty=useTabStore().tabs.value.some(tab=>tab.documentType===targetType && tab.dirty && tab.billNo && selected.has(tab.billNo));
-    if (dirty && !window.confirm("所选单据中有未保存的编辑。删除后这些内容仅保留在只读页签中，确认继续删除？")) return;
+    if (dirty && !await appFeedback.confirm({ title: "确认操作", message: "所选单据中有未保存的编辑。删除后这些内容仅保留在只读页签中，确认继续删除？", danger: true })) return;
+    if (documentBatchBusy.value || listUnmounted || pendingAction.value !== action ||
+        pendingDocumentContext !== masterListContext() || !canSubmitDocumentAction(action) ||
+        selected.size !== selectedUniqueBillRows.value.length ||
+        selectedUniqueBillRows.value.some(row => !selected.has(String(row.billNo)))) return;
   }
   if (!isMasterList.value && type && purchaseBatchActions[action]) {
     const context = masterListContext();

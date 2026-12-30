@@ -165,7 +165,7 @@ function history(n:number){
     page.value=n
   }, e=>{if((e as Error).name!=="AbortError")auditError.value=(e as Error).message})
 }
-function close(){if(!dirty.value || window.confirm("放弃未保存的修改？")){selected.value=undefined;dirty.value=false}}
+function close(){selected.value=undefined;dirty.value=false}
 function savedGrade(g:Grade){gradeDialog.value="";gradeId.value=g.id;run(refresh)}
 </script>
 <template>
@@ -233,7 +233,7 @@ function savedGrade(g:Grade){gradeDialog.value="";gradeId.value=g.id;run(refresh
 </TableCore>
 </div>
 <GradeDialog v-if="gradeDialog" :grade="gradeDialog==='edit'?market?.grade:undefined" @close="gradeDialog=''" @saved="savedGrade"/>
-<CostDialog v-if="selected" :busy="editor?.busy" wide title="算重与核价" @close="close"><CostCardEditor ref="editor" :product="selected.productId" :code="selected.code" :name="selected.name" :spec="selected.spec" @dirty="dirty=$event" @saved="run(refresh)"/></CostDialog>
+<CostDialog v-if="selected" :dirty="dirty" :busy="editor?.busy" wide title="算重与核价" @close="close"><CostCardEditor ref="editor" :product="selected.productId" :code="selected.code" :name="selected.name" :spec="selected.spec" @dirty="dirty=$event" @saved="run(refresh)"/></CostDialog>
 <CostDialog v-if="audit && rights.manage" title="调价审计" @close="closeAudit">
 <div v-if="auditLoading" role="status">加载中…</div>
 <div v-else-if="auditError" role="alert" class="error">{{auditError}}</div>

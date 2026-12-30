@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { appFeedback } from "../../components/ui/useAppFeedback.ts";
 import AppNumberInput from "../../components/ui/AppNumberInput.vue";
 import AppSearchTagInput from "../../components/ui/AppSearchTagInput.vue"
 import AppSearchEmpty from "../../components/ui/AppSearchEmpty.vue"
@@ -62,7 +63,7 @@ function renew(){
 }
 const sheetDirty=ref(false)
 function dirty(value:boolean){sheetDirty.value=value;emit("dirty",value)}
-function leave(){return !sheetDirty.value || window.confirm("有未提交读数或照片，离开后照片需要补拍。确认离开？")}
+async function leave(){return !sheetDirty.value || await appFeedback.confirm({ title: "确认操作", message: "有未提交读数或照片，离开后照片需要补拍。确认离开？" })}
 const searchingProduct=ref(false)
 const productSearch = ref<InstanceType<typeof AppSearchTagInput>>()
 const search=ref<string[]>([]),products=ref<Product[]>([]),product=ref<Product>(),baseline=ref<Baseline>()
@@ -210,12 +211,12 @@ function loadSpec(spec?:Spec){
   editing.value=false
   emit("dirty",false)
 }
-function chooseArchive(id:string){
-  if(!discard())return
+async function chooseArchive(id:string){
+  if(editing.value && !await discard())return
   message.value=""
   loadSpec(archive.value.find(s=>s.specId===id))
 }
-function discard(){return !editing.value || window.confirm("放弃未发布的规程修改？")}
+async function discard(){return !editing.value || await appFeedback.confirm({ title: "确认操作", message: "放弃未发布的规程修改？", danger: true })}
 async function loadProduct(p?:Product){
   checked.value=[];openPayload=""
   baseline.value=undefined;archive.value=[];product.value=p;loadSpec()
@@ -233,7 +234,7 @@ async function loadProduct(p?:Product){
   }
 }
 async function find(){
-  if(!discard())return
+  if(editing.value && !await discard())return
   const check=readGuard("product")
   const results=await api.products(search.value)
   check()
@@ -241,15 +242,15 @@ async function find(){
   await loadProduct()
   if(!results.length)message.value="没有匹配的物料"
 }
-function changeProduct(event:Event){
+async function changeProduct(event:Event){
   const el=event.target as HTMLSelectElement
-  if(!discard()){el.value=product.value?.id??"";return}
+  if(editing.value && !await discard()){el.value=product.value?.id??"";return}
   void run(()=>loadProduct(products.value.find(p=>p.id===el.value)))
 }
-function upload(event:Event){
+async function upload(event:Event){
   const input=event.target as HTMLInputElement,file=input.files?.[0]
   input.value=""
-  if(!file||!product.value||!discard())return
+  if(!file||!product.value||editing.value && !await discard())return
   void run(async()=>{
     const drawing=await writes.upload(product.value!.id,latest.value?.version??0,file)
     await loadProduct(product.value)
@@ -497,7 +498,7 @@ function historyRows(n:number){
   return api.history(n,"",historySearch.value,historyStatus.value)
 }
 async function list(n=0){
-  if(!leave())return
+  if(sheetDirty.value && !await leave())return
   const check=readGuard()
   let records=await historyRows(n)
   check()
@@ -505,7 +506,7 @@ async function list(n=0){
   mode.value="list";resetView();rows.value=records;historyPage.value=n
 }
 async function start(){
-  if(!leave())return
+  if(sheetDirty.value && !await leave())return
   search.value=[];products.value=[]
   const signal=scope.signal
   await loadProduct()
@@ -572,10 +573,10 @@ watch(canView,allowed=>{
   resetView()
   if(!accessPending.value)reloadHistory()
 },{flush:"sync"})
-watch([()=>props.target,busy,()=>props.paused],([target,pending])=>{
+watch([()=>props.target,busy,()=>props.paused],async ([target,pending])=>{
   if(!target||pending||props.paused)return
   emit("consumed")
-  if(!canView.value||!leave())return
+  if(!canView.value||sheetDirty.value && !await leave())return
   void run(()=>detail(target.id,target.summary))
 },{immediate:true})
 if(!props.target && mode.value==="list")reloadHistory()
@@ -599,15 +600,15 @@ if(!props.target && mode.value==="list")reloadHistory()
         defineAction('create', { label: '+ 新建检验单', visible: !engineering && canRecord && mode!=='start' && (mobile || mode!=='list'), enabled: !busy, run: () => run(start) }),
         defineAction('showList', { visible: !engineering && mode!=='list' && (canView || canRecord), label: canView ? '检验记录' : '我的草稿', enabled: !busy, run: () => run(()=>list()) }),
         defineAction('delete', { visible: !!(mode==='detail' && doc && canRemove(doc)), enabled: !busy, run: () => doc && confirmRemoval(doc) }),
-        defineAction('desktop', { visible: mobile && !embedded, enabled: !writing, run: () => leave() && emit('desktop') }),
-        defineAction('logout', { visible: mobile && !embedded, enabled: !writing, run: () => leave() && emit('logout') })
+        defineAction('desktop', { visible: mobile && !embedded, enabled: !writing, run: async () => await leave() && emit('desktop') }),
+        defineAction('logout', { visible: mobile && !embedded, enabled: !writing, run: async () => await leave() && emit('logout') })
       ]" />
     </div>
     <FeedbackToast :message="failure || (busy ? '处理中…' : message)" />
     <fieldset v-if="mode==='start'" :disabled="busy" class="qw-tools">
       <SingleMaterialPicker v-if="engineering" :key="product?.id || 'search'" :selected="product"
         :disabled="busy || paused" :maxlength="100" :search="(word,signal)=>api.products(word,signal)" @searching="searchingProduct=$event"
-        @select="item=>{if(discard()) run(()=>loadProduct({...item,spec:item.spec??''}))}" />
+        @select="async item=>{if(await discard()) run(()=>loadProduct({...item,spec:item.spec??''}))}" />
       <form v-else @submit.prevent="productSearch?.submit()">
         <AppSearchTagInput ref="productSearch" v-model="search" aria-label="物料搜索" placeholder="物料编码、名称或规格"
           :disabled="busy" @input="products=[];loadProduct()" @query="run(find)" />

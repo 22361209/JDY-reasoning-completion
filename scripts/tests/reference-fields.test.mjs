@@ -238,7 +238,7 @@ test("路线链条即显中文名，编码与历史名称撞码时保存区分�
   const src=read("modules/production/routing/RoutingDesk.vue")
   const step={seq:10,execMode:"IN_HOUSE",workshop:""}
   const draft={value:{id:"route",steps:[step]}},saves=[]
-  const {save,selectWorkshop}=run(src.slice(src.indexOf("function selectWorkshop"),src.indexOf("function toggleStatus")),
+  const {save,selectWorkshop}=run(src.slice(src.indexOf("function selectWorkshop"),src.indexOf("async function toggleStatus")),
     {draft,dirty(){},busy:{value:false},page:{value:1},write:{value:true},mutate:fn=>fn(),request:(_url,_signal,_method,d)=>saves.push(d.steps[0])},
     "save,selectWorkshop")
   selectWorkshop(step,"乙车间","A")

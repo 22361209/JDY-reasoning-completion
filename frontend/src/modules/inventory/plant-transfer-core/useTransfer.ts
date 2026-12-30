@@ -1,5 +1,5 @@
 import { computed, onBeforeUnmount, ref, watch, type Ref } from "vue";
-import { modalLayer } from "../../workspace/overlayStack";
+import { showLayer } from "../../workspace/overlayStack";
 import { useSessionStore } from "../../../stores/session";
 import { transferApi, ScopeConflict, TransferError } from "./transferApi";
 
@@ -73,21 +73,15 @@ export function useTransfer(receiving=false,active=()=>true) {
 // Native dialog and the workspace Escape stack must have identical lifetimes.
 export function useTransferDialog(element:Ref<HTMLDialogElement|undefined>, cancel:()=>void) {
   const visible=ref(false);
-  let active:HTMLDialogElement|undefined;
   let release:(()=>void)|undefined;
   function dispose() {
-    active?.close();
-    active=undefined;
     release?.();
     release=undefined;
   }
   watch([visible,element],([open,node])=>{
     dispose();
     if(!open || !node) return;
-    active=node;
-    release=modalLayer(node,cancel);
-    try { node.showModal(); }
-    catch(e) { dispose(); throw e; }
+    release=showLayer(node,cancel);
   },{flush:"post"});
   onBeforeUnmount(dispose);
   return visible;

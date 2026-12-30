@@ -27,6 +27,7 @@
   </section>
 </template>
 <script setup lang="ts">
+import { appFeedback } from "../../../components/ui/useAppFeedback.ts";
 import { clientUuid } from "../../../services/clientUuid";
 import { computed, ref, watch } from "vue";
 import { useSessionStore } from "../../../stores/session";
@@ -130,12 +131,14 @@ function add() {
     }
   });
 }
-function remove(file:Attachment) {
-  if (editable.value && window.confirm("删除附件「"+file.fileName+"」？"))
-    void update(async (signal,params)=>{
-      const data=await (await request("/"+file.id+"?"+params,{method:"DELETE"})).json();
-      if (!signal.aborted) files.value=data;
-    });
+async function remove(file:Attachment) {
+  const owner = scope;
+  if (!editable.value || !await appFeedback.confirm({ title: "确认操作", message: "删除附件「"+file.fileName+"」？", danger: true })) return;
+  if (owner !== scope || owner.signal.aborted || !files.value.some(item=>item.id===file.id)) return;
+  void update(async (signal,params)=>{
+    const data=await (await request("/"+file.id+"?"+params,{method:"DELETE"})).json();
+    if (!signal.aborted) files.value=data;
+  });
 }
 async function open(file:Attachment,preview:boolean) {
   const {signal}=scope;

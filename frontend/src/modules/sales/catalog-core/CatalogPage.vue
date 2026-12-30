@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { appFeedback } from "../../../components/ui/useAppFeedback.ts";
 import AppInput from "../../../components/ui/AppInput.vue"
 import AppNumberInput from "../../../components/ui/AppNumberInput.vue";
 import AppSearchTagInput from "../../../components/ui/AppSearchTagInput.vue"
@@ -23,8 +24,8 @@ const fitment=ref<Item>()
 const editor=ref<InstanceType<typeof FitmentEditor>>()
 const dirty=ref(false)
 function change(value:boolean) { dirty.value=value;emit("dirty",value) }
-function closeFitment() {
-  if (editor.value?.busy || (dirty.value && !window.confirm("放弃未保存的适配修改？"))) return
+async function closeFitment() {
+  if (editor.value?.busy || (dirty.value && !await appFeedback.confirm({ title: "确认操作", message: "放弃未保存的适配修改？", danger: true }))) return
   fitment.value=undefined
   change(false)
 }

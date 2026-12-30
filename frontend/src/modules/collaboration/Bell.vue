@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import FeedbackToast from "../../components/FeedbackToast.vue"
 import { readWithin } from "../../services/readWithin";
 import ControlIcon from "../../components/ui/ControlIcon.vue";
 import BillDate from "../../components/BillDate.vue";
@@ -7,7 +8,7 @@ import {collaborationKey,stateName,qualityTarget,type Task} from "./collaboratio
 import {sectionPage,taskSections,type TaskSection,type TaskPage} from "./taskSections";
 import {useTabStore} from "../../stores/tabs";
 import {purchaseRequestId} from "../../services/documentApi";
-import {modalLayer} from "../workspace/overlayStack";
+import {modalLayer, vBackdrop} from "../workspace/overlayStack";
 import { railSize, useCollaborationRail } from "./useCollaborationRail";
 const props=defineProps<{user:string;account:string;mobile?:boolean}>();
 const emit=defineEmits<{jump:[task:Task,line?:number];railWidth:[width:number]}>();
@@ -246,7 +247,7 @@ async function jump(t:Task,origin:TaskSection=box.value){
 </Teleport>
 <div v-if="!showBell || drawer" :class="!overlay ? 'co-rail' : 'co-layer co-overlay'"
   :style="!overlay ? {width:occupiedWidth+'px'} : undefined"
-  :data-mobile="mobile" :data-resizing="!!drag" @click.self="overlay && close()">
+  :data-mobile="mobile" :data-resizing="!!drag" v-backdrop="overlay && !compose ? close : undefined">
   <button v-if="!drawer" type="button" class="co-strip" aria-label="展开协同待办" title="展开协同待办" :disabled="!account" @click="toggle">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M4 4h16v13H10l-6 4zM8 10l3 3 5-6"/></svg>
     <b v-if="count">{{count>99?'99+':count}}</b>
@@ -318,7 +319,7 @@ async function jump(t:Task,origin:TaskSection=box.value){
   </aside>
 </div>
 <Teleport to="body">
-<div v-if="compose || candidates.length" class="co-layer" @click.self="!compose && close()">
+<div v-if="compose || candidates.length" class="co-layer" v-backdrop="compose ? undefined : close">
   <form ref="modal" v-if="compose" class="co-panel co-form" :data-mobile="mobile" role="dialog" aria-modal="true" aria-label="发起任务" @submit.prevent="send">
     <header><strong>发起任务 / 知会</strong>{{link?.docNo}}<ModalClose inline :disabled="busy" @close="close" /></header>
     <nav><span class="co-select"><select :disabled="!!responding || busy" v-model="intent" aria-label="事项类型"><option value="HANDLE">处理待办</option><option v-if="link?.draft" value="AUDIT">审核待办</option><option value="ACK">知会</option></select><ControlIcon v-if="mobile" name="down" /></span>
@@ -341,9 +342,7 @@ async function jump(t:Task,origin:TaskSection=box.value){
       <button :disabled="pending||(!l.eligible&&!l.watching)" @click="c.toggle(l)">{{stateName(l)}}{{l.watching?' · 取消':''}}</button></article>
   </div>
 </div>
-<div v-if="message" role="status" class="doc-toast co-toast" :data-mobile="mobile" @click.stop>
-  {{ message }} <ModalClose inline aria-label="关闭提示" @close="message=''" />
-</div>
+<FeedbackToast :message="message" tone="info" />
 </Teleport>
 </template>
 <style>
@@ -371,8 +370,6 @@ async function jump(t:Task,origin:TaskSection=box.value){
 .people label:hover{background:#edf4ff}
 .people small{margin-left:auto}
 .quiet{padding:24px;text-align:center}
-.doc-toast.co-toast{z-index:5200;pointer-events:auto;box-sizing:border-box;left:50%;transform:translateX(-50%)}
-.doc-toast.co-toast[data-mobile=true] > button.modal-close{min-width:44px;min-height:44px;width:44px;height:44px}
 .co-list article .remark{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere;white-space:pre-wrap}
 .co-list article .remark.expanded{display:block;max-height:10em;overflow:auto;overscroll-behavior:contain}
 .co-list article button.co-expand{

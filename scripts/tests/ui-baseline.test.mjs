@@ -73,7 +73,7 @@ test("设计变量提供统一色彩、控件和表格密度", async () => {
   assert.equal(nextReview("A",["A","B"],false,true),"A");
   assert.equal(nextReview("A",["A","B"],true,true),"B");
   assert.deepEqual([...failedBills(["A","B","C"],[{ok:true},{ok:false,message:"版本冲突"},{ok:true}])],[["B","版本冲突"]]);
-  const {pushOverlay,restoreFocus}=await load("workspace/overlayStack");
+  const {pushOverlay,restoreFocus}=await import("../../frontend/src/modules/workspace/overlayStack.ts");
   const closed=[];
   let listener;
   globalThis.window={addEventListener:(_,fn)=>listener=fn,removeEventListener:()=>listener=null};
@@ -145,7 +145,7 @@ test("设计变量提供统一色彩、控件和表格密度", async () => {
   for (const path of ["modules/shell/QuickHelp","components/TradeOutputMenu","components/table/ColumnSettingsDialog"]) {
     const source = await read("frontend/src/"+path+".vue");
     if (path.endsWith("Dialog")) {
-      assert.match(source, /cleanup\(modalLayer\(element, /);
+      assert.match(source, /<AppDialog [^>]*:dirty="JSON.stringify\(columns\) !== initial"/);
       const guard = source.slice(source.indexOf("function missingCode"),source.indexOf("export interface"));
       const missing = Function(stripTypeScriptTypes(guard)+"return missingCode")();
       assert(missing([{key:"productCode",visible:false},{field:"partnerMaterialCode",visible:false}]));
@@ -318,9 +318,11 @@ test("fitment uses the shared grid and a viewport-limited drawer", async () => {
   assert.match(page, /min-width:136px; max-width:340px/);
   assert.match(page, /<MasterDialog[^>]+:busy="!!editor\?\.busy"/);
   const dialog = await read("frontend/src/modules/master-data/MasterDialog.vue");
-  assert.match(dialog, /min\(960px,96vw\); max-width:calc\(100vw - 2 \* var\(--rail-gap,0px\) - 24px\); max-height:94dvh; overflow:auto/);
-  assert.match(dialog, /place-items:center/);
-  assert.match(dialog, /@pointerdown\.capture="start" @pointerup\.capture="finish" @pointercancel\.capture=/);
+  assert.match(dialog, /size="lg" :active="active"/);
+  const shared = await read("frontend/src/components/ui/AppDialog.vue");
+  assert.match(shared, /max-width:96vw; max-height:92dvh;[^]*margin:auto/);
+  assert.match(shared, /data-size=lg\] \{ width:960px/);
+  assert.match(shared, /@pointerdown\.capture=[^]*@pointercancel=[^]*@click=/);
   assert.doesNotMatch(await read("frontend/src/modules/master-data/product/ProductBatchDialog.vue"), /align-items:end/);
 });
 

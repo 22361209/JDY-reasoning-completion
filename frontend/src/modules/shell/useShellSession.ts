@@ -1,3 +1,4 @@
+import { appFeedback } from "../../components/ui/useAppFeedback.ts";
 import { nextTick, onBeforeUnmount, onMounted, ref, type Ref } from "vue";
 import {
   fetchAccountSets,
@@ -388,7 +389,10 @@ export function useShellSession(handles: {
       }
       if (privateApi && response.status === 409 && response.headers?.get?.("X-Account-Conflict") === "true"
           && context === runtimeWindow.__bldSessionRequestContext) {
-        window.alert("账套已切换，请刷新后重试。");
+        // Reload immediately to invalidate the old workspace. Carry only a
+        // timestamp across the reload so the user can still see the notice.
+        try { sessionStorage.setItem("erp.feedback.accountConflict", String(Date.now())); }
+        catch { appFeedback.error("账套已切换，请刷新后重试。"); }
         reloadAccount();
       }
       if (privateApi && context && context === runtimeWindow.__bldSessionRequestContext && response.status === 401) {

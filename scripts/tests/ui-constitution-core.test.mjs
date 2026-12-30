@@ -529,7 +529,7 @@ test('shared shells cover 22 live form hosts and preserve the historical purchas
   assert.equal(forms.length,22)
   assert.match(sourceText('components/DocumentForm.vue'),/<StandardDocument/)
   assert.match(sourceText('components/StandardDocument.vue'),/<StandardDocPage/)
-  assert.match(sourceText('components/StandardDocPage.vue'),/props.dirty && !window.confirm/)
+  assert.match(sourceText('components/StandardDocPage.vue'),/props.dirty && !await appFeedback.confirm/)
   assert.match(sourceText('components/DataListPage.vue'),/<StandardListPage/)
   const plan=sourceText('modules/purchase/purchase-plan/PurchasePlanForm.vue')
   assert.match(plan,/历史只读/)

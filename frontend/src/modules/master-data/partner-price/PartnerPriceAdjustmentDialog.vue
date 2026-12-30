@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { appFeedback } from "../../../components/ui/useAppFeedback.ts";
 import { readWithin } from "../../../services/readWithin";
 import { useReadChannel } from "../useReadChannel";
 import MasterDialog from "../MasterDialog.vue";
@@ -30,8 +31,8 @@ watch(() => [props.account, props.side, ...props.ids, signature.value], () => {
 const controller = new AbortController();
 
 onBeforeUnmount(() => { controller.abort(); emit("dirty",false); });
-function close() {
-  if (saving.value || (dirty.value && !window.confirm("放弃本次调价？"))) return;
+async function close() {
+  if (saving.value || (dirty.value && !await appFeedback.confirm({ title: "确认操作", message: "放弃本次调价？", danger: true }))) return;
   previewRead.cancel();
   emit("close");
 }

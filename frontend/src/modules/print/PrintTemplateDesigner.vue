@@ -82,7 +82,7 @@
       <PrintRenderer v-if="preview && layout && (!validation || validation===widthWarning)" :allow-unbalanced-widths="true" :layout="preview.layout" :data="preview" :zoom="zoom"
         :stage-badge="form.isBuiltin?'builtin':dirty || form.hasDraft?'draft':'published'" data-testid="print-template-preview" />
     </section>
-    <SettingsDialog v-if="history" class="pt-overlay" label="修订历史" @close="closeHistory">
+    <SettingsDialog v-if="history" class="pt-overlay" size="full" label="修订历史" @close="closeHistory">
       <div class="pt-bar erp-settings-toolbar"><strong>修订历史 · 只读</strong></div>
       <div class="pt-bar erp-settings-toolbar">
         <AppButton variant="secondary" v-for="r in history" :key="r.revisionNo" @click="compare(r.revisionNo)">

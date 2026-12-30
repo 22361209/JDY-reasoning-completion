@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import FeedbackToast from "../../../components/FeedbackToast.vue"
 import RoutingGuide from "../../production/routing/RoutingGuide.vue";
 import { nextTick, ref, watch } from "vue";
 import { clientUuid } from "../../../services/clientUuid";
@@ -172,9 +173,7 @@ watch(()=>props.active,on=>{
       :flow="flow" :scope-key="scope" @dirty="edited=$event" :pending="pending.filter(r=>!r.expired)"
       :cancel="can('inventory.stock_transfer.audit') ? cancel : undefined" :refresh="refresh" :verify="verify" :receive="receive" @leave="$emit('leave')">
       <template #feedback="{message,selected}">
-        <p v-if="notice || message || error" class="receive-notice" role="status">{{
-          (recovery && uncertain && notice) || error || message || notice
-        }}</p>
+        <FeedbackToast :message="(recovery && uncertain && notice) || error || message || notice" tone="info" />
         <RoutingGuide @conflict="routingConflict" v-if="notice && !selected && !error && !blocked && !readDenied && !recovery && lastReceived?.productId"
           :active="active" receipt :ids="[lastReceived.productId]" :place="lastReceived.destination" />
       </template>

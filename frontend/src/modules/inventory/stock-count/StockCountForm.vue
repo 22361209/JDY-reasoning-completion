@@ -135,13 +135,12 @@
     </template>
   </DocumentForm>
   <DocumentDialogs v-bind="dialogBindings" v-on="dialogHandlers" />
-  <div v-if="countDocument?.recountOpen.value" class="modal-mask" @click.self="!countDocument.recountBusy.value && countDocument.closeRecount()" data-testid="stock-count-recount-dialog">
-    <section class="dialog stock-count-recount-dialog" role="dialog" aria-modal="true" aria-labelledby="stock-count-recount-title">
-      <ModalClose layer :disabled="countDocument.recountBusy.value" @close="countDocument.closeRecount" />
+  <AppDialog v-if="countDocument?.recountOpen.value" class="dialog stock-count-recount-dialog" size="xl" custom-header title="重新盘点"
+    data-testid="stock-count-recount-dialog" :busy="countDocument.recountBusy.value" :dirty="Object.values(countDocument.recountQuantities.value).some(Boolean)" @close="countDocument.closeRecount" v-slot="{ close }">
       <h3 id="stock-count-recount-title">重新盘点 · {{ countDocument.recountStep.value === 'review' ? '1. 核对基准' : '2. 重新输入实盘' }}</h3>
       <p>本次确认会以服务端重新核对的库存建立新基准，单据仍为草稿。提交前库存或单据版本变化时，整单拒绝。</p>
       <p v-if="countDocument.recountReading.value || countDocument.recountBusy.value" role="status">{{ countDocument.recountPreview.value ? '正在提交重新盘点…' : '正在读取当前库存…' }}</p>
-      <p v-if="countDocument.recountError.value" class="stock-count-baseline-warning" role="alert" data-testid="stock-count-recount-error">{{ countDocument.recountError.value }}</p>
+      <FeedbackToast :message="countDocument.recountError.value" tone="error" />
       <TableCore
         v-if="countDocument.recountPreview.value"
         test-id="stock-count-recount-table"
@@ -172,16 +171,17 @@
       </TableCore>
       <p v-if="countDocument.recountStep.value === 'input'">请逐行输入新实盘数量，可与原数字相同。系统不会带入原实盘或差额。确认时将提交整单，包含筛选隐藏的行。</p>
       <div class="dialog-actions">
-        <button type="button" data-testid="stock-count-recount-cancel" :disabled="countDocument.recountBusy.value" @click="countDocument.closeRecount()">关闭</button>
+        <button type="button" data-testid="stock-count-recount-cancel" :disabled="countDocument.recountBusy.value" @click="close">关闭</button>
         <button v-if="countDocument.recountNeedsPreview.value" type="button" data-testid="stock-count-recount-preview-again" @click="countDocument.openRecount()">重新预览</button>
         <button v-else-if="countDocument.recountStep.value === 'review'" class="primary-action" type="button" data-testid="stock-count-recount-next" :disabled="countDocument.recountBusy.value || !countDocument.recountPreview.value" @click="countDocument.enterRecountQuantities()">已核对，输入新实盘</button>
         <button v-else class="primary-action" type="button" data-testid="stock-count-recount-confirm" :disabled="countDocument.recountBusy.value" @click="countDocument.confirmRecount()">确认重新盘点</button>
       </div>
-    </section>
-  </div>
+  </AppDialog>
 </template>
 
 <script setup lang="ts">
+import AppDialog from "../../../components/ui/AppDialog.vue"
+import FeedbackToast from "../../../components/FeedbackToast.vue"
 import { computed, shallowRef } from "vue";
 import DocumentDialogs from "../../../components/DocumentDialogs.vue";
 import DocumentForm from "../../../components/DocumentForm.vue";
