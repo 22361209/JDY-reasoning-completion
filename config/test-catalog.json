@@ -88797,8 +88797,8 @@
       "sha256": "8159fd04c7f6623daca1a2479ac31d60fde00dcead142165b4e05aaea185a3d1"
     },
     "scripts/tests/search-input.test.mjs": {
-      "count": 8,
-      "sha256": "998771be94b99f388f5875e2660d1d684bb49f5ffc15fa13b5635ed8312f669c"
+      "count": 12,
+      "sha256": "ca41d25988c4455db7ba4234d2cd75b6739b3f913e2e900d915e01de5decbfd1"
     },
     "scripts/tests/search-tags.test.mjs": {
       "count": 7,

@@ -13,7 +13,7 @@
   overflow-wrap: anywhere;
 }
 .qw, .qw * { box-sizing: border-box; min-width: 0; }
-.qw :where(.qw-tools,.qw-top,.qw-card) :is(button,select,input,.qw-upload):not(.search-tags *) {
+.qw :where(.qw-tools,.qw-top,.qw-card) :is(button,select,input,.qw-upload):where(:not(.search-tags *)) {
   font: inherit; border: 1px solid var(--erp-color-border); border-radius: 4px;
   color: var(--erp-color-text); background: white; padding: 0 8px; min-height: 28px;
 }

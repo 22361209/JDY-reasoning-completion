@@ -11,6 +11,8 @@ const { default:vue } = await import(frontend.resolve("@vitejs/plugin-vue"))
 // Compile the real components and cascade in memory. No dev server or API.
 const fixture = `
 import { createApp, h, ref } from "vue"
+import BillDate from "/src/components/BillDate.vue"
+import CategoryReferenceField from "/src/modules/master-data/product-category/CategoryReferenceField.vue"
 import MasterDataRecordPage from "/src/modules/master-data/MasterDataRecordPage.vue"
 import StandardDocPage from "/src/components/StandardDocPage.vue"
 import "/src/modules/master-data/costing/cost.css"
@@ -38,7 +40,7 @@ import "/src/modules/system/user/UserManagementPage.vue"
 const session=useSessionStore()
 session.accountSetId.value="fixture"
 session.permissionCodes.value=["production.welding_sop.view","sales.catalog.read"]
-window.fetch=async()=>Response.json([])
+window.fetch=async url=>Response.json(String(url).includes("/api/lists/product-category-list") ? {rows:[],total:0} : [])
 window.calls = []
 window.escapes = 0
 window.addEventListener("keydown", e=>{ if (e.key==="Escape") window.escapes++ })
@@ -53,6 +55,14 @@ const app = createApp({render:()=>{
   if(mode.value==="picker") return h(DualTrackMaterialPicker,{dialogOnly:true,items:[],categories:[],onCancel:()=>mode.value="list"})
   if(mode.value==="doc") return h(StandardDocPage,{title:"测试单据",statusLabel:"草稿",statusClass:"",dirty:false},
     {default:()=>h(AppSearchTagInput,{modelValue:[..."abcdefgh"]})})
+  if(mode.value==="salesControls") return h("section",{class:"sales-pane"},
+    h("div",{class:"uc-bar sales-filters"},[h("input"),h("textarea")]))
+  if(mode.value==="qualityControls") return h("section",{class:"qw"},h("fieldset",{class:"qw-card"},[
+    h("button",{type:"button",class:"qw-primary"},"开单"),h("input",{type:"checkbox"})
+  ]))
+  if(mode.value==="date") return h("section",{class:"query-page"},h("div",{class:"query-tools"},h(BillDate)))
+  if(mode.value==="category") return h("section",{class:"master-record-page",[MasterDataRecordPage.__scopeId]:""},
+    h("div",{class:"master-record-fields"},h(CategoryReferenceField,{field:{name:"parentCode",label:"上级分类"}})))
   if(mode.value==="fields") return [
     h("section",{class:"standard-doc"},h("div",{class:"form-head-fields"},h("input"))),
     // Apply the real compiled page scope to the nested master field.
@@ -233,6 +243,41 @@ test("CostCenter 和 ProspectPoolDrawer 聚焦仅保留外框，不污染内部�
       return [s.boxShadow,s.outlineStyle,s.borderBottomWidth,el.offsetHeight,el.parentElement.offsetHeight]
     }),["none","none","0px",24,28])
   }
+})
+
+test("销售筛选框保留圆角，询价多行文本框保持完整高度",async()=>{
+  await page.evaluate(()=>window.display("salesControls"))
+  const filters=page.locator(".sales-pane .sales-filters")
+  assert.deepEqual(await filters.evaluate(el=>[
+    getComputedStyle(el.querySelector("input")).borderRadius,
+    getComputedStyle(el.querySelector("textarea")).height
+  ]),["15px","60px"])
+})
+
+test("质检卡片保留品牌蓝主按钮和紧凑复选框",async()=>{
+  await page.mouse.move(0,0)
+  await page.evaluate(()=>window.display("qualityControls"))
+  assert.deepEqual(await page.locator(".qw-card").evaluate(el=>[
+    getComputedStyle(el.querySelector(".qw-primary")).backgroundColor,
+    getComputedStyle(el.querySelector("input[type=checkbox]")).minHeight
+  ]),["rgb(9, 93, 189)","0px"])
+})
+
+test("查询条日期输入与 116px 日期控件等宽且不溢出",async()=>{
+  await page.evaluate(()=>window.display("date"))
+  assert.deepEqual(await page.locator(".query-tools .bill-date").evaluate(el=>[
+    el.clientWidth,el.querySelector("input").offsetWidth,el.scrollWidth
+  ]),[116,116,116])
+})
+
+test("CategoryReferenceField 打开后搜索输入保留 2px 聚焦轮廓",async()=>{
+  await page.evaluate(()=>window.display("category"))
+  await page.getByRole("button",{name:"上级分类"}).click()
+  const input=page.getByRole("searchbox",{name:"搜索上级分类"})
+  assert.deepEqual(await input.evaluate(el=>{
+    const style=getComputedStyle(el)
+    return [el.matches(":focus-visible"),style.outlineWidth,style.outlineStyle]
+  }),[true,"2px","solid"])
 })
 
 test("单据全屏重复触发提示会续时，提示仍在时 Escape 可直接退出",async()=>{

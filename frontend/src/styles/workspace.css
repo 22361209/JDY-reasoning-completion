@@ -856,7 +856,7 @@ button:is(.master-selector__open, .selector-trigger):is(:hover, :focus, :active)
 .query-page .query-options { padding-top: 3px; }
 .query-tools :is(button, label, select) { white-space: nowrap; }
 .query-tools label { display: inline-flex; align-items: center; gap: 4px; }
-.query-tools :is(input:not([type=checkbox], .search-tags > input), select) {
+.query-tools :is(input:not([type=checkbox], :where(.search-tags > input)), select) {
   min-width: 0; width: 135px; height: 28px; border: 1px solid var(--erp-color-border);
   border-radius: 14px; background: white; padding: 0 10px; font-size: var(--uc-font);
 }
