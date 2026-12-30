@@ -4,13 +4,14 @@ import DualTrackMaterialPicker from "./DualTrackMaterialPicker.vue"
 import type { Material } from "./materialPickerModel"
 
 const props = defineProps<{
+  strict?: boolean
   selected?: Material
   showTrigger?: boolean
   disabled?: boolean
   maxlength?: number
   search: (word:string, signal:AbortSignal) => Promise<Material[]>
 }>()
-const emit = defineEmits<{ select:[item:Material]; clear:[]; searching:[active:boolean] }>()
+const emit = defineEmits<{ select:[item:Material]; clear:[]; searching:[active:boolean]; rollback:[] }>()
 const word = ref("")
 const candidates = ref<Material[]>([])
 const message = ref("")
@@ -43,7 +44,11 @@ function update(value:string) {
   editing.value = true
   word.value = value
   emit("searching",true)
-  if (props.selected && props.selected.code !== value) emit("clear")
+  if (!props.strict && props.selected && props.selected.code !== value) emit("clear")
+}
+function blur() {
+  if (props.strict && editing.value && word.value !== (props.selected?.code ?? "")) emit("rollback")
+  reset()
 }
 function reset() {
   editing.value = false
@@ -62,7 +67,7 @@ function select([item]:Material[]) {
 }
 </script>
 <template>
-  <div class="single-material" @focusout="reset" @keydown.esc.capture="escape">
+  <div class="single-material" @focusout="blur" @keydown.esc.capture="escape">
     <DualTrackMaterialPicker single :single-trigger="showTrigger" :disabled="disabled" :maxlength="maxlength" :items="candidates" :categories="[]" :model-value="word"
       :message="message" @load="editing=true" @update:model-value="update" @choose="select" />
     <small v-if="selected">{{ selected.name }} {{ selected.spec }}</small>

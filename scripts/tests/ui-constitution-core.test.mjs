@@ -415,7 +415,7 @@ test('opening totals group confirmed units and the API never silently discards i
 })
 
 test('changing opening product clears stale metadata immediately and rejects late or cross-account units', async () => {
-  assert.match(stock, /v-model\.trim="row.productCode"\s+@input="resolveProduct\(row\)"/)
+  assert.match(stock, /<AppReferenceInput kind="product"[^>]*v-model="row.productCode"\s+@update:model-value="resolveProduct\(row\)"/)
   const pending = []
   const row = { productCode: 'A', productName: '旧物料', unit: '件', spec: '旧规格', warehouseCode: 'W', qty: '1' }
   const rows = { value: [row] }
@@ -770,7 +770,7 @@ test('document remarks span their own row and allow two-axis resizing in every h
   for (const file of ['finance/CashTransferForm', 'outsourcing/OutsourcingDocumentForm', 'outsourcing/VendorPool',
     'production/production-plan/ProductionPlanForm', 'production/production-task/ProductionTaskForm',
     'production/bom/BomForm', 'purchase/purchase-requisition/PurchaseRequisitionForm']) {
-    assert.match(sourceText('modules/' + file + '.vue'), /<label [^>]*data-field="remark">[^]*?<textarea rows="1"/, file)
+    assert.match(sourceText('modules/' + file + '.vue'), /<label [^>]*data-field="remark">[^]*?<(?:textarea|AppTextarea) rows="1"/, file)
   }
   const css = sourceText('styles/workspace.css')
   assert.match(css, /\[data-field="remark"\] \{\s+grid-column: 1 \/ -1;/)

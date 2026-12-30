@@ -965,26 +965,24 @@ test("flat production and inventory surfaces keep business warnings and editable
 
 test("outsourcing F7 retains the parent picker across focus transfer but not document changes", () => {
   const source = read("modules/outsourcing/OutsourcingDocumentForm.vue");
-  const blur = source.match(/data-testid="outsourcing-product-code"[^>]*@blur="(\w+)"/)[1];
+  assert.match(source,/data-testid="outsourcing-product-code"[^>]*@keydown="productShortcut"/);
   const handlers = [
-    source.slice(source.indexOf("function openLookup("), source.indexOf("function applyLookup(")),
-    source.slice(source.indexOf("function invalidateLineTargets("), source.indexOf("function handleMasterInput(")),
-    source.slice(source.indexOf("function handleSelectorKeydown("), source.indexOf("function selectLineProduct("))
+    source.slice(source.indexOf("function productShortcut("), source.indexOf("async function resolveSupplier(")),
+    source.slice(source.indexOf("function invalidateLineTargets("), source.indexOf("function selectLineProduct("))
   ].join("\n");
   const state = {
     props: {kind:"workOrder"}, lines:[{}], lookup:{}, form:{}, canEdit:{value:true}, supplierRead:{cancel(){}},
-    submitting:{value:false}, canSourceSelect:{value:false}, activeSelector:{value:"parent-product"},
-    selectorOptions:{value:[{code:"old"}]}, selectorCursorIndex:{value:1}, selectorRequestSeq:1, cancelSearch() {}
+    submitting:{value:false}, canSourceSelect:{value:false}, selectorRequestSeq:1
   };
   const api = runInNewContext(stripTypeScriptTypes(handlers +
-    "\n;({ handleSelectorKeydown, blur:" + blur + ", invalidateLineTargets })"), state);
+    "\n;({ productShortcut, invalidateLineTargets })"), state);
   const key = { key:"F7", preventDefault() { this.prevented = true; } };
-  api.handleSelectorKeydown({...key, isComposing:true}, "parent-product");
+  api.productShortcut({...key, isComposing:true});
   assert.equal(state.lookup.value, undefined);
-  api.handleSelectorKeydown(key, "parent-product");
+  api.productShortcut(key);
   assert.equal(key.prevented, true);
-  api.blur();
-  assert.equal(state.selectorOptions.value.length, 0);
+  // Dropdown blur is local to ReferencePicker, not an event that closes the F7 dialog.
+  assert.doesNotMatch(source.match(/<AppReferenceInput kind="product"[^>]+>/)[0],/@blur=/);
   assert.equal(state.lookup.value?.type, "product");
   assert.equal(state.lookup.value.line, state.lines[0]);
   api.invalidateLineTargets();

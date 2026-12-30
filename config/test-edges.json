@@ -4174,7 +4174,16 @@
     "backend/src/main/java/com/bld/erp/shared/application/SearchTerms.java": "F098",
     "frontend/src/components/ui/AppSearchEmpty.vue": "F098",
     "frontend/src/components/ui/AppSearchTagInput.vue": "F098",
-    "frontend/src/components/ui/searchTerms.ts": "F098"
+    "frontend/src/components/ui/searchTerms.ts": "F098",
+    "frontend/src/components/ui/AppDateInput.vue": "F098",
+    "frontend/src/components/ui/AppField.vue": "F098",
+    "frontend/src/components/ui/AppNumberInput.vue": "F098",
+    "frontend/src/components/ui/AppReferenceInput.vue": "F098",
+    "frontend/src/components/ui/AppSelect.vue": "F098",
+    "frontend/src/components/ui/AppTextarea.vue": "F098",
+    "frontend/src/components/ui/accountDateTime.ts": "F098",
+    "frontend/src/components/ui/fieldState.ts": "F098",
+    "frontend/src/components/ui/referenceSearch.ts": "F098"
   },
   "callers": {
     "backend/src/main/java/com/bld/erp/system/security/CurrentSessionService.java": [
@@ -6164,6 +6173,7 @@
       "backend/src/main/java/com/bld/erp/masterdata/application/ProductFitmentQueryService.java",
       "backend/src/main/java/com/bld/erp/masterdata/application/SupplierMaterialPriceService.java",
       "backend/src/main/java/com/bld/erp/masterdata/costing/CostService.java",
+      "backend/src/main/java/com/bld/erp/outsourcing/application/OutsourcingDocumentAppService.java",
       "backend/src/main/java/com/bld/erp/production/api/BomQueryController.java",
       "backend/src/main/java/com/bld/erp/production/api/ProductionController.java",
       "backend/src/main/java/com/bld/erp/production/application/BomQueryService.java",
@@ -6991,6 +7001,7 @@
       "backend/src/main/java/com/bld/erp/open/OpenQueries.java",
       "backend/src/main/java/com/bld/erp/open/ProductionAnalytics.java",
       "backend/src/main/java/com/bld/erp/open/Shortage.java",
+      "backend/src/main/java/com/bld/erp/outsourcing/application/OutsourcingDocumentAppService.java",
       "backend/src/main/java/com/bld/erp/production/api/MaterialScrapController.java",
       "backend/src/main/java/com/bld/erp/production/application/MaterialIssueAppService.java",
       "backend/src/main/java/com/bld/erp/production/application/MaterialReturnAppService.java",
@@ -7038,6 +7049,7 @@
       "backend/src/main/java/com/bld/erp/open/OpenQueries.java",
       "backend/src/main/java/com/bld/erp/open/ProductionAnalytics.java",
       "backend/src/main/java/com/bld/erp/open/Shortage.java",
+      "backend/src/main/java/com/bld/erp/outsourcing/application/OutsourcingDocumentAppService.java",
       "backend/src/main/java/com/bld/erp/production/api/ProductionController.java",
       "backend/src/main/java/com/bld/erp/production/application/MaterialReturnAppService.java",
       "backend/src/main/java/com/bld/erp/production/application/MaterialScrapAppService.java",
@@ -7110,6 +7122,7 @@
       "backend/src/main/java/com/bld/erp/collaboration/WatchService.java",
       "backend/src/main/java/com/bld/erp/masterdata/api/MasterDataController.java",
       "backend/src/main/java/com/bld/erp/open/Kitting.java",
+      "backend/src/main/java/com/bld/erp/outsourcing/application/OutsourcingDocumentAppService.java",
       "backend/src/main/java/com/bld/erp/production/api/ProductionController.java",
       "backend/src/main/java/com/bld/erp/production/application/MaterialIssueAppService.java",
       "backend/src/main/java/com/bld/erp/production/application/PlanLineKitCalculator.java",
@@ -7260,6 +7273,7 @@
       "backend/src/main/java/com/bld/erp/open/OpenQueries.java",
       "backend/src/main/java/com/bld/erp/open/ProductionAnalytics.java",
       "backend/src/main/java/com/bld/erp/open/Shortage.java",
+      "backend/src/main/java/com/bld/erp/outsourcing/application/OutsourcingDocumentAppService.java",
       "backend/src/main/java/com/bld/erp/production/application/MaterialIssueAppService.java",
       "backend/src/main/java/com/bld/erp/production/application/MaterialReturnAppService.java",
       "backend/src/main/java/com/bld/erp/production/application/MaterialScrapAppService.java",
@@ -9334,6 +9348,7 @@
       "frontend/src/app/entryPaste.ts",
       "frontend/src/app/historyPrice.ts",
       "frontend/src/app/trade.ts",
+      "frontend/src/components/BomEntryTable.vue",
       "frontend/src/components/DocumentDialogs.vue",
       "frontend/src/components/DocumentForm.vue",
       "frontend/src/components/EntryTable.vue",
@@ -9342,6 +9357,9 @@
       "frontend/src/components/StandardDocument.vue",
       "frontend/src/components/TradeBar.vue",
       "frontend/src/components/TradeOutputMenu.vue",
+      "frontend/src/components/fields/referenceChoices.ts",
+      "frontend/src/components/ui/AppReferenceInput.vue",
+      "frontend/src/components/ui/referenceSearch.ts",
       "frontend/src/modules/documents/useDocumentModule.ts",
       "frontend/src/modules/entry/useEntryPaste.ts",
       "frontend/src/modules/inventory/other-stock-in/useOtherStockInDocument.ts",
@@ -9567,10 +9585,11 @@
     "frontend/src/services/masterCandidateApi.ts": [
       "frontend/src/app/App.vue",
       "frontend/src/app/trade.ts",
-      "frontend/src/components/BomEntryTable.vue",
       "frontend/src/components/DocumentForm.vue",
       "frontend/src/components/EntryTable.vue",
       "frontend/src/components/MasterSelectorDialog.vue",
+      "frontend/src/components/ui/AppReferenceInput.vue",
+      "frontend/src/components/ui/referenceSearch.ts",
       "frontend/src/components/useMaterialCatalog.ts",
       "frontend/src/components/useProductCategoryFacet.ts",
       "frontend/src/modules/documents/useDocumentModule.ts",
@@ -9584,7 +9603,7 @@
       "frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue",
       "frontend/src/modules/production/WorkshopInput.vue",
       "frontend/src/modules/production/bom/BomForm.vue",
-      "frontend/src/modules/production/production-plan/ProductionPlanForm.vue"
+      "frontend/src/modules/production/bom/BomQueryPage.vue"
     ],
     "frontend/src/modules/master-data/MasterDataRecordPage.vue": [
       "frontend/src/app/App.vue"
@@ -9709,7 +9728,6 @@
       "frontend/src/modules/documents/useDocumentModule.ts",
       "frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue",
       "frontend/src/modules/production/WorkshopInput.vue",
-      "frontend/src/modules/production/bom/BomForm.vue",
       "frontend/src/modules/production/material-issue/MaterialIssueForm.vue",
       "frontend/src/modules/production/material-scrap/useMaterialScrapDocument.ts",
       "frontend/src/modules/production/multiparent/MultiParentTaskGrid.vue",
@@ -9850,7 +9868,6 @@
       "frontend/src/modules/master-data/useMasterDataMaintenance.ts",
       "frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue",
       "frontend/src/modules/production/kit-analysis/KitDemandSourcesDialog.vue",
-      "frontend/src/modules/purchase/purchase-requisition/PurchaseRequisitionForm.vue",
       "frontend/src/modules/shell/homePendingTodos.ts",
       "frontend/src/modules/shell/useHomePendingTodos.ts",
       "frontend/src/modules/system/operation-log/OperationLogDetailDrawer.vue",
@@ -9868,6 +9885,7 @@
       "frontend/src/app/App.vue",
       "frontend/src/components/DataListPage.vue",
       "frontend/src/components/MaterialScrapEntryTable.vue",
+      "frontend/src/components/ui/referenceSearch.ts",
       "frontend/src/modules/production/ProductionConflict.vue",
       "frontend/src/modules/production/bom/BomForm.vue",
       "frontend/src/modules/production/material-issue/MaterialIssueForm.vue",
@@ -9906,7 +9924,6 @@
       "frontend/src/app/historyPrice.ts",
       "frontend/src/app/sourceSelectorLifecycle.ts",
       "frontend/src/app/trade.ts",
-      "frontend/src/components/BomEntryTable.vue",
       "frontend/src/components/DataListPage.vue",
       "frontend/src/components/DocumentFacts.vue",
       "frontend/src/components/DocumentForm.vue",
@@ -9919,6 +9936,8 @@
       "frontend/src/components/report/ReportQueryPage.vue",
       "frontend/src/components/report/useReportQuery.ts",
       "frontend/src/components/table/columnScope.ts",
+      "frontend/src/components/ui/AppDateInput.vue",
+      "frontend/src/components/ui/AppReferenceInput.vue",
       "frontend/src/components/useMaterialCatalog.ts",
       "frontend/src/modules/collaboration/collaboration.ts",
       "frontend/src/modules/documents/useDocumentModule.ts",
@@ -9948,7 +9967,7 @@
       "frontend/src/modules/print/PrintTemplateDesigner.vue",
       "frontend/src/modules/production/ProductionConflict.vue",
       "frontend/src/modules/production/WorkshopInput.vue",
-      "frontend/src/modules/production/bom/BomForm.vue",
+      "frontend/src/modules/production/bom/BomQueryPage.vue",
       "frontend/src/modules/production/material-issue/MaterialIssueForm.vue",
       "frontend/src/modules/production/material-scrap/MaterialScrapForm.vue",
       "frontend/src/modules/production/material-scrap/useMaterialScrapDocument.ts",
@@ -9979,6 +9998,7 @@
       "frontend/src/modules/shell/HomeFeatureSearch.vue",
       "frontend/src/modules/shell/QuickHelp.vue",
       "frontend/src/modules/shell/useShellSession.ts",
+      "frontend/src/modules/system/api-tokens/ApiTokensPage.vue",
       "frontend/src/modules/system/business-params/BusinessParamsPage.vue",
       "frontend/src/modules/workspace/LinePanel.vue",
       "frontend/src/services/documentApi.ts",
@@ -10324,6 +10344,7 @@
       "frontend/src/components/DataListPage.vue",
       "frontend/src/components/list/ListQueryBar.vue",
       "frontend/src/components/report/ReportQueryPage.vue",
+      "frontend/src/components/ui/AppInput.vue",
       "frontend/src/components/ui/AppSearchEmpty.vue",
       "frontend/src/components/ui/AppSearchTagInput.vue",
       "frontend/src/main.ts",
@@ -10393,13 +10414,10 @@
       "frontend/src/stores/session.ts"
     ],
     "frontend/src/modules/entry/useMasterTypeahead.ts": [
-      "frontend/src/components/BomEntryTable.vue",
       "frontend/src/components/MasterSelectorDialog.vue",
       "frontend/src/modules/documents/useDocumentModule.ts",
       "frontend/src/modules/entry/EntryTools.vue",
-      "frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue",
-      "frontend/src/modules/production/production-plan/ProductionPlanForm.vue",
-      "frontend/src/modules/purchase/purchase-requisition/PurchaseRequisitionForm.vue"
+      "frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue"
     ],
     "frontend/src/modules/production/bom/bomDecimal.ts": [
       "frontend/src/components/BomEntryTable.vue",
@@ -10835,6 +10853,7 @@
       "frontend/src/components/fields/FieldRenderer.vue",
       "frontend/src/components/list/ListQueryBar.vue",
       "frontend/src/components/report/ReportQueryPage.vue",
+      "frontend/src/components/ui/AppDateInput.vue",
       "frontend/src/modules/collaboration/Bell.vue",
       "frontend/src/modules/finance/CashTransferForm.vue",
       "frontend/src/modules/inventory/plant-transfer-core/TransitDesk.vue",
@@ -11215,6 +11234,7 @@
     ],
     "frontend/src/shared/ui-constitution/SingleMaterialPicker.vue": [
       "frontend/src/modules/inventory/plant-transfer-core/TransitDesk.vue",
+      "frontend/src/modules/production/bom/BomQueryPage.vue",
       "frontend/src/modules/quality/InspectionReport.vue",
       "frontend/src/modules/quality/QualityWorkbench.vue"
     ],
@@ -11532,6 +11552,7 @@
       "frontend/src/services/salesReturnApi.ts"
     ],
     "backend/src/main/java/com/bld/erp/outsourcing/api/OutsourcingController.java": [
+      "frontend/src/components/ui/referenceSearch.ts",
       "frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue",
       "frontend/src/modules/outsourcing/VendorPool.vue",
       "frontend/src/services/outsourcingApi.ts"
@@ -12967,6 +12988,7 @@
       "backend/src/main/java/com/bld/erp/open/OpenQueries.java",
       "backend/src/main/java/com/bld/erp/open/ProductionAnalytics.java",
       "backend/src/main/java/com/bld/erp/open/Shortage.java",
+      "backend/src/main/java/com/bld/erp/outsourcing/application/OutsourcingDocumentAppService.java",
       "backend/src/main/java/com/bld/erp/production/application/MaterialIssueAppService.java",
       "backend/src/main/java/com/bld/erp/production/application/MaterialReturnAppService.java",
       "backend/src/main/java/com/bld/erp/production/application/MaterialScrapAppService.java",
@@ -13821,10 +13843,13 @@
     ],
     "frontend/src/components/fields/ReferencePicker.vue": [
       "frontend/src/components/fields/FieldRenderer.vue",
+      "frontend/src/components/ui/AppReferenceInput.vue",
       "frontend/src/modules/production/routing/RoutingDesk.vue"
     ],
     "frontend/src/components/fields/referenceChoices.ts": [
       "frontend/src/components/fields/ReferencePicker.vue",
+      "frontend/src/components/ui/AppReferenceInput.vue",
+      "frontend/src/components/ui/referenceSearch.ts",
       "frontend/src/modules/production/routing/RoutingDesk.vue"
     ],
     "frontend/src/modules/master-data/product-category/CategoryReferenceField.vue": [
@@ -14124,6 +14149,7 @@
       "backend/src/main/java/com/bld/erp/masterdata/application/FitmentReads.java",
       "backend/src/main/java/com/bld/erp/masterdata/application/ProductFitmentQueryService.java",
       "backend/src/main/java/com/bld/erp/outsourcing/api/OutsourcingController.java",
+      "backend/src/main/java/com/bld/erp/outsourcing/application/OutsourcingDocumentAppService.java",
       "backend/src/main/java/com/bld/erp/outsourcing/application/VendorPoolQuery.java",
       "backend/src/main/java/com/bld/erp/production/api/ProductionController.java",
       "backend/src/main/java/com/bld/erp/production/api/RoutingController.java",
@@ -14221,6 +14247,65 @@
       "frontend/src/modules/system/user/UserManagementPage.vue",
       "frontend/src/shared/ui-constitution/DualTrackMaterialPicker.vue",
       "frontend/src/shared/ui-constitution/UnifiedSourcePickerModal.vue"
+    ],
+    "frontend/src/components/ui/AppReferenceInput.vue": [
+      "frontend/src/components/BomEntryTable.vue",
+      "frontend/src/components/DataListPage.vue",
+      "frontend/src/components/EntryTable.vue",
+      "frontend/src/components/MaterialScrapEntryTable.vue",
+      "frontend/src/components/ProductionPlanEntryTable.vue",
+      "frontend/src/modules/inventory/opening-stock/OpeningStockPage.vue",
+      "frontend/src/modules/master-data/product/ProductBatchDialog.vue",
+      "frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue",
+      "frontend/src/modules/production/bom/BomForm.vue",
+      "frontend/src/modules/production/production-plan/ProductionPlanForm.vue",
+      "frontend/src/modules/production/production-task/ProductionTaskForm.vue",
+      "frontend/src/modules/purchase/purchase-requisition/PurchasePlanningEntryTable.vue",
+      "frontend/src/modules/sales/kit-core/KitDesk.vue",
+      "frontend/src/modules/sales/kit-core/KitQuickCreate.vue",
+      "frontend/src/modules/sales/kit-core/KitRecipe.vue"
+    ],
+    "frontend/src/components/ui/AppInput.vue": [
+      "frontend/src/components/EntryTable.vue",
+      "frontend/src/components/ui/AppDateInput.vue"
+    ],
+    "frontend/src/components/ui/AppNumberInput.vue": [
+      "frontend/src/components/ProductionPlanEntryTable.vue",
+      "frontend/src/components/TradeBar.vue",
+      "frontend/src/modules/quality/QualityWorkbench.vue",
+      "frontend/src/modules/sales/catalog-core/CatalogPage.vue",
+      "frontend/src/modules/sales/catalog-core/InquiryWorkbenchPage.vue",
+      "frontend/src/modules/sales/export-doc-core/ExportDocWorkbench.vue",
+      "frontend/src/modules/sales/kit-core/KitDesk.vue",
+      "frontend/src/modules/sales/kit-core/KitRecipe.vue",
+      "frontend/src/modules/system/api-tokens/ApiTokensPage.vue"
+    ],
+    "frontend/src/components/ui/referenceSearch.ts": [
+      "frontend/src/components/fields/ReferencePicker.vue",
+      "frontend/src/components/ui/AppReferenceInput.vue",
+      "frontend/src/modules/master-data/product/ProductBatchDialog.vue"
+    ],
+    "frontend/src/components/ui/fieldState.ts": [
+      "frontend/src/components/ui/AppDateInput.vue",
+      "frontend/src/components/ui/AppField.vue",
+      "frontend/src/components/ui/AppInput.vue",
+      "frontend/src/components/ui/AppNumberInput.vue",
+      "frontend/src/components/ui/AppReferenceInput.vue",
+      "frontend/src/components/ui/AppSelect.vue",
+      "frontend/src/components/ui/AppTextarea.vue"
+    ],
+    "frontend/src/components/ui/accountDateTime.ts": [
+      "frontend/src/components/ui/AppDateInput.vue",
+      "frontend/src/modules/system/api-tokens/ApiTokensPage.vue"
+    ],
+    "frontend/src/components/ui/AppSelect.vue": [
+      "frontend/src/modules/production/bom/BomForm.vue"
+    ],
+    "frontend/src/components/ui/AppTextarea.vue": [
+      "frontend/src/modules/production/bom/BomForm.vue"
+    ],
+    "frontend/src/components/ui/AppDateInput.vue": [
+      "frontend/src/modules/system/api-tokens/ApiTokensPage.vue"
     ]
   },
   "tables": {
@@ -16077,6 +16162,9 @@
     ],
     "/api/open/v1/analytics/quality": [
       "infra.security"
+    ],
+    "/api/outsourcing/completion-sources": [
+      "F071"
     ]
   },
   "testSources": {
@@ -27970,13 +28058,22 @@
         "frontend/src/components/table/useListColumnFilters.ts",
         "frontend/src/components/table/useTableLayout.ts",
         "frontend/src/components/ui/AppButton.vue",
+        "frontend/src/components/ui/AppDateInput.vue",
+        "frontend/src/components/ui/AppField.vue",
         "frontend/src/components/ui/AppInput.vue",
+        "frontend/src/components/ui/AppNumberInput.vue",
+        "frontend/src/components/ui/AppReferenceInput.vue",
         "frontend/src/components/ui/AppSearchEmpty.vue",
         "frontend/src/components/ui/AppSearchTagInput.vue",
+        "frontend/src/components/ui/AppSelect.vue",
+        "frontend/src/components/ui/AppTextarea.vue",
         "frontend/src/components/ui/ControlIcon.vue",
         "frontend/src/components/ui/DialogFooter.vue",
         "frontend/src/components/ui/ModalClose.vue",
         "frontend/src/components/ui/PaginationBar.vue",
+        "frontend/src/components/ui/accountDateTime.ts",
+        "frontend/src/components/ui/fieldState.ts",
+        "frontend/src/components/ui/referenceSearch.ts",
         "frontend/src/components/ui/searchTerms.ts",
         "frontend/src/components/useMaterialCatalog.ts",
         "frontend/src/components/useProductCategoryFacet.ts",
@@ -28585,7 +28682,23 @@
           "flow:material-unit-oe-price"
         ],
         [
+          "frontend/src/components/ui/AppDateInput.vue",
+          "flow:material-unit-oe-price"
+        ],
+        [
+          "frontend/src/components/ui/AppField.vue",
+          "flow:material-unit-oe-price"
+        ],
+        [
           "frontend/src/components/ui/AppInput.vue",
+          "flow:material-unit-oe-price"
+        ],
+        [
+          "frontend/src/components/ui/AppNumberInput.vue",
+          "flow:material-unit-oe-price"
+        ],
+        [
+          "frontend/src/components/ui/AppReferenceInput.vue",
           "flow:material-unit-oe-price"
         ],
         [
@@ -28594,6 +28707,14 @@
         ],
         [
           "frontend/src/components/ui/AppSearchTagInput.vue",
+          "flow:material-unit-oe-price"
+        ],
+        [
+          "frontend/src/components/ui/AppSelect.vue",
+          "flow:material-unit-oe-price"
+        ],
+        [
+          "frontend/src/components/ui/AppTextarea.vue",
           "flow:material-unit-oe-price"
         ],
         [
@@ -28610,6 +28731,18 @@
         ],
         [
           "frontend/src/components/ui/PaginationBar.vue",
+          "flow:material-unit-oe-price"
+        ],
+        [
+          "frontend/src/components/ui/accountDateTime.ts",
+          "flow:material-unit-oe-price"
+        ],
+        [
+          "frontend/src/components/ui/fieldState.ts",
+          "flow:material-unit-oe-price"
+        ],
+        [
+          "frontend/src/components/ui/referenceSearch.ts",
           "flow:material-unit-oe-price"
         ],
         [
@@ -51917,13 +52050,22 @@
         "frontend/src/components/table/useListColumnFilters.ts",
         "frontend/src/components/table/useTableLayout.ts",
         "frontend/src/components/ui/AppButton.vue",
+        "frontend/src/components/ui/AppDateInput.vue",
+        "frontend/src/components/ui/AppField.vue",
         "frontend/src/components/ui/AppInput.vue",
+        "frontend/src/components/ui/AppNumberInput.vue",
+        "frontend/src/components/ui/AppReferenceInput.vue",
         "frontend/src/components/ui/AppSearchEmpty.vue",
         "frontend/src/components/ui/AppSearchTagInput.vue",
+        "frontend/src/components/ui/AppSelect.vue",
+        "frontend/src/components/ui/AppTextarea.vue",
         "frontend/src/components/ui/ControlIcon.vue",
         "frontend/src/components/ui/DialogFooter.vue",
         "frontend/src/components/ui/ModalClose.vue",
         "frontend/src/components/ui/PaginationBar.vue",
+        "frontend/src/components/ui/accountDateTime.ts",
+        "frontend/src/components/ui/fieldState.ts",
+        "frontend/src/components/ui/referenceSearch.ts",
         "frontend/src/components/ui/searchTerms.ts",
         "frontend/src/components/useMaterialCatalog.ts",
         "frontend/src/components/useProductCategoryFacet.ts",
@@ -52532,7 +52674,23 @@
           "flow:material-unit-oe-price"
         ],
         [
+          "frontend/src/components/ui/AppDateInput.vue",
+          "flow:material-unit-oe-price"
+        ],
+        [
+          "frontend/src/components/ui/AppField.vue",
+          "flow:material-unit-oe-price"
+        ],
+        [
           "frontend/src/components/ui/AppInput.vue",
+          "flow:material-unit-oe-price"
+        ],
+        [
+          "frontend/src/components/ui/AppNumberInput.vue",
+          "flow:material-unit-oe-price"
+        ],
+        [
+          "frontend/src/components/ui/AppReferenceInput.vue",
           "flow:material-unit-oe-price"
         ],
         [
@@ -52541,6 +52699,14 @@
         ],
         [
           "frontend/src/components/ui/AppSearchTagInput.vue",
+          "flow:material-unit-oe-price"
+        ],
+        [
+          "frontend/src/components/ui/AppSelect.vue",
+          "flow:material-unit-oe-price"
+        ],
+        [
+          "frontend/src/components/ui/AppTextarea.vue",
           "flow:material-unit-oe-price"
         ],
         [
@@ -52557,6 +52723,18 @@
         ],
         [
           "frontend/src/components/ui/PaginationBar.vue",
+          "flow:material-unit-oe-price"
+        ],
+        [
+          "frontend/src/components/ui/accountDateTime.ts",
+          "flow:material-unit-oe-price"
+        ],
+        [
+          "frontend/src/components/ui/fieldState.ts",
+          "flow:material-unit-oe-price"
+        ],
+        [
+          "frontend/src/components/ui/referenceSearch.ts",
           "flow:material-unit-oe-price"
         ],
         [
@@ -113356,11 +113534,63 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/outsourcing/application/OutsourcingDocumentAppService.java",
+          "sql-after-write:production_plan_line:backend/src/main/java/com/bld/erp/production/application/ProductionConfirmationService.java"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/outsourcing/application/OutsourcingDocumentAppService.java",
+          "sql-after-write:production_plan_line:backend/src/main/java/com/bld/erp/production/application/ProductionTaskAppService.java"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/outsourcing/application/OutsourcingDocumentAppService.java",
+          "sql-after-write:production_task:backend/src/main/java/com/bld/erp/production/application/MaterialIssueAppService.java"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/outsourcing/application/OutsourcingDocumentAppService.java",
+          "sql-after-write:production_task:backend/src/main/java/com/bld/erp/production/application/MaterialScrapAppService.java"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/outsourcing/application/OutsourcingDocumentAppService.java",
+          "sql-after-write:production_task:backend/src/main/java/com/bld/erp/production/application/ProductInAppService.java"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/outsourcing/application/OutsourcingDocumentAppService.java",
+          "sql-after-write:production_task:backend/src/main/java/com/bld/erp/production/application/ProductionSnapshots.java"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/outsourcing/application/OutsourcingDocumentAppService.java",
+          "sql-after-write:production_task:backend/src/main/java/com/bld/erp/production/application/ProductionTaskAppService.java"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/outsourcing/application/OutsourcingDocumentAppService.java",
+          "sql-after-write:production_task:backend/src/main/java/com/bld/erp/production/application/ProductionWriteCoordinator.java"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/outsourcing/application/OutsourcingDocumentAppService.java",
+          "sql-after-write:production_task_parent_line:backend/src/main/java/com/bld/erp/production/application/ProductionTaskAppService.java"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/outsourcing/application/OutsourcingDocumentAppService.java",
+          "sql-after-write:production_task_parent_line:backend/src/main/java/com/bld/erp/production/application/ProductionWriteCoordinator.java"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/outsourcing/application/OutsourcingDocumentAppService.java",
           "sql:production_completion"
         ],
         [
           "backend/src/main/java/com/bld/erp/outsourcing/application/OutsourcingDocumentAppService.java",
           "sql:production_completion_line"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/outsourcing/application/OutsourcingDocumentAppService.java",
+          "sql:production_plan_line"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/outsourcing/application/OutsourcingDocumentAppService.java",
+          "sql:production_task"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/outsourcing/application/OutsourcingDocumentAppService.java",
+          "sql:production_task_parent_line"
         ],
         [
           "backend/src/main/java/com/bld/erp/outsourcing/application/VendorPoolQuery.java",
@@ -114024,6 +114254,7 @@
         "frontend/src/components/ActionConfirm.vue",
         "frontend/src/components/DataListPage.vue",
         "frontend/src/components/MaterialScrapEntryTable.vue",
+        "frontend/src/components/ui/referenceSearch.ts",
         "frontend/src/modules/documents/useDocumentModule.ts",
         "frontend/src/modules/mobile/MobileWorkspace.vue",
         "frontend/src/services/documentApi.ts",
@@ -114877,6 +115108,10 @@
         [
           "frontend/src/components/MaterialScrapEntryTable.vue",
           "ts:../services/productionApi"
+        ],
+        [
+          "frontend/src/components/ui/referenceSearch.ts",
+          "ts:../../services/productionApi"
         ],
         [
           "frontend/src/modules/documents/useDocumentModule.ts",
@@ -121635,6 +121870,7 @@
         "backend/src/main/java/com/bld/erp/shared/application/TradeSnapshots.java",
         "backend/src/main/java/com/bld/erp/shared/application/WorkspaceAssistQueryService.java",
         "frontend/src/app/App.vue",
+        "frontend/src/components/ui/referenceSearch.ts",
         "frontend/src/services/documentApi.ts",
         "frontend/src/services/listApi.ts"
       ],
@@ -122338,6 +122574,10 @@
         [
           "frontend/src/app/App.vue",
           "ts:../modules/outsourcing/VendorPool.vue"
+        ],
+        [
+          "frontend/src/components/ui/referenceSearch.ts",
+          "api:/api/outsourcing/completion-sources"
         ],
         [
           "frontend/src/services/documentApi.ts",
@@ -138874,6 +139114,10 @@
         ],
         [
           "frontend/src/modules/quality/QualityWorkbench.vue",
+          "ts:../../components/ui/AppNumberInput.vue"
+        ],
+        [
+          "frontend/src/modules/quality/QualityWorkbench.vue",
           "ts:../../components/ui/AppSearchEmpty.vue"
         ],
         [
@@ -139901,6 +140145,7 @@
         "frontend/src/modules/master-data/masterGrid.ts",
         "frontend/src/modules/master-data/product-category/CategoryReferenceField.vue",
         "frontend/src/modules/master-data/product/CategoryBindings.vue",
+        "frontend/src/modules/master-data/product/ProductBatchDialog.vue",
         "frontend/src/modules/master-data/product/ProductPresetDialog.vue",
         "frontend/src/modules/master-data/product/ProductPresetField.vue",
         "frontend/src/modules/master-data/product/categoryTree.ts",
@@ -140167,6 +140412,14 @@
           "ts:../../../components/useProductCategoryFacet"
         ],
         [
+          "frontend/src/modules/master-data/product/ProductBatchDialog.vue",
+          "ts:../../../components/ui/AppReferenceInput.vue"
+        ],
+        [
+          "frontend/src/modules/master-data/product/ProductBatchDialog.vue",
+          "ts:../../../components/ui/referenceSearch"
+        ],
+        [
           "frontend/src/modules/master-data/product/ProductPresetDialog.vue",
           "ts:../../workspace/overlayStack"
         ],
@@ -140425,11 +140678,7 @@
       "contractFields": [
         [
           "frontend/src/components/BomEntryTable.vue",
-          "ts:../modules/entry/useMasterTypeahead"
-        ],
-        [
-          "frontend/src/components/BomEntryTable.vue",
-          "ts:../services/masterCandidateApi"
+          "ts:../app/documentModel"
         ],
         [
           "frontend/src/components/BomEntryTable.vue",
@@ -140450,6 +140699,10 @@
         [
           "frontend/src/components/BomEntryTable.vue",
           "ts:./table/TableCore.vue"
+        ],
+        [
+          "frontend/src/components/BomEntryTable.vue",
+          "ts:./ui/AppReferenceInput.vue"
         ],
         [
           "frontend/src/modules/production/bom/BomForm.vue",
@@ -140481,15 +140734,23 @@
         ],
         [
           "frontend/src/modules/production/bom/BomForm.vue",
+          "ts:../../../components/ui/AppReferenceInput.vue"
+        ],
+        [
+          "frontend/src/modules/production/bom/BomForm.vue",
+          "ts:../../../components/ui/AppSelect.vue"
+        ],
+        [
+          "frontend/src/modules/production/bom/BomForm.vue",
+          "ts:../../../components/ui/AppTextarea.vue"
+        ],
+        [
+          "frontend/src/modules/production/bom/BomForm.vue",
           "ts:../../../services/clientUuid.ts"
         ],
         [
           "frontend/src/modules/production/bom/BomForm.vue",
           "ts:../../../services/masterCandidateApi"
-        ],
-        [
-          "frontend/src/modules/production/bom/BomForm.vue",
-          "ts:../../../services/readScope"
         ],
         [
           "frontend/src/modules/production/bom/BomForm.vue",
@@ -140522,6 +140783,14 @@
         [
           "frontend/src/modules/production/bom/BomQueryPage.vue",
           "ts:../../../components/ui/ControlIcon.vue"
+        ],
+        [
+          "frontend/src/modules/production/bom/BomQueryPage.vue",
+          "ts:../../../services/masterCandidateApi"
+        ],
+        [
+          "frontend/src/modules/production/bom/BomQueryPage.vue",
+          "ts:../../../shared/ui-constitution/SingleMaterialPicker.vue"
         ],
         [
           "frontend/src/modules/production/bom/BomQueryPage.vue",
@@ -140937,6 +141206,8 @@
         "frontend/src/modules/sales/kit-core/KitDialog.vue",
         "frontend/src/modules/sales/kit-core/KitEditor.vue",
         "frontend/src/modules/sales/kit-core/KitGrid.vue",
+        "frontend/src/modules/sales/kit-core/KitQuickCreate.vue",
+        "frontend/src/modules/sales/kit-core/KitRecipe.vue",
         "frontend/src/modules/sales/kit-core/kitApi.ts",
         "frontend/src/modules/sales/kit-core/kitModel.ts",
         "frontend/src/modules/sales/lean3doc-core/FulfillmentRows.vue",
@@ -141579,6 +141850,10 @@
         ],
         [
           "frontend/src/modules/sales/catalog-core/CatalogPage.vue",
+          "ts:../../../components/ui/AppNumberInput.vue"
+        ],
+        [
+          "frontend/src/modules/sales/catalog-core/CatalogPage.vue",
           "ts:../../../components/ui/AppSearchEmpty.vue"
         ],
         [
@@ -141620,6 +141895,10 @@
         [
           "frontend/src/modules/sales/catalog-core/InquiryWorkbenchPage.vue",
           "ts:../../../components/table/TableCore.vue"
+        ],
+        [
+          "frontend/src/modules/sales/catalog-core/InquiryWorkbenchPage.vue",
+          "ts:../../../components/ui/AppNumberInput.vue"
         ],
         [
           "frontend/src/modules/sales/catalog-core/InquiryWorkbenchPage.vue",
@@ -141759,6 +142038,10 @@
         ],
         [
           "frontend/src/modules/sales/export-doc-core/ExportDocWorkbench.vue",
+          "ts:../../../components/ui/AppNumberInput.vue"
+        ],
+        [
+          "frontend/src/modules/sales/export-doc-core/ExportDocWorkbench.vue",
           "ts:../../../shared/ui-constitution/numberFormat"
         ],
         [
@@ -141807,6 +142090,14 @@
         ],
         [
           "frontend/src/modules/sales/kit-core/KitDesk.vue",
+          "ts:../../../components/ui/AppNumberInput.vue"
+        ],
+        [
+          "frontend/src/modules/sales/kit-core/KitDesk.vue",
+          "ts:../../../components/ui/AppReferenceInput.vue"
+        ],
+        [
+          "frontend/src/modules/sales/kit-core/KitDesk.vue",
           "ts:../../../components/ui/AppSearchEmpty.vue"
         ],
         [
@@ -141844,6 +142135,18 @@
         [
           "frontend/src/modules/sales/kit-core/KitGrid.vue",
           "ts:../../../components/table/TableCore.vue"
+        ],
+        [
+          "frontend/src/modules/sales/kit-core/KitQuickCreate.vue",
+          "ts:../../../components/ui/AppReferenceInput.vue"
+        ],
+        [
+          "frontend/src/modules/sales/kit-core/KitRecipe.vue",
+          "ts:../../../components/ui/AppNumberInput.vue"
+        ],
+        [
+          "frontend/src/modules/sales/kit-core/KitRecipe.vue",
+          "ts:../../../components/ui/AppReferenceInput.vue"
         ],
         [
           "frontend/src/modules/sales/kit-core/kitApi.ts",
@@ -142719,6 +143022,10 @@
         ],
         [
           "frontend/src/modules/purchase/purchase-requisition/PurchasePlanningEntryTable.vue",
+          "ts:../../../components/ui/AppReferenceInput.vue"
+        ],
+        [
+          "frontend/src/modules/purchase/purchase-requisition/PurchasePlanningEntryTable.vue",
           "ts:../../documents/useLineStockPreview"
         ],
         [
@@ -142775,10 +143082,6 @@
         ],
         [
           "frontend/src/modules/purchase/purchase-requisition/PurchaseRequisitionForm.vue",
-          "ts:../../../services/listApi"
-        ],
-        [
-          "frontend/src/modules/purchase/purchase-requisition/PurchaseRequisitionForm.vue",
           "ts:../../../services/readScope"
         ],
         [
@@ -142792,10 +143095,6 @@
         [
           "frontend/src/modules/purchase/purchase-requisition/PurchaseRequisitionForm.vue",
           "ts:../../entry/useEntryPaste"
-        ],
-        [
-          "frontend/src/modules/purchase/purchase-requisition/PurchaseRequisitionForm.vue",
-          "ts:../../entry/useMasterTypeahead"
         ],
         [
           "frontend/src/modules/purchase/purchase-requisition/RequisitionConversion.vue",
@@ -144479,6 +144778,10 @@
         ],
         [
           "frontend/src/modules/inventory/opening-stock/OpeningStockPage.vue",
+          "ts:../../../components/ui/AppReferenceInput.vue"
+        ],
+        [
+          "frontend/src/modules/inventory/opening-stock/OpeningStockPage.vue",
           "ts:../../../services/masterCandidateApi"
         ],
         [
@@ -145236,6 +145539,14 @@
           "ts:./table/TableCore.vue"
         ],
         [
+          "frontend/src/components/ProductionPlanEntryTable.vue",
+          "ts:./ui/AppNumberInput.vue"
+        ],
+        [
+          "frontend/src/components/ProductionPlanEntryTable.vue",
+          "ts:./ui/AppReferenceInput.vue"
+        ],
+        [
           "frontend/src/modules/production/ProductionConflict.vue",
           "ts:../../services/documentApi"
         ],
@@ -145529,7 +145840,7 @@
         ],
         [
           "frontend/src/modules/production/production-plan/ProductionPlanForm.vue",
-          "ts:../../../services/masterCandidateApi"
+          "ts:../../../components/ui/AppReferenceInput.vue"
         ],
         [
           "frontend/src/modules/production/production-plan/ProductionPlanForm.vue",
@@ -145558,10 +145869,6 @@
         [
           "frontend/src/modules/production/production-plan/ProductionPlanForm.vue",
           "ts:../../entry/useEntryPaste"
-        ],
-        [
-          "frontend/src/modules/production/production-plan/ProductionPlanForm.vue",
-          "ts:../../entry/useMasterTypeahead"
         ],
         [
           "frontend/src/modules/production/production-plan/ProductionPlanForm.vue",
@@ -145606,6 +145913,10 @@
         [
           "frontend/src/modules/production/production-task/ProductionTaskForm.vue",
           "ts:../../../components/table/TableCore.vue"
+        ],
+        [
+          "frontend/src/modules/production/production-task/ProductionTaskForm.vue",
+          "ts:../../../components/ui/AppReferenceInput.vue"
         ],
         [
           "frontend/src/modules/production/production-task/ProductionTaskForm.vue",
@@ -146160,6 +146471,10 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/outsourcing/application/OutsourcingDocumentAppService.java",
+          "java:com.bld.erp.shared.application.SearchTerms"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/outsourcing/application/OutsourcingDocumentAppService.java",
           "java:com.bld.erp.shared.application.ValidationService"
         ],
         [
@@ -146233,6 +146548,10 @@
         [
           "frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue",
           "ts:../../components/table/TableCore.vue"
+        ],
+        [
+          "frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue",
+          "ts:../../components/ui/AppReferenceInput.vue"
         ],
         [
           "frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue",
@@ -148109,11 +148428,23 @@
         ],
         [
           "frontend/src/modules/system/api-tokens/ApiTokensPage.vue",
+          "ts:../../../components/ui/AppDateInput.vue"
+        ],
+        [
+          "frontend/src/modules/system/api-tokens/ApiTokensPage.vue",
+          "ts:../../../components/ui/AppNumberInput.vue"
+        ],
+        [
+          "frontend/src/modules/system/api-tokens/ApiTokensPage.vue",
           "ts:../../../components/ui/AppSearchEmpty.vue"
         ],
         [
           "frontend/src/modules/system/api-tokens/ApiTokensPage.vue",
           "ts:../../../components/ui/AppSearchTagInput.vue"
+        ],
+        [
+          "frontend/src/modules/system/api-tokens/ApiTokensPage.vue",
+          "ts:../../../components/ui/accountDateTime"
         ],
         [
           "frontend/src/modules/system/api-tokens/ApiTokensPage.vue",
@@ -151758,13 +152089,22 @@
         "frontend/src/components/table/useListColumnFilters.ts",
         "frontend/src/components/table/useTableLayout.ts",
         "frontend/src/components/ui/AppButton.vue",
+        "frontend/src/components/ui/AppDateInput.vue",
+        "frontend/src/components/ui/AppField.vue",
         "frontend/src/components/ui/AppInput.vue",
+        "frontend/src/components/ui/AppNumberInput.vue",
+        "frontend/src/components/ui/AppReferenceInput.vue",
         "frontend/src/components/ui/AppSearchEmpty.vue",
         "frontend/src/components/ui/AppSearchTagInput.vue",
+        "frontend/src/components/ui/AppSelect.vue",
+        "frontend/src/components/ui/AppTextarea.vue",
         "frontend/src/components/ui/ControlIcon.vue",
         "frontend/src/components/ui/DialogFooter.vue",
         "frontend/src/components/ui/ModalClose.vue",
         "frontend/src/components/ui/PaginationBar.vue",
+        "frontend/src/components/ui/accountDateTime.ts",
+        "frontend/src/components/ui/fieldState.ts",
+        "frontend/src/components/ui/referenceSearch.ts",
         "frontend/src/components/ui/searchTerms.ts",
         "frontend/src/components/useMaterialCatalog.ts",
         "frontend/src/components/useProductCategoryFacet.ts",
@@ -152373,7 +152713,23 @@
           "flow:tenant-grants-routing-backup"
         ],
         [
+          "frontend/src/components/ui/AppDateInput.vue",
+          "flow:tenant-grants-routing-backup"
+        ],
+        [
+          "frontend/src/components/ui/AppField.vue",
+          "flow:tenant-grants-routing-backup"
+        ],
+        [
           "frontend/src/components/ui/AppInput.vue",
+          "flow:tenant-grants-routing-backup"
+        ],
+        [
+          "frontend/src/components/ui/AppNumberInput.vue",
+          "flow:tenant-grants-routing-backup"
+        ],
+        [
+          "frontend/src/components/ui/AppReferenceInput.vue",
           "flow:tenant-grants-routing-backup"
         ],
         [
@@ -152382,6 +152738,14 @@
         ],
         [
           "frontend/src/components/ui/AppSearchTagInput.vue",
+          "flow:tenant-grants-routing-backup"
+        ],
+        [
+          "frontend/src/components/ui/AppSelect.vue",
+          "flow:tenant-grants-routing-backup"
+        ],
+        [
+          "frontend/src/components/ui/AppTextarea.vue",
           "flow:tenant-grants-routing-backup"
         ],
         [
@@ -152398,6 +152762,18 @@
         ],
         [
           "frontend/src/components/ui/PaginationBar.vue",
+          "flow:tenant-grants-routing-backup"
+        ],
+        [
+          "frontend/src/components/ui/accountDateTime.ts",
+          "flow:tenant-grants-routing-backup"
+        ],
+        [
+          "frontend/src/components/ui/fieldState.ts",
+          "flow:tenant-grants-routing-backup"
+        ],
+        [
+          "frontend/src/components/ui/referenceSearch.ts",
           "flow:tenant-grants-routing-backup"
         ],
         [
@@ -166351,6 +166727,42 @@
           "sql-after-write:production_completion_line:backend/src/main/resources/db/tenant/migration/V8__production_modernization.sql"
         ],
         [
+          "backend/src/main/java/com/bld/erp/outsourcing/application/OutsourcingDocumentAppService.java",
+          "sql-after-write:production_plan_line:backend/src/main/resources/db/tenant/migration/V17__sales_catalog_prospect_and_inquiry.sql"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/outsourcing/application/OutsourcingDocumentAppService.java",
+          "sql-after-write:production_plan_line:backend/src/main/resources/db/tenant/migration/V1__tenant_baseline.sql"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/outsourcing/application/OutsourcingDocumentAppService.java",
+          "sql-after-write:production_plan_line:backend/src/main/resources/db/tenant/migration/V8__production_modernization.sql"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/outsourcing/application/OutsourcingDocumentAppService.java",
+          "sql-after-write:production_task:backend/src/main/resources/db/tenant/migration/V17__sales_catalog_prospect_and_inquiry.sql"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/outsourcing/application/OutsourcingDocumentAppService.java",
+          "sql-after-write:production_task:backend/src/main/resources/db/tenant/migration/V18__system_business_params_and_warehouse_cleanup.sql"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/outsourcing/application/OutsourcingDocumentAppService.java",
+          "sql-after-write:production_task:backend/src/main/resources/db/tenant/migration/V1__tenant_baseline.sql"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/outsourcing/application/OutsourcingDocumentAppService.java",
+          "sql-after-write:production_task:backend/src/main/resources/db/tenant/migration/V20__production_task_multi_parent_lines.sql"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/outsourcing/application/OutsourcingDocumentAppService.java",
+          "sql-after-write:production_task:backend/src/main/resources/db/tenant/migration/V8__production_modernization.sql"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/outsourcing/application/OutsourcingDocumentAppService.java",
+          "sql-after-write:production_task_parent_line:backend/src/main/resources/db/tenant/migration/V20__production_task_multi_parent_lines.sql"
+        ],
+        [
           "backend/src/main/java/com/bld/erp/outsourcing/application/OutsourcingSurfaceAppService.java",
           "java:com.bld.erp.system.tenant.TenantTransactional"
         ],
@@ -175414,13 +175826,22 @@
         "frontend/src/components/table/useListColumnFilters.ts",
         "frontend/src/components/table/useTableLayout.ts",
         "frontend/src/components/ui/AppButton.vue",
+        "frontend/src/components/ui/AppDateInput.vue",
+        "frontend/src/components/ui/AppField.vue",
         "frontend/src/components/ui/AppInput.vue",
+        "frontend/src/components/ui/AppNumberInput.vue",
+        "frontend/src/components/ui/AppReferenceInput.vue",
         "frontend/src/components/ui/AppSearchEmpty.vue",
         "frontend/src/components/ui/AppSearchTagInput.vue",
+        "frontend/src/components/ui/AppSelect.vue",
+        "frontend/src/components/ui/AppTextarea.vue",
         "frontend/src/components/ui/ControlIcon.vue",
         "frontend/src/components/ui/DialogFooter.vue",
         "frontend/src/components/ui/ModalClose.vue",
         "frontend/src/components/ui/PaginationBar.vue",
+        "frontend/src/components/ui/accountDateTime.ts",
+        "frontend/src/components/ui/fieldState.ts",
+        "frontend/src/components/ui/referenceSearch.ts",
         "frontend/src/components/ui/searchTerms.ts",
         "frontend/src/components/useMaterialCatalog.ts",
         "frontend/src/components/useProductCategoryFacet.ts",
@@ -176029,7 +176450,23 @@
           "flow:session-controller-print-import"
         ],
         [
+          "frontend/src/components/ui/AppDateInput.vue",
+          "flow:session-controller-print-import"
+        ],
+        [
+          "frontend/src/components/ui/AppField.vue",
+          "flow:session-controller-print-import"
+        ],
+        [
           "frontend/src/components/ui/AppInput.vue",
+          "flow:session-controller-print-import"
+        ],
+        [
+          "frontend/src/components/ui/AppNumberInput.vue",
+          "flow:session-controller-print-import"
+        ],
+        [
+          "frontend/src/components/ui/AppReferenceInput.vue",
           "flow:session-controller-print-import"
         ],
         [
@@ -176038,6 +176475,14 @@
         ],
         [
           "frontend/src/components/ui/AppSearchTagInput.vue",
+          "flow:session-controller-print-import"
+        ],
+        [
+          "frontend/src/components/ui/AppSelect.vue",
+          "flow:session-controller-print-import"
+        ],
+        [
+          "frontend/src/components/ui/AppTextarea.vue",
           "flow:session-controller-print-import"
         ],
         [
@@ -176054,6 +176499,18 @@
         ],
         [
           "frontend/src/components/ui/PaginationBar.vue",
+          "flow:session-controller-print-import"
+        ],
+        [
+          "frontend/src/components/ui/accountDateTime.ts",
+          "flow:session-controller-print-import"
+        ],
+        [
+          "frontend/src/components/ui/fieldState.ts",
+          "flow:session-controller-print-import"
+        ],
+        [
+          "frontend/src/components/ui/referenceSearch.ts",
           "flow:session-controller-print-import"
         ],
         [
@@ -179380,8 +179837,7 @@
         "backend/src/main/java/com/bld/erp/production/api/BomQueryController.java",
         "backend/src/main/java/com/bld/erp/production/application/BomImportService.java",
         "backend/src/main/java/com/bld/erp/production/application/BomQueryService.java",
-        "frontend/src/components/BomEntryTable.vue",
-        "frontend/src/modules/production/bom/BomForm.vue"
+        "frontend/src/modules/production/bom/BomQueryPage.vue"
       ],
       "contractFields": [
         [
@@ -179437,11 +179893,7 @@
           "java:com.bld.erp.system.security.CurrentPermissionService"
         ],
         [
-          "frontend/src/components/BomEntryTable.vue",
-          "ts:../stores/session"
-        ],
-        [
-          "frontend/src/modules/production/bom/BomForm.vue",
+          "frontend/src/modules/production/bom/BomQueryPage.vue",
           "ts:../../../stores/session"
         ]
       ],
@@ -185868,6 +186320,10 @@
         ],
         [
           "backend/src/main/java/com/bld/erp/outsourcing/application/OutsourcingDocumentAppService.java",
+          "java:com.bld.erp.system.security.CurrentPermissionService"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/outsourcing/application/OutsourcingDocumentAppService.java",
           "java:com.bld.erp.system.security.CurrentSessionService"
         ],
         [
@@ -185929,6 +186385,18 @@
         [
           "backend/src/main/java/com/bld/erp/outsourcing/application/OutsourcingDocumentAppService.java",
           "sql-after-write:production_completion_line:backend/src/main/java/com/bld/erp/system/application/AccountSetInitializationService.java"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/outsourcing/application/OutsourcingDocumentAppService.java",
+          "sql-after-write:production_plan_line:backend/src/main/java/com/bld/erp/system/application/AccountSetInitializationService.java"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/outsourcing/application/OutsourcingDocumentAppService.java",
+          "sql-after-write:production_task:backend/src/main/java/com/bld/erp/system/application/AccountSetInitializationService.java"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/outsourcing/application/OutsourcingDocumentAppService.java",
+          "sql-after-write:production_task_parent_line:backend/src/main/java/com/bld/erp/system/application/AccountSetInitializationService.java"
         ],
         [
           "backend/src/main/java/com/bld/erp/outsourcing/application/VendorPoolQuery.java",
@@ -186717,6 +187185,9 @@
         "frontend/src/components/fields/ReferencePicker.vue",
         "frontend/src/components/fields/referenceChoices.ts",
         "frontend/src/components/table/columnScope.ts",
+        "frontend/src/components/ui/AppDateInput.vue",
+        "frontend/src/components/ui/AppReferenceInput.vue",
+        "frontend/src/components/ui/referenceSearch.ts",
         "frontend/src/components/useMaterialCatalog.ts",
         "frontend/src/modules/documents/useDocumentModule.ts",
         "frontend/src/modules/documents/useLineStockPreview.ts",
@@ -187858,6 +188329,18 @@
         [
           "frontend/src/components/table/columnScope.ts",
           "ts:../../stores/session"
+        ],
+        [
+          "frontend/src/components/ui/AppDateInput.vue",
+          "ts:../../stores/session"
+        ],
+        [
+          "frontend/src/components/ui/AppReferenceInput.vue",
+          "ts:../../stores/session"
+        ],
+        [
+          "frontend/src/components/ui/referenceSearch.ts",
+          "dynamic:df7b621d7eea3479d4ad177bca479fd2d0e1d4189c2c366347bdf4397af66419"
         ],
         [
           "frontend/src/components/useMaterialCatalog.ts",
@@ -211061,6 +211544,21 @@
       "path": "frontend/src/components/fields/referenceChoices.ts",
       "expression": "fetch(path,",
       "sha256": "7025829e26ea2cdfce2b40a4b5f1c6c1e8a3d040cfa50757e5943bb1b2bc8a00",
+      "occurrence": 1,
+      "producers": [
+        "infra.security"
+      ],
+      "consumers": [
+        "reader.F098"
+      ],
+      "edges": [
+        "infra.security-to-reader.f098"
+      ]
+    },
+    {
+      "path": "frontend/src/components/ui/referenceSearch.ts",
+      "expression": "fetch(\"/api/outsourcing/completion-sources?\"+params,",
+      "sha256": "df7b621d7eea3479d4ad177bca479fd2d0e1d4189c2c366347bdf4397af66419",
       "occurrence": 1,
       "producers": [
         "infra.security"

@@ -5,9 +5,12 @@ import { readScope } from "../../services/readScope"
 import { staffChoices, type ReferenceChoice, type ReferenceSearch } from "./referenceChoices"
 
 const props=defineProps<{
-  kind:"employee"|"department"|"workshop"
+  kind:import("../ui/referenceSearch").ReferenceKind
+  readonly?:boolean; preventClear?:boolean; size?:"compact"|"regular"|"cell"; placeholder?:string
+  onChoice?:(row?:ReferenceChoice)=>void; context?:string
   label:string; modelValue:string; search?:ReferenceSearch; disabled?:boolean; required?:boolean; testId?:string
 }>()
+const canClear=computed(()=>!props.preventClear && !props.required)
 const emit=defineEmits<{"update:modelValue":[value:string,code:string]}>()
 const session=useSessionStore(), list=useId(), reads=readScope()
 const input=ref<HTMLInputElement>(), menu=ref<HTMLElement>()
@@ -16,6 +19,20 @@ const choices=ref<ReferenceChoice[]>([]), selected=ref<ReferenceChoice>()
 const labelFor=(row:ReferenceChoice)=>props.kind==="department"?row.name:row.code+" · "+row.name
 const snapshot=(row:ReferenceChoice)=>row.snapshot??row.name
 const display=computed(()=>selected.value && snapshot(selected.value)===props.modelValue?labelFor(selected.value):props.modelValue)
+const notice=ref<HTMLElement>()
+let timer:ReturnType<typeof setTimeout>|undefined
+function hideHint() {
+  clearTimeout(timer)
+  notice.value?.hidePopover?.()
+}
+function hint() {
+  const node=notice.value, rect=input.value?.getBoundingClientRect?.()
+  if (!node || !rect) return
+  node.style.left=Math.max(4,Math.min(rect.left,window.innerWidth-260))+"px"
+  node.style.top=Math.min(rect.bottom+3,window.innerHeight-50)+"px"
+  node.showPopover?.()
+  timer=setTimeout(hideHint,2400)
+}
 let generation=0
 function close() {
   generation++
@@ -31,13 +48,14 @@ function close() {
 function onBlur(event:FocusEvent) {
   const next=event.relatedTarget
   if (!open.value || next===input.value || (next instanceof Node && menu.value?.contains(next))) return
+  if (query.value.trim()) hint()
   close()
 }
-function reset() { close(); selected.value=undefined }
-watch([session.accountSetId,session.masterDataSessionKey,session.permissionCodes,()=>props.kind],reset,{flush:"sync"})
+function reset() { hideHint(); close(); selected.value=undefined }
+watch([session.accountSetId,session.masterDataSessionKey,session.permissionCodes,()=>props.kind,()=>props.context],reset,{flush:"sync"})
 watch(()=>props.modelValue,value=>{ if(!selected.value || snapshot(selected.value)!==value) reset() })
-watch(()=>props.disabled,value=>{ if(value) close() })
-onBeforeUnmount(close)
+watch(()=>props.disabled || props.readonly,value=>{ if(value) reset() })
+onBeforeUnmount(reset)
 function position() {
   if (!input.value || !menu.value) return
   const box=input.value.getBoundingClientRect()
@@ -50,8 +68,9 @@ function position() {
   })
 }
 async function suggest(value:string) {
-  if (props.disabled || input.value?.matches(":disabled")) return
-  if (props.kind!=="workshop" && (!session.accountSetId.value || !session.hasPermission("master.data.manage"))) {
+  hideHint()
+  if (props.disabled || props.readonly || input.value?.matches(":disabled")) return
+  if ((props.kind==="employee" || props.kind==="department") && (!session.accountSetId.value || !session.hasPermission("master.data.manage"))) {
     reset()
     return
   }
@@ -95,45 +114,55 @@ function onInput(event:Event) {
   if (event.type==="compositionend" || value!==query.value) void suggest(value)
 }
 function choose(row?:ReferenceChoice) {
-  if (!open.value || props.disabled || input.value?.matches(":disabled")) return
+  if (row && !choices.value.includes(row)) return
+  if ((!row && !canClear.value) || props.readonly || !open.value || props.disabled || input.value?.matches(":disabled")) return
   selected.value=row
+  props.onChoice?.(row)
   emit("update:modelValue",row?snapshot(row):"",row?.code??"")
   close()
   input.value?.blur()
 }
 function key(event:KeyboardEvent) {
-  if(event.isComposing || event.keyCode===229) return
+  if(event.isComposing || event.keyCode===229) { event.stopPropagation(); return }
+  if (props.size==="cell" && event.key==="Enter" && cursor.value===-2 && !query.value) {
+    close()
+    return
+  }
   if(!open.value || !["Enter","Escape","ArrowUp","ArrowDown"].includes(event.key)) return
   event.preventDefault()
   event.stopPropagation()
   if((event.key==="Escape" || event.key==="Enter") && event.repeat) return
   if(event.key==="Escape") { close(); input.value?.blur(); return }
   if(event.key==="Enter") {
-    if(cursor.value===-1 && props.modelValue && !props.required) choose()
+    if(cursor.value===-1 && props.modelValue && canClear.value) choose()
     else if(choices.value[cursor.value]) choose(choices.value[cursor.value])
     return
   }
-  const first=props.modelValue && !props.required ? -1 : 0
+  const first=props.modelValue && canClear.value ? -1 : 0
   if (!choices.value.length && first===0) return
   if (cursor.value===-2) cursor.value=event.key==="ArrowDown" && choices.value.length ? 0 : first
   else cursor.value=Math.max(first,Math.min(choices.value.length-1,cursor.value+(event.key==="ArrowDown"?1:-1)))
   void nextTick(()=>menu.value?.querySelector('[aria-selected="true"]')?.scrollIntoView({block:"nearest"}))
 }
 </script>
+<script lang="ts">
+export default { inheritAttrs:false }
+</script>
 
 <template>
-  <span class="reference-picker">
-    <input ref="input" role="combobox" autocomplete="off" :disabled="disabled" :required="required && !modelValue"
+  <span class="reference-picker" :data-size="size">
+    <input ref="input" :readonly="readonly" role="combobox" autocomplete="off" :disabled="disabled" :required="required && !modelValue"
       :data-testid="testId" :aria-label="label" :aria-expanded="open" :aria-controls="list"
-      :aria-activedescendant="cursor===-2?undefined:list+'-'+cursor" :title="display" :placeholder="'搜索选择'+label"
+      :aria-activedescendant="cursor===-2?undefined:list+'-'+cursor" :title="display" :placeholder="placeholder || '选择'+label"
       :value="open?query:display" maxlength="200" @focus="!open && suggest('')" @click="!open && suggest('')"
-      @input.stop="onInput" @compositionend="onInput" @change.stop @keydown="key" @blur="onBlur"/>
+      @input.stop="onInput" @compositionend="onInput" @change.stop @keydown="key" @blur="onBlur" v-bind="$attrs"/>
+    <span ref="notice" popover="manual" class="reference-hint" role="status">未选中{{ label }}，已恢复原值</span>
     <span ref="menu" :id="list" popover="manual" class="reference-options" role="listbox"
       :aria-label="label" :class="{shown:open}" tabindex="-1" @keydown="key" @blur.capture="onBlur">
-      <button v-if="modelValue && !required" :id="list+'--1'" type="button" tabindex="-1" role="option" @mousedown.prevent :aria-selected="cursor===-1" @click.stop.prevent="choose()">清空{{ label }}</button>
+      <button v-if="modelValue && canClear" :id="list+'--1'" type="button" tabindex="-1" role="option" @mousedown.prevent :aria-selected="cursor===-1" @click.stop.prevent="choose()">清空{{ label }}</button>
       <span v-if="message" role="status">{{ message }}</span>
       <span v-if="choices.length>=50" role="status">已显示前 50 条，请缩小搜索范围</span>
-      <button v-for="(row,index) in choices" :id="list+'-'+index" :key="row.code" type="button" tabindex="-1"
+      <button v-for="(row,index) in choices" :id="list+'-'+index" :key="row.code+index" type="button" tabindex="-1"
         role="option" @mousedown.prevent :aria-selected="index===cursor" @click.stop.prevent="choose(row)">{{ labelFor(row) }}</button>
     </span>
   </span>
@@ -143,6 +172,12 @@ function key(event:KeyboardEvent) {
 .reference-picker { display:block;min-width:0; }
 .reference-picker input { box-sizing:border-box;width:100%;min-width:0;color:#183149;min-height:32px;
   border:1px solid #65778d;border-radius:4px;padding:4px 8px;background:white;font:inherit; }
+.reference-picker[data-size="cell"] { width:100%; height:100%; }
+.reference-picker[data-size="cell"] input { min-height:0; height:100%; padding:0 4px; }
+.reference-picker[data-size="compact"] input { min-height:0; height:var(--erp-control-height-compact); }
+.reference-hint { position:fixed; inset:auto; margin:0; max-width:250px; padding:6px 10px; pointer-events:none;
+  color:var(--erp-color-text); background:white; border:1px solid var(--erp-color-invalid-border); border-radius:4px; }
+:where(.master-selector:has(> .master-selector__open)) > .reference-picker input { padding-right:28px; }
 .reference-picker input::placeholder { color:#526478;opacity:1; }
 .reference-picker .reference-options { display:none;position:fixed;inset:auto;margin:0;box-sizing:border-box;overflow:auto;
   background:white;color:#243c53;border:1px solid #687b8f;border-radius:4px;padding:3px;z-index:2000; }

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import AppNumberInput from "../../../components/ui/AppNumberInput.vue";
+import AppDateInput from "../../../components/ui/AppDateInput.vue";
 import AppSearchTagInput from "../../../components/ui/AppSearchTagInput.vue"
 import AppSearchEmpty from "../../../components/ui/AppSearchEmpty.vue"
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, toRefs, watch } from "vue"
@@ -51,7 +53,10 @@ const backdrop=dialogDismiss(close, () => writing.value)
 const life=new AbortController()
 let readController:AbortController|undefined
 let readSeq=0
-const stamp=(s:string)=>new Date(s).toLocaleString("zh-CN",{hour12:false})
+import { accountInstant } from "../../../components/ui/accountDateTime"
+import { useSessionStore } from "../../../stores/session"
+const {accountTimeZone}=useSessionStore()
+const stamp=(s:string)=>new Date(s).toLocaleString("zh-CN",{hour12:false,timeZone:accountTimeZone.value})
 const headers=()=>({"X-Account-Set-Id":accountSetId.value})
 function post(body:object) {
   return {signal:AbortSignal.any([life.signal,AbortSignal.timeout(20000)]),cache:"no-store" as const,
@@ -149,7 +154,7 @@ async function create() {
   const f=form.value
   const scopes=scopesFor(f.scopes,f.allowWriteDraft)
   if (!scopes.length || f.allowWriteDraft && !scopes.some(s=>s.endsWith(".create"))) throw new RequestError("请勾选相应的授权范围。")
-  const ts=Date.parse(f.expiresAt)
+  const ts=accountInstant(f.expiresAt, accountTimeZone.value)
   if (f.expiresAt && !(Number.isFinite(ts) && ts>Date.now())) throw new RequestError("有效期必须晚于当前时间。")
   const options=post({...f,scopes,expiresAt:f.expiresAt?new Date(ts).toISOString():null})
   const response=await fetch("/api/system/api-tokens",options)
@@ -236,8 +241,8 @@ onBeforeUnmount(invalidate)
               <option v-for="a in data.accounts" :key="a.id" :value="a.id">{{ a.name }}（{{ a.code }}）</option></select></label>
             <label>权限组<select v-model="form.roleCode" required><option value="">请选择</option>
               <option v-for="r in data.roles" :key="r.code" :value="r.code">{{ r.name }}</option></select></label>
-            <label>每分钟次数<input v-model.number="form.rateLimitPerMin" required type="number" min="1" max="600"></label>
-            <label>有效期至<input v-model="form.expiresAt" type="datetime-local"></label>
+            <label>每分钟次数<AppNumberInput v-model.number="form.rateLimitPerMin" required :decimals="0" min="1" max="600" /></label>
+            <label>有效期至（{{ accountTimeZone }}）<AppDateInput v-model="form.expiresAt" mode="datetime" /></label>
             <p>有效期留空为长期。仅开放权限组已有且下方勾选的权限。采购订单、入库、退货和供应商价格可分别授权，草稿会同时申请订单读取。</p>
             <label><input v-model="form.allowWriteDraft" type="checkbox">允许建草稿，仍须真人审核</label>
             <div class="scopes">

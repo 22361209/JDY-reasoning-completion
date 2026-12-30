@@ -1,41 +1,30 @@
 <template>
-  <input
-    class="app-input"
-    :class="`app-input--${size}`"
-    :value="modelValue"
-    :type="type"
-    :placeholder="placeholder"
-    :disabled="disabled"
-    :readonly="readonly"
-    :aria-label="ariaLabel || undefined"
-    @input="emit('update:modelValue', ($event.target as HTMLInputElement).value)"
-  />
+  <span class="app-input-wrap" :class="{ decorated: prefix || suffix || clearable }">
+    <span v-if="prefix">{{ prefix }}</span>
+    <input v-bind="{...state, ...$attrs}" class="app-input" :class="`app-input--${size}`"
+      :value="modelValue" :type="type" :placeholder="placeholder"
+      @input="emit('update:modelValue', ($event.target as HTMLInputElement).value)" />
+    <AppButton v-if="clearable && modelValue !== '' && !state.disabled && !state.readonly" type="button"
+      size="xs" variant="link" @mousedown.prevent @click="emit('update:modelValue','')">清空</AppButton>
+    <span v-if="suffix">{{ suffix }}</span>
+  </span>
 </template>
-
 <script setup lang="ts">
-withDefaults(defineProps<{
-  modelValue: string | number;
-  type?: string;
-  size?: "compact" | "regular";
-  placeholder?: string;
-  disabled?: boolean;
-  readonly?: boolean;
-  ariaLabel?: string;
-}>(), {
-  type: "text",
-  size: "regular",
-  placeholder: "",
-  disabled: false,
-  readonly: false,
-  ariaLabel: ""
-});
-
-const emit = defineEmits<{
-  "update:modelValue": [value: string];
-}>();
+import AppButton from "./AppButton.vue"
+import { useField } from "./fieldState"
+defineOptions({inheritAttrs:false})
+const props=withDefaults(defineProps<{
+  modelValue?: string | number; type?:string; size?: "compact" | "regular" | "cell"
+  placeholder?:string; disabled?:boolean; readonly?:boolean; required?:boolean; invalid?:boolean
+  prefix?:string; suffix?:string; clearable?:boolean
+}>(), {type:"text",size:"regular"})
+const state=useField(props)
+const emit=defineEmits<{"update:modelValue":[value:string]}>()
 </script>
 
 <style scoped>
+.app-input-wrap { display:contents; }
+.decorated { display:inline-flex; align-items:center; gap:4px; min-width:0; }
 .app-input {
   width: 100%;
   min-width: 0;
@@ -75,11 +64,11 @@ const emit = defineEmits<{
 
 .app-input:disabled {
   background: var(--erp-color-disabled);
-  color: var(--erp-color-text-disabled);
+  color: var(--erp-color-text);
   cursor: not-allowed;
 }
 
-.app-input:readonly:not(:disabled) {
+.app-input:read-only:not(:disabled) {
   background: var(--erp-color-surface-subtle);
 }
 

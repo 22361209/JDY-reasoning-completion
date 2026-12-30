@@ -253,3 +253,39 @@ test("路线链条即显中文名，编码与历史名称撞码时保存区分�
   assert.equal(saves[2].workshopCode,"乙车间")
   assert.equal(saves[2].workshop,"丙车间")
 })
+
+test("委外仅提交入库号，任务和销售号用于选单定位，BOM 绑定到当前子件版本",async()=>{
+  const calls=[]
+  const searchSource=read("components/ui/referenceSearch.ts").replace(/^import .*$/gm,"").replace(/^export /gm,"")
+  const signal=new AbortController().signal
+  const {referenceSearch}=run(searchSource,{
+    URLSearchParams,fetch:async(url,options)=>{
+      calls.push([url,options])
+      return Response.json([{code:"RK1",taskNo:"RW2",saleNo:"XS3",productCode:"P",productName:"支架"}])
+    },
+    fetchCurrentBom:async(code,abort,account)=>{
+      assert.equal(abort,signal)
+      assert.equal(account,"A")
+      return {ok:true,data:code==="P"?{code:"B001",versionNo:4,bomId:"id"}:{}}
+    }
+  },"referenceSearch")
+  const [source]=await referenceSearch("sourceBill","XS3",signal,"A","all","P")
+  assert.equal(source.snapshot,"RK1")
+  assert.match(source.name,/RW2.*XS3.*支架/)
+  assert.equal(calls[0][0],"/api/outsourcing/completion-sources?q=XS3&productCode=P")
+  assert.equal(calls[0][1].headers["X-Account-Set-Id"],"A")
+  assert.equal(calls[0][1].signal,signal)
+  const [bom]=await referenceSearch("bom","B00",signal,"A","all","P")
+  assert.deepEqual([bom.snapshot,bom.option.bomId,bom.option.versionNo],["B001","id","4"])
+  assert.deepEqual(await referenceSearch("bom","其它",signal,"A","all","P"),[])
+  assert.deepEqual(await referenceSearch("bom","",signal,"A","all","X"),[])
+  await assert.rejects(referenceSearch("bom","",signal,"A","all",""),/先选择子件/)
+})
+
+test("物料批改四个动态属性和报废批量填充不可退回自由输入",()=>{
+  const batch=read("modules/master-data/product/ProductBatchDialog.vue")
+  for (const pair of ['defaultWarehouseCode:"warehouse"','defaultSupplierCode:"supplier"','defaultWorkshop:"workshop"','category:"productCategory"'])
+    assert.ok(batch.includes(pair))
+  assert.match(batch,/<AppReferenceInput v-if="references\[field.name\]"[^>]*:kind="references\[field.name\]"/)
+  assert.match(read("components/MaterialScrapEntryTable.vue"),/<AppReferenceInput v-else-if="bulkFillColumnKey === 'targetWarehouseCode'"[^>]*kind="warehouse"/)
+})

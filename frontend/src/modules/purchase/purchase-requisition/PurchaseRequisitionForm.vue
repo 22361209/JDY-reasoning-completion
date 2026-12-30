@@ -78,17 +78,11 @@
         mode="requisition" :manual-entry="manual" @replace-product="selectReplacement"
         :lines="entryLines" :can-output="canOutput" :trade-form="tradeForm"
         :is-draft="canEdit" :show-execution="status === 'AUDITED'"
-        :supplier-options="supplierLookupOptions"
-        :active-supplier-lookup-index="activeSupplierLookupIndex"
-        :supplier-lookup-cursor="supplierLookupCursor"
         @mark-dirty="markDirty"
         @insert-line="selectReplacement($event, true)"
         @remove-line="removeLine"
         @open-supplier-selector="openSupplierSelector"
-        @search-supplier-options="searchSupplierOptions"
-        @handle-supplier-input="handleSupplierInput"
-        @handle-supplier-keydown="handleSupplierKeydown"
-        @close-supplier-lookup-later="closeSupplierLookupLater"
+        @clear-supplier="clearSupplier"
         @select-supplier-option="selectInlineSupplier"
       >
         <template #pricing>已定价小计 {{ amounts.subtotal }} · 待定价 {{ amounts.missing }} 行</template>
@@ -130,7 +124,6 @@ import { provide, onMounted, onBeforeUnmount, watch, computed, reactive, ref } f
 import type { MasterOption } from "../../../components/entry-table/types";
 import MasterSelectorDialog from "../../../components/MasterSelectorDialog.vue";
 import StandardDocument from "../../../components/StandardDocument.vue";
-import { fetchListRows } from "../../../services/listApi";
 import {
   auditPurchaseRequisition,
   fetchPurchaseRequisitionDetail,
@@ -201,7 +194,7 @@ watch(() => JSON.stringify([session.masterDataSessionKey.value, session.accountS
   versionConflict.value=false;
   generated.value=[];
   if (!busy.value && !props.dirty) requestKey.reset();
-  closeSupplierLookup(); closeSupplierSelector();
+  closeSupplierSelector();
   if (canCreate.value) keepPendingDraft=false;
   else if (busy.value && props.dirty) keepPendingDraft=true;
   if (canRead.value && !canCreate.value && props.dirty && !busy.value && !keepPendingDraft) {
@@ -229,7 +222,6 @@ onBeforeUnmount(()=>{
   entryLines.value.forEach(invalidate);
   active.value=false;
   accessEpoch++;
-  closeSupplierLookup();
   closeSupplierSelector();
 });
 onMounted(()=>{
@@ -261,12 +253,7 @@ const legacyUnknown = ref(false);
 const supplierSelectorOpen = ref(false);
 const supplierSelectorLineIndex = ref<number | null>(null);
 const supplierSelectorKeyword = ref("");
-const supplierLookupOptions = ref<MasterOption[]>([]);
-const activeSupplierLookupIndex = ref<number | null>(null);
-const supplierLookupCursor = ref(0);
 let detailRequestSeq = 0;
-let supplierLookupRequestSeq = 0;
-let supplierLookupCloseTimer: number | undefined;
 
 const fieldsCollapsed = ref(false);
 const form = reactive({
@@ -309,7 +296,6 @@ const canAudit = computed(() => !busy.value && tradeForm.fxStatus !== "LEGACY_UN
 const canReverse = computed(() => !busy.value && !legacyUnknown.value && hasAction("reverse") && Boolean(form.billNo) && !props.dirty && status.value === "AUDITED");
 
 function startNew() {
-  closeSupplierLookup();
   closeSupplierSelector();
   if(!canCreate.value) return;
   ++accessEpoch;
@@ -372,7 +358,6 @@ async function retire(voided:boolean) {
 async function loadDocument(billNo: string) {
   if (!canRead.value) return false;
   const requestEpoch = ++accessEpoch;
-  closeSupplierLookup();
   closeSupplierSelector();
   const requestSeq = detailRequestSeq + 1;
   detailRequestSeq = requestSeq;
@@ -408,7 +393,6 @@ function removeLine(index: number) {
   if (!isDraft.value || !entryLines.value[index]) {
     return;
   }
-  closeSupplierLookup();
   closeSupplierSelector();
   invalidate(entryLines.value[index]);
   entryLines.value.splice(index, 1);
@@ -420,7 +404,6 @@ function openSupplierSelector(index: number) {
   if (!isDraft.value || !entryLines.value[index]) {
     return;
   }
-  closeSupplierLookup();
   supplierSelectorLineIndex.value = index;
   supplierSelectorKeyword.value = entryLines.value[index]?.supplierCode ?? "";
   supplierSelectorOpen.value = true;
@@ -454,7 +437,6 @@ function applySupplierOption(option: MasterOption, index: number) {
   if (!line) {
     return false;
   }
-  closeSupplierLookup();
   line.supplierCode = text(option.code);
   line.supplierName = text(option.name);
   line.supplierId = option.id;
@@ -463,7 +445,7 @@ function applySupplierOption(option: MasterOption, index: number) {
   return true;
 }
 
-function handleSupplierInput(keyword: string, index: number) {
+function clearSupplier(index: number) {
   if (!canEdit.value) return;
   const line = entryLines.value[index];
   if (!line || !isDraft.value) {
@@ -473,109 +455,12 @@ function handleSupplierInput(keyword: string, index: number) {
   line.supplierId=undefined;
   line.supplierName = "";
   markDirty();
-  void searchSupplierOptions(keyword, index);
-}
-
-async function searchSupplierOptions(keyword: string, index: number) {
-  if (!canEdit.value) return;
-  const requestEpoch = accessEpoch;
-  if (!isDraft.value || !entryLines.value[index]) {
-    return;
-  }
-  if (supplierLookupCloseTimer != null) {
-    window.clearTimeout(supplierLookupCloseTimer);
-    supplierLookupCloseTimer = undefined;
-  }
-  activeSupplierLookupIndex.value = index;
-  supplierLookupOptions.value = [];
-  supplierLookupCursor.value = 0;
-  const requestSeq = supplierLookupRequestSeq + 1;
-  supplierLookupRequestSeq = requestSeq;
-  const accountAtSearch=session.accountSetId.value;
-    const result = await masterSearch(entryLines,signal=>fetchListRows("supplier-master-selector", {
-    keyword,
-    status: "启用",
-    page: 1,
-    pageSize: 20,
-    columnFilters: {
-      auditStatus: { operator: "等于", value: "已审核" }
-    }
-  },{signal}));
-  if(accountAtSearch!==session.accountSetId.value) return;
-  if (!result || !accessStillCurrent(requestEpoch, "create") || requestSeq !== supplierLookupRequestSeq || activeSupplierLookupIndex.value !== index) {
-    return;
-  }
-  supplierLookupOptions.value = result.ok && result.data
-    ? result.data.rows.map(masterRowToSupplierOption).filter(isEligibleSupplierOption)
-    : [];
-  supplierLookupCursor.value = supplierLookupOptions.value.length ? 0 : -1;
-}
-
-function handleSupplierKeydown(event: KeyboardEvent, index: number) {
-  if (!canEdit.value) return;
-  if ((event.isComposing || event.keyCode===229)) {
-    return;
-  }
-  if (event.key === "Escape") {
-    closeSupplierLookup();
-    return;
-  }
-  if (activeSupplierLookupIndex.value !== index || !supplierLookupOptions.value.length) {
-    return;
-  }
-  if (event.key === "ArrowDown") {
-    event.preventDefault();
-    supplierLookupCursor.value = Math.min(supplierLookupCursor.value + 1, supplierLookupOptions.value.length - 1);
-    return;
-  }
-  if (event.key === "ArrowUp") {
-    event.preventDefault();
-    supplierLookupCursor.value = Math.max(supplierLookupCursor.value - 1, 0);
-    return;
-  }
-  if (event.key === "Enter" || (event.key === "Tab" && !event.shiftKey)) {
-    event.preventDefault();
-    const option = supplierLookupOptions.value[supplierLookupCursor.value] ?? supplierLookupOptions.value[0];
-    if (option) {
-      selectInlineSupplier(option, index);
-    }
-  }
+  line.supplierCode = "";
 }
 
 function selectInlineSupplier(option: MasterOption, index: number) {
   if (!canEdit.value) return;
   applySupplierOption(option, index);
-}
-
-onBeforeUnmount(()=>cancelSearch(entryLines));
-function closeSupplierLookupLater() {
-  cancelSearch(entryLines);
-  if (supplierLookupCloseTimer != null) {
-    window.clearTimeout(supplierLookupCloseTimer);
-  }
-  supplierLookupCloseTimer = window.setTimeout(() => closeSupplierLookup(), 120);
-}
-
-function closeSupplierLookup() {
-  supplierLookupRequestSeq += 1;
-  activeSupplierLookupIndex.value = null;
-  supplierLookupOptions.value = [];
-  supplierLookupCursor.value = 0;
-  if (supplierLookupCloseTimer != null) {
-    window.clearTimeout(supplierLookupCloseTimer);
-    supplierLookupCloseTimer = undefined;
-  }
-}
-
-function masterRowToSupplierOption(row: Record<string, unknown>): MasterOption {
-  const option: MasterOption = { code: "", name: "" };
-  Object.entries(row).forEach(([key, value]) => {
-    option[key] = value == null ? "" : String(value);
-  });
-  option.id = row.id == null ? undefined : String(row.id);
-  option.code = text(row.code);
-  option.name = text(row.name);
-  return option;
 }
 
 function isEligibleSupplierOption(option: MasterOption) {
@@ -747,7 +632,6 @@ function text(value: unknown) {
 
 defineExpose({ startNew, loadDocument });
 
-import { cancelSearch, masterSearch } from "../../entry/useMasterTypeahead";
 import { useEntryGrid } from "../../entry/useEntryPaste";
 useEntryGrid({mode:()=>"BOTH",emptyPaste:()=>manual.value,rows:()=>entryLines.value,editable:()=>canEdit.value,dirty:markDirty,
   paste:index=>({documentType:"purchaseRequisition",

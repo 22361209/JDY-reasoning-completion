@@ -38,18 +38,17 @@
           </span>
           <EntryRowActions v-else-if="column.key === 'rowNo'" :index="rowIndex" :can-add="canEdit" :can-remove="canEdit"
             @add="addRow(row)" @remove="removeRow(row)" />
-          <input
+          <AppReferenceInput kind="product" size="cell" label="期初物料" product-selection="inventory"
             v-else-if="column.key === 'productCode'"
-            v-model.trim="row.productCode"
-            @input="resolveProduct(row)"
+            v-model="row.productCode"
+            @update:model-value="resolveProduct(row)"
             :disabled="!canEdit || !!row.id" class="stock-key"
             :data-testid="`opening-product-code-${rowIndex + 1}`"
           />
-          <input
+          <AppReferenceInput kind="warehouse" size="cell" label="期初仓库"
             v-else-if="column.key === 'warehouseCode'"
-            v-model.trim="row.warehouseCode"
-            @input="row.warehouseName=''"
-            @blur="resolveWarehouse(row)"
+            v-model="row.warehouseCode"
+            @select="row.warehouseName=$event.name" @clear="row.warehouseName=''"
             :disabled="!canEdit || !!row.id" class="stock-key"
             :data-testid="`opening-warehouse-code-${rowIndex + 1}`"
           />
@@ -106,13 +105,14 @@
 </template>
 
 <script setup lang="ts">
+import AppReferenceInput from "../../../components/ui/AppReferenceInput.vue";
 import FeedbackToast from "../../../components/FeedbackToast.vue";
 import EntryRowActions from "../../../components/EntryRowActions.vue";
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import ActionBar from "../../../components/ActionBar.vue";
 import { defineAction, type ActionBarItem } from "../../../components/actions/actionRegistry";
 import TableCore, { type TableCoreColumn } from "../../../components/table/TableCore.vue";
-import { fetchProductCandidates, fetchMasterCandidates } from "../../../services/masterCandidateApi";
+import { fetchProductCandidates } from "../../../services/masterCandidateApi";
 import { useSessionStore } from "../../../stores/session";
 import { fetchOpeningStockRows, saveOpeningStockRows, isOpeningStockLine, openingDecimal, type OpeningStockRow } from "../../../services/openingStockApi";
 import { inventoryActivationReasonLabels, type SystemInventoryActivation } from "../../../services/systemApi";
@@ -174,30 +174,10 @@ onMounted(() => {
   void loadRows();
 });
 
-const warehouseRequests = new Map<OpeningStockRow, AbortController>();
-async function resolveWarehouse(row: OpeningStockRow) {
-  warehouseRequests.get(row)?.abort();
-  const code = row.warehouseCode;
-  if (!canEdit.value || row.id || !code || rowsAccountSetId.value !== session.accountSetId.value) return;
-  const controller = new AbortController();
-  warehouseRequests.set(row,controller);
-  try {
-    const result = await fetchMasterCandidates("warehouse-master-selector", {
-      keyword:"", page:1, pageSize:2, columnFilters:{code:{operator:"等于",value:code}}
-    },controller.signal);
-    if (controller.signal.aborted || row.warehouseCode !== code || !rows.value.includes(row)) return;
-    const match = result.ok && result.data?.total === 1 ? result.data.rows[0] : undefined;
-    row.warehouseName = match?.code === code ? String(match.name ?? "") : "";
-  } finally {
-    if (warehouseRequests.get(row) === controller) warehouseRequests.delete(row);
-  }
-}
 const productRequests = new Map<OpeningStockRow, AbortController>();
 function cancelProductRequests() {
   for (const controller of productRequests.values()) controller.abort();
   productRequests.clear();
-  for (const controller of warehouseRequests.values()) controller.abort();
-  warehouseRequests.clear();
 }
 watch([rows, session.accountSetId, session.masterDataSessionKey], cancelProductRequests, { flush: "sync" });
 

@@ -78,7 +78,7 @@
       <span v-else-if="column.key === 'remainingQty'" class="entry-cell-value number-text">
         {{ displayValue(line.remainingQty) }}
       </span>
-      <input v-else-if="isDraft && mode==='requisition' && column.key==='warehouseCode'" v-model="line.warehouseCode" @input="emit('markDirty')" />
+      <AppReferenceInput kind="warehouse" size="cell" label="收货仓库" v-else-if="isDraft && mode==='requisition' && column.key==='warehouseCode'" v-model="line.warehouseCode" @update:model-value="emit('markDirty')" />
       <BillDate v-else-if="mode==='requisition' && column.key==='planDeliveryDate'" v-model="line.planDeliveryDate" :disabled="!isDraft" @input="emit('markDirty')" />
       <BillDate v-else-if="column.key==='needDate'" v-model="line.needDate" :disabled="!isDraft" @input="emit('markDirty')" />
       <input v-else-if="column.key==='lineRemark'" v-model="line.lineRemark" maxlength="200" :disabled="!isDraft" @input="emit('markDirty')" />
@@ -86,17 +86,10 @@
       <span v-else-if="column.key === 'warehouseCode'" class="entry-cell-value">{{ line.warehouseCode }}</span>
       <span v-else-if="column.key === 'planDeliveryDate'" class="entry-cell-value">{{ line.planDeliveryDate }}</span>
       <span v-else-if="column.key === 'supplierCode'" class="master-selector in-cell">
-        <input
-          v-model.trim="line.supplierCode"
-          :disabled="mode !== 'requisition' || !isDraft"
-          :data-testid="`purchase-requisition-supplier-code-${rowIndex + 1}`"
-          placeholder="输入编码或名称"
-          autocomplete="off"
-          @focus="emit('searchSupplierOptions', line.supplierCode, rowIndex)"
-          @input="emit('handleSupplierInput', line.supplierCode, rowIndex)"
-          @keydown="emit('handleSupplierKeydown', $event, rowIndex)"
-          @blur="emit('closeSupplierLookupLater')"
-        />
+        <AppReferenceInput kind="supplier" label="分录供应商" size="cell" :model-value="line.supplierCode"
+          :disabled="mode !== 'requisition' || !isDraft" :data-testid="`purchase-requisition-supplier-code-${rowIndex + 1}`"
+          @select="emit('selectSupplierOption',$event,rowIndex)" @clear="emit('clearSupplier',rowIndex)"
+          @keydown.f7.prevent="emit('openSupplierSelector',rowIndex)" />
         <button
           class="master-selector__open"
           type="button"
@@ -107,24 +100,6 @@
           @mousedown.prevent
           @click="emit('openSupplierSelector', rowIndex)"
         >…</button>
-        <span
-          v-if="activeSupplierLookupIndex === rowIndex"
-          class="master-selector__menu"
-          :data-testid="`purchase-requisition-supplier-suggestions-${rowIndex + 1}`"
-        >
-          <button
-            v-for="(option, optionIndex) in supplierOptions"
-            :key="option.id || option.code"
-            type="button"
-            :class="{ selected: supplierLookupCursor === optionIndex }"
-            :data-testid="`purchase-requisition-supplier-option-${rowIndex + 1}-${optionIndex + 1}`"
-            @mousedown.prevent="emit('selectSupplierOption', option, rowIndex)"
-          >
-            <strong>{{ option.code }}</strong>
-            <span>{{ option.name }}</span>
-          </button>
-          <em v-if="supplierOptions.length === 0">没有匹配的已审核启用供应商</em>
-        </span>
       </span>
       <span
         v-else-if="column.key === 'supplierName'"
@@ -142,6 +117,7 @@
 </template>
 
 <script setup lang="ts">
+import AppReferenceInput from "../../../components/ui/AppReferenceInput.vue";
 import { stockColumns, isStockColumn, lineStockPreview } from "../../documents/useLineStockPreview";
 import BillDate from "../../../components/BillDate.vue";
 import EntryRowActions from "../../../components/EntryRowActions.vue";
@@ -196,9 +172,6 @@ const props = defineProps<{
   lines: PurchasePlanningEntryLine[];
   isDraft: boolean;
   showExecution: boolean;
-  supplierOptions: MasterOption[];
-  activeSupplierLookupIndex: number | null;
-  supplierLookupCursor: number;
 }>();
 
 const emit = defineEmits<{
@@ -207,10 +180,7 @@ const emit = defineEmits<{
   insertLine: [index: number];
   removeLine: [index: number];
   openSupplierSelector: [index: number];
-  searchSupplierOptions: [keyword: string, index: number];
-  handleSupplierInput: [keyword: string, index: number];
-  handleSupplierKeydown: [event: KeyboardEvent, index: number];
-  closeSupplierLookupLater: [];
+  clearSupplier:[index:number];
   selectSupplierOption: [option: MasterOption, index: number];
 }>();
 

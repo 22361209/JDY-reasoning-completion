@@ -11,6 +11,13 @@ const { default:vue } = await import(frontend.resolve("@vitejs/plugin-vue"))
 // Compile the real components and cascade in memory. No dev server or API.
 const fixture = `
 import { createApp, h, ref } from "vue"
+import AppField from "/src/components/ui/AppField.vue"
+import KitDesk from "/src/modules/sales/kit-core/KitDesk.vue"
+import ExportDocWorkbench from "/src/modules/sales/export-doc-core/ExportDocWorkbench.vue"
+import AppInput from "/src/components/ui/AppInput.vue"
+import AppNumberInput from "/src/components/ui/AppNumberInput.vue"
+import AppReferenceInput from "/src/components/ui/AppReferenceInput.vue"
+import AppDateInput from "/src/components/ui/AppDateInput.vue"
 import BillDate from "/src/components/BillDate.vue"
 import CategoryReferenceField from "/src/modules/master-data/product-category/CategoryReferenceField.vue"
 import MasterDataRecordPage from "/src/modules/master-data/MasterDataRecordPage.vue"
@@ -46,10 +53,38 @@ window.escapes = 0
 window.addEventListener("keydown", e=>{ if (e.key==="Escape") window.escapes++ })
 const terms = ref([]), bar = ref()
 const mode=ref("list")
+const amount=ref("12.30"), saved=ref("历史仓"), dateTime=ref("2027-01-30T13:04")
+window.saved=()=>[amount.value,saved.value,dateTime.value]
+window.switchAccount=()=>session.accountSetId.value="next"
+window.reads=[]
+async function suggest(q,signal) {
+  window.reads.push({q,signal})
+  if(q==="迟到") return new Promise(()=>{})
+  return q==="宁" ? [{code:"CK01",name:"宁波仓",snapshot:"CK01"}]:[]
+}
 window.display=value=>{mode.value=value}
 const fields=[["qw qw-history hand","query-tools"],["sp-page sp-hand sp-mobile","sp-bar"],
   ["export-doc-page","doc-strip"],["organization","row account-search"]]
 const app = createApp({render:()=>{
+  if(mode.value==="cell") return [
+    h("section",{class:"scroll",[KitDesk.__scopeId]:""},h("div",{class:"kit-bar"},h(AppNumberInput))),
+    h("section",{class:"toolbar"},h(AppNumberInput,{[ExportDocWorkbench.__scopeId]:""})),
+    h("table",{class:"entry-table",onPaste:e=>{window.pasted=e.clipboardData.getData("text/plain");e.preventDefault()},
+      onKeydown:e=>window.gridKey=e.key},h("tbody",h("tr",h("td",{style:"width:120px;height:32px"},[
+        h(AppReferenceInput,{kind:"warehouse",size:"cell",label:"分录仓库",search:suggest,modelValue:"CK01"})
+      ]))))
+  ]
+  if(mode.value==="forms") return h("section",[
+    h(AppField,{label:"名称",required:true,error:"请填名称"},{default:()=>h(AppInput,{modelValue:"",id:"invalid"})}),
+    h("div",{class:"erp-settings-fields"},h("input",{"aria-invalid":"true"})),
+    h("div",{class:"form-head-fields"},h("input",{"aria-invalid":"true"})),
+    h("table",{class:"entry-table"},h("tbody",h("tr",h("td",h("input",{"aria-invalid":"true"}))))),
+    h(AppNumberInput,{type:"number",inputmode:"numeric",onInput:e=>window.lastNumeric=e.target.value,modelValue:amount.value,decimals:2,"onUpdate:modelValue":v=>amount.value=v}),
+    h(AppReferenceInput,{label:"仓库",kind:"warehouse",modelValue:saved.value,search:suggest,
+      "onUpdate:modelValue":v=>saved.value=v}),
+    h(AppReferenceInput,{label:"旧值",kind:"supplier",modelValue:"已停用供应商",readonly:true}),
+    h(AppDateInput,{mode:"datetime",modelValue:dateTime.value,"onUpdate:modelValue":v=>dateTime.value=v})
+  ])
   if(mode.value==="catalog") return h(CatalogPage,{active:true,inCatalog:true})
   if(mode.value==="welding") return h(WeldingDesk,{active:true})
   if(mode.value==="picker") return h(DualTrackMaterialPicker,{dialogOnly:true,items:[],categories:[],onCancel:()=>mode.value="list"})
@@ -280,6 +315,77 @@ test("CategoryReferenceField 打开后搜索输入保留 2px 聚焦轮廓",async
   }),[true,"2px","solid"])
 })
 
+test("表单红星、注入错误与现有 aria-invalid 红框生效，仍保留键盘焦点",async()=>{
+  await page.evaluate(()=>window.display("forms"))
+  const invalid=page.locator("#invalid")
+  assert.equal(await invalid.getAttribute("aria-invalid"),"true")
+  assert.equal(await page.locator(".app-field-label").evaluate(el=>getComputedStyle(el,"::before").content),'"*"')
+  await invalid.focus()
+  await page.waitForFunction(()=>getComputedStyle(document.querySelector("#invalid")).borderTopColor==="rgb(186, 32, 43)")
+  assert.deepEqual(await page.locator('input[aria-invalid=true]').evaluateAll(nodes=>nodes.map(el=>getComputedStyle(el).borderTopColor)),
+    Array(4).fill("rgb(186, 32, 43)"))
+  // .content-area uses a 2px shadow instead of an outline on focused controls.
+  await page.waitForFunction(()=>getComputedStyle(document.querySelector("#invalid")).boxShadow.includes("0px 0px 0px 2px"))
+  assert.equal(await page.getByRole("combobox",{name:"旧值"}).inputValue(),"已停用供应商")
+  assert.equal(await page.getByRole("combobox",{name:"旧值"}).isEditable(),false)
+})
+
+test("十进制控件滚轮不改值、不丢焦点，超出小数位拒绝录入",async()=>{
+  const number=page.locator(".app-number")
+  await number.focus()
+  await number.hover()
+  await page.mouse.wheel(0,-120)
+  assert.deepEqual(await number.evaluate(el=>[el.type,el.inputMode,el.value,document.activeElement===el,
+    getComputedStyle(el).textAlign,getComputedStyle(el).fontVariantNumeric]),["text","decimal","12.30",true,"right","tabular-nums"])
+  await number.fill("99.999")
+  assert.equal(await number.inputValue(),"12.30")
+  assert.equal(await page.evaluate(()=>window.lastNumeric),undefined)
+  await number.fill("99.01")
+  assert.equal(await page.evaluate(()=>window.lastNumeric),"99.01")
+  assert.equal(await page.evaluate(()=>window.saved()[0]),"99.01")
+})
+
+test("未选回滚、中文输入、键盘确认、账套切换撤销及显式清空",async()=>{
+  const input=page.getByRole("combobox",{name:"仓库"})
+  await input.fill("不存在")
+  await input.blur()
+  assert.equal(await input.inputValue(),"历史仓")
+  assert.equal(await page.locator(".reference-hint:popover-open").innerText(),"未选中仓库，已恢复原值")
+  await input.focus()
+  const before=await page.evaluate(()=>window.reads.length)
+  await input.evaluate(el=>{
+    el.dispatchEvent(new CompositionEvent("compositionstart"))
+    el.value="宁"
+    el.dispatchEvent(new InputEvent("input",{isComposing:true,bubbles:true}))
+    el.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",isComposing:true}))
+  })
+  assert.equal(await page.evaluate(()=>window.reads.length),before)
+  await input.dispatchEvent("compositionend")
+  await page.getByRole("option",{name:/宁波仓/}).waitFor()
+  await input.press("ArrowDown")
+  await input.press("Enter")
+  assert.equal(await page.evaluate(()=>window.saved()[1]),"CK01")
+  await input.fill("迟到")
+  await page.evaluate(()=>window.switchAccount())
+  assert.equal(await page.evaluate(()=>window.reads.at(-1).signal.aborted),true)
+  assert.equal(await input.inputValue(),"CK01")
+  await input.click()
+  await page.getByRole("option",{name:"清空仓库"}).click()
+  assert.equal(await page.evaluate(()=>window.saved()[1]),"")
+})
+
+test("日期时间复用单据日历并保留分钟，清空日期一并清空时间",async()=>{
+  const date=page.locator(".app-datetime .bill-date input")
+  const time=page.locator(".app-datetime .app-input")
+  await time.fill("17:40")
+  assert.equal(await page.evaluate(()=>window.saved()[2]),"2027-01-30T17:40")
+  await date.click()
+  await page.getByRole("button",{name:"2027-01-16"}).click()
+  assert.equal(await page.evaluate(()=>window.saved()[2]),"2027-01-16T17:40")
+  await date.fill("")
+  assert.equal(await page.evaluate(()=>window.saved()[2]),"")
+})
+
 test("单据全屏重复触发提示会续时，提示仍在时 Escape 可直接退出",async()=>{
   await page.evaluate(()=>window.display("doc"))
   await page.getByRole("button",{name:"明细全屏"}).click()
@@ -293,4 +399,21 @@ test("单据全屏重复触发提示会续时，提示仍在时 Escape 可直接
   assert.equal(await page.locator(".limit:popover-open").isVisible(),true)
   await input.press("Escape")
   assert.equal(await page.locator(".entry-full").count(),0)
+})
+
+test("套装与装柜数字框宽度不变，分录引用保留回车导航和结构化粘贴",async()=>{
+  await page.evaluate(()=>window.display("cell"))
+  assert.deepEqual(await page.locator(".app-number").evaluateAll(nodes=>nodes.map(el=>getComputedStyle(el).width)),["88px","52px"])
+  const cell=page.getByRole("combobox",{name:"分录仓库"})
+  await cell.focus()
+  await cell.press("Enter")
+  assert.equal(await page.evaluate(()=>window.gridKey),"Enter")
+  assert.equal(await cell.evaluate(el=>{
+    const data=new DataTransfer()
+    data.setData("text/plain","CK01\t2\nCK02\t1")
+    el.dispatchEvent(new ClipboardEvent("paste",{clipboardData:data,bubbles:true,cancelable:true}))
+    return el.offsetWidth<=el.closest("td").clientWidth
+  }),true)
+  assert.equal(await page.evaluate(()=>window.pasted),"CK01\t2\nCK02\t1")
+  assert.equal(await cell.inputValue(),"CK01")
 })

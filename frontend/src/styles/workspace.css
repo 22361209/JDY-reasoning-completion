@@ -840,7 +840,8 @@ button:is(.master-selector__open, .selector-trigger):is(:hover, :focus, :active)
 .erp-shell button:is(.master-selector__open, .selector-trigger):disabled { cursor:not-allowed; }
 .erp-shell .standard-doc .form-head-fields .master-selector:has(.master-selector__open) > input,
 .erp-shell .entry-table td .master-selector:has(.master-selector__open:enabled) > input,
-.erp-shell .master-selector:has(.master-selector__open) > input { padding-right:28px; }
+.erp-shell .master-selector:has(.master-selector__open) > input,
+.erp-shell .entry-table td .master-selector:has(.master-selector__open:enabled) > :where(.reference-picker) > input { padding-right:28px; }
 
 /* Single-surface reports and read-only queries share the standard list toolbar and pager. */
 .content-area .standard-list.query-page {

@@ -119,8 +119,9 @@ test("所有主操作标记品牌色，通用悬停样式排除主按钮，出�
   assert.match(core("KitPackingCard.vue"),/v-if="!done"[^>]+>确认本箱/)
 })
 
-test("物料名称纯文本，单位以编码定位按名称提交，草稿仅在发布与执行时要求审核",()=>{
-  assert.match(desk,/<input type="text" v-model\.trim="master\.name" required/)
+test("物料名称从已审名称字典选择，单位以编码定位按名称提交，草稿仅在发布与执行时要求审核",()=>{
+  assert.match(desk,/<AppReferenceInput kind="product" v-model="master\.name"[^>]*:search="searchNames"[^>]*required/)
+  assert.match(desk,/refs\.value\?\.names \?\? \[\]\)\.filter/)
   assert.doesNotMatch(desk,/<datalist|<select v-model="master.name"/)
   assert.match(desk,/names.some\(option=>option.name===master.value.name\)/)
   assert.match(desk,/:key="u.code" :value="u.name"/)

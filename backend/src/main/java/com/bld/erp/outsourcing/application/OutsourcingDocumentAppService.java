@@ -14,6 +14,8 @@ import com.bld.erp.shared.application.DocumentSourceProjection;
 import com.bld.erp.shared.application.ProductSnapshotService;
 import com.bld.erp.shared.application.ProductSnapshotService.Capability;
 import com.bld.erp.shared.application.LookupService;
+import com.bld.erp.shared.application.SearchTerms;
+import com.bld.erp.system.security.CurrentPermissionService;
 import com.bld.erp.shared.application.NumberingService;
 import com.bld.erp.shared.application.OperationLogCommand;
 import com.bld.erp.shared.application.OperationLogService;
@@ -33,6 +35,9 @@ import org.springframework.web.server.ResponseStatusException;
 public class OutsourcingDocumentAppService {
     @org.springframework.beans.factory.annotation.Autowired
     private com.bld.erp.shared.application.DocumentDateGuard dateGuard;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private CurrentPermissionService permissions;
 
     private final TenantJdbc jdbcTemplate;
     private final LookupService lookupService;
@@ -1155,6 +1160,39 @@ public class OutsourcingDocumentAppService {
             ORDER BY line_no
             """, workOrderId));
         return row;
+    }
+
+    // 委外只能关联产品入库单。任务和销售号仅供查找，不能代替入库号参与数量校验。
+    @TenantTransactional(readOnly = true)
+    public List<Map<String, Object>> completionSources(String q, String productCode) {
+        TenantContext.requireTenant();
+        var terms = SearchTerms.whole(null, q);
+        SearchTerms.rejectNul(productCode);
+        if (productCode.length() > 200) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "物料编码过长");
+        boolean tasks = permissions.hasPermission("production.task.read");
+        boolean sales = tasks && permissions.hasPermission("sales.order.read");
+        return jdbcTemplate.queryForList("""
+            WITH candidates AS (
+                SELECT c.bill_no, c.created_at,
+                       CASE WHEN ? THEN h.bill_no END AS task_no,
+                       CASE WHEN ? THEN pl.source_sales_order_no END AS sale_no,
+                       l.product_code_snapshot AS product_code, l.product_name_snapshot AS product_name
+                FROM production_completion c
+                JOIN production_completion_line l ON l.completion_id=c.id
+                JOIN production_task t ON t.id=c.task_id
+                LEFT JOIN production_task_parent_line parent ON parent.id=t.id
+                LEFT JOIN production_task h ON h.id=parent.task_id
+                LEFT JOIN production_plan_line pl ON pl.id=t.plan_line_id AND pl.plan_id=t.plan_id
+                WHERE c.status='AUDITED' AND c.red_source_bill_id IS NULL
+                  AND NOT EXISTS (SELECT FROM production_completion red WHERE red.red_source_bill_id=c.id AND red.status<>'VOID')
+                  AND (?='' OR l.product_code_snapshot=?)
+            )
+            SELECT DISTINCT bill_no AS code, task_no AS "taskNo", sale_no AS "saleNo",
+                   product_code AS "productCode", product_name AS "productName", created_at AS "createdAt"
+            FROM candidates
+            WHERE strpos(lower(concat_ws(' ',bill_no,task_no,sale_no,product_code,product_name)),lower(?))>0
+            ORDER BY "createdAt" DESC, code, "productCode" LIMIT 50
+            """, tasks, sales, productCode, productCode, terms.length == 0 ? "" : terms[0]);
     }
 
     private SourceCompletion sourceCompletion(String sourceCompletionId, String sourceBillNo,

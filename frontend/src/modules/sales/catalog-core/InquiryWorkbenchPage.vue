@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppNumberInput from "../../../components/ui/AppNumberInput.vue";
 import ActionBar from "../../../components/ActionBar.vue"
 import { defineAction } from "../../../components/actions/actionRegistry"
 import { useReadChannel } from "../../master-data/useReadChannel"
@@ -223,7 +224,7 @@ async function records() {
         <small v-if="!sheets.length">.xlsx · 最大 256 MiB</small>
         <label v-else>工作表<select v-model="sheet" :disabled="busy" @change="column=undefined;clearPreview();run(preview)">
           <option v-for="s in sheets" :key="s">{{ s }}</option></select></label>
-        <label>号码列<input type="number" min="1" max="16384" placeholder="自动识别" v-model.number="column" :disabled="busy" @input="clearPreview"></label>
+        <label>号码列<AppNumberInput :decimals="0" min="1" max="16384" placeholder="自动识别" v-model.number="column" :disabled="busy" @input="clearPreview" /></label>
       </template>
       <span v-if="changed" class="bad">有修改，请重新预览后确认</span>
       <ActionBar desk :actions="[

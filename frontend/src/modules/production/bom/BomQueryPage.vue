@@ -8,8 +8,9 @@
             :aria-pressed="reverse === direction" @click="reverse = direction">{{ direction ? '反向查询' : '正向展开' }}</button>
         </div>
         <span class="material-input">
-          <input v-model.trim="code" required placeholder="物料编码" aria-label="物料编码" @input="bomId = ''"
-            :title="!reverse && bomId ? '所选版本' : '物料编码'" @keydown.f7.prevent.stop="picker = true" />
+          <SingleMaterialPicker strict :key="JSON.stringify([session.accountSetId.value,session.masterDataSessionKey.value,reverse])"
+            :selected="selected" :search="searchMaterials" :disabled="busy" @select="selectMaterial"
+            @rollback="message='未选中物料，已恢复原值'" @keydown.f7.capture.prevent.stop="picker = true" />
           <button type="button" class="selector-trigger" aria-label="选择物料" title="选择物料 (F7)" @click="picker = true">…</button>
         </span>
         <template v-if="!reverse">
@@ -58,6 +59,10 @@ import TableCore, { type TableCoreColumn } from "../../../components/table/Table
 import AppButton from "../../../components/ui/AppButton.vue";
 import { queryBom, type QuerySeed, type CellRow } from "./bomQuery";
 
+import SingleMaterialPicker from "../../../shared/ui-constitution/SingleMaterialPicker.vue"
+import { useSessionStore } from "../../../stores/session"
+import { fetchProductCandidates } from "../../../services/masterCandidateApi"
+const session=useSessionStore()
 const props = defineProps<{seed: QuerySeed; manage: boolean}>();
 const views = { nodes:"多层明细", leafSummary:"末级汇总", allSummary:"全部物料汇总" };
 const view = ref<keyof typeof views>("nodes");
@@ -71,6 +76,12 @@ const all = ref(false);
 const busy = ref(false);
 const message = ref("");
 const picker = ref(false);
+const selected=computed(()=>code.value?{code:code.value,id:code.value,name:""}:undefined)
+async function searchMaterials(keyword:string,signal:AbortSignal) {
+  const result=await fetchProductCandidates({keyword,page:1,pageSize:50},reverse.value?"inventory":"bomParent",signal)
+  if (!result.ok || !result.data) throw Error(result.message || "物料查询失败")
+  return result.data.rows.map(row=>({id:String(row.id),code:String(row.code),name:String(row.name),spec:String(row.spec??"")}))
+}
 function selectMaterial(item: {code: string}) {
   bomId.value = "";
   code.value = item.code;
@@ -143,6 +154,7 @@ watch([code,bomId,demand,reverse,all,() => props.manage], resetQuery, {flush:"sy
 onBeforeUnmount(resetQuery);
 
 async function run(csv:boolean) {
+  if (!csv && !code.value) { message.value="请先选择物料"; return }
   const snapshot = csv ? applied.value : criteria();
   if (!snapshot) return;
   request?.abort();
@@ -175,13 +187,14 @@ if (code.value) void run(false);
 </script>
 <style scoped>
 .material-input { position: relative; }
-.material-input input { width: 174px; padding-right: 30px; }
+.material-input :deep(input) { padding-right: 30px; }
+.material-input :deep(small) { display:none; }
 .material-input .selector-trigger { position: absolute; right: 3px; top: 50%; transform: translateY(-50%); }
 .toggle { color: var(--uc-primary); background: transparent; border: 0; cursor: pointer; }
 .query-tools .demand { width: 86px; }
 .summaries { margin-left: auto; }
 @container (max-width: 1000px) {
-  .material-input input { width: 122px; }
+  .material-input .single-material { width: 122px; }
   .query-tools .demand { width: 58px; }
 }
 </style>

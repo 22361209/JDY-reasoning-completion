@@ -86,6 +86,15 @@ public class OutsourcingController {
         return documentAppService.reverseWorkOrder(billNo, request == null ? null : request.expectedVersion());
     }
 
+    @GetMapping("/completion-sources")
+    @RequirePermission({"production.document.read", "production.document.create"})
+    public List<Map<String, Object>> completionSources(@RequestParam(defaultValue = "") String q,
+            @RequestParam(defaultValue = "") String productCode,
+            HttpServletRequest request, HttpServletResponse response) {
+        TenantContextInterceptor.requireCurrentAccount(request, response);
+        return documentAppService.completionSources(q, productCode);
+    }
+
     @GetMapping("/work-orders/sources")
     @RequirePermission({"production.document.read", "production.document.create"})
     public List<Map<String, Object>> workOrderSources(@RequestParam(defaultValue = "issue") String target) {

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppNumberInput from "../../../components/ui/AppNumberInput.vue";
 import AppSearchTagInput from "../../../components/ui/AppSearchTagInput.vue"
 import AppSearchEmpty from "../../../components/ui/AppSearchEmpty.vue"
 import { searchParams } from "../../../components/ui/searchTerms.ts"
@@ -281,7 +282,7 @@ async function output() {
         <template v-if="pages[pages.length-1]<pageCount"><span v-if="pages[pages.length-1]<pageCount-1">…</span>
           <AppButton size="sm" type="button" :disabled="busy" @click="run(()=>load(pageCount))">{{pageCount}}</AppButton></template>
       </PaginationBar>
-      <label>跳至第 <input type="number" required min="1" :max="pageCount" v-model.number="jump"> 页</label>
+      <label>跳至第 <AppNumberInput :decimals="0" required min="1" :max="pageCount" v-model.number="jump" /> 页</label>
       <AppButton size="sm" type="submit" :disabled="busy">确定</AppButton>
     </form>
     <MasterDialog v-if="fitment && account && fitmentManage" :active="active" :busy="!!editor?.busy"

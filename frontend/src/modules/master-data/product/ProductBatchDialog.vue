@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppReferenceInput from "../../../components/ui/AppReferenceInput.vue";
 import { computed, reactive, ref } from "vue"
 import MasterDialog from "../MasterDialog.vue"
 import { useSessionStore } from "../../../stores/session"
@@ -13,6 +14,10 @@ const emit=defineEmits<{close:[],saved:[]}>()
 const session=useSessionStore()
 const {busy,error,api,run}=useSales()
 const request=writeRequest()
+import type { ReferenceKind } from "../../../components/ui/referenceSearch"
+const references:Record<string,ReferenceKind>={
+  defaultWarehouseCode:"warehouse",defaultSupplierCode:"supplier",defaultWorkshop:"workshop",category:"productCategory"
+}
 const groups = [
   { title:"目录与业务默认值", keys:["catalogVisible","defaultWarehouseCode","defaultSupplierCode","defaultWorkshop"] },
   { title:"品牌与工艺", keys:["brand","surfaceTreatment"] },
@@ -62,13 +67,15 @@ async function apply() {
         <legend>{{ section.title }}</legend>
         <div v-for="field in section.fields" :key="field.name">
           <label><input type="checkbox" v-model="picked" :value="field.name">{{ field.label }}</label>
-          <select v-if="field.type==='checkbox'||field.suggestions" v-model="values[field.name]" :aria-label="field.label" :disabled="!picked.includes(field.name)">
+          <AppReferenceInput v-if="references[field.name]" v-model="values[field.name]" :kind="references[field.name]"
+            :label="field.label" :required="field.required" :disabled="busy || !picked.includes(field.name)" />
+          <select v-else-if="field.type==='checkbox'||field.suggestions" v-model="values[field.name]" :aria-label="field.label" :disabled="!picked.includes(field.name)">
             <option value="">{{ field.suggestions?'清空':'请选择' }}</option>
             <template v-if="field.suggestions"><option v-for="s in field.suggestions" :key="s">{{ s }}</option></template>
             <template v-else><option value="true">是</option><option value="false">否</option></template>
           </select>
           <input v-else v-model="values[field.name]" :disabled="!picked.includes(field.name)" :aria-label="field.label"
-            :placeholder="field.name==='category'?'分类编码或名称':field.name==='name'?'输入新物料名称':field.placeholder||'留空清除'">
+            :placeholder="field.name==='name'?'输入新物料名称':field.placeholder||'留空清除'">
         </div>
       </fieldset>
       <p v-if="error" role="alert">{{ error }}</p>

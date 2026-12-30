@@ -484,13 +484,11 @@ button:not(.app-button):enabled:hover {background:#e0efff;color:#114e89;border-c
 [role=alert] {color:var(--uc-danger)}
 input,select,textarea {width:100%;min-width:0;box-sizing:border-box}
 input[type=checkbox] {width:16px;min-height:16px}
-textarea:read-only,input:read-only,select:disabled,input:disabled {-webkit-text-fill-color:currentColor;background:#f5f8fb;color:#324a64;opacity:1}
 input::placeholder {color:#52667e}
 form input,header>input {width:248px}
 .fields {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 14px;padding-top:16px}
 .fields .bill-date {width:100%}
 .fields :deep(.bill-date > input) {box-sizing:border-box;min-height:34px;padding:5px 10px;font:inherit;border:1px solid #657f9b;border-radius:4px;background:white;color:#153654}
-.fields :deep(.bill-date > input:read-only) {background:#f5f8fb;color:#324a64}
 .fields :deep(.bill-date-icon:disabled) {color:#51667b}
 .source-no {grid-column:span 2}
 .remark {grid-column:1 / -1}

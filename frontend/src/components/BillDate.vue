@@ -5,7 +5,7 @@ import { calendarPosition, formatDateValue, monthDays, normalizeDateInput, parse
 
 import { backdateMessage, dateAllowed } from "../app/documentHeader";
 defineOptions({ inheritAttrs: false });
-const props = defineProps<{ disabled?: boolean; readonly?: boolean; placeholder?: string; minimum?: string; original?: string; today?: string }>();
+const props = defineProps<{ invalid?: boolean; disabled?: boolean; readonly?: boolean; placeholder?: string; minimum?: string; original?: string; today?: string }>();
 const value = defineModel<string>({ default: "" });
 const input = ref<HTMLInputElement>();
 const panel = ref<HTMLElement>();
@@ -102,7 +102,7 @@ watch(panel, (popup, _, cleanup) => {
 <template>
   <span class="bill-date">
     <input ref="input" type="text" :min="minimum" v-model="value" :disabled="disabled" :readonly="readonly"
-      autocomplete="off" :placeholder="placeholder || '请选择日期'" :aria-invalid="invalid"
+      autocomplete="off" :placeholder="placeholder || '请选择日期'" :aria-invalid="invalid || props.invalid"
       :title="backdated ? backdateMessage : invalid ? message : undefined" aria-haspopup="dialog" :aria-expanded="open"
       @click="show" @keydown.alt.down.stop.prevent="show" @keydown.enter="enter" @blur="commit" v-bind="$attrs" />
     <button type="button" tabindex="-1" aria-label="选择日期" class="bill-date-icon" :disabled="disabled || readonly"

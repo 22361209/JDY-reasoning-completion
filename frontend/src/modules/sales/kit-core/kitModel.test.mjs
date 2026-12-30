@@ -115,7 +115,7 @@ for (const mode of ["supplier", "product", "kit"]) {
     const access = { canCreateSupplier: true, canCreateProduct: true, createSupplier: () => receipt.promise,
       createKit: () => receipt.promise, createProduct: () => receipt.promise };
     const { state, props, events } = mount(t, "KitQuickCreate", { kit, access, mode, target: boot });
-    Object.assign(state.product, { name: "新品", code: "X", position: "左前" });
+    Object.assign(state.product, { name: "新品", code: "X", position: "左前", unit:"只" });
     state.supplier.name = "星海";
     props.access = { ...access };
     props.kit = structuredClone(kit);

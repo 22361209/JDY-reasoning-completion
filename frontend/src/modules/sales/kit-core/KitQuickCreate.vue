@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppReferenceInput from "../../../components/ui/AppReferenceInput.vue";
 import { computed, onBeforeUnmount, reactive, ref, watch } from "vue";
 import KitDialog from "./KitDialog.vue";
 import { addSupplier, cloneKit, kitContent, piecesPerKit, type Kit, type QuickCreate, type Part } from "./kitModel";
@@ -6,7 +7,7 @@ import { addSupplier, cloneKit, kitContent, piecesPerKit, type Kit, type QuickCr
 const props = defineProps<{ kit: Kit; access: QuickCreate; mode: "kit" | "product" | "supplier"; target?: Part }>();
 const emit = defineEmits<{ close: []; saved: [kit: Kit, focus?: string] }>();
 const title = { kit: "复制建套", product: "快速新建物料", supplier: "快速新建供应商" };
-const product = reactive({ code: "", name: "", unit: "只", position: "", perKit: "1" });
+const product = reactive({ code: "", name: "", unit: "", position: "", perKit: "1" });
 const supplier = reactive({ name: "", currency: "CNY", contact: "" });
 const removed = ref(new Set<string>());
 const error = ref(""), busy = ref(false);
@@ -76,7 +77,7 @@ async function save() {
           <label>物料编码<input v-model.trim="product.code" required maxlength="80" class="kit-field" /></label>
           <label>物料名称<input v-model.trim="product.name" required maxlength="200" class="kit-field" /></label>
           <template v-if="mode === 'product'">
-            <label>单位<input v-model.trim="product.unit" class="kit-field" required maxlength="40" /></label>
+            <label>单位<AppReferenceInput kind="unit" label="计量单位" v-model="product.unit" class="kit-field" required :disabled="busy" /></label>
             <label>安装位置<input v-model.trim="product.position" class="kit-field" required maxlength="120" /></label>
             <label>每套数量<input v-model.trim="product.perKit" class="kit-field" required inputmode="decimal" /></label>
           </template>

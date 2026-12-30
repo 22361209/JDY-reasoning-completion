@@ -1,4 +1,4 @@
-export type ReferenceChoice = { code:string; name:string; snapshot?:string }
+export type ReferenceChoice = { code:string; name:string; snapshot?:string; option?:import("../../app/documentModel").MasterOption }
 export type ReferenceSearch = (q:string, signal:AbortSignal)=>Promise<ReferenceChoice[]>
 
 export async function staffChoices(kind:"department"|"employee",account:string,q:string,signal:AbortSignal):Promise<ReferenceChoice[]> {
@@ -17,6 +17,6 @@ export async function staffChoices(kind:"department"|"employee",account:string,q
   if(kind==="employee") return rows
   const departments=rows as {code:string;path:string;snapshot:string}[]
   const term=q.slice(0,200).toLowerCase()
-  return departments.filter(d=>d.path.toLowerCase().includes(term))
+  return departments.filter(d=>(d.code+" "+d.path).toLowerCase().includes(term))
     .slice(0,50).map(d=>({code:d.code,name:d.path,snapshot:d.snapshot}))
 }

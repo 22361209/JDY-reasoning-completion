@@ -1059,7 +1059,7 @@ test("material records keep cost controls and independent fitment, entry rows an
   assert.match(rowControls, /v-if="kind === 'workOrder' && canEdit"[^>]*can-add can-remove/);
   assert.doesNotMatch(rowControls.slice(rowControls.indexOf("v-else")), /can-add/);
   assert.doesNotMatch(issue, /key: "remove"/);
-  assert.match(issue, /productInput\?\.focus\(\)/);
+  assert.match(issue, /productInput\?\.querySelector\('input'\)\?\.focus\(\)/);
   assert.match(issue, /function clearParentLine\(\)[^]*?lines\.splice\(0, lines\.length, emptyLine\(\)\)/);
   assert.match(issue, /'data-testid':testPrefix\+'-entry-row'/);
   assert.match(issue, /'outsourcing-component-entry-row'/);
@@ -1984,7 +1984,8 @@ test("outsourcing parent search and picker require subcontract eligibility befor
   assert.equal(result.ok,false);
   const view=read("modules/outsourcing/OutsourcingDocumentForm.vue");
   assert.match(view,/product-selection="subcontract"/);
-  assert.match(view,/fetchProductCandidates\(query, "subcontract", signal\)/);
+  assert.match(view,/<AppReferenceInput kind="product"[^>]*product-selection="subcontract"/);
+  assert.match(read("components/ui/referenceSearch.ts"),/fetchProductCandidates\(query,selection,signal\)/);
 });
 
 test("category tree keeps orphan and cyclic branches once and reveals ancestors when searching", () => {

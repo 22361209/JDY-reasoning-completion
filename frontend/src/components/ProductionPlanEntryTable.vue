@@ -31,22 +31,15 @@
           class="watch-chip" data-testid="watch-line" type="button" :aria-pressed="item.watching"
           :disabled="co?.pending.value" @click.stop="co?.toggle(item)">{{stateName(item)}}</button>
       </template>
-      <input v-else-if="column.key === 'priority'" v-model.number="line.priority" type="number" step="1"
+      <AppNumberInput v-else-if="column.key === 'priority'" v-model.number="line.priority" :decimals="0"
         :disabled="!isDraft" @input="emit('markDirty')" />
       <span v-else-if="column.key === 'productCode' && !isDraft" class="entry-cell-value">{{ line.productCode || '—' }}</span>
       <span v-else-if="column.key === 'productCode'" class="master-selector in-cell">
-        <input
-          v-model.trim="line.productCode"
-          :disabled="!isDraft || sales"
-          :data-testid="`production-plan-product-code-${rowIndex + 1}`"
-          :data-entry-selector="`production-plan-${line.localId}`"
-          placeholder="输入编码或名称"
-          autocomplete="off"
-          @focus="emit('searchProductOptions', line.productCode, rowIndex)"
-          @input="emit('handleProductInput', line.productCode, rowIndex)"
-          @keydown="emit('handleProductKeydown', $event, rowIndex)"
-          @blur="emit('closeProductLookupLater')"
-        />
+        <AppReferenceInput kind="product" product-selection="bomParent" label="计划母件" size="cell"
+          :model-value="line.productCode" :disabled="!isDraft || sales"
+          :data-testid="`production-plan-product-code-${rowIndex + 1}`" :data-entry-selector="`production-plan-${line.localId}`"
+          @select="emit('selectProductOption',$event,rowIndex)" @clear="emit('clearProduct',rowIndex)"
+          @keydown.f7.prevent="emit('openProductSelector',rowIndex)" />
         <button
           class="master-selector__open"
           type="button"
@@ -57,26 +50,6 @@
           @mousedown.prevent
           @click="emit('openProductSelector', rowIndex)"
         >…</button>
-        <span
-          v-if="activeProductLookupIndex === rowIndex"
-          class="master-selector__menu master-selector__menu--product"
-          :data-testid="`production-plan-product-suggestions-${rowIndex + 1}`"
-        >
-          <button
-            v-for="(option, optionIndex) in productOptions"
-            :key="option.id || option.code"
-            type="button"
-            :class="{ selected: productLookupCursor === optionIndex }"
-            :data-testid="`production-plan-product-option-${rowIndex + 1}-${optionIndex + 1}`"
-            @mousedown.prevent="emit('selectProductOption', option, rowIndex)"
-          >
-            <strong :title="option.code">{{ option.code }}</strong>
-            <span :title="option.name">{{ option.name }}</span>
-            <span :title="option.spec">{{ option.spec || "—" }}</span>
-          </button>
-          <em v-if="productLookupMessage">{{ productLookupMessage }}</em>
-          <em v-if="productOptions.length === 0">没有匹配的自制或委外母件</em>
-        </span>
       </span>
       <span v-else-if="isStockColumn(column.key)" class="entry-cell-value number-text">{{ stocks?.text(line, column.key) }}</span>
       <span v-else-if="column.key === 'productName'" class="entry-cell-value">{{ line.productName }}</span>
@@ -84,21 +57,21 @@
       <span v-else-if="column.key === 'bomCode'" class="entry-cell-value">{{ line.bomCode }}</span>
       <span v-else-if="column.key === 'bomVersionNo'" class="entry-cell-value">{{ line.bomVersionNo }}</span>
       <span v-else-if="column.key === 'unit'" class="entry-cell-value">{{ line.unit }}</span>
-      <input
+      <AppReferenceInput kind="warehouse" label="完工仓库" size="cell"
         v-else-if="column.key === 'warehouseCode'"
-        v-model.trim="line.warehouseCode"
+        v-model="line.warehouseCode"
         :disabled="!isDraft"
         :data-testid="`production-plan-warehouse-code-${rowIndex + 1}`"
         placeholder="取母件默认仓库"
-        @input="emit('markDirty')"
+        @update:model-value="emit('markDirty')"
       />
-      <input
+      <AppReferenceInput kind="workshop" label="生产车间" size="cell"
         v-else-if="column.key === 'departmentCode'"
-        v-model.trim="line.departmentCode"
+        v-model="line.departmentCode"
         :disabled="!isDraft"
         :data-testid="`production-plan-department-code-${rowIndex + 1}`"
         placeholder="取默认生产车间"
-        @input="emit('markDirty')"
+        @update:model-value="emit('markDirty')"
       />
       <input
         v-else-if="column.key === 'qty'"
@@ -129,6 +102,8 @@
 </template>
 
 <script setup lang="ts">
+import AppReferenceInput from "./ui/AppReferenceInput.vue";
+import AppNumberInput from "./ui/AppNumberInput.vue";
 import EntryRowActions from "./EntryRowActions.vue";
 import { stockColumns, isStockColumn, lineStockPreview } from "../modules/documents/useLineStockPreview";
 import BillDate from "./BillDate.vue";
@@ -180,10 +155,6 @@ const props = defineProps<{
   canSales?: boolean;
   lines: ProductionPlanEntryLine[];
   isDraft: boolean;
-  productOptions: MasterOption[];
-  activeProductLookupIndex: number | null;
-  productLookupCursor: number;
-  productLookupMessage?: string;
 }>();
 
 const emit = defineEmits<{
@@ -193,10 +164,7 @@ const emit = defineEmits<{
   insertLineAfter: [index: number];
   removeLine: [index: number];
   openProductSelector: [index: number];
-  searchProductOptions: [keyword: string, index: number];
-  handleProductInput: [keyword: string, index: number];
-  handleProductKeydown: [event: KeyboardEvent, index: number];
-  closeProductLookupLater: [];
+  clearProduct: [index:number];
   selectProductOption: [option: MasterOption, index: number];
 }>();
 

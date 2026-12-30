@@ -52,15 +52,19 @@
           </label>
           <label>
             <span>BOM 分类</span>
-            <input v-model.trim="form.bomCategory" data-testid="bom-category" placeholder="如 总成 / 焊接件 / 包装" :readonly="isAudited || writing" @input="markDirty" />
+            <AppSelect v-model="form.bomCategory" data-testid="bom-category" :readonly="isAudited || writing" @change="markDirty">
+              <option value="">未分类</option>
+              <option v-for="name in categories" :key="name" :value="name">{{ name }}</option>
+              <option v-if="form.bomCategory && !categories.includes(form.bomCategory)" disabled :value="form.bomCategory">{{ form.bomCategory }}</option>
+            </AppSelect>
           </label>
           <label>
             <span>版本号</span>
-            <input :value="form.versionNo || '保存后生成'" disabled />
+            <input :value="form.versionNo || '保存后生成'" readonly />
           </label>
           <label>
             <span>默认仓库</span>
-            <input v-model="form.warehouseCode" disabled />
+            <input :value="form.warehouseCode" readonly />
           </label>
         </div>
       </section>
@@ -70,16 +74,9 @@
           <label class="required">
             <span>母件物料编码</span>
             <span class="master-selector bom-parent-selector">
-              <input
-                v-model.trim="form.productCode"
-                data-testid="bom-product-code"
-                placeholder="输入编码或名称"
-                :disabled="Boolean(form.id) || writing"
-                @focus="openParentMaterialLookup"
-                @input="handleParentMaterialInput"
-                @keydown="parentLookupKey"
-                @blur="closeParentMaterialLookupLater"
-              />
+              <AppReferenceInput kind="product" label="母件物料" product-selection="bomParent" :model-value="form.productCode"
+                data-testid="bom-product-code" :readonly="Boolean(form.id) || writing" :allow-clear="false"
+                @select="selectParentMaterialOption" @keydown.f7.prevent="openParentMaterialSelector" />
               <button
                 class="master-selector__open"
                 type="button"
@@ -90,34 +87,19 @@
                 @mousedown.prevent
                 @click="openParentMaterialSelector"
               >…</button>
-              <span v-if="parentMaterialLookupOpen" class="master-selector__menu">
-                <button
-                  v-for="(option, optionIndex) in filteredParentMaterialOptions"
-                  :key="option.code"
-                  type="button"
-                  :class="{ selected: optionIndex === parentMaterialLookupCursor }"
-                  @mousedown.prevent="selectParentMaterialOption(option)"
-                >
-                  <strong>{{ option.code }}</strong>
-                  <span>{{ option.name }}</span>
-                </button>
-                <span v-if="parentMaterialLookupLoading" class="master-selector__loading">正在查询自制或委外母件…</span>
-                <em v-if="parentMaterialLookupMessage">{{ parentMaterialLookupMessage }}</em>
-                <em v-if="!parentMaterialLookupLoading && filteredParentMaterialOptions.length === 0">没有匹配的自制或委外母件</em>
-              </span>
             </span>
           </label>
           <label>
             <span>母件名称</span>
-            <input v-model="form.productName" disabled />
+            <input :value="form.productName" readonly />
           </label>
           <label>
             <span>规格型号</span>
-            <input v-model="form.spec" disabled />
+            <input :value="form.spec" readonly />
           </label>
           <label>
             <span>单位</span>
-            <input v-model="form.unit" disabled />
+            <input :value="form.unit" readonly />
           </label>
           <label class="required">
             <span>母件数量</span>
@@ -125,7 +107,7 @@
           </label>
           <label data-field="remark">
             <span>BOM 备注</span>
-            <textarea rows="1" v-model.trim="form.remark" data-testid="bom-remark" :readonly="isAudited || writing" @input="markDirty" />
+            <AppTextarea rows="1" v-model.trim="form.remark" data-testid="bom-remark" :readonly="isAudited || writing" @input="markDirty" />
           </label>
         </div>
       </section>
@@ -212,6 +194,9 @@
 </template>
 
 <script setup lang="ts">
+import AppSelect from "../../../components/ui/AppSelect.vue";
+import AppTextarea from "../../../components/ui/AppTextarea.vue";
+import AppReferenceInput from "../../../components/ui/AppReferenceInput.vue";
 import FieldCollapse from "../../../components/FieldCollapse.vue";
 import WeldingLink from "../welding-sop-core/WeldingLink.vue";
 import { clientUuid } from "../../../services/clientUuid.ts";
@@ -225,13 +210,11 @@ import AppButton from "../../../components/ui/AppButton.vue";
 import { compareBom } from "./bomQuery";
 import { bomPasteError, duplicateCodes, scaled, unitQuantity } from "./bomDecimal";
 import { provide, watch, computed, reactive, ref, onBeforeUnmount } from "vue";
-import BomEntryTable, { type BomEntryLine, type BomMaterialOption } from "../../../components/BomEntryTable.vue";
+import BomEntryTable, { type BomEntryLine } from "../../../components/BomEntryTable.vue";
 import type { MasterOption } from "../../../components/entry-table/types";
 import MasterSelectorDialog from "../../../components/MasterSelectorDialog.vue";
 import StandardDocument from "../../../components/StandardDocument.vue";
-import { readScope } from "../../../services/readScope";
-import { useSessionStore } from "../../../stores/session";
-import { fetchMasterCandidates, fetchProductCandidates, candidateLimitMessage } from "../../../services/masterCandidateApi";
+import { fetchMasterCandidates, fetchProductCandidates } from "../../../services/masterCandidateApi";
 import { resolveIssuePolicy, auditBom, deleteBom, fetchBomAuditPreview, fetchBomDetail, fetchCurrentBom, reverseBom, saveBom, setBomEnabled, type BomAuditConfirmation } from "../../../services/productionApi";
 
 const props = defineProps<{
@@ -255,7 +238,7 @@ let editSeq = 0;
 const writing = ref(false);
 type WriteGuard = (result?: { ok: boolean; data?: Record<string, unknown> }) => boolean;
 let disposed=false;
-onBeforeUnmount(() => { disposed=true; formGeneration++; resetParentMaterialLookup(); });
+onBeforeUnmount(() => { disposed=true; formGeneration++; });
 
 async function guardedWrite(action: (current: WriteGuard) => Promise<void>) {
   if (writing.value) return;
@@ -278,7 +261,6 @@ async function guardedWrite(action: (current: WriteGuard) => Promise<void>) {
   }
 }
 const hasError = ref(false);
-const parentMaterialLookupMessage = ref("");
 const pendingCopiedAuditConfirm = ref(false);
 const pendingAuditPreviewMessage = ref("");
 const pendingAuditLatestBomCode = ref("");
@@ -289,14 +271,7 @@ const materialSelectorDialogOpen = ref(false);
 const materialSelectorLineIndex = ref<number | null>(null);
 const materialSelectorKeyword = ref("");
 const parentMaterialSelectorOpen = ref(false);
-const parentMaterialLookupOpen = ref(false);
-const parentMaterialLookupCursor = ref(0);
-const parentMaterialLookupOptions = ref<BomMaterialOption[]>([]);
-const parentMaterialLookupLoading = ref(false);
-let parentMaterialLookupRequestSeq = 0;
-const parentRead=readScope();
-const session=useSessionStore();
-let parentMaterialLookupTimer: number | undefined;
+const categories = ["总成","焊接件","包装"]
 const form = reactive({
   baseBomId: "",
   id: "",
@@ -325,7 +300,6 @@ function applyReference(line:BomEntryLine,gross:string){
   line.unitQty=calculatedUnitQty(line)
   markDirty()
 }
-const filteredParentMaterialOptions = computed(() => parentMaterialLookupOptions.value);
 const statusClass = computed(() => isAudited.value ? "audited" : "draft");
 const statusText = computed(() => {
   const audit = isAudited.value ? "已审核" : "草稿";
@@ -425,7 +399,6 @@ function startNew() {
   pendingAuditBlockMessage.value = "";
   closeMaterialSelector();
   closeParentMaterialSelector();
-  resetParentMaterialLookup();
   form.baseBomId = "";
   form.id = "";
   form.revision = "";
@@ -457,7 +430,6 @@ async function loadBom(id: string) {
   pendingAuditBlockMessage.value = "";
   closeMaterialSelector();
   closeParentMaterialSelector();
-  resetParentMaterialLookup();
   const sequence = ++formGeneration;
   const edit = editSeq;
   const result = await fetchBomDetail(id);
@@ -487,7 +459,6 @@ async function copyFromBom(id: string) {
     pendingAuditBlockMessage.value = "";
     closeMaterialSelector();
     closeParentMaterialSelector();
-    resetParentMaterialLookup();
     const result = await fetchBomDetail(id);
     if (!current()) return;
     if (!result.ok || !result.data) {
@@ -512,9 +483,10 @@ async function copyFromBom(id: string) {
 
 async function chooseChildVersion(line: BomEntryLine) {
   if (isAudited.value || !line.materialCode || line.issueMethod === "COMMON") return;
+  const material = line.materialCode;
   await guardedWrite(async current => {
     const result = await fetchCurrentBom(line.materialCode);
-    if (!current() || !form.lines.includes(line) || line.issueMethod === "COMMON") return;
+    if (!current() || !form.lines.includes(line) || material !== line.materialCode || line.issueMethod === "COMMON") return;
     const child = result.data;
     if (!result.ok || !child?.bomId || !child.versionNo) {
       hasError.value = true;
@@ -540,10 +512,6 @@ function removeLine(index: number) {
   }
   form.lines.splice(index, 1);
   markDirty();
-}
-
-function normalizeLookupText(value: string) {
-  return value.trim().toLowerCase();
 }
 
 async function save() {
@@ -804,16 +772,14 @@ function openMaterialSelector(index: number, keyword: string) {
 }
 
 function openParentMaterialSelector() {
-  if (isAudited.value) {
+  if (isAudited.value || form.id || writing.value) {
     return;
   }
-  parentMaterialLookupOpen.value = false;
   parentMaterialSelectorOpen.value = true;
 }
 
 function closeParentMaterialSelector() {
   parentMaterialSelectorOpen.value = false;
-  parentMaterialLookupOpen.value = false;
 }
 
 function selectParentMaterialRow(option: MasterOption) {
@@ -821,146 +787,13 @@ function selectParentMaterialRow(option: MasterOption) {
   closeParentMaterialSelector();
 }
 
-function openParentMaterialLookup() {
-  if (isAudited.value) {
-    return;
-  }
-  parentMaterialLookupOpen.value = true;
-  parentMaterialLookupCursor.value = 0;
-  scheduleParentMaterialLookup(form.productCode);
-}
-
-function closeParentMaterialLookupLater() {
-  window.setTimeout(() => {
-    parentMaterialLookupOpen.value = false;
-  }, 120);
-}
-
-function handleParentMaterialInput(event: Event) {
-  const keyword = (event.target as HTMLInputElement).value.trim();
-  form.productCode = keyword;
-  openParentMaterialLookup();
-  form.productName = "";
-  form.spec = "";
-  form.unit = "";
-  form.warehouseCode = "";
-  markDirty();
-  scheduleParentMaterialLookup(keyword);
-}
-
-watch(() => [session.masterDataSessionKey.value,session.accountSetId.value,session.permissionCodes.value.join("|")],
-  resetParentMaterialLookup,{flush:"sync"});
-
-function scheduleParentMaterialLookup(keywordSource: string) {
-  if (disposed) return;
-  if (parentMaterialLookupTimer != null) {
-    window.clearTimeout(parentMaterialLookupTimer);
-    parentMaterialLookupTimer = undefined;
-  }
-  const keyword = keywordSource.trim();
-  parentRead.cancel();
-  const requestSeq = ++parentMaterialLookupRequestSeq;
-  parentMaterialLookupOptions.value = [];
-  parentMaterialLookupCursor.value = 0;
-  parentMaterialLookupLoading.value = true;
-  parentMaterialLookupTimer = window.setTimeout(() => {
-    parentMaterialLookupTimer = undefined;
-    void loadParentMaterialLookupOptions(keyword, requestSeq);
-  }, 180);
-}
-
-function resetParentMaterialLookup() {
-  parentRead.cancel();
-  if (parentMaterialLookupTimer != null) {
-    window.clearTimeout(parentMaterialLookupTimer);
-    parentMaterialLookupTimer = undefined;
-  }
-  parentMaterialLookupRequestSeq += 1;
-  parentMaterialLookupOptions.value = [];
-  parentMaterialLookupMessage.value = "";
-  parentMaterialLookupLoading.value = false;
-}
-
-async function loadParentMaterialLookupOptions(keywordSource: string, requestSeq: number) {
-  const keyword = keywordSource.trim();
-  const generation=formGeneration, revision=editSeq;
-  const result = await parentRead.run(signal=>fetchProductCandidates({ keyword, page: 1, pageSize: 24 }, "bomParent",signal));
-  if (disposed || requestSeq !== parentMaterialLookupRequestSeq) {
-    return;
-  }
-  parentMaterialLookupLoading.value = false;
-  if (keyword !== form.productCode.trim() || writing.value || generation!==formGeneration || revision!==editSeq) return;
-  if (!result) { parentMaterialLookupMessage.value="物料查询超时，请重试"; return; }
-  parentMaterialLookupMessage.value = result.ok && result.data
-    ? candidateLimitMessage(result.data.total, result.data.rows.length) : result.message;
-  if (!result.ok || !result.data) {
-    parentMaterialLookupOptions.value = [];
-    return;
-  }
-  parentMaterialLookupOptions.value = result.data.rows
-    .filter((row) => String(row.auditStatus ?? "") === "已审核" && (String(row.isProduce ?? "") === "是" || String(row.isSubcontract ?? "") === "是") && String(row.status ?? "") === "启用")
-    .map(materialOptionFromRow)
-    .filter((option) => option.code);
-  const value = normalizeLookupText(form.productCode);
-  const nameMatches = parentMaterialLookupOptions.value.filter((option) => normalizeLookupText(option.name) === value);
-  const exact = parentMaterialLookupOptions.value.find((option) => normalizeLookupText(option.code) === value)
-    ?? (result.data.total === 1 && nameMatches.length === 1 ? nameMatches[0] : undefined);
-  if (exact) {
-    selectParentMaterialOption(exact);
-  }
-}
-
-function parentLookupKey(event:KeyboardEvent) {
-  if(event.isComposing || event.keyCode===229 || !parentMaterialLookupOpen.value) return;
-  if(event.key==="Escape"){parentMaterialLookupOpen.value=false;resetParentMaterialLookup();return;}
-  if(!filteredParentMaterialOptions.value.length || !["ArrowUp","ArrowDown","Enter"].includes(event.key)) return;
-  event.preventDefault();
-  if(event.key==="Enter") confirmParentMaterialLookup();
-  else moveParentMaterialLookup(event.key==="ArrowDown"?1:-1);
-}
-
-function moveParentMaterialLookup(delta: number) {
-  const options = filteredParentMaterialOptions.value;
-  if (!options.length) {
-    parentMaterialLookupCursor.value = 0;
-    return;
-  }
-  parentMaterialLookupCursor.value = (parentMaterialLookupCursor.value + delta + options.length) % options.length;
-}
-
-function confirmParentMaterialLookup() {
-  const option = filteredParentMaterialOptions.value[parentMaterialLookupCursor.value]
-    ?? filteredParentMaterialOptions.value[0];
-  if (option) {
-    selectParentMaterialOption(option);
-  }
-}
-
-function selectParentMaterialOption(option: Pick<BomMaterialOption, "code" | "name" | "spec" | "unit" | "defaultWarehouseCode"> | MasterOption) {
+function selectParentMaterialOption(option: MasterOption) {
   form.productCode = text(option.code);
   form.productName = text(option.name);
   form.spec = text(option.spec);
   form.unit = text(option.unit);
   form.warehouseCode = text(option.defaultWarehouseCode);
-  parentMaterialLookupOpen.value = false;
-  resetParentMaterialLookup();
   markDirty();
-}
-
-function materialOptionFromRow(row: Record<string, unknown>): BomMaterialOption {
-  const code = text(row.code);
-  const name = text(row.name);
-  const spec = text(row.spec);
-  const unit = text(row.unit);
-  return {
-    code,
-    name,
-    spec,
-    unit,
-    defaultWarehouseCode: text(row.defaultWarehouseCode),
-    isProduce: (String(row.isProduce ?? "") === "是" || String(row.isSubcontract ?? "") === "是"),
-    searchText: normalizeLookupText(`${code} ${name} ${spec} ${unit}`)
-  };
 }
 
 function closeMaterialSelector() {
@@ -976,6 +809,7 @@ function selectMaterialSelectorRow(option: MasterOption) {
     closeMaterialSelector();
     return;
   }
+  if (line.materialCode !== option.code) line.childBomCode = line.childBomId = line.childBomVersionNo = "";
   line.materialCode = text(option.code);
   line.materialName = text(option.name);
   line.spec = text(option.spec);
@@ -987,7 +821,7 @@ function selectMaterialSelectorRow(option: MasterOption) {
   markDirty();
 }
 
-rememberForm({form,message,hasError,parentMaterialLookupMessage,fitments},()=>form.id, writing);
+rememberForm({form,message,hasError,fitments},()=>form.id, writing);
 defineExpose({ startNew, loadBom, copyFromBom });
 
 import { useEntryGrid } from "../../entry/useEntryPaste";
@@ -1068,13 +902,6 @@ useEntryGrid({rows:()=>form.lines,editable:()=>form.enabled && !isAudited.value 
   gap: 4px;
   color: #5d7188;
   font-size: 12px;
-}
-
-.bom-fields label.required > span:first-child::before,
-.bom-product-fields label.required > span:first-child::before {
-  content: "*";
-  margin-right: 2px;
-  color: #d1412f;
 }
 
 

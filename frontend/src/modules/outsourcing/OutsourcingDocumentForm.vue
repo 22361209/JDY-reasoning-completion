@@ -79,8 +79,10 @@
         <label>
           供应商编码
           <span class="master-selector">
-            <input v-model.trim="form.supplierCode" :disabled="!canEdit || kind !== 'workOrder'" :data-testid="`${testPrefix}-supplier-code`"
-              :placeholder="kind === 'workOrder' ? '选择供应商' : '随源单带入'" @input="supplierRead.cancel();form.supplierName='';markDirty()" @change="resolveSupplier" @keydown.f7.prevent="openLookup('supplier')" />
+            <AppReferenceInput kind="supplier" label="委外供应商" v-model="form.supplierCode" :disabled="!canEdit || kind !== 'workOrder'"
+              :data-testid="`${testPrefix}-supplier-code`" :placeholder="kind === 'workOrder' ? '选择供应商' : '随源单带入'"
+              @select="form.supplierName=$event.name" @clear="form.supplierName=''" @update:model-value="markDirty()"
+              @keydown.f7.prevent="openLookup('supplier')" />
             <button v-if="canSourceSelect || (kind === 'workOrder' && canEdit)" type="button" class="master-selector__open"
               :aria-label="canSourceSelect ? '从源单选择供应商' : '选择供应商'" @click="openLookup('supplier')">…</button>
           </span>
@@ -89,7 +91,8 @@
         <DocumentFacts :bill-no="form.billNo" :maker="form.createdByName" :count="form.printCount" />
         <label>
           {{ sourceLabel }}
-          <input :disabled="!canEdit || kind !== 'workOrder'" v-model.trim="form.sourceBillNo" :data-testid="`${testPrefix}-source-bill-no`" :placeholder="sourcePlaceholder" @input="markDirty" />
+          <AppReferenceInput kind="sourceBill" label="来源单号" :product-code="lines[0]?.productCode" :disabled="!canEdit || kind !== 'workOrder'" v-model="form.sourceBillNo"
+            :data-testid="`${testPrefix}-source-bill-no`" :placeholder="sourcePlaceholder" @update:model-value="markDirty" />
         </label>
         <label v-if="kind === 'workOrder' || (kind === 'receipt' && form.billNo)" class="supply-method">供料方式
           <select v-model="form.mode" :disabled="!canEdit" @change="recalculate">
@@ -134,24 +137,17 @@
           <template v-if="column.key === 'rowNo'">
             <EntryRowActions v-if="kind === 'workOrder' && canEdit" :index="rowIndex"
               can-add can-remove add-label="选入母件（加工单仅一个母件）" remove-label="清空本行母件"
-              @add="productInput?.focus()" @remove="clearParentLine" />
+              @add="productInput?.querySelector('input')?.focus()" @remove="clearParentLine" />
             <EntryRowActions v-else :index="rowIndex"
               :can-remove="kind === 'issue' && batchEditable && lines.length > 1"
               @remove="removeIssueLine(rowIndex)" />
           </template>
           <span v-else-if="isStockColumn(column.key)" class="entry-cell-value number-text">{{ stocks?.text(line, column.key) }}</span>
-          <span v-else-if="column.key === 'productCode' && kind === 'workOrder' && canEdit" class="master-selector in-cell">
-            <input ref="productInput" v-model.trim="line.productCode" data-testid="outsourcing-product-code" aria-label="母件物料编码" placeholder="输入编码或名称"
-              @focus="searchMasterOptions('product', line.productCode, 'parent-product')"
-              @input="handleMasterInput('product', line.productCode, 'parent-product')"
-              @blur="closeSuggestions" @keydown="handleSelectorKeydown($event, 'parent-product')" />
+          <span v-else-if="column.key === 'productCode' && kind === 'workOrder' && canEdit" class="master-selector in-cell" ref="productInput">
+            <AppReferenceInput kind="product" label="母件物料编码" size="cell" product-selection="subcontract"
+              :model-value="line.productCode" data-testid="outsourcing-product-code" @select="selectLineProduct"
+              @clear="clearParentLine" @keydown="productShortcut" />
             <button type="button" class="master-selector__open" aria-label="选择母件物料" @click="openLookup('product')">…</button>
-            <span v-if="activeSelector && selectorOptions.length" class="master-selector__menu master-selector__menu--product">
-              <button v-for="(option, index) in selectorOptions" :key="option.code" type="button"
-                :class="{ active: index === selectorCursorIndex }" @mousedown.prevent="selectLineProduct(option)">
-                {{ option.code }} {{ option.name }} {{ option.spec }}
-              </button>
-            </span>
           </span>
           <span v-else-if="canSourceSelect && ['productCode', 'warehouseCode'].includes(column.key)" class="master-selector in-cell">
             <span class="source-value">{{ column.key === 'productCode' ? line.productCode : line.warehouseCode }}</span>
@@ -240,6 +236,7 @@
 </template>
 
 <script setup lang="ts">
+import AppReferenceInput from "../../components/ui/AppReferenceInput.vue";
 import { stockColumns, isStockColumn, stockTarget, useLineStockPreview } from "../documents/useLineStockPreview";
 import DocumentFacts from "../../components/DocumentFacts.vue";
 import { backdateMessage, dateAllowed } from "../../app/documentHeader";
@@ -254,8 +251,8 @@ import {inject as injectCo} from "vue";
 import {collaborationKey,flag} from "../collaboration/collaboration";
 const co=injectCo(collaborationKey,null);
 import { pendingIssue } from "../workspace/lineHints";
-import { fetchMasterCandidates, fetchProductCandidates } from "../../services/masterCandidateApi";
-import { cancelSearch, createCandidateRead, masterSearch } from "../entry/useMasterTypeahead";
+import { fetchMasterCandidates } from "../../services/masterCandidateApi";
+import { createCandidateRead } from "../entry/useMasterTypeahead";
 import { readScope } from "../../services/readScope";
 import { useTabStore } from "../../stores/tabs";
 import { rememberForm } from "../workspace/tabState";
@@ -445,9 +442,6 @@ const form = reactive({
   remark: ""
 });
 const lines = reactive<(EntryLine & {warehouseId?: string})[]>([emptyLine()]);
-const activeSelector = ref("");
-const selectorOptions = ref<MasterOption[]>([]);
-const selectorCursorIndex = ref(0);
 let selectorRequestSeq = 0;
 const version = ref<number>();
 const remainingQty = ref<number|string>(0);
@@ -485,12 +479,12 @@ const sourceLabel = computed(() => {
 });
 const sourcePlaceholder = computed(() => {
   if (props.kind === "workOrder") {
-    return "如 CPRK000001，可空";
+    return "按入库、任务或销售单号选入库单";
   }
   return props.kind === "return" || props.kind === "scrap" ? "如 WWRK000001" : "如 WWJG000001";
 });
 // 保存和粘贴共用单母件约束。加号选入母件，移除后保留一行编辑位。
-const productInput = ref<HTMLInputElement>();
+const productInput = ref<HTMLElement>();
 function clearParentLine() {
   if (props.kind !== "workOrder" || !canEdit.value || submitting.value) return;
   invalidateLineTargets();
@@ -508,6 +502,11 @@ const lookup = ref<{ type: "supplier" | "product" | "batchWarehouse"; label: str
 function changeLineWarehouse(line: LookupLine) {
   line.warehouseCode = warehouses.value.find(w => w.id === line.warehouseId)?.code ?? "";
   markDirty();
+}
+function productShortcut(event:KeyboardEvent) {
+  if (event.key!=="F7" || event.isComposing || event.keyCode===229 || event.repeat) return;
+  event.preventDefault();
+  openLookup("product");
 }
 function openLookup(field: "product" | "supplier" | "warehouse", line = lines[0]) {
   if (!canEdit.value || submitting.value || !line) return;
@@ -544,6 +543,7 @@ function applyLookup(option: MasterOption) {
     if (target.type === "product") return selectLineProduct(option);
     form.supplierCode = option.code;
     form.supplierName=option.name;
+    if (!form.supplierName) void resolveSupplier();
   }
   markDirty();
 }
@@ -1177,83 +1177,15 @@ function handlePushResult(result: { ok: boolean; message: string; data?: Record<
   message.value = result.message || `${prefix} ${String(result.data?.billNo ?? "")}`;
 }
 
-onBeforeUnmount(()=>cancelSearch(form));
 function invalidateLineTargets() {
   supplierRead.cancel();
   closeLookup();
-  closeSuggestions();
+  selectorRequestSeq += 1;
 }
 
 function closeLookup() {
   if (lookup.value?.type === "batchWarehouse") warehouseRead.cancel();
   lookup.value = undefined;
-}
-
-// F7 moves focus into the picker. Blur only ends inline search.
-function closeSuggestions() {
-  cancelSearch(form);
-  activeSelector.value = "";
-  selectorOptions.value = [];
-  selectorCursorIndex.value = 0;
-  selectorRequestSeq += 1;
-}
-
-function handleMasterInput(type: string, keyword: string, selectorId: string) {
-  if (!canEdit.value) return;
-  Object.assign(lines[0], { productName: "", spec: "", unit: "", warehouseCode: "" });
-  componentLines.splice(0);
-  markDirty();
-  void searchMasterOptions(type, keyword, selectorId);
-}
-
-async function searchMasterOptions(type: string, keyword: string, selectorId: string) {
-  if (!canEdit.value) return;
-  activeSelector.value = selectorId;
-  selectorOptions.value = [];
-  selectorCursorIndex.value = 0;
-  const requestSeq = selectorRequestSeq + 1;
-  selectorRequestSeq = requestSeq;
-  const accountAtSearch=session.accountSetId.value;
-    const query = { keyword, page: 1, pageSize: 20 };
-    const result = await masterSearch(form, signal => type === "warehouse"
-      ? fetchMasterCandidates("warehouse-master-selector", query, signal)
-      : fetchProductCandidates(query, "subcontract", signal));
-  if(accountAtSearch!==session.accountSetId.value) return;
-  if(!result) return;
-  if (requestSeq !== selectorRequestSeq || activeSelector.value !== selectorId) {
-    return;
-  }
-  selectorOptions.value = result.ok && result.data ? result.data.rows.map(masterRowToOption) : [];
-  selectorCursorIndex.value = selectorOptions.value.length > 0 ? 0 : -1;
-}
-
-function handleSelectorKeydown(event: KeyboardEvent, selectorId: string) {
-  if (event.isComposing || event.keyCode===229 || !canEdit.value) return;
-  if (event.key === "F7") {
-    event.preventDefault();
-    openLookup("product");
-    return;
-  }
-  if (event.key === "Escape") {
-    activeSelector.value = "";
-    return;
-  }
-  if (activeSelector.value !== selectorId || !selectorOptions.value.length) {
-    return;
-  }
-  if (event.key === "ArrowDown") {
-    event.preventDefault();
-    selectorCursorIndex.value = Math.min(selectorCursorIndex.value + 1, selectorOptions.value.length - 1);
-  } else if (event.key === "ArrowUp") {
-    event.preventDefault();
-    selectorCursorIndex.value = Math.max(selectorCursorIndex.value - 1, 0);
-  } else if (event.key === "Enter") {
-    event.preventDefault();
-    const option = selectorOptions.value[selectorCursorIndex.value] ?? selectorOptions.value[0];
-    if (option && selectorId.includes("-product")) {
-      selectLineProduct(option);
-    }
-  }
 }
 
 function selectLineProduct(option: MasterOption, lineIndex = 0) {
@@ -1270,19 +1202,7 @@ function selectLineProduct(option: MasterOption, lineIndex = 0) {
   line.unit = option.unit ?? "";
   line.netWeight = option.netWeight ?? "";
   line.grossWeight = option.grossWeight ?? "";
-  activeSelector.value = "";
   markDirty();
-}
-
-function masterRowToOption(row: Record<string, unknown>): MasterOption {
-  return {
-    code: String(row.code ?? row.productCode ?? row.billNo ?? ""),
-    name: String(row.name ?? row.productName ?? row.warehouse ?? ""),
-    spec: row.spec == null ? "" : String(row.spec),
-    unit: row.unit == null ? "" : String(row.unit),
-    netWeight: row.netWeight == null ? "" : String(row.netWeight),
-    grossWeight: row.grossWeight == null ? "" : String(row.grossWeight)
-  };
 }
 
 function emptyLine(): EntryLine {

@@ -480,11 +480,11 @@
         <form class="stock-alert-settings-form" @submit.prevent="submitStockAlertSetting">
           <label>
             物料编码
-            <input v-model="stockAlertSettingForm.productCode" :readonly="Boolean(activeStockAlertProduct)" :disabled="!canMaintainStockAlert || stockAlertSettingsBusy" data-testid="stock-alert-product-code" placeholder="如 CP-118" />
+            <AppReferenceInput kind="product" product-selection="inventory" label="预警物料" v-model="stockAlertSettingForm.productCode" :readonly="Boolean(activeStockAlertProduct)" :disabled="!canMaintainStockAlert || stockAlertSettingsBusy" data-testid="stock-alert-product-code" />
           </label>
           <label>
             仓库编码
-            <input v-model="stockAlertSettingForm.warehouseCode" :disabled="!canMaintainStockAlert || stockAlertSettingsBusy" data-testid="stock-alert-warehouse-code" placeholder="请填写仓库编码，如 CK-001" />
+            <AppReferenceInput kind="warehouse" label="预警仓库" v-model="stockAlertSettingForm.warehouseCode" :disabled="!canMaintainStockAlert || stockAlertSettingsBusy" data-testid="stock-alert-warehouse-code" />
           </label>
           <label>
             最低安全量
@@ -566,6 +566,7 @@
 </template>
 
 <script setup lang="ts">
+import AppReferenceInput from "./ui/AppReferenceInput.vue";
 import ControlIcon from "./ui/ControlIcon.vue";
 import { activeAuditChoice, selectAuditChoice, type AuditChoice } from "./list/auditQuickFilter";
 import SortButton from "./table/SortButton.vue";

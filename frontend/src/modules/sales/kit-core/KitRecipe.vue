@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import AppReferenceInput from "../../../components/ui/AppReferenceInput.vue";
+import AppNumberInput from "../../../components/ui/AppNumberInput.vue";
 import { computed,ref } from "vue"
 import KitGrid from "./KitGrid.vue"
 import { leadDays,sources,type Part,type Supplier } from "./kitModel"
@@ -32,7 +34,7 @@ defineExpose({add,offer})
   <div class="kit-bar">
     <label>物料编码 <input v-model.trim="kit.code" :disabled="!editable || !!kit.version" maxlength="80"></label>
     <label>物料名称 <input v-model.trim="kit.name" :disabled="!editable" maxlength="200"></label>
-    <label>客户料号 <input v-model.trim="kit.customerCode" :disabled="!editable" maxlength="120"></label>
+    <label>客户 <AppReferenceInput kind="customer" label="客户" v-model="kit.customerCode" :disabled="!editable" /></label>
     <AppButton size="xs" variant="link" v-if="editable && kit.version" @click="emit('copy')">复制建套</AppButton>
   </div>
   <div v-if="editable" class="kit-bar">
@@ -73,8 +75,8 @@ defineExpose({add,offer})
       ['code','供应商编码',128],['name','供应商名称',170],['price','含税单价',105],['days','交期（天）',95],['preferred','首选',90],['remove','操作',75]]">
       <template #cell="{row,field,value}">
         <input v-if="field==='price'" v-model.trim="row.price" aria-label="含税单价" class="kit-field">
-        <input v-else-if="field==='days'" :value="row.days" @input="row.days=leadDays(($event.target as HTMLInputElement).value)"
-          aria-label="交期" type="number" min="0" max="2147483647" class="kit-field">
+        <AppNumberInput v-else-if="field==='days'" :model-value="row.days" @input="row.days=leadDays(($event.target as HTMLInputElement).value)"
+          aria-label="交期" :decimals="0" min="0" max="2147483647" class="kit-field" />
         <AppButton size="xs" variant="link" v-else-if="field==='preferred'" @click="selected?.offers.forEach(o=>o.preferred=o.id===row.id)">{{ value }}</AppButton>
         <AppButton size="xs" variant="link" tone="danger" v-else-if="field==='remove'" @click="selected?.offers.splice(selected.offers.indexOf(row),1)">移除</AppButton>
         <span v-else>{{ value }}</span>

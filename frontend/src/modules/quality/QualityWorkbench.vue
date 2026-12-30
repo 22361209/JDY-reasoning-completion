@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppNumberInput from "../../components/ui/AppNumberInput.vue";
 import AppSearchTagInput from "../../components/ui/AppSearchTagInput.vue"
 import AppSearchEmpty from "../../components/ui/AppSearchEmpty.vue"
 import ActionBar from "../../components/ActionBar.vue"
@@ -750,7 +751,7 @@ if(!props.target && mode.value==="list")reloadHistory()
                 <label>判定方式<select aria-label="判定方式" :value="rule(item)" @change="changeRule(item,($event.target as HTMLSelectElement).value)">
                   <option>双向偏差</option><option>仅上限</option><option>仅下限</option><option>定性</option>
                 </select></label>
-                <label>抽样件数<input v-model.number="item.samples" aria-label="抽样件数" type="number" min="1" max="10"/></label>
+                <label>抽样件数<AppNumberInput v-model.number="item.samples" aria-label="抽样件数" :decimals="0" min="1" max="10" /></label>
                 <template v-if="item.kind==='QUANTITATIVE'">
                   <template v-if="'nominal' in item">
                     <label>名义值<input v-model.trim="item.nominal" maxlength="100"/></label>

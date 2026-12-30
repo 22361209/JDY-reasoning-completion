@@ -21,15 +21,10 @@
         :add-test-id="`bom-line-insert-${rowIndex + 1}`" :remove-test-id="`bom-line-delete-${rowIndex + 1}`"
         @add="insertLineAfter(rowIndex)" @remove="emit('removeLine', rowIndex)" />
       <span v-else-if="column.key === 'materialCode'" class="master-selector in-cell">
-        <input
-          v-model.trim="line.materialCode"
-          :disabled="!isDraft"
-          :data-testid="`bom-line-material-${rowIndex + 1}`"
-          @focus="openMaterialLookup(rowIndex)"
-          @input="handleMaterialInput(line, rowIndex)"
-          @keydown="materialKey($event,line,rowIndex)"
-          @blur="closeMaterialLookupLater"
-        />
+        <AppReferenceInput kind="product" product-selection="inventory" label="子件物料" size="cell" :model-value="line.materialCode"
+          :disabled="!isDraft" :data-testid="`bom-line-material-${rowIndex + 1}`"
+          @keydown.f7.prevent="emit('openMaterialSelector',rowIndex,line.materialCode)"
+          @select="selectLineMaterial(line,$event)" @clear="selectLineMaterial(line,{code:'',name:''})" />
         <button
           class="master-selector__open"
           type="button"
@@ -40,21 +35,6 @@
           @mousedown.prevent
           @click="emit('openMaterialSelector', rowIndex, line.materialCode)"
         >…</button>
-        <span v-if="activeMaterialLookupIndex === rowIndex" class="master-selector__menu master-selector__menu--product">
-          <button
-            v-for="(option, optionIndex) in filteredMaterialOptions(line.materialCode)"
-            :key="option.code"
-            type="button"
-            :class="{ selected: optionIndex === materialLookupCursor }"
-            @mousedown.prevent="selectLineMaterial(line, option)"
-          >
-            <strong :title="option.code">{{ option.code }}</strong>
-            <span :title="option.name">{{ option.name }}</span>
-            <span :title="option.spec">{{ option.spec || "—" }}</span>
-          </button>
-          <em v-if="materialLookupMessage">{{ materialLookupMessage }}</em>
-          <em v-if="filteredMaterialOptions(line.materialCode).length === 0">没有匹配物料</em>
-        </span>
       </span>
       <span v-else-if="column.key === 'materialName'" :title="fitments?.[line.materialCode]?.details" class="entry-cell-value">
         {{ [line.materialName,fitments?.[line.materialCode]?.summary].filter(Boolean).join(' · ') }}
@@ -70,11 +50,13 @@
         <span>{{ line.issueMethod === 'ISSUE' ? '实领' : line.issueMethod === 'COMMON' ? '历史免领' : '历史领料方式待确认' }}</span>
         <AppButton size="xs" variant="link" v-if="isDraft && line.issueMethod !== 'ISSUE'" type="button" @click="resetToIssue(line)">设为实领</AppButton>
       </template>
-      <input v-else-if="column.key === 'issueWarehouseCode'" v-model.trim="line.issueWarehouseCode" :disabled="!isDraft" placeholder="默认取物料仓库" @input="emit('markDirty')" />
+      <AppReferenceInput kind="warehouse" label="发料仓库" size="cell" v-else-if="column.key === 'issueWarehouseCode'" v-model="line.issueWarehouseCode" :disabled="!isDraft" placeholder="默认取物料仓库" @update:model-value="emit('markDirty')" />
       <input v-else-if="column.key === 'fixedLossQty'" v-model.trim="line.fixedLossQty" :disabled="!isDraft" type="text" inputmode="decimal" @input="emit('markDirty')" />
       <input v-else-if="column.key === 'lossRate'" v-model.trim="line.lossRate" :disabled="!isDraft" type="text" inputmode="decimal" @input="emit('markDirty')" />
       <span v-else-if="column.key === 'childBomCode'" class="bom-child-choice">
-        <input v-model.trim="line.childBomCode" :disabled="!isDraft || line.issueMethod === 'COMMON'" placeholder="可空" @input="resetChildVersion(line)" />
+        <AppReferenceInput kind="bom" label="子件 BOM" size="cell" :product-code="line.materialCode"
+          v-model="line.childBomCode" :disabled="!isDraft || !line.materialCode || line.issueMethod === 'COMMON'" placeholder="可空"
+          @select="line.childBomId=$event.bomId; line.childBomVersionNo=$event.versionNo; emit('markDirty')" @clear="resetChildVersion(line)" />
         <AppButton size="xs" variant="link" v-if="isDraft && line.issueMethod !== 'COMMON' && line.childBomCode" type="button" title="选择当前子件 BOM 版本"
           @click.stop="emit('chooseChildVersion', line)">{{ line.childBomVersionNo ? 'V' + line.childBomVersionNo : '选版' }}</AppButton>
       </span>
@@ -90,12 +72,11 @@
 </template>
 
 <script setup lang="ts">
+import AppReferenceInput from "./ui/AppReferenceInput.vue";
 import EntryRowActions from "./EntryRowActions.vue";
-import { cancelSearch, masterSearch } from "../modules/entry/useMasterTypeahead";
 import { lossUsage, unitQuantity } from "../modules/production/bom/bomDecimal";
-import { fetchProductCandidates, candidateLimitMessage } from "../services/masterCandidateApi";
-import {useSessionStore} from "../stores/session";
-import { computed, ref, onBeforeUnmount } from "vue";
+import type { MasterOption } from "../app/documentModel";
+import { computed } from "vue";
 import { insertAndFocusEntryRow } from "./entry-table/entryFocus";
 import { useEntryGrid } from "./entry-table/useEntryTableColumns";
 import { entryColumnTestIds } from "./entry-table/useEntryTableTestIds";
@@ -120,16 +101,6 @@ export interface BomEntryLine {
   lineRemark: string;
 }
 
-export interface BomMaterialOption {
-  code: string;
-  name: string;
-  spec: string;
-  unit: string;
-  defaultWarehouseCode: string;
-  isProduce: boolean;
-  searchText: string;
-}
-
 const props = defineProps<{
   fitments?: Record<string, { summary: string; details: string }>;
   lines: BomEntryLine[];
@@ -144,11 +115,6 @@ const emit = defineEmits<{
   openMaterialSelector: [index: number, keyword: string];
 }>();
 
-const activeMaterialLookupIndex = ref<number | null>(null);
-const materialLookupCursor = ref(0);
-const materialLookupOptions = ref<BomMaterialOption[]>([]);
-const materialLookupMessage = ref("");
-let materialLookupSeq = 0;
 const table = useEntryGrid(() => props.lines);
 defineExpose({ filtered: () => Boolean(table.value?.activeCount) });
 const lines = computed(() => props.lines);
@@ -216,113 +182,14 @@ function bomEntryColumnValue(line: BomEntryLine, { key }: TableCoreColumn, rowIn
   return values[key] ?? "";
 }
 
-function openMaterialLookup(index: number) {
-  activeMaterialLookupIndex.value = index;
-  materialLookupCursor.value = 0;
-  void searchMaterialOptions(index);
-}
-
-async function searchMaterialOptions(index: number) {
-  const keyword = props.lines[index]?.materialCode ?? "";
-  const seq = ++materialLookupSeq;
-  materialLookupOptions.value = [];
-  materialLookupMessage.value = "正在查询物料…";
-  const accountAtSearch=session.accountSetId.value;
-    const result = await masterSearch(props,signal=>fetchProductCandidates({ keyword, page: 1, pageSize: 24 }, "inventory",signal));
-  if(accountAtSearch!==session.accountSetId.value) return;
-  if(!result) return;
-  if (seq !== materialLookupSeq || activeMaterialLookupIndex.value !== index
-    || keyword !== props.lines[index]?.materialCode) return;
-  materialLookupMessage.value = result.ok && result.data
-    ? candidateLimitMessage(result.data.total, result.data.rows.length) : result.message;
-  materialLookupOptions.value = result.ok && result.data ? result.data.rows.map((row) => ({
-    code: String(row.code ?? ""), name: String(row.name ?? ""), spec: String(row.spec ?? ""),
-    unit: String(row.unit ?? ""), defaultWarehouseCode: String(row.defaultWarehouseCode ?? ""),
-    isProduce: row.isProduce === "是", searchText: ""
-  })) : [];
-  applyExactMaterialMatch(props.lines[index]!, result.ok && result.data?.total === 1);
-}
-
-const session=useSessionStore();
-onBeforeUnmount(()=>cancelSearch(props));
-function closeMaterialLookupLater() {
-  cancelSearch(props);
-  window.setTimeout(() => {
-    activeMaterialLookupIndex.value = null;
-  }, 120);
-}
-
-function handleMaterialInput(line: BomEntryLine, index: number) {
-  openMaterialLookup(index);
-  line.materialName = "";
-  line.spec = "";
-  line.unit = "";
-  emit("markDirty");
-}
-
-function filteredMaterialOptions(_keyword: string) {
-  return materialLookupOptions.value;
-}
-
-function materialKey(event:KeyboardEvent,line:BomEntryLine,index:number) {
-  if((event.isComposing || event.keyCode===229) || activeMaterialLookupIndex.value!==index) return;
-  if(event.key==="Escape") {activeMaterialLookupIndex.value=null;return;}
-  if(!materialLookupOptions.value.length || !["ArrowDown","ArrowUp","Enter"].includes(event.key)) return;
-  event.preventDefault();
-  if(event.key==="Enter") confirmMaterialLookup(line,index);
-  else moveMaterialLookup(event.key==="ArrowDown"?1:-1);
-}
-
-function moveMaterialLookup(delta: number) {
-  const activeIndex = activeMaterialLookupIndex.value;
-  if (activeIndex == null) {
-    return;
-  }
-  const options = filteredMaterialOptions(props.lines[activeIndex]?.materialCode ?? "");
-  if (!options.length) {
-    materialLookupCursor.value = 0;
-    return;
-  }
-  materialLookupCursor.value = (materialLookupCursor.value + delta + options.length) % options.length;
-}
-
-function confirmMaterialLookup(line: BomEntryLine, _index: number) {
-  const options = filteredMaterialOptions(line.materialCode);
-  const selected = options[materialLookupCursor.value] ?? options[0];
-  if (selected) {
-    selectLineMaterial(line, selected);
-  }
-}
-
-function selectLineMaterial(line: BomEntryLine, option: BomMaterialOption) {
+function selectLineMaterial(line: BomEntryLine, option: MasterOption) {
+  if (line.materialCode !== option.code) line.childBomCode = line.childBomId = line.childBomVersionNo = "";
   line.materialCode = option.code;
   line.materialName = option.name;
-  line.spec = option.spec;
-  line.unit = option.unit;
-  if (!line.issueWarehouseCode && option.defaultWarehouseCode) {
-    line.issueWarehouseCode = option.defaultWarehouseCode;
-  }
-  activeMaterialLookupIndex.value = null;
+  line.spec = option.spec ?? "";
+  line.unit = option.unit ?? "";
+  if (!line.issueWarehouseCode && option.defaultWarehouseCode) line.issueWarehouseCode = option.defaultWarehouseCode;
   emit("markDirty");
-}
-
-function applyExactMaterialMatch(line: BomEntryLine, uniqueCandidate: boolean) {
-  const normalized = normalizeLookupText(line.materialCode);
-  const matches = materialLookupOptions.value.filter((item) => normalizeLookupText(item.name) === normalized);
-  const option = materialLookupOptions.value.find((item) => normalizeLookupText(item.code) === normalized)
-    ?? (uniqueCandidate && matches.length === 1 ? matches[0] : undefined);
-  if (option) {
-    line.materialName = option.name;
-    line.spec = option.spec;
-    line.unit = option.unit;
-    if (!line.issueWarehouseCode && option.defaultWarehouseCode) {
-      line.issueWarehouseCode = option.defaultWarehouseCode;
-    }
-  }
-}
-
-function normalizeLookupText(value: string) {
-  return value.trim().toLowerCase();
 }
 
 function resetToIssue(line: BomEntryLine) {

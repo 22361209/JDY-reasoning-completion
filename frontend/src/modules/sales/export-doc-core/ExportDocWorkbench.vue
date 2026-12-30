@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppNumberInput from "../../../components/ui/AppNumberInput.vue";
 import ActionBar from "../../../components/ActionBar.vue"
 import { defineAction, type ActionBarItem } from "../../../components/actions/actionRegistry"
 import { computed, ref, watch } from "vue"
@@ -196,14 +197,14 @@ defineExpose({ settings })
           <h3>发货明细</h3>
           <label><input v-model="mix" type="checkbox" :disabled="actual || frozen">合并同箱型尾数</label>
           <label v-if="actual">各托箱数<input v-model="counts" :disabled="frozen" maxlength="1000" placeholder="如 8,7" class="counts"></label>
-          <label v-else>每托箱数<input :disabled="frozen" v-model.number="deck.maxBoxes" type="number" min="1"></label>
-          <label v-if="!actual">托宽 cm<input :disabled="frozen" v-model.number="deck.width" type="number" min="1"></label>
+          <label v-else>每托箱数<AppNumberInput :disabled="frozen" v-model.number="deck.maxBoxes" :decimals="0" min="1" /></label>
+          <label v-if="!actual">托宽 cm<AppNumberInput :disabled="frozen" v-model.number="deck.width" :decimals="0" min="1" /></label>
         </div>
         <TableCore test-id="export-lines" :layout-key="compact?'export-lines-small':'export-lines'" class="doc-list" table-label="发货明细" fill-column="name"
           :style="gridHeight(draft.length)" :columns="lines" :rows="draft" :row-key="row=>row.id"
           :cell-title="(row,c)=>c.key==='tail' ? (result ? Math.floor(row.qty/row.pack)+' / '+row.qty%row.pack : '—') : String(row[c.key])">
           <template #cell="{row,column:{key}}">
-            <input v-if="key==='qty'" v-model.number="row.qty" :aria-label="row.code+' 发货数量'" type="number" min="1" :disabled="actual || frozen">
+            <AppNumberInput v-if="key==='qty'" v-model.number="row.qty" :aria-label="row.code+' 发货数量'" :decimals="0" min="1" :disabled="actual || frozen" />
             <span v-else-if="key==='tail'" class="numeric">{{ result ? Math.floor(row.qty/row.pack)+' / '+row.qty%row.pack : '—' }}</span>
             <span v-else :class="{numeric:key==='pack'}">{{ row[key] }}</span>
           </template>
@@ -223,9 +224,9 @@ defineExpose({ settings })
             <template #cell="{row,column:{key},rowIndex}">
               <b v-if="key==='pallet'">{{ row.pallet }}</b>
               <span v-else-if="key==='warning'" :class="{orange:row.orange,danger:row.red.length}">{{ row.warning }}</span>
-              <input v-else-if="actual && key in fields" v-model.number="measurements[rowIndex][field(key)]"
+              <AppNumberInput v-else-if="actual && key in fields" v-model.number="measurements[rowIndex][field(key)]"
                 :aria-label="'第'+(rowIndex+1)+'托'+fields[field(key)]" :disabled="frozen"
-                type="number" min="0" step="any" @focus="($event.target as HTMLInputElement).select()">
+                 min="0"  @focus="($event.target as HTMLInputElement).select()" />
               <span v-else class="numeric">{{ row[key] }}</span>
             </template>
           </TableCore>

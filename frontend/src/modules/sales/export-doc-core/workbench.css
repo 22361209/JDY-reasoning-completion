@@ -43,9 +43,9 @@ input, select {
 }
 select { flex: 1; width: 0; text-overflow: ellipsis; }
 input[type=checkbox] { accent-color: var(--uc-primary); height: 14px; width: 14px; margin: 0; }
-input[type=number] { appearance: textfield; text-align: right; }
+input:is([type=number],.app-number) { appearance: textfield; text-align: right; }
 input::-webkit-inner-spin-button { appearance: none; }
-.toolbar input[type=number] { width: 52px; }
+.toolbar input:is([type=number],.app-number) { width: 52px; }
 .counts { width: 130px; }
 select.alert { outline: 2px solid var(--uc-danger); outline-offset: -1px; }
 .review { height: 36px; color: var(--uc-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

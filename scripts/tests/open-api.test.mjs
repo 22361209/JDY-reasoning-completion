@@ -8,6 +8,7 @@ import { createServer } from "node:http";
 import { once } from "node:events";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
+import { accountInstant } from "../../frontend/src/components/ui/accountDateTime.ts";
 import { instructions, matching, scopesFor, states } from "../../frontend/src/modules/system/api-tokens/tokenModel.ts";
 import { copyNumber } from "../../frontend/src/modules/mobile/copyNumber.ts";
 
@@ -293,7 +294,8 @@ function setup(fetch) {
   const block={textContent:token};
   let dispose;
   const env={
-    ...vue,matching,instructions,scopesFor,states,fetch,_defineComponent:vue.defineComponent,SettingsShell:{},TableCore:{},AppSearchTagInput:{},AppSearchEmpty:{},
+    ...vue,matching,instructions,scopesFor,states,fetch,
+    useSessionStore:()=>({accountTimeZone:vue.ref("Asia/Shanghai")}),accountInstant,AppDateInput:{},AppNumberInput:{},_defineComponent:vue.defineComponent,SettingsShell:{},TableCore:{},AppSearchTagInput:{},AppSearchEmpty:{},
     onMounted(){},onBeforeUnmount(fn){dispose=fn},
     window:{location:{origin:"http://erp.test"},dispatchEvent:e=>events.push(e.type),
       getSelection:()=>({removeAllRanges(){},addRange:r=>ranges.push(r.node)})},
@@ -301,7 +303,7 @@ function setup(fetch) {
     copyNumber:async()=>false, dialogDismiss:(close,busy)=>({close(){if (!busy()) close()}}),
     showLayer:dialog=>{dialog.open=true;return ()=>{dialog.open=false}}
   };
-  const keys=["ref","toRefs","computed","watch","nextTick","matching","instructions","scopesFor","states","fetch","_defineComponent",
+  const keys=["useSessionStore","accountInstant","AppDateInput","AppNumberInput","ref","toRefs","computed","watch","nextTick","matching","instructions","scopesFor","states","fetch","_defineComponent",
     "SettingsShell","TableCore","AppSearchTagInput","AppSearchEmpty","onMounted","onBeforeUnmount","window","document","copyNumber","dialogDismiss","showLayer"];
   const compiled=Function(...keys,stripTypeScriptTypes(component)+"\nreturn pageComponent")(...keys.map(k=>env[k]));
   const vm=compiled.setup(props,{expose(){},emit:(kind,value)=>writes.push([kind,value])});

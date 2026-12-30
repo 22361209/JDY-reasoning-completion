@@ -58,7 +58,7 @@
               :add-test-id="lineInsertTestId(lineIndex)" :remove-test-id="lineDeleteTestId(lineIndex)"
               @add="insertLineAfter(lineIndex)" @remove="removeEntry(lineIndex)" />
             <span v-else-if="column.key === 'partyCode'" class="entry-cell-value" :data-testid="columnCellTestId(column.key, lineIndex)">{{ partyCodeForLine }}</span>
-            <input
+            <AppInput size="cell"
               v-else-if="column.key === 'customerMaterialCode'"
               v-model="line.customerMaterialCode"
               :disabled="!isDraft || sourceLockedLines"
@@ -66,7 +66,7 @@
               @input="emit('markDirty')"
               @keydown="handleLineCellKeydown($event, lineIndex)"
             />
-            <input
+            <AppInput size="cell"
               v-else-if="column.key === 'supplierMaterialCode'"
               v-model="line.supplierMaterialCode"
               :disabled="!isDraft || sourceLockedLines"
@@ -96,15 +96,12 @@
             <span v-else-if="column.key === 'grossWeight'" class="entry-cell-value entry-cell-value--number">{{ formatOptionalWeight(productInfo(line).grossWeight) }}</span>
             <template v-else-if="column.key === 'warehouse'">
               <span class="master-selector in-cell">
-                <input
-                  v-model="line.warehouseCode"
+                <AppReferenceInput kind="warehouse" label="仓库" size="cell" v-model="line.warehouseCode"
                   :disabled="!isDraft || sourceLockedLines || sourceFixedQuantities"
-                  :data-testid="lineWarehouseTestId(lineIndex)"
-                  :data-entry-selector="selectorIdForLine(lineIndex, 'warehouse')"
-                  @focus="emit('searchMasterOptions', 'warehouse', line.warehouseCode, selectorIdForLine(lineIndex, 'warehouse'))"
-                  @input="emit('handleMasterInput', 'warehouse', line.warehouseCode, selectorIdForLine(lineIndex, 'warehouse'))"
-                  @keydown="handleLineCellKeydown($event, lineIndex, selectorIdForLine(lineIndex, 'warehouse'))"
-                />
+                  :data-testid="lineWarehouseTestId(lineIndex)" :data-entry-selector="selectorIdForLine(lineIndex, 'warehouse')"
+                  @select="emit('selectWarehouseOption', $event, lineIndex, selectorIdForLine(lineIndex, 'warehouse'))"
+                  @clear="emit('markDirty')" @keydown="handleLineCellKeydown($event, lineIndex, selectorIdForLine(lineIndex, 'warehouse'))"
+                  @keydown.f7.prevent="emit('openMasterSelectorDialog','warehouse',selectorIdForLine(lineIndex, 'warehouse'),line.warehouseCode || '')" />
                 <button
                   class="master-selector__open"
                   type="button"
@@ -115,32 +112,16 @@
                   @mousedown.prevent
                   @click="emit('openMasterSelectorDialog', 'warehouse', selectorIdForLine(lineIndex, 'warehouse'), line.warehouseCode)"
                 >…</button>
-                <span v-if="!sourceFixedQuantities && activeSelector === selectorIdForLine(lineIndex, 'warehouse')" class="master-selector__menu">
-                  <em v-if="selectorMessage">{{ selectorMessage }}</em>
-                  <button
-                    v-for="(option, optionIndex) in selectorOptions"
-                    :key="option.code"
-                    type="button"
-                    :class="{ selected: selectorCursorIndex === optionIndex }"
-                    @mousedown.prevent="emit('selectWarehouseOption', option, lineIndex, selectorIdForLine(lineIndex, 'warehouse'))"
-                  >
-                    <strong>{{ option.code }}</strong>
-                    <span>{{ option.name }}</span>
-                  </button>
-                </span>
               </span>
             </template>
             <template v-else-if="column.key === 'targetWarehouse'">
               <span class="master-selector in-cell">
-                <input
-                  v-model="line.targetWarehouseCode"
+                <AppReferenceInput kind="warehouse" label="目标仓库" size="cell" v-model="line.targetWarehouseCode"
                   :disabled="!isDraft || sourceLockedLines || sourceFixedQuantities"
-                  :data-testid="lineTargetWarehouseTestId(lineIndex)"
-                  :data-entry-selector="selectorIdForLine(lineIndex, 'target-warehouse')"
-                  @focus="emit('searchMasterOptions', 'warehouse', line.targetWarehouseCode || '', selectorIdForLine(lineIndex, 'target-warehouse'))"
-                  @input="emit('handleMasterInput', 'warehouse', line.targetWarehouseCode || '', selectorIdForLine(lineIndex, 'target-warehouse'))"
-                  @keydown="handleLineCellKeydown($event, lineIndex, selectorIdForLine(lineIndex, 'target-warehouse'))"
-                />
+                  :data-testid="lineTargetWarehouseTestId(lineIndex)" :data-entry-selector="selectorIdForLine(lineIndex, 'target-warehouse')"
+                  @select="emit('selectTargetWarehouseOption', $event, lineIndex, selectorIdForLine(lineIndex, 'target-warehouse'))"
+                  @clear="emit('markDirty')" @keydown="handleLineCellKeydown($event, lineIndex, selectorIdForLine(lineIndex, 'target-warehouse'))"
+                  @keydown.f7.prevent="emit('openMasterSelectorDialog','warehouse',selectorIdForLine(lineIndex, 'target-warehouse'),line.targetWarehouseCode || '')" />
                 <button
                   class="master-selector__open"
                   type="button"
@@ -151,19 +132,6 @@
                   @mousedown.prevent
                   @click="emit('openMasterSelectorDialog', 'warehouse', selectorIdForLine(lineIndex, 'target-warehouse'), line.targetWarehouseCode || '')"
                 >…</button>
-                <span v-if="!sourceFixedQuantities && activeSelector === selectorIdForLine(lineIndex, 'target-warehouse')" class="master-selector__menu">
-                  <em v-if="selectorMessage">{{ selectorMessage }}</em>
-                  <button
-                    v-for="(option, optionIndex) in selectorOptions"
-                    :key="option.code"
-                    type="button"
-                    :class="{ selected: selectorCursorIndex === optionIndex }"
-                    @mousedown.prevent="emit('selectTargetWarehouseOption', option, lineIndex, selectorIdForLine(lineIndex, 'target-warehouse'))"
-                  >
-                    <strong>{{ option.code }}</strong>
-                    <span>{{ option.name }}</span>
-                  </button>
-                </span>
               </span>
             </template>
             <template v-else-if="column.key === 'sourceOrderNo'">
@@ -394,6 +362,8 @@
 </template>
 
 <script setup lang="ts">
+import AppInput from "./ui/AppInput.vue";
+import AppReferenceInput from "./ui/AppReferenceInput.vue";
 import EntryRowActions from "./EntryRowActions.vue";
 import { isStockColumn, lineStockPreview } from "../modules/documents/useLineStockPreview";
 import ControlIcon from "./ui/ControlIcon.vue";

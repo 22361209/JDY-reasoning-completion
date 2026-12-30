@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import AppReferenceInput from "../../../components/ui/AppReferenceInput.vue";
+import AppNumberInput from "../../../components/ui/AppNumberInput.vue";
 import AppSearchTagInput from "../../../components/ui/AppSearchTagInput.vue"
 import AppSearchEmpty from "../../../components/ui/AppSearchEmpty.vue"
 import { searchParams } from "../../../components/ui/searchTerms.ts"
@@ -54,7 +56,7 @@ watch(dirty,value=>{if(value) stopRead();emit("dirty",value)},{flush:"sync"})
 watch(writing,value=>emit("writing",value),{flush:"sync"})
 const columns=[
   {key:"actions",title:"操作",width:200,filterable:false},{key:"code",title:"物料编码",width:142},
-  {key:"name",title:"物料名称",width:202},{key:"customerCode",title:"客户料号",width:136},
+  {key:"name",title:"物料名称",width:202},{key:"customerCode",title:"客户编码",width:136},
   {key:"pieces",title:"每套折只",width:106},{key:"purchases",title:"外购件种数",width:116},
   {key:"shipped",title:"已发套数",width:100},{key:"state",title:"状态",width:90}
 ]
@@ -159,11 +161,15 @@ async function write(work:(current:Detail)=>Promise<void>) {
     else notify(message)
   } finally {writing.value=false}
 }
+// 快建物料只能引用已审核的名称字典，不能用另一物料的编码代替名称。
+async function searchNames(q:string) {
+  return (refs.value?.names ?? []).filter(item=>(item.code+" "+item.name).toLowerCase().includes(q.toLowerCase())).slice(0,50)
+}
 function create() {
   const type=dialog.value
   void write(async ()=>{
     if(type==="product" && !refs.value?.names.some(option=>option.name===master.value.name))
-      throw new Error("请输入已审核且启用的物料名称")
+      throw new Error("请选择已审核且启用的物料名称")
     const result=await api.write("/create",0,{...master.value,type})
     const item={id:result.id,name:result.name,code:result.code}
     if(type==="product") editor.value?.add(result.id,{...item,unit:master.value.unit},false)
@@ -214,7 +220,7 @@ onBeforeUnmount(()=>{stopRead();scope.abort();emit("writing",false);emit("dirty"
     <p v-if="accountConflict" role="alert">账套已切换，请关闭并重新打开套装</p>
     <template v-if="!kit && !accountConflict">
       <form class="kit-bar tools" @submit.prevent="searchBox?.submit()">
-        <AppSearchTagInput ref="searchBox" v-model="search" :disabled="writing" aria-label="搜索套装" placeholder="物料编码、物料名称或客户料号" @query="list()" />
+        <AppSearchTagInput ref="searchBox" v-model="search" :disabled="writing" aria-label="搜索套装" placeholder="物料编码、物料名称或客户编码" @query="list()" />
         <span>{{ rows.length }} 条</span>
         <ActionBar desk :actions="[
           defineAction('create', { label: '+ 新建套装', visible: manage, enabled: !locked, run: () => open('recipe') }),
@@ -257,7 +263,7 @@ onBeforeUnmount(()=>{stopRead();scope.abort();emit("writing",false);emit("dirty"
             <label>仓库 <select :value="warehouse" :disabled="incomplete || !!checked.length || reading || !!choices.size" @change="open(mode,kit,($event.target as HTMLSelectElement).value);($event.target as HTMLSelectElement).value=warehouse">
               <option v-for="w in refs.warehouses" :key="w.id" :value="w.id">{{ w.name }}</option>
             </select></label>
-            <label>套数 <input v-model.number="boxes" type="number" min="1" max="1000000" :disabled="incomplete || !!checked.length" @input="choices.clear()"></label>
+            <label>套数 <AppNumberInput v-model.number="boxes" :decimals="0" min="1" max="1000000" :disabled="incomplete || !!checked.length" @input="choices.clear()" /></label>
             <label v-if="mode==='supply'">零卖只数 <input v-model="standalone" inputmode="decimal"></label>
             <b v-if="totals" class="kit-end">共 {{ boxes }} 套　折合产品 {{ totals.totalProductPieces }} 只（不含包材）</b>
             <span v-else>请核对套数及零卖只数</span>
@@ -279,7 +285,7 @@ onBeforeUnmount(()=>{stopRead();scope.abort();emit("writing",false);emit("dirty"
         <fieldset :disabled="locked">
           <label>{{ dialog==='product'?'物料编码':'供应商编码' }}<input v-model.trim="master.code" required maxlength="80"></label>
           <template v-if="dialog==='product'">
-            <label>物料名称<input type="text" v-model.trim="master.name" required maxlength="200" autocomplete="off" placeholder="请输入已审核的物料名称"></label>
+            <label>物料名称<AppReferenceInput kind="product" v-model="master.name" label="物料名称" :search="searchNames" :disabled="locked" required /></label>
             <label>物料分类<select v-model="master.categoryId" required><option v-for="c in refs?.categories" :key="c.id" :value="c.id">{{ c.name }}</option></select></label>
             <label>单位<select v-model="master.unit" required><option v-for="u in refs?.units" :key="u.code" :value="u.name">{{ u.name }}</option></select></label>
           </template>
@@ -312,7 +318,7 @@ fieldset { border:none; padding:0; margin:0; min-width:0; }
   height:27px; font:inherit; padding:0 7px; border:1px solid #8395aa; border-radius:3px; background:white; color:#24364d;
 }
 .scroll :deep(.kit-bar input) { width:135px; }
-.scroll :deep(.kit-bar input[type=number]) { width:88px; }
+.scroll :deep(.kit-bar input:is([type=number],.app-number)) { width:88px; }
 .master fieldset { display:grid; gap:13px; padding:18px; }
 .master label { display:grid; grid-template-columns:85px 1fr; align-items:center; }
 .master footer { padding:10px 18px; }

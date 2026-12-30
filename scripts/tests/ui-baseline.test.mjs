@@ -239,7 +239,7 @@ test("公共输入框保留 v-model 并覆盖两档尺寸和状态", () => {
   assert(input.includes('"compact" | "regular"'));
   assert(input.includes(".app-input:focus-visible"));
   assert(input.includes(".app-input:disabled"));
-  assert(input.includes(".app-input:readonly"));
+  assert(input.includes(".app-input:read-only"));
 });
 
 test("共享动作栏使用公共按钮且保留动作协议", () => {

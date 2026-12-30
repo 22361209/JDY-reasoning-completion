@@ -13,6 +13,7 @@
   --erp-color-primary-active: #1e40af;
   --erp-accent-soft: #eff6ff;
   --erp-accent-border: #bfdbfe;
+  --erp-color-invalid-border: var(--uc-danger);
   --erp-color-danger: var(--uc-danger);
   --erp-color-danger-hover: #9a1922;
   --erp-danger-soft: #fff2f3;

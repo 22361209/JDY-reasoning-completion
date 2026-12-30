@@ -62,7 +62,7 @@
         </label>
         <label>
           统一完工仓库
-          <input v-model.trim="form.warehouseCode" data-testid="production-plan-default-warehouse-code" :disabled="!canEdit" placeholder="可空；优先取分录或母件默认仓库" @input="markDirty" />
+          <AppReferenceInput label="仓库" kind="warehouse" v-model="form.warehouseCode" data-testid="production-plan-default-warehouse-code" :disabled="!canEdit" placeholder="可空；优先取分录或母件默认仓库" @update:model-value="markDirty" />
         </label>
         <label>
           统一生产部门
@@ -81,19 +81,12 @@
         :can-sales="canSales" :sales="form.sourceType==='SALES'" @pick-source="openSources"
         :lines="entryLines"
         :is-draft="canEdit"
-        :product-options="productLookupOptions"
-        :product-lookup-message="productLookupMessage"
-        :active-product-lookup-index="activeProductLookupIndex"
-        :product-lookup-cursor="productLookupCursor"
         @mark-dirty="markDirty"
         @append-line="appendLine"
         @insert-line-after="insertLineAfter"
         @remove-line="removeLine"
         @open-product-selector="openProductSelector"
-        @search-product-options="searchProductOptions"
-        @handle-product-input="handleProductInput"
-        @handle-product-keydown="handleProductKeydown"
-        @close-product-lookup-later="closeProductLookupLater"
+        @clear-product="clearProduct"
         @select-product-option="selectInlineProduct"
       />
     </div>
@@ -117,12 +110,12 @@
 </template>
 
 <script setup lang="ts">
+import AppReferenceInput from "../../../components/ui/AppReferenceInput.vue";
 import { useLineStockPreview, stockTarget } from "../../documents/useLineStockPreview";
 import WorkshopInput from "../WorkshopInput.vue";
 import DocumentFacts from "../../../components/DocumentFacts.vue";
 import FieldCollapse from "../../../components/FieldCollapse.vue";
 import ActionConfirm from "../../../components/ActionConfirm.vue";
-import { cancelSearch, masterSearch } from "../../entry/useMasterTypeahead";
 import { useTabStore } from "../../../stores/tabs";
 import { deleteProductionDraft } from "../../../services/productionApi";
 import { rememberForm } from "../../workspace/tabState";
@@ -140,7 +133,6 @@ import ProductionPreviewPanel from "./ProductionPreviewPanel.vue";
 import ProductionPlanEntryTable, { type ProductionPlanEntryLine } from "../../../components/ProductionPlanEntryTable.vue";
 import StandardDocument from "../../../components/StandardDocument.vue";
 
-import { fetchProductCandidates, candidateLimitMessage } from "../../../services/masterCandidateApi";
 import {
   fetchPlanSalesSources,
   fetchCurrentBom,
@@ -195,13 +187,7 @@ const status = ref("DRAFT");
 const productSelectorOpen = ref(false);
 const productSelectorLineIndex = ref<number | null>(null);
 const productSelectorKeyword = ref("");
-const productLookupMessage = ref("");
-const productLookupOptions = ref<MasterOption[]>([]);
-const activeProductLookupIndex = ref<number | null>(null);
-const productLookupCursor = ref(0);
-let productLookupRequestSeq = 0;
 const productApplyRequestSeq = new Map<string, number>();
-let productLookupCloseTimer: number | undefined;
 const expectedVersion = ref<string>();
 const collapsed = ref(false);
 const signers = ref("");
@@ -322,7 +308,6 @@ watch(() => [session.masterDataSessionKey.value, session.accountSetId.value, ses
   if (previous && canRead.value && next.slice(0,3).every((value,index) => value === previous[index])) {
     if (!canCreate.value && !saving.value && !pushing.value) {
       closeSources();
-      closeProductLookup();
       closeProductSelector();
       if (props.dirty) {
         if (form.billNo) {
@@ -348,9 +333,9 @@ watch(() => [session.masterDataSessionKey.value, session.accountSetId.value, ses
   entryLines.value = [blankLine()];
   status.value = "DRAFT";
   signers.value = "";
-  closeProductLookup(); closeProductSelector(); productApplyRequestSeq.clear();
+  closeProductSelector(); productApplyRequestSeq.clear();
 }, { flush: "sync" });
-onBeforeUnmount(() => { planDetailRead.cancel(); actionConfirm.value?.cancel(); closeSources(); active.value = false; accessEpoch += 1; closeProductLookup(); closeProductSelector(); productApplyRequestSeq.clear(); });
+onBeforeUnmount(() => { planDetailRead.cancel(); actionConfirm.value?.cancel(); closeSources(); active.value = false; accessEpoch += 1; closeProductSelector(); productApplyRequestSeq.clear(); });
 
 
 function closeSources() {
@@ -372,7 +357,6 @@ function changeSource(event:Event) {
     return;
   }
   closeSources();
-  closeProductLookup();
   closeProductSelector();
   productApplyRequestSeq.clear();
   form.sourceType=input.value;
@@ -476,7 +460,6 @@ function startNew() {
   versionConflict.value = false;
   invalidateCommand();
   accessEpoch += 1;
-  closeProductLookup();
   closeProductSelector();
   productApplyRequestSeq.clear();
   expectedVersion.value = undefined;
@@ -500,7 +483,6 @@ async function loadPlan(billNo: string, internal=false, background=false) {
   if (!canRead.value) return false;
   closeSources();
   const requestEpoch = ++accessEpoch;
-  closeProductLookup();
   closeProductSelector();
   productApplyRequestSeq.clear();
   const result = typeof planDetailRead !== "undefined"
@@ -552,7 +534,6 @@ function openProductSelector(index: number) {
   if (!isDraft.value) {
     return;
   }
-  closeProductLookup();
   productSelectorLineIndex.value = index;
   productSelectorKeyword.value = entryLines.value[index]?.productCode ?? "";
   productSelectorOpen.value = true;
@@ -601,7 +582,6 @@ async function applyProductOption(option: MasterOption, index: number) {
   const targetLocalId = line.localId;
   const requestSeq = (productApplyRequestSeq.get(targetLocalId) ?? 0) + 1;
   productApplyRequestSeq.set(targetLocalId, requestSeq);
-  closeProductLookup();
   const bomResult = await resolveCurrentBom(String(option.code ?? ""));
   const targetLine = entryLines.value[index];
   if (requestSeq !== productApplyRequestSeq.get(targetLocalId) || !targetLine || targetLine.localId !== targetLocalId) {
@@ -663,7 +643,7 @@ async function resolveCurrentBom(productCode: string) {
   };
 }
 
-function handleProductInput(keyword: string, index: number) {
+function clearProduct(index:number) {
   if (!canEdit.value) return;
   const line = entryLines.value[index];
   if (!line || !isDraft.value) {
@@ -681,68 +661,7 @@ function handleProductInput(keyword: string, index: number) {
   line.warehouseCode = "";
   line.departmentCode = "";
   markDirty();
-  void searchProductOptions(keyword, index);
-}
-
-async function searchProductOptions(keyword: string, index: number) {
-  if (!canEdit.value) return;
-  const requestEpoch = accessEpoch;
-  if (!isDraft.value || !entryLines.value[index]) {
-    return;
-  }
-  if (productLookupCloseTimer != null) {
-    window.clearTimeout(productLookupCloseTimer);
-    productLookupCloseTimer = undefined;
-  }
-  activeProductLookupIndex.value = index;
-  productLookupOptions.value = [];
-  productLookupCursor.value = 0;
-  const requestSeq = productLookupRequestSeq + 1;
-  productLookupRequestSeq = requestSeq;
-  const accountAtSearch=session.accountSetId.value;
-    const result = await masterSearch(props,signal=>fetchProductCandidates({ keyword, page: 1, pageSize: 20 }, "bomParent",signal));
-  if(accountAtSearch!==session.accountSetId.value) return;
-  if(!result) return;
-  if (!accessStillCurrent(requestEpoch, "create") || requestSeq !== productLookupRequestSeq || activeProductLookupIndex.value !== index) {
-    return;
-  }
-  productLookupMessage.value = result.ok && result.data
-    ? candidateLimitMessage(result.data.total, result.data.rows.length) : result.message;
-  productLookupOptions.value = result.ok && result.data
-    ? result.data.rows.map(masterRowToProductOption).filter(isEligibleProductOption)
-    : [];
-  productLookupCursor.value = productLookupOptions.value.length ? 0 : -1;
-}
-
-function handleProductKeydown(event: KeyboardEvent, index: number) {
-  if (!canEdit.value) return;
-  if ((event.isComposing || event.keyCode===229)) {
-    return;
-  }
-  if (event.key === "Escape") {
-    closeProductLookup();
-    return;
-  }
-  if (activeProductLookupIndex.value !== index || !productLookupOptions.value.length) {
-    return;
-  }
-  if (event.key === "ArrowDown") {
-    event.preventDefault();
-    productLookupCursor.value = Math.min(productLookupCursor.value + 1, productLookupOptions.value.length - 1);
-    return;
-  }
-  if (event.key === "ArrowUp") {
-    event.preventDefault();
-    productLookupCursor.value = Math.max(productLookupCursor.value - 1, 0);
-    return;
-  }
-  if (event.key === "Enter" || (event.key === "Tab" && !event.shiftKey)) {
-    event.preventDefault();
-    const option = productLookupOptions.value[productLookupCursor.value] ?? productLookupOptions.value[0];
-    if (option) {
-      void selectInlineProduct(option, index);
-    }
-  }
+  line.productCode = "";
 }
 
 async function selectInlineProduct(option: MasterOption, index: number) {
@@ -751,46 +670,6 @@ async function selectInlineProduct(option: MasterOption, index: number) {
   if (line && await applyProductOption(option, index)) {
     void focusAfterEntrySelector(`production-plan-${line.localId}`);
   }
-}
-
-onBeforeUnmount(()=>cancelSearch(props));
-function closeProductLookupLater() {
-  cancelSearch(props);
-  if (productLookupCloseTimer != null) {
-    window.clearTimeout(productLookupCloseTimer);
-  }
-  productLookupCloseTimer = window.setTimeout(() => closeProductLookup(), 120);
-}
-
-function closeProductLookup() {
-  productLookupRequestSeq += 1;
-  activeProductLookupIndex.value = null;
-  productLookupOptions.value = [];
-  productLookupCursor.value = 0;
-  if (productLookupCloseTimer != null) {
-    window.clearTimeout(productLookupCloseTimer);
-    productLookupCloseTimer = undefined;
-  }
-}
-
-function masterRowToProductOption(row: Record<string, unknown>): MasterOption {
-  const option: MasterOption = { code: "", name: "" };
-  Object.entries(row).forEach(([key, value]) => {
-    option[key] = value == null ? "" : String(value);
-  });
-  option.id = row.id == null ? undefined : String(row.id);
-  option.code = String(row.code ?? "");
-  option.name = String(row.name ?? "");
-  option.spec = String(row.spec ?? "");
-  option.unit = String(row.unit ?? "");
-  return option;
-}
-
-function isEligibleProductOption(option: MasterOption) {
-  return Boolean(option.id && option.code)
-    && (isTruthy(option.isProduce) || isTruthy(option.isSubcontract))
-    && String(option.auditStatus ?? "") === "已审核"
-    && String(option.status ?? "") === "启用";
 }
 
 async function save() {

@@ -154,7 +154,7 @@
           </label>
           <label>
             <span>完工仓库</span>
-            <input v-model.trim="form.warehouseCode" data-testid="production-task-warehouse-code" placeholder="留空取母件默认仓库" :disabled="!canEditTaskSource" @input="markDirty" />
+            <AppReferenceInput label="仓库" kind="warehouse" v-model="form.warehouseCode" data-testid="production-task-warehouse-code" placeholder="留空取母件默认仓库" :disabled="!canEditTaskSource" @update:model-value="markDirty" />
           </label>
           <label class="required">
             <span>任务数量</span>
@@ -298,6 +298,7 @@
 </template>
 
 <script setup lang="ts">
+import AppReferenceInput from "../../../components/ui/AppReferenceInput.vue";
 import { stockColumns, isStockColumn, stockTarget, useLineStockPreview } from "../../documents/useLineStockPreview";
 import DocumentFacts from "../../../components/DocumentFacts.vue";
 import FieldCollapse from "../../../components/FieldCollapse.vue";

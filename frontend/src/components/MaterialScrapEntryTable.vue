@@ -62,13 +62,13 @@
         />
         <span>{{ line.isStockIn ? "是" : "否" }}</span>
       </label>
-      <input
+      <AppReferenceInput kind="warehouse" size="cell" label="目标报废仓"
         v-else-if="column.key === 'targetWarehouseCode'"
-        v-model.trim="line.targetWarehouseCode"
+        v-model="line.targetWarehouseCode"
         :disabled="!editable || !line.isStockIn"
         :data-testid="`material-scrap-line-target-warehouse-${rowIndex + 1}`"
         :placeholder="line.isStockIn ? '目标报废仓' : '无需入库'"
-        @input="clearTargetName(line); markDirty()"
+        @select="line.targetWarehouseName=$event.name" @clear="clearTargetName(line)" @update:model-value="markDirty()"
       />
       <span v-else-if="column.key === 'stockInStatus'" class="entry-cell-value">{{ stockInStatusLabel(line.stockInStatus) }}</span>
     </template>
@@ -89,6 +89,9 @@
       <option value="false">否</option>
       <option value="true">是</option>
     </select>
+    <AppReferenceInput v-else-if="bulkFillColumnKey === 'targetWarehouseCode'" v-model="bulkFillValue"
+      kind="warehouse" label="批填目标报废仓" data-testid="material-scrap-bulk-value"
+      @select="bulkWarehouseName=$event.name" @clear="bulkWarehouseName=''" />
     <input
       v-else
       v-model.trim="bulkFillValue"
@@ -107,6 +110,7 @@
 </template>
 
 <script setup lang="ts">
+import AppReferenceInput from "./ui/AppReferenceInput.vue";
 import { formatNumber } from "../shared/ui-constitution/numberFormat";
 import { stockInStatusLabel } from "./list/displayLabels";
 import { computed, onBeforeUnmount, ref, watch } from "vue";
@@ -150,6 +154,7 @@ const table = useEntryGrid(() => props.lines);
 const lines = computed(() => props.lines);
 const editable = computed(() => props.editable);
 const bulkFillColumnKey = ref("");
+const bulkWarehouseName = ref("");
 const bulkFillValue = ref("");
 const bulkFillMessage = ref("");
 const bulkFillLeft = ref(0);
@@ -210,6 +215,7 @@ function openBulkFill(column: TableCoreColumn, event: MouseEvent) {
   if (!editable.value || !column.bulkFillable) return;
   const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
   bulkFillColumnKey.value = column.key;
+  bulkWarehouseName.value = "";
   bulkFillValue.value = column.key === "isStockIn" ? "false" : "";
   bulkFillMessage.value = "";
   bulkFillLeft.value = Math.max(8, Math.min(rect.left, window.innerWidth - 346));
@@ -265,7 +271,7 @@ function applyBulkFill() {
       bulkFillMessage.value = "目标报废仓不能为空。";
       return;
     }
-    targets.forEach((line) => { if (line.targetWarehouseCode !== warehouse) clearTargetName(line); line.targetWarehouseCode = warehouse; });
+    targets.forEach((line) => { line.targetWarehouseName = bulkWarehouseName.value; line.targetWarehouseCode = warehouse; });
   }
   markDirty();
   finish?.();
