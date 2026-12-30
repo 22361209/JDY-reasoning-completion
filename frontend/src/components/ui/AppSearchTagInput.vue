@@ -10,13 +10,14 @@ function inputAttrs({ class: _class, style: _style, ...attrs }: Record<string, u
 const input = ref<HTMLInputElement>()
 const draft = ref("")
 const warning = ref("")
+const warningRevision = ref(0)
 const composing = ref(false)
 const phrases = ref<HTMLElement>()
 const notice = ref<HTMLElement>()
 let removed: string[] | undefined
 
 // Native top layer keeps the hint above scrolling toolbars and modal dialogs.
-watch(warning, (message, _, cleanup) => {
+watch([warning, warningRevision], ([message], _, cleanup) => {
   const node = notice.value
   if (!message || !node || !input.value) return
   const anchor = input.value.parentElement!
@@ -61,6 +62,7 @@ function submit() {
   else {
     if (result.duplicate) draft.value = ""
     warning.value = result.warning
+    warningRevision.value++
   }
 }
 function remove(index: number) {
@@ -72,6 +74,7 @@ function keydown(event: KeyboardEvent) {
     event.stopPropagation()
     return
   }
+  if (event.key === "Escape") warning.value = ""
   if (event.key === "Enter") event.stopPropagation()
   const action = searchKey(event, composing.value, draft.value)
   if (!action || (action === "remove" && !props.modelValue.length)) return
@@ -135,7 +138,7 @@ defineExpose({ submit, clear })
 .search-tags[data-disabled=true] > input { cursor:not-allowed; }
 .limit {
   position:fixed; inset:auto; margin:0; max-width:calc(100vw - 8px); box-sizing:border-box;
-  pointer-events:none; color:var(--erp-color-text); white-space:normal; z-index:5; padding:4px 8px;
+  pointer-events:none; color:var(--erp-color-text); white-space:normal; z-index:1605; padding:4px 8px;
   background:var(--erp-color-surface); border:1px solid var(--doc-field-line, #718299); border-radius:var(--erp-radius-sm);
 }
 </style>

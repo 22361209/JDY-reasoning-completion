@@ -16107,7 +16107,7 @@
     "backend/src/test/java/com/bld/erp/FixturePasswordHashTest.java": "1dd31ca059fbb0d5ed0459c6b6b1c1add06e475436d11d53363c2763573da096",
     "backend/src/test/java/com/bld/erp/HttpSecurityFixture.java": "34dbf7f53a5367b2fd66a23bca8cca15d9660343c2f53841b707701401a6a81b",
     "backend/src/test/java/com/bld/erp/ImportDrainRaceTest.java": "fae10871aefa39978f42eaa4473405073fd261e36e834079d49af9f9c970b154",
-    "backend/src/test/java/com/bld/erp/ImportHttpTest.java": "aba9bd13d5d136a0f2515d9ea0b4f738866ef9746b0450d33acf292cd714f8ac",
+    "backend/src/test/java/com/bld/erp/ImportHttpTest.java": "eedd792b3a87f92d0330ac7142d4e9028837003bd1c38aefe925a37ea58cb869",
     "backend/src/test/java/com/bld/erp/Item401And405BackendUnitTest.java": "0a7d7291aa3c42002180ec3a8e900a86238abbba361bf8d4903ac74a591d30bb",
     "backend/src/test/java/com/bld/erp/Item401And405HttpTest.java": "8ce84793cd405f27ae030cc98045395ac72c0cd6a1ab9c2e45d92986436514e1",
     "backend/src/test/java/com/bld/erp/Item411SecurityAndInventoryHardeningTest.java": "6f15f4c2ed8106f4d2492b04631f4fb4aeefcbea02b96cab9c600755ba1736f6",
@@ -16173,7 +16173,7 @@
     "backend/src/test/java/com/bld/erp/OpenApiHttpTest.java": "f56430ab885758306ef6878192a2899308e5353a8189c573df8bd57b9ceb6568",
     "backend/src/test/java/com/bld/erp/OpenApiTest.java": "bc381490d4b84b491ff7851203123f89dbcc2797802e64d55496d74c39c64f5c",
     "backend/src/test/java/com/bld/erp/reports/application/PrintLayoutValidatorTest.java": "75b2e101cb200e52eb903d00ab4146a38f87ce3f393b105a57d9e07b6dc649c4",
-    "backend/src/test/java/com/bld/erp/sales/catalog/SearchTermsTest.java": "563e1acbda0b2dcd99801cfe58196dc57df6e3fa9c21a56e224965bc90ce1d66"
+    "backend/src/test/java/com/bld/erp/sales/catalog/SearchTermsTest.java": "ff28d8cab6384afd955d87df87062a4ec1c5cf7d464d35c9770d7b8dbbf516fb"
   },
   "edges": [
     {
@@ -147176,6 +147176,10 @@
         [
           "backend/src/main/java/com/bld/erp/production/application/RoutingService.java",
           "java:com.bld.erp.shared.application.OperationLogService"
+        ],
+        [
+          "backend/src/main/java/com/bld/erp/production/application/RoutingService.java",
+          "java:com.bld.erp.shared.application.SearchTerms.rejectNul"
         ],
         [
           "backend/src/main/java/com/bld/erp/production/application/RoutingService.java",

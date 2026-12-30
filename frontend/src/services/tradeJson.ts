@@ -7,3 +7,10 @@ export function parseTradeJson(text:string) {
     return context?.source ?? String(value);
   });
 }
+
+// Only the page envelope uses total as a count. Row totals retain decimal precision.
+export function parseTradeListJson(text:string) {
+  const page = parseTradeJson(text);
+  page.total = Number(page.total);
+  return page;
+}

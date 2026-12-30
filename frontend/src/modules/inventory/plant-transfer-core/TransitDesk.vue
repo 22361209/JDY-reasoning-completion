@@ -336,7 +336,7 @@ async function print() {
         </div>
         <template v-if="!bill">
           <form @submit.prevent="searchBox?.submit()">
-            <AppSearchTagInput ref="searchBox" v-model="search" placeholder="单号、仓库、制单人员或备注" aria-label="查询条件" @query="read(showList)" />
+            <AppSearchTagInput ref="searchBox" :disabled="busy" v-model="search" placeholder="单号、仓库、制单人员或备注" aria-label="查询条件" @query="read(showList)" />
           </form>
           <ActionBar desk :actions="[
             defineAction('create', { visible: writable, run: () => read(signal=>create(home,signal)) }),

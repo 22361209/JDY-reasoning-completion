@@ -11,6 +11,8 @@ const { default:vue } = await import(frontend.resolve("@vitejs/plugin-vue"))
 // Compile the real components and cascade in memory. No dev server or API.
 const fixture = `
 import { createApp, h, ref } from "vue"
+import StandardDocPage from "/src/components/StandardDocPage.vue"
+import "/src/modules/master-data/costing/cost.css"
 import CatalogPage from "/src/modules/sales/catalog-core/CatalogPage.vue"
 import WeldingDesk from "/src/modules/production/welding-sop-core/WeldingDesk.vue"
 import DualTrackMaterialPicker from "/src/shared/ui-constitution/DualTrackMaterialPicker.vue"
@@ -47,7 +49,11 @@ const fields=[["qw qw-history hand","query-tools"],["sp-page sp-hand sp-mobile",
 const app = createApp({render:()=>{
   if(mode.value==="catalog") return h(CatalogPage,{active:true,inCatalog:true})
   if(mode.value==="welding") return h(WeldingDesk,{active:true})
-  if(mode.value==="picker") return h(DualTrackMaterialPicker,{dialogOnly:true,items:[],categories:[]})
+  if(mode.value==="picker") return h(DualTrackMaterialPicker,{dialogOnly:true,items:[],categories:[],onCancel:()=>mode.value="list"})
+  if(mode.value==="doc") return h(StandardDocPage,{title:"测试单据",statusLabel:"草稿",statusClass:"",dirty:false},
+    {default:()=>h(AppSearchTagInput,{modelValue:[..."abcdefgh"]})})
+  if(mode.value==="focus") return [["cost","cost-bar"],["sales-pane","sales-filters"]].map(([parent,child])=>
+    h("section",{class:parent},h("div",{class:child},h(AppSearchTagInput,{modelValue:["A"]}))))
   if(mode.value==="css") return fields.map(([parent,child])=>h("section",{class:parent,style:"height:90px"},
     h("div",{class:child,style:"display:flex;width:340px"},h(AppSearchTagInput,{modelValue:["A"],disabled:true}))))
   return h("section",{class:"standard-list"},[
@@ -102,6 +108,8 @@ test("真实查询条输入法、回车、查询、退格、方框移除、空�
   await enter("toyota camry")
   assert.equal(await page.evaluate(()=>window.calls.length),1)
   assert.match(await page.locator(".limit").innerText(),/已添加/)
+  await input.press("Escape")
+  assert.equal(await page.locator(".limit").count(),0)
   assert.equal(await page.locator("[data-testid=list-reset]").isVisible(),true)
   assert.equal(await page.locator(".phrase").count(),1)
   await input.fill("LOWER ARM")
@@ -179,6 +187,41 @@ for (const [mode,label] of [["catalog","目录"],["welding","焊接"],["picker",
     await box.locator(".phrases").dispatchEvent("scroll")
     await visible(/最多叠加 8/)
     assert.equal(await box.locator(".phrase").count(),8)
-    assert.equal(await input.evaluate(el=>getComputedStyle(el).borderWidth),"0px")
+    await input.focus()
+    assert.deepEqual(await input.evaluate(el=>{
+      const style=getComputedStyle(el)
+      return [el.matches(":focus-visible"),style.borderWidth,style.outlineStyle,style.boxShadow]
+    }),[true,"0px","none","none"])
+    if (mode==="picker") {
+      await input.press("Escape")
+      await page.locator("[data-testid=master-selector-source-selector-dialog]").waitFor({state:"detached"})
+    }
   })
 }
+
+test("CostCenter 和 ProspectPoolDrawer 聚焦仅保留外框，不污染内部输入",async()=>{
+  await page.evaluate(()=>window.display("focus"))
+  for (const parent of [".cost-bar",".sales-filters"]) {
+    const input=page.locator(parent+" .search-tags > input")
+    await input.focus()
+    assert.deepEqual(await input.evaluate(el=>{
+      const s=getComputedStyle(el)
+      return [s.boxShadow,s.outlineStyle,s.borderBottomWidth,el.offsetHeight,el.parentElement.offsetHeight]
+    }),["none","none","0px",24,28])
+  }
+})
+
+test("单据全屏重复触发提示会续时，提示仍在时 Escape 可直接退出",async()=>{
+  await page.evaluate(()=>window.display("doc"))
+  await page.getByRole("button",{name:"明细全屏"}).click()
+  const input=page.locator(".entry-full .search-tags input")
+  await page.clock.install()
+  await input.fill("i")
+  await input.press("Enter")
+  await page.clock.fastForward(2000)
+  await input.press("Enter")
+  await page.clock.fastForward(1600)
+  assert.equal(await page.locator(".limit:popover-open").isVisible(),true)
+  await input.press("Escape")
+  assert.equal(await page.locator(".entry-full").count(),0)
+})

@@ -684,6 +684,25 @@ class ImportHttpTest extends HttpSecurityFixture {
             .andExpect(jsonPath("$.rows[0].frozenStatusLabel").value("未冻结"))
             .andExpect(jsonPath("$.rows[0].voidStatus").value("未作废"))
             .andExpect(jsonPath("$.rows[0].vehicleSummary").value("新车型"));
+        String products="/api/master-data/fitment/products";
+        mvc.perform(get(products).param("terms","cp-001").param("q","alias\0").session(other).header(HEADER,targetId))
+            .andExpect(status().isBadRequest());
+        for (String symbol : List.of("_","%","\\")) {
+            String phrase="A"+symbol+"B";
+            for (String alias : List.of("AB","AxB",phrase)) {
+                raw.update("UPDATE md_vehicle_model SET aliases=array_append(aliases,?) WHERE name_en='New Car'",alias);
+                try {
+                    for (String url : List.of(products,list,list+"/export.csv")) {
+                        var response=mvc.perform(get(url).param("terms","cp-001",phrase.toLowerCase(java.util.Locale.ROOT))
+                            .session(other).header(HEADER,targetId)).andExpect(status().isOk()).andReturn().getResponse();
+                        assertThat(response.getContentAsString().contains("CP-001")).as("%s %s %s",url,phrase,alias)
+                            .isEqualTo(alias.equals(phrase));
+                    }
+                } finally {
+                    raw.update("UPDATE md_vehicle_model SET aliases=array_remove(aliases,?) WHERE name_en='New Car'",alias);
+                }
+            }
+        }
         verifyFitmentSearch(other,targetId,grant,list);
         var permission=org.mockito.Mockito.mock(com.bld.erp.system.security.CurrentPermissionService.class);
         org.mockito.Mockito.when(permission.hasPermission("master.fitment.read")).thenReturn(true);

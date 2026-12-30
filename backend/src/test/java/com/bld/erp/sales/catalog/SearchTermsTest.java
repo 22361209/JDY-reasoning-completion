@@ -33,6 +33,7 @@ class SearchTermsTest {
         assertEquals(List.of("LOWER  ARM"),SearchTerms.parse(List.of("\u00a0LO\u200bWER  A\ufeffRM \u00a0","lower  arm","\u200b")));
         badRequest(() -> SearchTerms.parse(List.of("\0")));
         badRequest(() -> SearchTerms.whole(null,"a\0"));
+        badRequest(() -> SearchTerms.whole(List.of("valid"),"a\0"));
         badRequest(() -> SearchTerms.whole(List.of()," ".repeat(201)));
         assertEquals(200,SearchTerms.whole(null,"x".repeat(200))[0].length());
         badRequest(() -> support.keywordTokens("\0a"));
@@ -51,7 +52,10 @@ class SearchTermsTest {
             assertFalse(sql.contains("_key_v1"));
             assertTrue(sql.contains("strpos(lower(o.oe_no),lower(?))"));
             assertTrue(sql.contains("lower(v.name_en)"));
-            assertEquals(List.of(phrase,phrase,phrase),values);
+            assertTrue(sql.contains("unnest(m.aliases) a WHERE strpos(lower(a),lower(?))>0"));
+            assertFalse(sql.contains("ILIKE"));
+            assertEquals(List.of(phrase,phrase,phrase,phrase),values);
+            assertEquals(values.size(),sql.chars().filter(c -> c=='?').count());
             assertTrue(FitmentReads.searchClause(phrase,false,values).contains("oe_key_v1"));
             var legacy = new CatalogService.Filter(phrase,null,null,null,null,null,null,null,1,20,null);
             assertArrayEquals(new String[]{phrase},(String[])CatalogService.parameters(legacy).get(1));

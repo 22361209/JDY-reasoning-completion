@@ -89,6 +89,7 @@ public class RoutingService {
 
     @TenantTransactional(readOnly=true)
     public Object products(String q, UUID category, UUID bound, int page, boolean exact, java.util.List<String> terms) {
+        com.bld.erp.shared.application.SearchTerms.rejectNul(q);
         if (exact) q = field(q,80,true);
         require(page > 0 && page <= 100000 && q.length() <= 200);
         var phrases = com.bld.erp.shared.application.SearchTerms.whole(terms, q);

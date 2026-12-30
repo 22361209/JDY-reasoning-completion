@@ -32,16 +32,15 @@ public class FitmentReads {
 
     public static final String LITERAL = """
         EXISTS (SELECT FROM md_product_oe o WHERE o.product_id=source.id::uuid AND strpos(lower(o.oe_no),lower(?))>0)
-        OR EXISTS (SELECT FROM md_product_vehicle v WHERE v.product_id=source.id::uuid
-            AND (strpos(lower(v.name_zh),lower(?))>0 OR strpos(lower(v.name_en),lower(?))>0))
+        OR EXISTS (SELECT FROM md_product_vehicle v LEFT JOIN md_vehicle_model m ON m.id=v.model_id
+            WHERE v.product_id=source.id::uuid AND (strpos(lower(v.name_zh),lower(?))>0
+            OR strpos(lower(v.name_en),lower(?))>0
+            OR EXISTS (SELECT FROM unnest(m.aliases) a WHERE strpos(lower(a),lower(?))>0)))
         """;
 
     public static String searchClause(String term, boolean explicit, List<Object> args) {
-        if (explicit && com.bld.erp.shared.application.SearchTerms.literalOnly(term)) {
-            args.addAll(Collections.nCopies(3,term));
-            return LITERAL;
-        }
         args.addAll(Collections.nCopies(4,term));
+        if (explicit && com.bld.erp.shared.application.SearchTerms.literalOnly(term)) return LITERAL;
         return VEHICLE + " OR " + OE;
     }
 

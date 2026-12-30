@@ -44,6 +44,7 @@ public class ProductFitmentQueryService {
     public List<Map<String,Object>> products(List<String> explicit,String q,List<String> missing,Boolean enabled,int page,boolean grouped) {
         read();
         if (grouped || missing.contains("collision")) manage();
+        explicit = SearchTerms.parse(explicit);
         var terms = SearchTerms.whole(explicit,q);
         var flags = new ArrayList<String>();
         for (var key : missing) flags.add(switch(key) {

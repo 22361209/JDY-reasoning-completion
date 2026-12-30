@@ -133,7 +133,7 @@ test('overlayStack yields Escape to an open popover inside the top modal', () =>
     removeEventListener(type, fn) { if (type === 'keydown' && listener === fn) listener = undefined }
   }
   globalThis.document = { querySelector: () => null }
-  const modal = { classList: { contains: () => false }, contains: () => false, querySelector: sel => sel === ':popover-open' && popoverOpen ? {} : null }
+  const modal = { classList: { contains: () => false }, contains: () => false, querySelector: sel => sel === ':popover-open:not([role="status"])' && popoverOpen ? {} : null }
   const pop = pushOverlay(() => { closed++ }, modal)
   try {
     const fire = () => {

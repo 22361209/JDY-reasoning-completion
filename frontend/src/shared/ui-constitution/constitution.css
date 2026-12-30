@@ -42,7 +42,7 @@
 .uc-pager button { min-width: 26px; font-weight: 600; }
 :is(.uc-btn,.uc-pager button):enabled:hover { box-shadow: inset 0 0 0 1px currentColor; }
 :is(.uc-btn,.uc-pager button):disabled { color: var(--uc-disabled-text); background: var(--uc-disabled-bg); border-color: var(--uc-disabled-border); opacity: 1; cursor: not-allowed; }
-:is(.uc-modal,.uc-bar,.uc-pager,.uc-grid,.uc-matrix,.uc-lookup,.uc-suggest) :focus-visible:not(.uc-lookup:has(> .selector-trigger) > *) {
+:is(.uc-modal,.uc-bar,.uc-pager,.uc-grid,.uc-matrix,.uc-lookup,.uc-suggest) :focus-visible:not(.uc-lookup:has(> .selector-trigger) > *, .search-tags > input) {
   outline: 2px solid #154fa0; outline-offset: -2px; box-shadow: inset 0 0 0 4px white;
 }
 .uc-status { color: var(--uc-muted); background: none; border: none; }

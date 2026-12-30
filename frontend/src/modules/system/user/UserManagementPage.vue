@@ -68,7 +68,7 @@ async function switchTab(next:boolean) {
         </div>
       </div>
       <section>
-        <div class="row account-search"><AppButton size="sm" variant="secondary" @click="choose()">+ 新增账户</AppButton><AppSearchTagInput ref="searchBox" v-model="search" aria-label="搜索姓名或登录名" placeholder="姓名或登录名" @query="browse(1)" /><AppButton size="sm" variant="secondary" @click="searchBox?.submit()">搜索</AppButton></div>
+        <div class="row account-search"><AppButton size="sm" variant="secondary" @click="choose()">+ 新增账户</AppButton><AppSearchTagInput ref="searchBox" :disabled="busy || directoryLoading" v-model="search" aria-label="搜索姓名或登录名" placeholder="姓名或登录名" @query="browse(1)" /><AppButton size="sm" variant="secondary" @click="searchBox?.submit()">搜索</AppButton></div>
         <AppSearchEmpty v-if="!directoryLoading && !filtered.length" :terms="search" @clear="searchBox?.clear()" />
         <div class="row">
           <select aria-label="账户状态" v-model="status" @change="browse(1)"><option value="">全部状态</option><option value="true">启用</option><option value="false">停用</option></select>
@@ -151,7 +151,7 @@ async function switchTab(next:boolean) {
           </DialogFooter>
         </template>
         <template v-if="modal==='关联已有员工'">
-          <AppSearchTagInput ref="employeeBox" v-model="keyword" aria-label="搜索员工" placeholder="姓名或员工编码" :disabled="searching" @query="findEmployee()" /><AppButton size="sm" variant="secondary" @click="employeeBox?.submit()">搜索</AppButton>
+          <AppSearchTagInput ref="employeeBox" v-model="keyword" aria-label="搜索员工" placeholder="姓名或员工编码" :disabled="busy || directoryLoading || searching" @query="findEmployee()" /><AppButton size="sm" variant="secondary" @click="employeeBox?.submit()">搜索</AppButton>
           <AppButton size="sm" variant="ghost" class="item" v-for="e in candidates" :key="e.code" @click="pick(e)">{{e.name}} <small>{{e.code}}</small></AppButton>
           <p v-if="searching">正在查询员工…</p>
           <AppSearchEmpty v-else-if="!candidates.length" :terms="keyword" @clear="employeeBox?.clear()">暂无可关联员工</AppSearchEmpty>

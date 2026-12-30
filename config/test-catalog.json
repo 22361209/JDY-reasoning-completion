@@ -88754,7 +88754,7 @@
     },
     "scripts/tests/ui402.test.mjs": {
       "count": 11,
-      "sha256": "1797c8bbc3ad2a14ca7c97330ade19bad3faec9613641e438adf2aee50b3ec0b"
+      "sha256": "e574e48b9aa8bc7e1bebf25ffafc60877d164694156d32d0b357b2fab8fa83d3"
     },
     "scripts/tests/welding-sop-core.test.mjs": {
       "count": 19,
@@ -88797,12 +88797,12 @@
       "sha256": "8159fd04c7f6623daca1a2479ac31d60fde00dcead142165b4e05aaea185a3d1"
     },
     "scripts/tests/search-input.test.mjs": {
-      "count": 5,
-      "sha256": "d1652669e1e449abbb68462ab1746b4e47b577b9daf411d5ee6a9d88cbd94854"
+      "count": 7,
+      "sha256": "d40c89d4d715eba575eae8145fe7cf71b5d0240ab4b55c21fd2c762266dbb44a"
     },
     "scripts/tests/search-tags.test.mjs": {
-      "count": 6,
-      "sha256": "58fb0d0c95bcc7b3be8c6b5c4d1531b4110145ae0e45d9ece34e299c447838b7"
+      "count": 7,
+      "sha256": "bf5de62ef0c3b40736ff12be3f4c2cf2ae6b7bc117187d7438b64ce5163f7f9e"
     }
   }
 }

@@ -9,8 +9,8 @@ function escape(event:KeyboardEvent) {
         .some(el => el!==top.modal && !el.contains(top.modal!) && el.getClientRects().length)) return;
   const other=document.querySelector("dialog[open],[role=dialog]:not([hidden]),[aria-modal=true]");
   if (other && other!==top.modal && (!top.modal || top.modal.contains(other))) return;
-  if (top.modal?.querySelector(":popover-open")) return;
-  if (!top.modal && document.querySelector(".modal-mask, .column-filter-popover, .column-bulk-popover, .entry-date-popover, :popover-open")) return;
+  if (top.modal?.querySelector(":popover-open:not([role=\"status\"])")) return;
+  if (!top.modal && document.querySelector(".modal-mask, .column-filter-popover, .column-bulk-popover, .entry-date-popover, :popover-open:not([role=\"status\"])")) return;
   event.preventDefault();
   event.stopImmediatePropagation();
   if (!event.repeat) top.close();

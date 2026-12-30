@@ -578,7 +578,7 @@ import { readPreference } from "../app/storageMigration";
 import {failedBills} from "../modules/workspace/assist";
 import ReviewDrawer from "../modules/workspace/ReviewDrawer.vue";
 import BillNumberCopy from "./BillNumberCopy.vue";
-import { parseTradeJson } from "../services/tradeJson";
+import { parseTradeListJson } from "../services/tradeJson";
 import { tabSessions, useTabStore } from "../stores/tabs";
 import { runListWrite } from "../modules/shell/useShellSession";
 import { onDocumentMutated, emitDocumentMutated, type DocumentMutation } from "../modules/workspace/workspaceEvents";
@@ -1923,7 +1923,7 @@ async function reload() {
   const read = rowsQuery = new AbortController();
   try {
     const response = await readWithin(signal => fetchListRows(listKey, request, {
-      signal, parseResponse: /^(sales-|purchase-|delivery-notice-)/.test(listKey) ? parseTradeJson : undefined
+      signal, parseResponse: /^(sales-|purchase-|delivery-notice-)/.test(listKey) ? parseTradeListJson : undefined
     }),read.signal);
     if ((silent && initial !== signature()) || listUnmounted || !canReadCurrentList.value || context !== masterListContext() || serial !== reloadSerial || listKey !== props.listKey || view !== (isDetailView.value ? "detail" : "header")
       || (analysisMode !== undefined && (analysisMode !== kitAnalysisMode.value || props.masterContextSwitching))) {

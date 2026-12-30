@@ -30,7 +30,7 @@ watch(full,(active,_,cleanup)=>{
 },{flush:"sync"});
 function escape(event: KeyboardEvent) {
   if (!full.value || event.defaultPrevented || event.isComposing || event.repeat ||
-      document.querySelector("dialog[open], .modal-mask, .column-filter-popover, .column-bulk-popover, .entry-date-popover, :popover-open")) return;
+      document.querySelector("dialog[open], .modal-mask, .column-filter-popover, .column-bulk-popover, .entry-date-popover, :popover-open:not([role=\"status\"])")) return;
   event.preventDefault();
   event.stopPropagation();
   toggleFull();

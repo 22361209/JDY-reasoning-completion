@@ -33,9 +33,9 @@ public final class SearchTerms {
 
     /** PostgreSQL text[] for endpoints where the old q was one literal substring. */
     public static String[] whole(List<String> values, String legacy) {
+        rejectNul(legacy);
         var terms = parse(values);
         if (!terms.isEmpty()) return terms.toArray(String[]::new);
-        rejectNul(legacy);
         if (legacy != null && legacy.length() > 200)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "关键词限 200 个字符");
         return legacy == null || legacy.isBlank() ? new String[0] : new String[]{legacy.strip()};

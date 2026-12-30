@@ -4,6 +4,7 @@ import { execFileSync } from "node:child_process"
 import { createHash } from "node:crypto"
 import { readFileSync, readdirSync } from "node:fs"
 import { root, inputs, obsolete, scan, onlyRemovals } from "../search-contract.mjs"
+import { parseTradeListJson } from "../../frontend/src/services/tradeJson.ts"
 import { stripTypeScriptTypes } from "node:module"
 import { addTerm, presetSearch, searchParams, matchesTerms, searchKey } from "../../frontend/src/components/ui/searchTerms.ts"
 
@@ -59,6 +60,7 @@ test("列表、报表、目录、选单、F7 与工作台共用标签和空态",
     assert.match(source(name), /<AppSearchTagInput\b/,name)
     assert.match(source(name === "ListQueryBar" ? "DataListPage" : name), /<AppSearchEmpty\b/,name)
   }
+  assert.match(source("DataListPage"), /parseResponse: .*\? parseTradeListJson : undefined/)
   assert.match(source("DataListPage"), /:has-expanded-filters="isOperationLogList"/)
 })
 
@@ -116,4 +118,12 @@ test("列表、报表及导出、计划选源仅发一份条件，旧单串仍�
       assert.ok(p.toString().length<8000)
     }
   }
+})
+
+test("销售和采购列表的空态使用数字总条数，行金额保留精度",()=>{
+  const empty=parseTradeListJson('{"total":0,"rows":[]}')
+  assert.equal(empty.total,0)
+  const page=parseTradeListJson('{"total":1,"rows":[{"total":1234567890123456.78}]}')
+  assert.equal(page.total,1)
+  assert.equal(page.rows[0].total,"1234567890123456.78")
 })

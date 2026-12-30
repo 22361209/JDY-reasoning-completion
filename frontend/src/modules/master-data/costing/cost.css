@@ -7,11 +7,11 @@
   font:inherit; border-radius:4px; height:28px; padding:0 9px; border:1px solid var(--uc-border); background:white; color:var(--uc-ink); cursor:pointer
 }
 .cost :is(.cost-bar,.cost-row) > button:not(.modal-close):disabled { opacity:1; color:var(--uc-disabled-text); background:var(--uc-disabled-bg); border-color:var(--uc-disabled-border); cursor:not-allowed; }
-.cost :is(.fields,.cost-bar,.cost-row,.op) :is(input:not([type=checkbox]),select) {
+.cost :is(.fields,.cost-bar,.cost-row,.op) :is(input:not(.search-tags > input):not([type=checkbox]),select) {
   font:inherit; height:28px; min-width:0; max-width:100%; background:transparent; border:0; border-bottom:1px solid var(--erp-color-border);
   border-radius:0; padding:0 4px; color:var(--uc-ink); opacity:1; box-sizing:border-box
 }
-.cost :is(.fields,.cost-bar,.cost-row,.op) :is(input,select):focus-visible { outline:2px solid var(--uc-primary) }
+.cost :is(.fields,.cost-bar,.cost-row,.op) :is(input:not(.search-tags > input),select):focus-visible { outline:2px solid var(--uc-primary) }
 .cost .cost-switch .error { overflow:hidden; text-overflow:ellipsis; white-space:normal; overflow-wrap:anywhere }
 .cost .end { margin-left:auto }
 .cost .cost-bar,.cost .cost-row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:5px 10px; min-width:0 }
