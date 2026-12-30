@@ -63,6 +63,11 @@ const registeredClass = (file, name) => tools[file]?.split(" ").includes(name)
 // Existing non-page controls and settings outside item 551 are pinned by handler and
 // multiplicity. Adding a button in the very same file still fails.
 const legacy = {
+  "features/shipment-photo/ShipmentCreate.vue": ["submit"], // 货照新建弹窗查找
+  "modules/production/routing/RoutingDesk.vue": ["submit","submit"], // 绑定弹窗按码查找与查询
+  "modules/sales/catalog-core/CatalogPage.vue": ["run(()=>load(page-1))","run(()=>load(1))","run(()=>load(n))","run(()=>load(pageCount))","run(()=>load(page+1))","submit"], // 页尾分页
+  "modules/sales/catalog-core/InquiryWorkbenchPage.vue": ["submit"], // 评估弹窗查找
+  "modules/sales/catalog-core/ProspectPoolDrawer.vue": ["open()","submit","run(()=>load(page-1))","run(()=>load(page+1))"], // 客户选择抽屉
   "app/App.vue": ["selectWorkTab('home')", "scrollTabs(-1)", "selectWorkTab(tab.id)", "requestTabClose(tab.id)", "scrollTabs(1)"], // 全局标签导航
   "components/ActionBar.vue": ["invoke(action)", "co.begin(co.doc.value)", "expanded = !expanded", "co.begin(co.doc.value)", "runMore(action)"], // 唯一动作组件的渲染、协同和折叠
   "components/DataListPage.vue": ["reviewNo=reviewNo?'':(selectedBillRows[0] ? reviewNumber(selectedBillRows[0]) : reviewNumbers[0])", "emit('queryBom', selectedBomRows[0])", "filterAudit('全部')", "filterAudit('待审核')", "filterAudit('已审核')", "clearListFilters"], // 一波列表速览、BOM 与快筛
@@ -105,29 +110,35 @@ const legacy = {
 function checkVue(file, source, fail) {
   const template = parse(source, { parseMode:"sfc" }).children.find(n=>n.tag==="template")
   const raw = []
-  function walk(node, area=false) {
+  const alias = source.match(/import\s+(\w+)\s+from\s+["'][^"']*\/ActionBar\.vue["']/)?.[1]
+  function walk(node, area=false, content=false) {
     if (!node.tag) return
     const attribute = name => node.props.find(p=>(p.arg?.content ?? p.name)===name)
     const cls = attribute("class")
     const names = (cls?.value?.content ?? cls?.exp?.content ?? "").match(/[\w-]+/g) ?? []
     for (const name of names) if (localClass.test(name) && !registeredClass(file,name)) fail("未授权动作条样式 " + name)
-    const bar = /^(action-bar|ActionBar)$/.test(node.tag)
+    const bar = /^(action-bar|ActionBar)$/.test(node.tag) || node.tag===alias
     if (node.tag==="ExportDocWorkbench" && attribute("commands")) checkItems(file,source,attribute("commands").exp.content,fail)
     if (bar) {
-      const binding=source.match(/import\s+ActionBar\s+from\s+["']([^"']+)["']/)?.[1]
+      const binding=source.match(/import\s+\w+\s+from\s+["']([^"']*\/ActionBar\.vue)["']/)?.[1]
       if (!binding || resolve(root,dirname(file),binding)!==join(root,"components/ActionBar.vue")) fail("必须引用 components/ActionBar.vue")
       const expr = attribute("actions")?.exp?.content ?? ""
       checkItems(file,source,expr,fail)
     }
     // Exclude modal contents, row tools and secondary sections. Detect a sibling bypass
     // even in an unnamed header, and recognise a new toolbar in any component.
-    if (/Dialog$|^dialog$/.test(node.tag)) area=false
-    const parent = area || bar || node.tag==="DocumentCommandHeader" || node.tag==="header" ||
+    // A card caption is content. An explicit toolbar inside it still counts.
+    if (/Dialog$|^dialog$|^article$/.test(node.tag) || names.some(n=>/(^|-)card($|-)/.test(n))) {
+      area=false
+      content=true
+    }
+    const formBar = node.tag==="form" && names.some(n=>/(^|-)bar$/.test(n))
+    const parent = area || bar || node.tag==="DocumentCommandHeader" || (node.tag==="header" && !content) || formBar ||
       attribute("role")?.value?.content==="toolbar" ||
       names.some(n=>localClass.test(n) || /^(?:qw-top|qw-actions|ir-bar|cost-switch|page-actions|document-command-actions|top-actions|page-header|page-toolbar|top-bar|doc-actions|action-strip|header-buttons)$/.test(n)) ||
       node.children.some(c=>c.tag==="ActionBar")
     if (area && /^(?:button|AppButton|app-button)$/i.test(node.tag)) raw.push(attribute("click")?.exp?.content || attribute("popovertarget")?.value?.content || attribute("type")?.value?.content || "submit")
-    for (const child of node.children) walk(child,parent)
+    for (const child of node.children) walk(child,parent,content)
   }
   for (const child of template?.children ?? []) walk(child)
   const allowed = [...(legacy[file] ?? [])]
@@ -139,76 +150,161 @@ function checkVue(file, source, fail) {
 }
 
 const ts = { plugins:["typescript"], sourceType:"module" }
-function checkArray(file, array, fail) {
-  if (array?.type!=="ArrayExpression") return fail("无法追溯动作来源，请引用 defineAction")
-  for (const item of array.elements) {
-    if (file==="modules/sales/export-doc-core/ExportDocWorkbench.vue" && item?.type==="SpreadElement" &&
-        item.argument.left?.name==="commands" && item.argument.right?.elements?.length===0) continue
-    if (item?.callee?.name!=="defineAction") fail("动作须由 defineAction 创建")
-    else if (item.arguments[1]?.properties?.some(p=>p.key?.name==="key" || p.key?.value==="key")) fail("禁止覆盖注册 ID")
+// Resolve only the expression feeding :actions. Each binding carries its own
+// lexical environment, so renaming a variable or a map parameter changes nothing.
+function bindings(statements, outer=new Map(), dir='') {
+  const scope=new Map(outer)
+  for (const statement of statements) {
+    const decl=statement.declaration ?? statement
+    for (const item of decl.declarations ?? []) scope.set(item.id.name,item.init)
+    if (decl.type==="FunctionDeclaration") scope.set(decl.id.name,decl)
+    if (decl.type==="ImportDeclaration") {
+      for (const item of decl.specifiers) scope.set(item.local.name,{
+        type:"Import", path:resolve(dir,decl.source.value), name:item.imported?.name
+      })
+    }
   }
-}
-function checkItems(file, source, expr, fail) {
-  // The two external builders return registered arrays with per-record enabled overrides.
-  if (file==="components/StandardDocument.vue" && expr==="documentActions" && source.includes("computed(() => buildDocumentActions(props)")) return
-  if (file==="modules/quality/InspectionReport.vue" && expr==="actions" && source.includes("computed(()=>reportActions(doc.value,")) return
-  const path=source.match(/import\s*{[^}]*\bdefineAction\b[^}]*}\s*from\s*["']([^"']+)["']/)?.[1]
-  if (!path || resolve(root,dirname(file),path.replace(/\.ts$/,""))!==join(root,"components/actions/actionRegistry")) fail("缺少统一注册表引用")
-  if (expr.trim().startsWith("[") && !expr.includes("...createAction")) return checkArray(file,parseExpression(expr,ts),fail)
-  const script=source.match(/<script\b[^>]*>([\s\S]*?)<\/script>/)?.[1] ?? ""
-  const declarations=parseScript(script,ts).program.body.flatMap(s=>s.declarations ?? [])
-  function builder(name) {
-    const init=declarations.find(d=>d.id.name===name)?.init
-    const value=init?.callee?.name==="computed" ? init.arguments[0].body : init
-    return value?.callee?.property?.name==="map" ? value.callee.object : value
-  }
-  if (file==="components/DataListPage.vue" && [
-    "documentBatchBusy ? displayedActions.map(item => ({ ...item, enabled: false })) : displayedActions",
-    "[{ ...createAction, enabled: !documentBatchBusy && createAction.enabled }]"
-  ].includes(expr)) {
-    checkArray(file,builder("listToolbarActions"),fail)
-    checkArray(file,builder("listMoreActions"),fail)
-  } else checkArray(file,builder(expr),fail)
-}
-function checkIds(file, source, fail) {
-  const factory = {
-    "components/actions/documentActionRules.ts":"buildDocumentActions",
-    "modules/quality/reportModel.ts":"reportActions"
-  }[file]
-  if (factory) {
-    const fn=parseScript(source,ts).program.body.find(s=>s.declaration?.id?.name===factory)?.declaration
-    const value=fn?.body.body.find(s=>s.type==="ReturnStatement")?.argument
-    checkArray(file,value?.callee?.property?.name==="map" ? value.callee.object : value,fail)
-  }
-  if (file==="components/actions/actionRegistry.ts") return
-  const uncommented = source.replace(/<!--[\s\S]*?-->|\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm,"")
-  for (const match of uncommented.matchAll(/\bdefineAction\s*\(\s*([^,\n)]+)/g)) {
-    const key=match[1].trim()
-    if (file==="modules/master-data/MasterDataRecordPage.vue" && key==='statusText.value === "禁用" ? "enable" : "disable"') continue
-    if (!/^['"]\w+['"]$/.test(key) || !approved.has(key.slice(1,-1))) fail("未知按钮 " + key)
-  }
+  return scope
 }
 
+function checkItems(file, source, expr, fail) {
+  if (!expr) return fail("缺少动作来源")
+  const script=source.match(/<script\b[^>]*>([\s\S]*?)<\/script>/)?.[1] ?? ""
+  const top=bindings(parseScript(script,ts).program.body,new Map(),dirname(join(root,file)))
+  const registry=join(root,"components/actions/actionRegistry")
+  const pathOf=imp=>imp.path.replace(/\.ts$/,"")
+  const problem=()=>fail("无法追溯动作来源，请引用 defineAction")
+  const active=new Set()
+  function trace(node, scope, kind="list") {
+    if (!node || active.has(node)) return problem()
+    active.add(node)
+    try { inspect(node,scope,kind) } finally { active.delete(node) }
+  }
+  function returns(fn, scope, kind, args=[]) {
+    if (!fn?.params) return problem()
+    const inner=new Map(scope)
+    fn.params.forEach((p,i)=>inner.set(p.name,args[i]))
+    if (fn.body.type!=="BlockStatement") return trace(fn.body,inner,kind)
+    let count=0
+    function visit(stmt, env) {
+      if (!stmt) return
+      if (stmt.type==="ReturnStatement") { count++; trace(stmt.argument,env,kind) }
+      else if (stmt.type==="BlockStatement") {
+        const local=bindings(stmt.body,env)
+        for (const child of stmt.body) visit(child,local)
+      } else if (stmt.type==="IfStatement") {
+        visit(stmt.consequent,env)
+        visit(stmt.alternate,env)
+      } else if (/^(Switch|Try|For|While)/.test(stmt.type)) problem()
+    }
+    visit(fn.body,inner)
+    if (!count) problem()
+  }
+  function inspect(node, scope, kind) {
+    const check=(n,k=kind)=>trace(n,scope,k)
+    if (node.type==="Binding") return node.check(kind)
+    if (node.type==="Identifier") return check(scope.get(node.name))
+    if (node.type==="ConditionalExpression") { check(node.consequent); return check(node.alternate) }
+    if (["TSAsExpression","TSSatisfiesExpression","TSNonNullExpression"].includes(node.type)) return check(node.expression)
+    if (node.type==="MemberExpression" && node.property.name==="value") return check(node.object)
+    if (node.type==="LogicalExpression" && node.operator==="??") {
+      // Parent :commands is checked at every ExportDocWorkbench call site.
+      if (!(file==="modules/sales/export-doc-core/ExportDocWorkbench.vue" && node.left.name==="commands")) check(node.left)
+      return check(node.right)
+    }
+    if (node.type==="ArrayExpression" && ["list","ids"].includes(kind)) {
+      for (const item of node.elements) {
+        if (item?.type==="SpreadElement") check(item.argument)
+        else check(item,kind==="ids"?"id":"action")
+      }
+      return
+    }
+    if (kind==="id" && node.type==="StringLiteral") {
+      if (!approved.has(node.value)) fail("未知按钮 "+node.value)
+      return
+    }
+    if (node.type==="ObjectExpression" && ["action","options"].includes(kind)) {
+      // A clone may change enabled/label, never its registered identity.
+      const props=[...node.properties]
+      if (kind==="action") {
+        if (props[0]?.type!=="SpreadElement") return problem()
+        check(props.shift().argument,"action")
+      }
+      if (props.some(p=>p.computed || !p.key || (p.key.name ?? p.key.value)==="key")) fail("禁止覆盖注册 ID")
+      return
+    }
+    if (node.type!=="CallExpression") return problem()
+    const {callee,arguments:args}=node
+    const fn=scope.get(callee.name)
+    if (fn?.type==="Import" && fn.name==="defineAction" && pathOf(fn)===registry) {
+      if (kind!=="action") return problem()
+      check(args[0],"id")
+      if (args[1]) check(args[1],"options")
+      return
+    }
+    if (callee.name==="computed") return returns(args[0],scope,kind)
+    const method=callee.property?.name
+    if (method==="filter" || method==="find") return check(callee.object,"list")
+    if (method==="map" || method==="flatMap") {
+      let used=false
+      const param={type:"Binding",check:k=>{
+        used=true
+        check(callee.object,k==="id"?"ids":"list")
+      }}
+      returns(args[0],scope,method==="map"?"action":"list",[param])
+      if (!used) check(callee.object,"list")
+      return
+    }
+    const params=args.map(arg=>({type:"Binding",check:k=>check(arg,k)}))
+    if (fn?.type==="Import") {
+      const path=pathOf(fn)+".ts"
+      if (!path.startsWith(root)) return problem()
+      const external=bindings(parseScript(readFileSync(path,"utf8"),ts).program.body,new Map(),dirname(path))
+      return returns(external.get(fn.name),external,kind,params)
+    }
+    return returns(fn,scope,kind,params)
+  }
+  trace(parseExpression(expr,ts),top)
+}
+// Only these exact selectors can set a non-standard height. A new descendant
+// or a changed value still fails, even in the same stylesheet.
+const auxiliaryHeights = {
+  "styles/base.css": { ".column-bulk-popover .primary-action":"28px" }, // column fill popup
+  "styles/workspace.css": { ":is(.sp-hand,.hand,.welding-desk.mobile) .desk-commands button":"44px" }, // mobile
+  "features/shipment-photo/photos.css": { ".sp-hand .sp-bar .uc-btn":"44px" }, // photo capture
+  "modules/mobile/mobile.css": { ".mw .mw-bar button,.mw #mw-actions button":"48px" }, // mobile bottom bar
+  "modules/shell/QuickHelp.vue": { ".erp-shell .global-bar .quick-help > button":"28px" }, // shell help
+  "modules/master-data/costing/cost.css": { // inline cost rows, not the AppButton commands
+    ".cost :is(.cost-bar,.cost-row) > button:not(.app-button,.uc-btn,.modal-close),button.cost-ref":"28px",
+    ".cost .cost-switch button.uc-btn,.cost .cost-bar button.uc-btn,.cost .cost-row button.uc-btn":"28px"
+  }
+}
 function checkCss(file, css, fail) {
-  if (!/toolbar|action-?bar|header-actions|desk-commands|primary-action|command-trigger|uc-btn|app-button|ir-bar|qw-actions|uc-bar|data-action/i.test(css)) return
+  const relevant = /toolbar|action-?bar|header-actions|desk-commands|primary-action|command-(trigger|panel)|uc-btn|app-button|qw-actions|data-action|\bbar\b|page-header|top-actions|page-actions/i
+  if (!relevant.test(css)) return
   postcss.parse(css).walkRules(rule=>{
     const selector=rule.selector
     for (const [,name] of selector.matchAll(/\.([\w-]+)/g)) {
       if (localClass.test(name) && !registeredClass(file,name)) fail("未授权动作条样式 " + name)
     }
-    const path = [rule.parent.selector,selector].join(" ").toLowerCase()
-    if (!/toolbar|action-?bar|header-actions|desk-commands|primary-action|command-trigger|uc-btn|app-button|ir-bar|qw-actions|uc-bar|data-action/i.test(path)) return
-    const command = /\.(?:action-bar|desk-commands|doc-toolbar|list-toolbar|page-header-actions|ir-bar|qw-actions|uc-bar|command-trigger)\b/.test(path)
+    let path=selector.toLowerCase()
+    for (let parent=rule.parent;parent;parent=parent.parent) {
+      if (parent.selector) path=parent.selector.toLowerCase()+" "+path
+    }
+    if (!relevant.test(path)) return
+    const command = /(?:\.(?:primary-action|app-button--primary)\b|\[data-action=["']?(?:save|create|publish|audit|export|print)\b)/.test(path) ||
+      /\.(?:(?:[\w-]+-)?bar|desk-commands|doc-toolbar|list-toolbar|page-header(?:-actions)?|top-actions|page-actions|qw-actions|command-(?:trigger|panel))\b/.test(path)
     const desktop = command && /button|btn|primary-action|command-trigger|data-action|ghost/.test(path)
     const disabled = /:disabled|\[disabled\]/.test(path.replaceAll(":not(:disabled)",""))
-    const ghost = /ghost|batch-actions.*:not\(\.app-button--primary/.test(path)
+    const ghost = /ghost|command-panel|batch-actions.*:not\(\.app-button--primary/.test(path)
     for (const d of rule.nodes) {
       if (d.type!=="decl") continue
       const prop=d.prop.toLowerCase(), value=d.value.toLowerCase()
       const reject = () => fail(path+" { "+d.toString()+" }")
-      const touch = file==="styles/workspace.css" && selector===":is(.sp-hand,.hand,.welding-desk.mobile) .desk-commands button" // 44px mobile hit targets
-      if (desktop && !touch && /^(min-)?height$/.test(prop) && !/^(32px|var\(--erp-control-height-regular\))$/.test(value)) reject()
+      const auxiliary = auxiliaryHeights[file]?.[selector]===value
+      if (desktop && !auxiliary && /^(min-)?height$/.test(prop) && !/^(32px|var\(--erp-control-height-regular\))$/.test(value)) reject()
       if (disabled && prop.startsWith("border") && (/dashed/.test(value) || ghost && !/^(0|none|transparent)$/.test(value))) reject()
+      if (disabled && /^(border|border-color)$/.test(prop) && /blue|primary|#[\da-f]+|rgb|hsl/.test(value)) reject()
       if (ghost && disabled && prop==="color" && value!=="#64748b") reject()
       if (/^background/.test(prop)) {
         if (ghost && disabled && !/^(transparent|none)$/.test(value)) reject()
@@ -228,7 +324,13 @@ function scan(file, source) {
     for (const [,css] of source.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/g)) checkCss(file,css,fail)
   }
   if (file.endsWith(".css")) checkCss(file,source,fail)
-  if (!file.endsWith(".css")) checkIds(file,source,fail)
+  // Also flag unreferenced literal IDs left behind in a script or helper.
+  if (source.includes("defineAction") && !file.endsWith(".css")) {
+    const script=file.endsWith(".vue") ? source.match(/<script\b[^>]*>([\s\S]*?)<\/script>/)?.[1] ?? "" : source
+    for (const match of script.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g,"").matchAll(/\bdefineAction\s*\(\s*["'](\w+)["']\s*[,)]/g))
+      if (!approved.has(match[1])) fail("未知按钮 "+match[1])
+  }
+
   return errors
 }
 
@@ -261,6 +363,10 @@ test("注册集锁定，未知 ID 不能生成按钮",()=>{
 
 test("错误示例应报错，表格行按钮、普通输入和注册动作应放行",()=>{
   const bad = [
+    '<form class="bar"><button>查询</button></form>',
+    '<form class="kit-bar tools"><span><button>查询</button></span></form>',
+    '<form class="abc-bar"><button>保存</button></form>',
+    '<section class="card"><header><form class="kit-bar"><button>保存</button></form></header></section>',
     '<header><div><button>保存</button></div></header>',
     '<div class="page-header-actions"><AppButton>导出</AppButton></div>',
     '<div class="doc-toolbar"><button>发布</button></div>',
@@ -272,11 +378,46 @@ test("错误示例应报错，表格行按钮、普通输入和注册动作应�
   const page = html => '<script setup>import ActionBar from "../../components/ActionBar.vue"; import { defineAction } from "../../components/actions/actionRegistry"</script><template>'+html+'</template>'
   for (const html of bad) assert.ok(scan("modules/mock/New.vue",page(html)).some(e=>e.includes(approval)),html)
   assert.deepEqual(scan("modules/mock/New.vue",page('<header><input/><ActionBar :actions="[defineAction(\'save\')]" /></header><td><button>查看</button></td>')),[])
+  for (const html of [
+    '<article><header><button>展开</button></header></article>',
+    '<section class="stock-card"><header><button>收起</button></header></section>',
+    '<header class="card-header"><button>展开</button></header>',
+    '<form class="kit-bar"><input/><ActionBar :actions="[defineAction(\'query\')]" /></form>'
+  ]) assert.deepEqual(scan("modules/mock/New.vue",page(html)),[])
   for (const css of [
+    ".desk-commands button:disabled { border: 1px dashed blue }",
+    ".kit-surface .kit-bar button { height:28px }",
+    ".route form.bar button { background:blue }",
+    ".sales-pane .uc-bar button { background-color:"+"green }",
+    ".page .desk-commands { button:disabled { border-style:dashed } }",
+    ".page .action-bar .command-panel button:disabled { background:var(--uc-disabled-bg) }",
+    ".page .primary-action { height:28px }",
     ".action-bar button { background-color:#123add }", ".wild-toolbar { display:flex }", ".doc-toolbar button { height:28px }",
     ...["#075bae","green"].map(color=>".action-bar .primary-action { background:"+color+" }"),
     ".doc-toolbar button:disabled { background:var(--uc-primary) }",
     ".action-bar button:disabled { border:1px dashed blue }",
     ".action-bar .ghost:disabled { background:var(--uc-disabled-bg) }"
   ]) assert.ok(scan("styles/workspace.css",css).length,css)
+})
+
+test("动作来源可追溯到注册表，变量换名、辅助函数和 map 不得偷换 ID",()=>{
+  const check = declarations=>scan("modules/mock/New.vue",
+    '<script setup lang="ts">import ActionBar from "../../components/ActionBar.vue"; '+
+    'import {defineAction as make} from "../../components/actions/actionRegistry"; '+declarations+
+    '</script><template><ActionBar :actions="renamed"/></template>')
+  for (const good of [
+    'const base=[make("save")]; const renamed=computed(()=>base.map(row=>({...row,enabled:false})))',
+    'function build(id){const entry=make(id);return [entry]} const renamed=build("save")',
+    'const ids=["save","print"]; const renamed=computed(()=>ids.map(other=>make(other)))'
+  ]) assert.deepEqual(check(good),[],good)
+  for (const bad of [
+    // Regression: stripping the map call validated only the source array.
+    'const renamed=computed(()=>[make("save")].map(other=>({...other,key:"rogue"})))',
+    'const base=[make("save")]; const renamed=computed(()=>base.map(row=>({...row,key:"rogue"})))',
+    'const base=[make("save")]; const renamed=base.map(anyName=>({key:"rogue"}))',
+    'const ids=["save","rogue"]; const renamed=ids.map(renamedKey=>make(renamedKey))',
+    'function build(id){return [make(id)]} const renamed=build("rogue")',
+    'const renamed=computed(()=>{if(busy) return [{key:"rogue"}];return [make("query")]})',
+    'const list=[make("save")];const renamed=[...list,{key:"rogue"}]'
+  ]) assert.ok(check(bad).some(e=>e.includes(approval)),bad)
 })

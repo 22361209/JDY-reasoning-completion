@@ -1,6 +1,8 @@
 .pt-settings > .document-head {
   display: flex;
   align-items: center;
+  flex: none;
+  min-width: 0;
   justify-content: space-between;
   flex-wrap: nowrap;
   gap: 12px;
@@ -8,9 +10,9 @@
   margin: 0;
   border-bottom: 1px solid #dfe6ed;
 }
-.pt-settings > .document-head > :first-child { min-width: 0; }
+.pt-settings > .document-head > :first-child { flex: 0 1 auto; min-width: 0; max-width: 45%; }
 .pt-settings > .document-head h2 { margin: 0; font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.pt-settings .document-command-actions { display: flex; flex: none; align-items: center; gap: 6px; }
+.pt-settings .document-command-actions { display: flex; flex: 1 1 0; min-width: 0; justify-content: flex-end; align-items: center; gap: 6px; }
 .pt-list.standard-list { display: flex; min-height: 0; flex: 1; flex-direction: column; }
 .pt-list .erp-settings-toolbar { flex-wrap: nowrap; }
 .pt-list .erp-settings-toolbar select { width: 152px; }

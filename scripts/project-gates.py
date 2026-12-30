@@ -416,7 +416,7 @@ def python_result(result):
 
 
 PY_TESTS = tuple("scripts/tests/test_" + n + ".py" for n in
-                 ("catalog", "erp_backup", "dbpt_runtime", "filter", "edge_mutations", "project_gates", "gate_upgrade"))
+                 ("catalog", "erp_backup", "dbpt_runtime", "filter", "edge_mutations", "project_gates", "gate_upgrade", "action_bar"))
 CHROME_STEPS = ("setup", "launch", "login", "draft", "reload", "lock", "audit", "stale",
                 "reverse", "permission", "browser-errors")
 
@@ -567,7 +567,7 @@ def python_plan():
         sys.path.pop(0)
     mutations = modules.pop("scripts/tests/test_edge_mutations.py")
     main = [name for names in modules.values() for name in names]
-    require(len(modules) == 6 and len(mutations) >= 3 and len(set(main + mutations)) == len(main + mutations),
+    require(len(modules) == len(PY_TESTS) - 1 and len(mutations) >= 3 and len(set(main + mutations)) == len(main + mutations),
             "Python partition drift")
     lanes = [mutations[i::3] for i in range(3)]
     return [(list(modules), main), *((lane, lane) for lane in lanes)]

@@ -15,7 +15,11 @@
 .sales-pane .sales-filters :is(input:not([type=checkbox],[type=file]),select){border-radius:15px}
 .sales-pane .sales-filters input:not([type=checkbox],[type=file]) {width:127px}
 .sales-pane .sales-filters input[type=file] {max-width:265px}
-.sales-pane .sales-filters textarea {height:60px; width:335px;resize:none}
+/* Reserve a usable input width when commands collapse, independent of the
+   previous frame. ActionBar measures flexible siblings at their minimum. */
+.sales-pane .sales-filters textarea {
+  height:60px; flex:1 1 335px; min-width:96px; max-width:335px; resize:none;
+}
 :is(.sales-pane,.sales-dialog) .table-core-frame {flex:1; min-height:0; border-radius:0; --table-core-row-height:31px; font-size:12px}
 .sales-pane .table-core-frame td {white-space:nowrap; text-overflow:ellipsis; overflow:hidden; font-size:12px}
 .sales-pane .table-core-frame td :is(input:not([type=checkbox]),select) {height:24px;width:100%;padding:1px 5px}

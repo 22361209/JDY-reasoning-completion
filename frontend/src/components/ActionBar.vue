@@ -131,7 +131,10 @@ function measure() {
   const siblings=visibleChildren(host).filter(c=>c!==el);
   const identityReserve=parseFloat(style.getPropertyValue("--doc-identity-reserve")) || 96;
   const parentGap=parseFloat(style.columnGap)||0;
-  const available=host.clientWidth-1-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight)
+  // Compare fractional CSS pixels on both sides. Rounding clientWidth and
+  // subtracting a pixel makes an exact fit collapse again on every resize.
+  const available=host.getBoundingClientRect().width-parseFloat(style.borderLeftWidth)-parseFloat(style.borderRightWidth)
+    -parseFloat(style.paddingLeft)-parseFloat(style.paddingRight)
     -siblings.reduce((sum,c)=>{
       // A flexible identity expands into spare space when actions move to the menu.
       if (props.desk) {
@@ -182,7 +185,7 @@ const icons = new Map([["batchAttributes","edit"],["batchAudit", "audit"], ["bat
 const critical = new Set(["void", "redReverse", "delete", "batchVoid", "batchDelete", "publishConfirm", "clearSpec"]);
 const frequent = new Set(["save", "create", "sourceSelect", "edit", "audit", "batchAudit", "refresh", "export"]);
 function fitActions(actions:ActionBarItem[], widths:Map<string,number>, available:number, gap:number,
-  triggerWidth:number, collaborationWidth:number, options:Pick<typeof props,"overflowKeys"|"keepVisible"|"compactExtras"|"documentMode">) {
+  triggerWidth:number, collaborationWidth:number, options:Pick<typeof props,"overflowKeys"|"keepVisible"|"compactExtras"|"documentMode"|"desk">) {
   const keys=new Set(actions.filter(a=>a.menuOnly).map(a=>a.key));
   actions=actions.filter(a=>!a.menuOnly);
   let used=actions.reduce((sum,a)=>sum+(widths.get(a.key)??0)+gap,0)
@@ -191,10 +194,12 @@ function fitActions(actions:ActionBarItem[], widths:Map<string,number>, availabl
   used+=triggerWidth+gap;
   const collaboration=collaborationWidth>0;
   if (collaboration) used-=collaborationWidth+gap;
-  const priority=(key:string)=>options.keepVisible?.includes(key)?0:
+  const priority=({key,variant}:ActionBarItem)=>variant==="primary" ? -1:
+    options.keepVisible?.includes(key)?0:
     options.overflowKeys?.includes(key) || options.compactExtras && key==="extra" ? 4:
+    options.desk && (key==="export" || key==="print") ? 3:
     critical.has(key) ? 3:frequent.has(key)?1:2;
-  for (const action of [...actions].reverse().sort((a,b)=>priority(b.key)-priority(a.key))) {
+  for (const action of [...actions].reverse().sort((a,b)=>priority(b)-priority(a))) {
     if (used<=available) break;
     keys.add(action.key);
     used-=(widths.get(action.key)??0)+gap;

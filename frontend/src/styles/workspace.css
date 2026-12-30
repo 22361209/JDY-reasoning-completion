@@ -132,6 +132,14 @@ body button:is(.primary-action, .app-button--primary):enabled:active {
   border: none;
   box-shadow: none;
 }
+.erp-shell .action-bar .command-panel button.app-button:disabled {
+  background: transparent;
+  border: 0;
+  color: #64748b;
+  box-shadow: none;
+  cursor: not-allowed;
+  opacity: 1;
+}
 .action-bar .command-panel button:enabled:hover { background: var(--erp-accent-soft); }
 .action-bar .command-panel button.command-critical:enabled, .list-toolbar .batch-actions button.command-critical:enabled { color: var(--erp-color-danger); }
 .action-bar .command-panel button.command-critical:enabled:hover { background: #fff0ee; }
