@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import AppSearchTagInput from "../../../components/ui/AppSearchTagInput.vue"
+import AppSearchEmpty from "../../../components/ui/AppSearchEmpty.vue"
 import ActionBar from "../../../components/ActionBar.vue"
 import { defineAction } from "../../../components/actions/actionRegistry"
 import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue"
@@ -12,6 +14,7 @@ import { dialogDismiss, showLayer } from "../../workspace/overlayStack"
 import { routingAccess } from "./routingApi"
 import { resequence, responsible, type Product, type RouteRow, type Step } from "./routingModel"
 
+const searchBox = ref<InstanceType<typeof AppSearchTagInput>>()
 const props=defineProps<{active:boolean;target?:{id?:string;code:string}}>()
 const emit=defineEmits<{dirty:[value:boolean];writing:[value:boolean];consumed:[]}>()
 const {write,locked,revoked,request}=routingAccess()
@@ -19,8 +22,9 @@ const session=useSessionStore()
 type Choice={id:string;code:string;name:string}
 type Detail=RouteRow & {steps:Step[]}
 const options=ref<{categories:Choice[];vendors:Choice[];sops:Choice[]}>({categories:[],vendors:[],sops:[]})
-const keyword=ref(""),status=ref(""),page=ref(1),routes=ref<RouteRow[]>([])
-const productQuery=ref(""),category=ref(""),productPage=ref(1),products=ref<Product[]>([])
+const productBox = ref<InstanceType<typeof AppSearchTagInput>>()
+const keyword=ref<string[]>([]),status=ref(""),page=ref(1),routes=ref<RouteRow[]>([])
+const productQuery=ref<string[]>([]),category=ref(""),productPage=ref(1),products=ref<Product[]>([])
 const origin=ref("")
 const selected=ref<Product[]>([]),unbinding=ref(false)
 const dialog=ref<HTMLDialogElement>(),mode=ref<"view"|"edit"|"bind">("view")
@@ -116,7 +120,8 @@ async function mutate(action:Action,n=page.value) {
   finally { if(!signal.aborted) setWriting(false) }
 }
 async function load(signal:AbortSignal,n=page.value) {
-  const params=new URLSearchParams({q:keyword.value,status:status.value,page:String(n)})
+  const params=new URLSearchParams({status:status.value,page:String(n)})
+  for (const term of keyword.value) params.append("terms", term)
   routes.value=await request<RouteRow[]>("?"+params,signal)
   page.value=n
 }
@@ -130,7 +135,7 @@ async function open(action:typeof mode.value|"copy",id?:string,code="") {
     mode.value=action==="copy"?"edit":action
     if (action==="bind") {
       category.value=""
-      productQuery.value=code || origin.value
+      productQuery.value=[code || origin.value].filter(Boolean)
       selected.value=[]
       unbinding.value=data.status==="DISABLED"
       await lookup(signal,1)
@@ -248,7 +253,8 @@ function remove(row:RouteRow) {
   },1)
 }
 async function lookup(signal:AbortSignal,n:number) {
-  const p=new URLSearchParams({q:productQuery.value,page:String(n)})
+  const p=new URLSearchParams({page:String(n)})
+  for (const term of productQuery.value) p.append("terms", term)
   if (category.value) p.set("category",category.value)
   if (unbinding.value) p.set("bound",draft.value.id)
   products.value=await request<Product[]>("/products?"+p,signal)
@@ -274,16 +280,17 @@ function bind() {
 
 <template>
   <section class="routing-desk">
-    <form class="bar" @submit.prevent="search()">
-      <input :disabled="busy" v-model="keyword" maxlength="200" placeholder="路线编码 / 名称" aria-label="搜索路线">
+    <form class="bar" @submit.prevent="searchBox?.submit()">
+      <AppSearchTagInput ref="searchBox" :disabled="busy" v-model="keyword" placeholder="路线编码 / 名称" aria-label="搜索路线" @query="search()" />
       <select :disabled="busy" v-model="status" aria-label="路线状态" @change="search()">
         <option value="">全部状态</option><option value="ENABLED">启用</option><option value="DISABLED">停用</option>
       </select>
       <ActionBar desk :actions="[
         defineAction('create', { label: '+ 新建工艺路线', visible: write, enabled: !busy, run: () => open('edit') }),
-        defineAction('query', { enabled: !busy, run: () => search() })
+        defineAction('query', { enabled: !busy, run: () => searchBox?.submit() })
       ]" />
     </form>
+    <AppSearchEmpty v-if="!busy && !error && !routes.length" :terms="keyword" @clear="searchBox?.clear()" />
     <div v-if="origin" class="bar">当前物料 · {{ origin }}　选择路线后可在绑定物料中查看
       <AppButton size="xs" variant="link" :disabled="busy" @click="origin=''">清除</AppButton></div>
     <p v-if="error && !opened" role="alert">{{ error }}</p>
@@ -325,13 +332,13 @@ function bind() {
           <button>按码补充选项</button><span role="status">{{ optionNotice }}</span>
         </form>
         <template v-if="mode==='bind' && write">
-          <form class="bar" @submit.prevent="filter()">
+          <form class="bar" @submit.prevent="productBox?.submit()">
             <select v-model="unbinding" aria-label="绑定操作" @change="selected=[];dirty(false);products=[];filter()">
               <option :value="false" :disabled="draft.status==='DISABLED'">绑定 / 改绑</option><option :value="true">解绑</option>
             </select>
             <select v-model="category" aria-label="物料分类" @change="filter()"><option value="">全部分类</option>
               <option v-for="c in options.categories" :key="c.id" :value="c.id">{{ c.name }}（{{ c.code }}）</option></select>
-            <input v-model="productQuery" placeholder="物料编码 / 名称" maxlength="200"><button>查询</button>
+            <AppSearchTagInput ref="productBox" v-model="productQuery" aria-label="搜索物料" placeholder="物料编码 / 名称" @query="filter()" /><button>查询</button>
           </form>
           <div class="picks">
             <label v-for="p in products.slice(0,30)" :key="p.productId">
@@ -339,7 +346,7 @@ function bind() {
                 :disabled="!unbinding && p.routingId===draft.id" @change="toggle(p)">
               <span>{{ p.code }}　{{ p.name }}　{{ p.spec }}　{{ p.category }}</span><span>现用 · {{ p.routingName || '未绑定' }}</span>
             </label>
-            <p v-if="!products.length">未找到符合条件的物料</p>
+            <AppSearchEmpty v-if="!products.length && !busy" :terms="productQuery" @clear="productBox?.clear()">未找到符合条件的物料</AppSearchEmpty>
           </div>
           <p v-if="selected.length>500" role="alert">一次最多选择 500 个物料，请减少选择后再提交。</p>
           <footer class="bar">

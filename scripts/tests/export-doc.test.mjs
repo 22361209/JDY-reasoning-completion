@@ -153,6 +153,7 @@ function mountPage(t) {
     if (id.endsWith(".vue") || id.endsWith(".css")) return {}
     if (id.endsWith("actionRegistry")) return load("./src/components/actions/actionRegistry.ts")
     if (id.endsWith("numberFormat")) return load("../frontend/src/shared/ui-constitution/numberFormat.ts")
+    if (id.endsWith("searchTerms.ts")) return load("./src/components/ui/searchTerms.ts")
     throw Error("Unexpected dependency "+id)
   })
   const scope=vue.effectScope()

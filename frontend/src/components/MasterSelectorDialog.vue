@@ -58,6 +58,7 @@ import type { Material } from "../shared/ui-constitution/materialPickerModel";
 import { matchesColumnFilter } from "./table/useColumnFilters";
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import type { MasterOption } from "./EntryTable.vue";
+import { matchesTerms } from "./ui/searchTerms";
 import SourceSelectorDialog, { type SourceSelectorColumn, type SourceSelectorQueryChange } from "./SourceSelectorDialog.vue";
 import { createCandidateRead } from "../modules/entry/useMasterTypeahead";
 import { masterSelectorDefinition } from "../modules/master-data/registry";
@@ -90,6 +91,7 @@ const loading = ref(false);
 const busy = computed(() => loading.value || !!props.optionsLoading);
 const message = ref("");
 const draftKeyword = ref(props.keyword);
+const terms = ref<string[]>([]);
 const selectedCode = ref("");
 const columnFilters = ref<Record<string, { operator: string; value: string }>>({});
 const candidateRead = createCandidateRead(loading);
@@ -136,6 +138,7 @@ function formatSelectorCell(row: unknown, columnKey: string) {
 
 function handleQueryChange(query: SourceSelectorQueryChange) {
   draftKeyword.value = query.keyword;
+  terms.value = query.terms ?? [];
   columnFilters.value = query.columnFilters;
   page.value = 1;
   void loadRows();
@@ -182,9 +185,9 @@ async function loadRows() {
   }
   if (usesInjectedOptions.value) {
     message.value = "";
-    const keyword = draftKeyword.value.trim().toLowerCase();
+    const values = terms.value.length ? terms.value : [draftKeyword.value.trim()];
     const matchedRows = (props.options ?? []).filter(option =>
-      (!keyword || Object.values(option).some(value => String(value ?? "").toLowerCase().includes(keyword)))
+      matchesTerms(values, Object.values(option))
       && Object.entries(columnFilters.value).every(([key, filter]) =>
         matchesColumnFilter(String((option as Record<string, unknown>)[key] ?? ""), filter)));
     total.value = matchedRows.length;
@@ -213,6 +216,7 @@ async function loadRows() {
   Object.assign(filters, required);
   const query = {
     keyword: draftKeyword.value,
+    terms: terms.value,
     page: page.value,
     pageSize: pageSize.value,
     columnFilters: Object.keys(filters).length ? filters : undefined
@@ -258,6 +262,7 @@ watch(() => props.open, (open) => {
   selectedCode.value = "";
 
   columnFilters.value = {};
+  terms.value = [];
   draftKeyword.value = props.keyword;
   page.value = 1;
 
@@ -266,6 +271,7 @@ watch(() => props.open, (open) => {
 
 watch([() => props.open, () => props.type, () => props.keyword], ([open], [wasOpen]) => {
   if (open && wasOpen) {
+    terms.value = [];
     draftKeyword.value = props.keyword;
     rows.value = [];
     total.value = 0;

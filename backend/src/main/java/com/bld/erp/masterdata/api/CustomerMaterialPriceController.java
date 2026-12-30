@@ -1,5 +1,7 @@
 package com.bld.erp.masterdata.api;
 
+import com.bld.erp.shared.application.SearchTerms;
+import org.springframework.util.MultiValueMap;
 import com.bld.erp.shared.application.DocumentFxCalculator.Currency;
 
 import com.bld.erp.masterdata.application.CustomerMaterialPriceService;
@@ -32,16 +34,16 @@ public class CustomerMaterialPriceController {
 
     @GetMapping("/options")
     @RequirePermission(value={READ,MANAGE},anyOf=true)
-    public List<Map<String,Object>> options(@RequestParam boolean products,@RequestParam(defaultValue="") String q) {
-        return service.options(products,q);
+    public List<Map<String,Object>> options(@RequestParam boolean products,@RequestParam(defaultValue="") String q, @RequestParam MultiValueMap<String,String> params) {
+        return service.options(products,SearchTerms.whole(params.get("terms"), q));
     }
 
     @GetMapping("/mappings")
     @RequirePermission(value={READ,MANAGE},anyOf=true)
     public List<Map<String,Object>> mappings(@RequestParam(required=false) UUID partnerId,
         @RequestParam(required=false) UUID productId,@RequestParam(required=false) Boolean enabled,
-        @RequestParam(defaultValue="") String q,@RequestParam(defaultValue="1") int page) {
-        return service.mappings(partnerId,productId,enabled,q,page);
+        @RequestParam(defaultValue="") String q, @RequestParam MultiValueMap<String,String> params, @RequestParam(defaultValue="1") int page) {
+        return service.mappings(partnerId,productId,enabled,SearchTerms.whole(params.get("terms"), q),page);
     }
 
     @GetMapping("/resolve")

@@ -24,6 +24,7 @@ public class ListQuerySupport {
         var allowed = java.util.Set.of("keyword", "page", "pageSize", "status", "view", "sortField",
             "sortOrder", "columnFilters", "scope");
         params.forEach((name, values) -> {
+            if ("terms".equals(name)) return;
             if (PurchaseOrderTrackingQuery.KEY.equals(key) && name.equals("displayMode") && values.length==1
                 && java.util.Set.of("OWN","PARTNER","BOTH").contains(values[0])) return;
             if (!allowed.contains(name) || values.length != 1
@@ -36,6 +37,10 @@ public class ListQuerySupport {
                     org.springframework.http.HttpStatus.BAD_REQUEST, "非法报表参数");
             }
         });
+    }
+
+    public List<String> searchTokens(ListQueryRequest request) {
+        return request.terms().isEmpty() ? keywordTokens(request.keyword()) : request.terms();
     }
 
     public List<String> keywordTokens(String keyword) {
@@ -65,7 +70,7 @@ public class ListQuerySupport {
         var fields = searchFields.isEmpty() ? row.keySet().stream().toList() : searchFields;
         return tokens.stream().allMatch(token -> fields.stream().anyMatch(field -> {
             var value = row.get(field);
-            return value != null && String.valueOf(value).contains(token);
+            return value != null && String.valueOf(value).toLowerCase(Locale.ROOT).contains(token.toLowerCase(Locale.ROOT));
         }));
     }
 
@@ -117,7 +122,7 @@ public class ListQuerySupport {
     }
 
     public String likeToken(String token) {
-        return "%" + token.toLowerCase(Locale.ROOT) + "%";
+        return com.bld.erp.shared.application.SearchTerms.containsPattern(token.toLowerCase(Locale.ROOT));
     }
 
     private Map<String,Map<String,String>> kitFilters(String raw) {

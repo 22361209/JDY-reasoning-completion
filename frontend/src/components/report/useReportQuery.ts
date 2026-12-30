@@ -28,6 +28,7 @@ export function useReportQuery(definition: ReportDefinition) {
   const dateFrom = ref(initialDates.dateFrom);
   const dateTo = ref(initialDates.dateTo);
   const keyword = ref("");
+  const terms = ref<string[]>([]);
   const response = ref<ReportQueryResponse | null>(null);
   const loading = ref(false);
   const exporting = ref(false);
@@ -103,6 +104,7 @@ export function useReportQuery(definition: ReportDefinition) {
     dateFrom.value = dates.dateFrom;
     dateTo.value = dates.dateTo;
     keyword.value = "";
+    terms.value = [];
     for (const filter of definition.filters) {
       filters[filter.parameter] = filter.defaultValue ?? "";
     }
@@ -183,6 +185,7 @@ export function useReportQuery(definition: ReportDefinition) {
     dateFrom.value = dates.dateFrom;
     dateTo.value = dates.dateTo;
     keyword.value = "";
+    terms.value = [];
     for (const filter of definition.filters) filters[filter.parameter] = filter.defaultValue ?? "";
     appliedQuery.value = {
       ...queryFromDraft(1, 100),
@@ -238,8 +241,8 @@ export function useReportQuery(definition: ReportDefinition) {
       sortOrder: appliedQuery.value?.sortOrder ?? definition.defaultSortOrder
     };
     if (columnFilters) query.columnFilters = columnFilters;
-    const normalizedKeyword = keyword.value.trim();
-    if (normalizedKeyword) query.keyword = normalizedKeyword;
+    if (terms.value.length) query.terms = [...terms.value];
+    else if (keyword.value.trim()) query.keyword = keyword.value.trim();
     for (const filter of definition.filters) {
       const value = filters[filter.parameter]?.trim();
       if (value) query[filter.parameter] = value;
@@ -247,7 +250,7 @@ export function useReportQuery(definition: ReportDefinition) {
     return query;
   }
 
-  function queryFromEcho(echo: Record<string, ReportScalar>): ReportQueryParameters {
+  function queryFromEcho(echo: ReportQueryResponse["query"]): ReportQueryParameters {
     const normalized: ReportQueryParameters = {
       dateFrom: String(echo.dateFrom ?? appliedQuery.value.dateFrom),
       dateTo: String(echo.dateTo ?? appliedQuery.value.dateTo),
@@ -258,7 +261,7 @@ export function useReportQuery(definition: ReportDefinition) {
     };
     for (const [key, value] of Object.entries(echo)) {
       if (value !== null && !["dateFrom", "dateTo", "page", "pageSize", "sortField", "sortOrder"].includes(key)) {
-        normalized[key] = typeof value === "number" ? value : String(value);
+        normalized[key] = Array.isArray(value) || typeof value === "number" ? value : String(value);
       }
     }
     return normalized;
@@ -288,6 +291,7 @@ export function useReportQuery(definition: ReportDefinition) {
     dateFrom,
     dateTo,
     keyword,
+    terms,
     filters,
     response,
     rows,
@@ -334,7 +338,7 @@ function pad(value: number) {
   return String(value).padStart(2, "0");
 }
 
-function safeInteger(value: ReportScalar | undefined, fallback: number) {
+function safeInteger(value: ReportScalar | string[] | undefined, fallback: number) {
   return typeof value === "number" && Number.isSafeInteger(value) ? value : fallback;
 }
 

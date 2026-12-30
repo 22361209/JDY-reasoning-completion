@@ -43,9 +43,9 @@ public final class ListSqlQuery {
             case "delivery-notice-form-list" -> "delivery_notice";
             default -> null;
         } : null;
-        for (var token : support.keywordTokens(request.keyword())) {
+        for (var token : support.searchTokens(request)) {
             if (contract.keywordFields().isEmpty()) {
-                clauses.add("EXISTS (SELECT 1 FROM jsonb_each_text(normalized.row) value WHERE strpos(value.value, ?) > 0)");
+                clauses.add("EXISTS (SELECT 1 FROM jsonb_each_text(normalized.row) value WHERE strpos(lower(value.value), lower(?)) > 0)");
                 args.add(token);
             } else {
                 var fields = new ArrayList<String>();
@@ -54,7 +54,7 @@ public final class ListSqlQuery {
                         fields.add(CustomerPo.headerMatch(poTable, "包含", token, args));
                         continue;
                     }
-                    fields.add("strpos(" + field(args, field) + ", ?) > 0"); args.add(token);
+                    fields.add("strpos(lower(" + field(args, field) + "), lower(?)) > 0"); args.add(token);
                 }
                 clauses.add("(" + String.join(" OR ", fields) + ")");
             }
@@ -64,7 +64,7 @@ public final class ListSqlQuery {
                 args.addAll(java.util.Collections.nCopies(4,token));
             }
         }
-        if (products && clauses.size()>1) {
+        if (products && request.terms().isEmpty() && clauses.size()>1) {
             var words = String.join(" AND ",clauses);
             clauses.clear();
             clauses.add("((" + words + ") OR " + FitmentReads.OE + ")");

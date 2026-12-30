@@ -261,11 +261,12 @@ test("通用列表和单据组件的控件尺寸", () => {
 });
 
 test("查询栏替换控件但保留查询、重置和键盘行为", () => {
-  assert(queryBar.includes('import AppInput from "../ui/AppInput.vue"'));
+  assert(queryBar.includes('import AppSearchTagInput from "../ui/AppSearchTagInput.vue"'));
   assert(queryBar.includes('data-testid="list-keyword"'));
   assert(queryBar.includes('data-testid="list-query"'));
   assert(queryBar.includes('data-testid="list-reset"'));
-  assert(queryBar.includes(`@keydown.enter="!$event.isComposing && $event.keyCode!==229 && emit('query')"`));
+  assert(queryBar.includes(`@query="emit('query')"`));
+  assert(queryBar.includes('@click="search?.submit()"'));
   assert(!queryBar.includes(`@input="emit('query')"`) && !queryBar.includes(`@input="emit(\\"query\\")"`));
   assert(queryBar.includes('ref="quickDateButton" class="date-filter-control"'));
   assert(queryBar.includes('ref="dateRangeButton" class="date-filter-control"'));

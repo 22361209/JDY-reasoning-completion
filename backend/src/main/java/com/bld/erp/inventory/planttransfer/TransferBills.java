@@ -186,7 +186,7 @@ public class TransferBills {
             """,b.dispatch==null?"transfer-out":"transfer-in",b.id,request,actor+"/"+b.version)==1);
     }
 
-    List<Map<String,Object>> list(Kind kind,UUID id,UUID[] allowed,String keyword) {
+    List<Map<String,Object>> list(Kind kind,UUID id,UUID[] allowed,String[] terms) {
         return db.queryForList("""
             SELECT b.id,b.bill_no AS "billNo",b.bill_date::text AS "billDate",b.status,b.version,
                 b.source_id AS "sourceId",b.target_id AS "targetId",b.maker,b.remark,s.name source,t.name destination,
@@ -206,9 +206,10 @@ public class TransferBills {
             LEFT JOIN inv_transfer_dispatch h ON h.id=b.dispatch_id
             WHERE b.kind=? AND b.status<>'DELETED' AND b.id=coalesce(?::uuid,b.id)
               AND (?::uuid[] IS NULL OR b.target_id=ANY(?::uuid[]))
-              AND strpos(lower(concat_ws(' ',b.bill_no,h.bill_no,s.name,t.name,b.maker,b.remark)),lower(?))>0
+              AND NOT EXISTS (SELECT FROM unnest(?::text[]) AS search(term)
+                WHERE strpos(lower(concat_ws(' ',b.bill_no,h.bill_no,s.name,t.name,b.maker,b.remark)),lower(search.term))=0)
             ORDER BY b.created_at DESC,b.id LIMIT 500
-            """,kind.name(),id,allowed,allowed,keyword.strip());
+            """,kind.name(),id,allowed,allowed,terms);
     }
 
     List<Map<String,Object>> detail(UUID id) {

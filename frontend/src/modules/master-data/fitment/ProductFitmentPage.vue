@@ -4,8 +4,8 @@
       :page="page" :pages="page + Number(count >= 20)" :busy="busy" :left-tree="false"
       :pagination="{ count, unit:grouped ? '组' : '条', size:20, sizes:[], prefix:'fitment' }" @page="load($event)">
       <template #filters>
-      <form class="query-tools" :inert="!!selected" @submit.prevent="load()">
-        <input v-model="q" class="search" placeholder="物料编码、物料名称、车型、OE" />
+      <form class="query-tools" :inert="!!selected" @submit.prevent="searchBox?.submit()">
+        <AppSearchTagInput ref="searchBox" v-model="q" class="search" aria-label="搜索车型与 OE" placeholder="物料编码、物料名称、车型、OE" @query="load()" />
         <select v-model="enabled" @change="load()" aria-label="启用状态">
           <option value="">全部状态</option><option value="true">启用</option><option value="false">停用</option>
         </select>
@@ -20,7 +20,7 @@
       <TableCore :inert="!!selected" :key="String(grouped)" :layout-key="grouped ? 'fitment-collision' : 'fitment-grid'" test-id="fitment-grid"
         :fill-column="grouped ? 'original' : 'vehicleSummary'" :rows="rows" :columns="columns" class="results master-grid" filter-scope="本页"
         :cell-title="(row,col) => col.key==='enabled' ? (row.enabled ? '启用' : '停用') : String(row[col.key]??'')">
-        <template #overlay><span v-if="!rows.length" role="status" class="query-empty">{{ error || (busy ? '查询中…' : '暂无结果') }}</span></template>
+        <template #overlay><span v-if="!rows.length" role="status" class="query-empty"><AppSearchEmpty :terms="error || busy ? [] : q" @clear="searchBox?.clear()">{{ error || (busy ? '查询中…' : '暂无结果') }}</AppSearchEmpty></span></template>
         <template #cell="{row,column}">
           <AppButton size="xs" variant="link" v-if="column.key === 'action'" @click="selected = row">{{ manage && row.enabled ? '编辑' : '查看' }}</AppButton>
           <template v-else-if="column.key === 'enabled'">{{ row.enabled ? '启用' : '停用' }}</template>
@@ -39,6 +39,8 @@
   </section>
 </template>
 <script setup lang="ts">
+import AppSearchTagInput from "../../../components/ui/AppSearchTagInput.vue"
+import AppSearchEmpty from "../../../components/ui/AppSearchEmpty.vue"
 import { computed, ref, watch } from "vue";
 import MasterDialog from "../MasterDialog.vue";
 import StandardListPage from "../../../components/StandardListPage.vue";
@@ -49,6 +51,7 @@ import FitmentEditor from "./FitmentEditor.vue";
 import { issues, useFitment } from "./useFitment";
 
 type Selection = { id: string; code: string };
+const searchBox = ref<InstanceType<typeof AppSearchTagInput>>()
 const props = defineProps<{ account: string; active?: boolean; manage: boolean; revision: number }>();
 const emit = defineEmits<{ dirty: [value: boolean]; writing: [value: boolean]; saved: [] }>();
 const selected = ref<Selection>();

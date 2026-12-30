@@ -3,11 +3,11 @@
     <StandardListPage class="query-page vendor-page" :title="titles[view]" :left-tree="false" :switchable="false"
       :detail="false" :busy="busy" :page="page" :pages="pages(total)" :pagination="pagination(total,view)" @page="refresh($event)">
       <template #filters>
-        <form class="query-tools vendor-tools" @submit.prevent="refresh(1,true)">
+        <form class="query-tools vendor-tools" @submit.prevent="searchBox?.submit()">
           <AppButton v-if="creatingReturn" size="compact" variant="create" :disabled="busy" @click="open('summary')">选择在制毛坯退料</AppButton>
           <strong v-if="view!==(props.returns?'returns':'summary')" class="vendor-context">{{ titles[view] }}</strong>
           <input v-model.trim="supplier" aria-label="外协厂" placeholder="外协厂名称或编码" />
-          <input v-model.trim="keyword" aria-label="物料" placeholder="物料编码、名称或规格" />
+          <AppSearchTagInput ref="searchBox" v-model="keyword" :disabled="busy" aria-label="物料" placeholder="物料编码、名称或规格" @query="refresh(1,true)" />
           <label v-if="view === 'summary'"><input type="checkbox" v-model="onlyBalance" />仅看有余额</label>
           <AppButton type="submit" size="compact" :variant="creatingReturn ? 'default' : 'primary'" :disabled="busy">查询</AppButton>
           <AppButton v-if="view !== 'scraps'" size="compact" :disabled="!appliedFilters || busy || downloading" @click="download">导出 CSV</AppButton>
@@ -42,7 +42,7 @@
           <strong v-else-if="column.key==='qtyBalance'">{{ display(row,column) }}</strong>
           <template v-else>{{ display(row,column) }}</template>
         </template>
-        <template #overlay><span v-if="!rows.length" class="query-empty">未查到符合条件的记录</span></template>
+        <template #overlay><span v-if="!rows.length" class="query-empty"><AppSearchEmpty :terms="busy || error ? [] : keyword" @clear="searchBox?.clear()">未查到符合条件的记录</AppSearchEmpty></span></template>
       </TableCore>
     </StandardListPage>
     <Teleport to="body">
@@ -108,6 +108,8 @@
 </template>
 
 <script setup lang="ts">
+import AppSearchTagInput from "../../components/ui/AppSearchTagInput.vue"
+import AppSearchEmpty from "../../components/ui/AppSearchEmpty.vue"
 import StandardListPage from "../../components/StandardListPage.vue";
 import TableCore, { type TableCoreColumn } from "../../components/table/TableCore.vue";
 import AppButton from "../../components/ui/AppButton.vue";
@@ -121,6 +123,7 @@ import DocumentFacts from "../../components/DocumentFacts.vue";
 import { useSessionStore } from "../../stores/session";
 import { flowLabel, postJson, validQuantity } from "../../services/outsourcingApi";
 
+const searchBox = ref<InstanceType<typeof AppSearchTagInput>>()
 const props=defineProps<{returns:boolean}>();
 const session=useSessionStore();
 const can=(action:string)=>session.hasPermission("production.document."+action);
@@ -228,7 +231,7 @@ function display(row:Row,{key,align}:TableCoreColumn):string {
 }
 const selected=ref<Row|null>(null),doc=ref<Row|null>(null);
 const rows=ref<Row[]>([]), flows=ref<Row[]>([]), warehouses=ref<Row[]>([]);
-const supplier=ref(""),keyword=ref(""),onlyBalance=ref(false),error=ref(""),from=ref(""),to=ref("");
+const supplier=ref(""),keyword=ref<string[]>([]),onlyBalance=ref(false),error=ref(""),from=ref(""),to=ref("");
 const flowError=ref("");
 const busy=ref(false),page=ref(1),total=ref(0),flowPage=ref(1),flowTotal=ref(0);
 const editable=computed(()=>can("create") && doc.value?.status==="DRAFT");
@@ -238,7 +241,11 @@ const appliedFilters=ref("");
 watch([page, appliedFilters], cancelDownload, {flush:"sync"});
 // Retain the last successful query for page retries even when export is disabled.
 let lastSuccessful="";
-const filters=()=>new URLSearchParams({supplier:supplier.value,keyword:keyword.value,onlyBalance:String(onlyBalance.value)}).toString();
+const filters=()=>{
+  const params=new URLSearchParams({supplier:supplier.value,onlyBalance:String(onlyBalance.value)});
+  for (const term of keyword.value) params.append("terms", term);
+  return params.toString();
+};
 
 async function read(path:string, current:()=>boolean, failure=error, options?:RequestInit) {
   try {
@@ -297,7 +304,7 @@ function open(next:View) {
 watch(()=>[props.returns,session.masterDataSessionKey.value,session.accountSetId.value || session.accountSetCode.value,session.permissionCodes.value.join(",")],(next,previous)=>{
   if (!previous || previous[2]!==next[2]) onlyBalance.value=false;
   accountEpoch++; warehouseLoad=undefined; warehouses.value=[];
-  supplier.value=""; keyword.value=""; error.value="";
+  supplier.value=""; keyword.value=[]; error.value="";
   open(props.returns?"returns":"summary");
 },{immediate:true,flush:"sync"});
 onBeforeUnmount(()=>{ epoch++; accountEpoch++; query++; closeFlow(); closeDetail(); });
@@ -356,7 +363,7 @@ async function save() {
   if(token!==epoch) return;
   busy.value=false;
   if(!result.ok) {error.value=result.message;return;}
-  supplier.value=x.supplierName; keyword.value="";
+  supplier.value=x.supplierName; keyword.value=[];
   open(kind.value);
 }
 async function act(row:Row,action:string) {

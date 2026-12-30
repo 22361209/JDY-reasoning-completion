@@ -24,14 +24,14 @@ public class VendorPoolQuery {
         return db.queryForList("SELECT id,code,name FROM md_warehouse WHERE enabled AND audit_status='AUDITED' ORDER BY code");
     }
 
-    public Map<String,Object> list(String kind, Map<String,String> q,boolean export) {
-        var query=build(kind,q,false);
+    public Map<String,Object> list(String kind, Map<String,String> q,List<String> terms) {
+        var query=build(kind,q,terms,false);
         var rows=db.queryForList(query.sql(),query.args());
         return Map.of("rows",rows,"total",rows.isEmpty()?0:rows.getFirst().get("total"));
     }
 
     private record Query(String sql,Object[] args) {}
-    private Query build(String kind,Map<String,String> q,boolean export) {
+    private Query build(String kind,Map<String,String> q,List<String> terms,boolean export) {
         TenantContext.requireTenant();
         boolean flow=kind.equals("txns"), summary=kind.equals("summary"), scrap=kind.equals("pool-scraps");
         String fields = summary ? """
@@ -55,11 +55,13 @@ public class VendorPoolQuery {
             SELECT s.id AS "supplierId",s.code AS "supplierCode",s.name AS "supplierName",p.id AS "materialId",
                    p.code AS "materialCode",p.name AS "materialName",p.spec,p.unit,%s%s
             FROM %s JOIN md_supplier s ON s.id=h.supplier_id JOIN md_product p ON p.id=%s.material_id
-            WHERE concat_ws(' ',s.code,s.name) ILIKE ? AND concat_ws(' ',p.code,p.name,p.spec) ILIKE ?
+            WHERE strpos(lower(concat_ws(' ',s.code,s.name)),lower(?))>0
+              AND NOT EXISTS (SELECT FROM unnest(?::text[]) AS search(term)
+                WHERE strpos(lower(concat_ws(' ',p.code,p.name,p.spec)),lower(search.term))=0)
             """.formatted(fields,export?"":",count(*) over() AS total",from,flow||summary?"h":"l");
         var args = new ArrayList<Object>();
-        args.add("%"+q.getOrDefault("supplier","")+"%");
-        args.add("%"+q.getOrDefault("keyword",q.getOrDefault("material",""))+"%");
+        args.add(q.getOrDefault("supplier",""));
+        args.add(com.bld.erp.shared.application.SearchTerms.whole(terms,q.getOrDefault("keyword",q.getOrDefault("material",""))));
         if (summary && Boolean.parseBoolean(q.get("onlyBalance"))) sql+=" AND h.qty_balance>0";
         for (var k:List.of("supplierId","materialId")) if (!q.getOrDefault(k,"").isBlank()) {
             sql+=k.equals("supplierId")?" AND s.id::text=?":" AND p.id::text=?";
@@ -84,8 +86,8 @@ public class VendorPoolQuery {
     }
 
     @TenantTransactional(readOnly=true,isolation=org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
-    public void csv(String kind,Map<String,String> q,jakarta.servlet.http.HttpServletResponse response) throws IOException {
-        var query=build(kind,q,true);
+    public void csv(String kind,Map<String,String> q,List<String> terms,jakarta.servlet.http.HttpServletResponse response) throws IOException {
+        var query=build(kind,q,terms,true);
         boolean summary=kind.equals("summary");
         var header=("\ufeff外协厂,物料编码,物料名称,规格,单位,"+(summary?"期初,累计发料,累计退料,累计核销,累计报废,在制余额,更新时间":"单号,日期,状态,仓库,数量,备注,行备注")+"\r\n").getBytes(UTF_8);
         var keys=("supplierName materialCode materialName spec unit "+(summary?

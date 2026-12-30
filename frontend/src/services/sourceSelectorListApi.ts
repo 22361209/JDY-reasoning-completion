@@ -8,6 +8,7 @@ export interface SourceSelectorListQueryOptions {
   listKey: string;
   editingBillNo?: string;
   keyword?: string;
+  terms?: string[];
   fixedFilters?: SourceSelectorColumnFilters;
   columnFilters?: SourceSelectorColumnFilters;
   pageSize?: number;
@@ -17,6 +18,7 @@ export async function fetchSourceSelectorRows(options: SourceSelectorListQueryOp
   const pageSize = options.pageSize ?? 1000;
   const query: ListQuery = {
     keyword: options.keyword ?? "",
+    terms: options.terms,
     page: 1,
     pageSize,
     view: "detail",

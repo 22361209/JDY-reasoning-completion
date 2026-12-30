@@ -1,15 +1,18 @@
 <script setup lang="ts">
+import AppSearchTagInput from "../../../components/ui/AppSearchTagInput.vue"
+import AppSearchEmpty from "../../../components/ui/AppSearchEmpty.vue"
 import { computed, ref, watch } from "vue"
 import TableCore from "../../../components/table/TableCore.vue"
 import ExportDialog from "./ExportDialog.vue"
 import { paymentConflict, type Consignee, type Options, type Origin, type Payment } from "./exportDocApi"
 
+const searchBox = ref<InstanceType<typeof AppSearchTagInput>>()
 const props = defineProps<{
   active:boolean; reading:boolean; writing:boolean; error:string; options:Options
   save:(form:Consignee) => Promise<Consignee|undefined>
 }>()
 const emit = defineEmits<{
-  cancel:[]; clear:[]; search:[query:string]; create:[lines:Origin[], branch:Consignee, bank:Payment]
+  cancel:[]; clear:[]; search:[query:string[]]; create:[lines:Origin[], branch:Consignee, bank:Payment]
 }>()
 const busy = computed(() => props.reading || props.writing)
 const fields = { code:"分店编码", name:"客户英文抬头", address:"收货地址", consignee:"收货人", notify:"通知方", origin:"起运港", destination:"目的港" }
@@ -27,7 +30,7 @@ const poolHost = ref<HTMLElement>()
 const selected = ref<Origin[]>([])
 const total = computed(() => selected.value.reduce((n,l) => n + l.qty,0))
 const documents = computed(() => new Set(selected.value.map(l => l.orderId)).size)
-const query = ref("")
+const query = ref<string[]>([])
 const bank = ref<Payment>({ owner:"SELF_USD", title:"", name:"", number:"", swift:"" })
 const bound = computed(() => selected.value.find(l => l.bank)?.bank)
 const current = computed(() => bound.value || bank.value)
@@ -73,8 +76,8 @@ function toggle(row:Origin) {
 <template>
   <ExportDialog v-if="active" :title="editing ? '维护客户抬头与分店地址' : '新建外贸单证'" :busy="!!writing"
     :error="error" :class="{wide:!editing}" @close="cancel">
-    <form v-if="!editing" class="doc-strip" @submit.prevent="emit('search',query)">
-      <input v-model.trim="query" placeholder="订单编号、客户、物料编码或名称" aria-label="搜索销售订单">
+    <form v-if="!editing" class="doc-strip" @submit.prevent="searchBox?.submit()">
+      <AppSearchTagInput ref="searchBox" v-model="query" :disabled="busy" aria-label="搜索销售订单" placeholder="订单编号、客户、物料编码或名称" @query="emit('search',query)" />
       <button class="uc-btn" :disabled="busy">查询</button>
       <span>已审核 · USD　已选 {{ documents }} 张 · {{ total }} 件</span>
       <AppButton size="xs" variant="link" type="button" :disabled="busy || !selected.length" @click="selected=[]">清空选择</AppButton>
@@ -106,7 +109,7 @@ function toggle(row:Origin) {
                 <AppButton size="xs" variant="link" tone="danger" type="button" @click="toggle(row)">移除</AppButton>
                 {{ row.orderNo }}<br>{{ row.code }} × {{ row.qty }}
               </div>
-              <p v-if="!options.lines.length">未查到可出运的美元订单</p>
+              <p v-if="!options.lines.length"><AppSearchEmpty :terms="busy ? [] : query" @clear="searchBox?.clear()">未查到可出运的美元订单</AppSearchEmpty></p>
             </aside>
           </div>
           <p v-if="conflict" role="alert">{{ conflict }}</p>

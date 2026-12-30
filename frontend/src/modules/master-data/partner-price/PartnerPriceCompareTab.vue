@@ -1,13 +1,19 @@
 <script setup lang="ts">
+import ActionBar from "../../../components/ActionBar.vue"
+import { defineAction } from "../../../components/actions/actionRegistry"
+import AppSearchTagInput from "../../../components/ui/AppSearchTagInput.vue"
+import AppSearchEmpty from "../../../components/ui/AppSearchEmpty.vue"
+import { searchParams } from "../../../components/ui/searchTerms.ts"
 import { formatAmount, formatQty } from "../../shell/formatters";
 import StandardListPage from "../../../components/StandardListPage.vue";
 import TableCore from "../../../components/table/TableCore.vue";
 import { masterColumns } from "../masterGrid";
 import { computed, ref, watch, onBeforeUnmount } from "vue";
 import { currencies, partnerMaterialPriceApi, type Choice, type CompareRow, type Side } from "../../../services/partnerMaterialPriceApi";
+const searchBox = ref<InstanceType<typeof AppSearchTagInput>>()
 const props = defineProps<{ side: Side; account: string }>();
 const items = ref<Choice[]>([]), rows = ref<CompareRow[]>([]);
-const q = ref(""), product = ref(""), currency = ref("CNY"), basis = ref("EXCLUDED"), sort = ref("ASC"), page = ref(1);
+const q = ref<string[]>([]), product = ref(""), currency = ref("CNY"), basis = ref("EXCLUDED"), sort = ref("ASC"), page = ref(1);
 const error = ref(""), loading = ref(false);
 let controller: AbortController | undefined, serial = 0;
 async function load(search = false, n = 1) {
@@ -22,7 +28,7 @@ async function load(search = false, n = 1) {
     if (search) {
       items.value = [];
       product.value = "";
-      const options = await api<Choice[]>("options?products=true&q=" + encodeURIComponent(q.value));
+      const options = await api<Choice[]>("options?products=true&" + searchParams(q.value));
       if (revision === serial) items.value = options;
     } else if (product.value) {
       const result = await api<CompareRow[]>("compare?" + new URLSearchParams({ productId: product.value, currencyCode: currency.value,
@@ -52,7 +58,8 @@ const display = computed(() => rows.value.map(r => ({
     :busy="loading" :page="page" :pages="page + Number(rows.length === 50)" :left-tree="false"
     :pagination="{prefix:side+'-compare',count:rows.length,size:50,sizes:[]}" @page="load(false,$event)">
   <template #filters><header class="query-tools">
-    <input v-model="q" placeholder="搜索物料后回车" @keyup.enter="load(true)">
+    <AppSearchTagInput ref="searchBox" v-model="q" aria-label="搜索物料" placeholder="搜索物料" @query="load(true)" />
+    <ActionBar desk :actions="[defineAction('query', { enabled: !loading, run: () => searchBox?.submit() })]" />
     <select v-model="product"><option disabled value="">选择物料</option><option v-for="p in items" :key="p.id" :value="p.id">{{ p.code }} · {{ p.name }}</option></select>
     <select v-model="currency"><option v-for="c in currencies" :key="c">{{ c }}</option></select>
     <select v-model="basis"><option value="EXCLUDED">未税</option><option value="INCLUDED">含税</option></select>
@@ -62,7 +69,9 @@ const display = computed(() => rows.value.map(r => ({
     :row-key="r => r.mappingId" filter-scope="本页">
     <template #cell="{row,column}">{{ row[column.key] }}</template>
     <template #overlay><span v-if="!rows.length" class="query-empty" role="status">
-      {{ loading ? "加载中…" : error || (!product ? "请选择物料进行比价" : "暂无比价对照") }}
+      <AppSearchEmpty :terms="loading || error || items.length ? [] : q" @clear="searchBox?.clear()">
+        {{ loading ? "加载中…" : error || (!product ? "请选择物料进行比价" : "暂无比价对照") }}
+      </AppSearchEmpty>
     </span></template>
   </TableCore>
   </StandardListPage>

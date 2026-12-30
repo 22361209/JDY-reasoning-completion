@@ -1,5 +1,7 @@
 package com.bld.erp.outsourcing.api;
 
+import com.bld.erp.shared.application.SearchTerms;
+import org.springframework.util.MultiValueMap;
 import com.bld.erp.system.tenant.TenantContextInterceptor;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -263,15 +265,19 @@ public class OutsourcingController {
 
     @GetMapping({"/vendor-pool/{kind:summary|txns}","/{kind:material-returns|pool-scraps}"})
     @RequirePermission("production.document.read")
-    public Map<String,Object> list(@PathVariable String kind,@RequestParam Map<String,String> q) {
-        return query.list(kind,q,false);
+    public Map<String,Object> list(@PathVariable String kind,@RequestParam MultiValueMap<String,String> q) {
+        return query.list(kind,q.toSingleValueMap(),SearchTerms.parse(q.get("terms")));
+    }
+
+    public Map<String,Object> list(String kind,Map<String,String> q) {
+        return query.list(kind,q,java.util.List.of());
     }
 
     @GetMapping(value={"/vendor-pool/{kind:summary}/export.csv","/{kind:material-returns}/export.csv"},produces="text/csv;charset=UTF-8")
     @RequirePermission("production.document.read")
-    public void csv(@PathVariable String kind,@RequestParam Map<String,String> q,
+    public void csv(@PathVariable String kind,@RequestParam MultiValueMap<String,String> q,
                     jakarta.servlet.http.HttpServletResponse response) {
-        try { query.csv(kind,q,response); } catch(java.io.IOException e) { throw new java.io.UncheckedIOException(e); }
+        try { query.csv(kind,q.toSingleValueMap(),SearchTerms.parse(q.get("terms")),response); } catch(java.io.IOException e) { throw new java.io.UncheckedIOException(e); }
     }
 
     @GetMapping("/{kind:material-returns|pool-scraps}/{billNo}")

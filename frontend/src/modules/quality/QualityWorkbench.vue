@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import AppSearchTagInput from "../../components/ui/AppSearchTagInput.vue"
+import AppSearchEmpty from "../../components/ui/AppSearchEmpty.vue"
 import ActionBar from "../../components/ActionBar.vue"
 import { defineAction } from "../../components/actions/actionRegistry"
 import ActionConfirm from "../../components/ActionConfirm.vue"
@@ -18,6 +20,7 @@ import MobileInspectionSheet, { type InspectionRepository } from "./MobileInspec
 import { modalLayer } from "../workspace/overlayStack"
 import "./workbench.css"
 
+const searchBox = ref<InstanceType<typeof AppSearchTagInput>>()
 const props=defineProps<{ historyRevision?:number; reserve?:(id:string)=>boolean; paused?:boolean; engineering?:boolean; mobile?:boolean; embedded?:boolean; publishedProduct?:{id:string}; target?:{id:string;summary:string};signal:AbortSignal }>()
 const emit=defineEmits<{ inspect:[id?:string];removed:[id:string];release:[];desktop:[];mobile:[];published:[productId:string];logout:[];consumed:[];dirty:[value:boolean];writing:[value:boolean] }>()
 const session=useSessionStore()
@@ -60,7 +63,8 @@ const sheetDirty=ref(false)
 function dirty(value:boolean){sheetDirty.value=value;emit("dirty",value)}
 function leave(){return !sheetDirty.value || window.confirm("有未提交读数或照片，离开后照片需要补拍。确认离开？")}
 const searchingProduct=ref(false)
-const search=ref(""),products=ref<Product[]>([]),product=ref<Product>(),baseline=ref<Baseline>()
+const productSearch = ref<InstanceType<typeof AppSearchTagInput>>()
+const search=ref<string[]>([]),products=ref<Product[]>([]),product=ref<Product>(),baseline=ref<Baseline>()
 const active=computed(()=>baseline.value?.activeInspection)
 const latest=computed(()=>baseline.value?.latestDrawing)
 const archive=ref<Spec[]>([]),archived=ref<Spec>(),editing=ref(false)
@@ -107,7 +111,7 @@ watch(preview,(dialog,_,cleanup)=>{
   if(app)app.inert=true
   cleanup(()=>{if(app)app.inert=inert;pop()})
 },{flush:"post"})
-const historySearch=ref(""),historyStatus=ref("")
+const historySearch = ref<string[]>([]),historyStatus=ref("")
 const historyDirty=ref(false)
 watch(()=>props.historyRevision,()=>{historyDirty.value=true})
 watch([historyDirty,busy,accessPending,()=>props.paused],([pending,locked,access,paused])=>{
@@ -501,7 +505,7 @@ async function list(n=0){
 }
 async function start(){
   if(!leave())return
-  search.value="";products.value=[]
+  search.value=[];products.value=[]
   const signal=scope.signal
   await loadProduct()
   signal.throwIfAborted()
@@ -603,9 +607,11 @@ if(!props.target && mode.value==="list")reloadHistory()
       <SingleMaterialPicker v-if="engineering" :key="product?.id || 'search'" :selected="product"
         :disabled="busy || paused" :maxlength="100" :search="(word,signal)=>api.products(word,signal)" @searching="searchingProduct=$event"
         @select="item=>{if(discard()) run(()=>loadProduct({...item,spec:item.spec??''}))}" />
-      <form v-else @submit.prevent="run(find)">
-        <input @input="products=[];loadProduct()" aria-label="物料搜索" v-model.trim="search" placeholder="物料编码、名称或规格" maxlength="100"/>
-        <ActionBar desk :actions="[defineAction('query', { enabled: !busy, run: () => run(find) })]" />
+      <form v-else @submit.prevent="productSearch?.submit()">
+        <AppSearchTagInput ref="productSearch" v-model="search" aria-label="物料搜索" placeholder="物料编码、名称或规格"
+          :disabled="busy" @input="products=[];loadProduct()" @query="run(find)" />
+        <AppSearchEmpty v-if="!busy && !products.length && message==='没有匹配的物料'" :terms="search" @clear="productSearch?.clear()" />
+        <ActionBar desk :actions="[defineAction('query', { enabled: !busy, run: () => productSearch?.submit() })]" />
       </form>
       <select v-if="!engineering && products.length" aria-label="选择物料" :value="product?.id ?? ''" @change="changeProduct">
         <option disabled value="">请选择物料（{{ products.length }} 项）</option>
@@ -649,14 +655,14 @@ if(!props.target && mode.value==="list")reloadHistory()
       :busy="busy" :switchable="false" :left-tree="false" :detail="false" :page="historyPage+1" :pages="historyPage+(rows.length>30?2:1)">
       <template #filters>
         <div class="query-tools">
-          <input v-model.trim="historySearch" :disabled="busy" maxlength="100" aria-label="搜索检验报告" placeholder="报告编号、物料编码、名称或规格" @keydown.enter="!$event.isComposing && $event.keyCode!==229 && run(()=>list())"/>
+          <AppSearchTagInput ref="searchBox" v-model="historySearch" :disabled="busy" aria-label="搜索检验报告" placeholder="报告编号、物料编码、名称或规格" @query="run(()=>list())" />
           <select v-if="canView" v-model="historyStatus" :disabled="busy" aria-label="检验报告状态" @change="run(()=>list())">
             <option value="">全部状态</option><option value="DRAFT">草稿</option>
             <option value="PASSED">已审核 · 合格</option><option value="FAILED">已审核 · 不合格</option><option value="VOIDED">已作废</option>
           </select>
           <ActionBar desk :actions="[
             defineAction('create', { visible: !mobile && canRecord, label: '+ 新建检验单', run: () => emit('inspect') }),
-            defineAction('query', { enabled: !busy, run: () => run(()=>list()) })
+            defineAction('query', { enabled: !busy, run: () => searchBox?.submit() })
           ]" />
         </div>
       </template>
@@ -673,7 +679,7 @@ if(!props.target && mode.value==="list")reloadHistory()
           <span v-else-if="column.key==='status'" :class="row.status">{{ historyCell(row,column) }}</span>
           <template v-else>{{ historyCell(row,column) }}</template>
         </template>
-        <template #overlay><span v-if="!rows.length && !busy" class="query-empty">暂无检验单</span></template>
+        <template #overlay><span v-if="!rows.length && !busy" class="query-empty"><AppSearchEmpty :terms="historySearch" @clear="searchBox?.clear()">暂无检验单</AppSearchEmpty></span></template>
       </TableCore>
       <!-- 记录接口以第 31 条表示还有下一页，不返回总数。 -->
       <footer class="list-pagination">

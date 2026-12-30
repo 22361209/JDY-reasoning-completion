@@ -3,13 +3,12 @@ import type {
   ReportErrorKind,
   ReportExportResult,
   ReportQueryParameters,
-  ReportQueryResponse,
-  ReportScalar
+  ReportQueryResponse
 } from "../modules/reports/reportTypes";
 
 export async function fetchReportRows(
   reportKey: string,
-  query: ReportQueryParameters | Record<string, ReportScalar>,
+  query: ReportQueryParameters | ReportQueryResponse["query"],
   signal?: AbortSignal
 ): Promise<ReportApiResult<ReportQueryResponse>> {
   try {
@@ -34,7 +33,7 @@ export async function fetchReportRows(
 
 export async function exportReportRows(
   reportKey: string,
-  query: ReportQueryParameters | Record<string, ReportScalar>,
+  query: ReportQueryParameters | ReportQueryResponse["query"],
   signal?: AbortSignal
 ): Promise<ReportExportResult> {
   try {
@@ -68,13 +67,15 @@ export async function exportReportRows(
 
 function reportUrl(
   reportKey: string,
-  query: ReportQueryParameters | Record<string, ReportScalar>,
+  query: ReportQueryParameters | ReportQueryResponse["query"],
   exporting = false
 ) {
   const search = new URLSearchParams();
   for (const [key, value] of Object.entries(query)) {
     if (exporting && (key === "page" || key === "pageSize")) continue;
-    if (value !== undefined && value !== null && String(value).trim() !== "") {
+    if (Array.isArray(value)) {
+      for (const term of value) search.append(key, term);
+    } else if (value !== undefined && value !== null && String(value).trim() !== "") {
       search.set(key, String(value));
     }
   }

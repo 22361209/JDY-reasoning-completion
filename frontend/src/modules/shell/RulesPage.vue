@@ -1,14 +1,18 @@
 <template>
   <article class="rules-page">
     <h2>功能 / 规则说明</h2>
-    <input v-model.trim="query" type="search" placeholder="查找单据或规则" aria-label="查找单据或规则" />
+    <AppSearchTagInput ref="searchBox" v-model="query" placeholder="查找单据或规则" aria-label="查找单据或规则" />
     <section v-for="[title, body] in matches" :key="title"><h3>{{ title }}</h3><p>{{ body }}</p></section>
-    <p v-if="!matches.length">没有匹配的说明</p>
+    <AppSearchEmpty v-if="!matches.length" :terms="query" @clear="searchBox?.clear()">没有匹配的说明</AppSearchEmpty>
   </article>
 </template>
 <script setup lang="ts">
+import AppSearchTagInput from "../../components/ui/AppSearchTagInput.vue"
+import AppSearchEmpty from "../../components/ui/AppSearchEmpty.vue"
+import { matchesTerms } from "../../components/ui/searchTerms.ts"
 import { computed, ref } from "vue";
-const query = ref("");
+const searchBox = ref<InstanceType<typeof AppSearchTagInput>>()
+const query = ref<string[]>([]);
 const rules = [
   ["管板算重与两层目标核价","尺寸用 mm、密度用 g/cm³，体积乘密度再除一百万得到 kg。圆管截面为 π×壁厚×（外径−壁厚），方矩管为外矩形面积减内矩形面积。标称或上公差截面乘对应长度得净重或上限重，下料长度为（长度＋锯口）×（1＋损耗率）。整板面积除出件数，料带宽乘步距除每步件数再乘（1＋损耗率），分别乘厚度算毛重。锻打及锁重优先用手填毛重。利用率为净重除毛重。吨价除千换算公斤价，基价加工艺和左开右闭尺寸区间加价，锁价优先。毛重乘原料价减边角料回收额，加按件及按毛重工序费得到含税目标，除（1＋税率）得未税目标。同单位人民币含税现价减目标为价差，除目标为超标率。BOM 仅在草稿确认后按子行产品产量换算，调价不改历史单据。"],
   ["采购订单履约", "订单净已入库用于核对原订单履约；已生效退货会释放可继续入库数量。历史待复核退货暂不释放额度，实际净入库单独列示。"],
@@ -59,7 +63,7 @@ const rules = [
   ["材料报废数量", "数量为 0 的草稿可保存。审核前每行必须大于 0 并填写原因。"],
   ["库存预警仓库", "每个物料、仓库单独设置。请明确填写仓库编码，不会自动使用物料的默认仓库。"],
 ];
-const matches = computed(() => rules.filter(row => row.join(" ").includes(query.value)));
+const matches = computed(() => rules.filter(row => matchesTerms(query.value, row)));
 </script>
 <style scoped>
 .rules-page { overflow: auto; padding: 16px 28px; background: white; flex: 1; }

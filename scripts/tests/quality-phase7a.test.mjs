@@ -637,7 +637,8 @@ test("质检日志六种动作和报告对象均有中文标签，禁用保存�
   const report=source("modules/quality/InspectionReport.vue")
   assert.match(report,/event.isComposing \|\| event.keyCode===229/)
   assert.match(report,/canvas.value\?\.center\(row.item.id,true\)/)
-  assert.match(source("modules/quality/QualityWorkbench.vue"),/!\$event.isComposing && \$event.keyCode!==229/)
+  assert.match(source("modules/quality/QualityWorkbench.vue"),/<AppSearchTagInput [^>]*v-model="historySearch"/)
+  assert.match(source("components/ui/searchTerms.ts"),/event.isComposing \|\| event.keyCode === 229/)
   assert.doesNotMatch(report,/<button (?!type="button")/)
 })
 

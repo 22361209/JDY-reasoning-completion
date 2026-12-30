@@ -23,7 +23,7 @@ import org.springframework.web.server.ResponseStatusException;
 public final class ReportQueryParser {
     private static final Set<Integer> PAGE_SIZES = Set.of(20, 50, 100, 200, 500);
     private static final Set<String> COMMON_PARAMETERS = Set.of(
-        "page", "pageSize", "sortField", "sortOrder", "keyword"
+        "page", "pageSize", "sortField", "sortOrder", "keyword", "terms"
     );
     private static final Set<String> FORBIDDEN_SCOPE_PARAMETERS = Set.of(
         "scope", "scopeId", "dataScope", "dataScopeId", "schema",
@@ -66,11 +66,12 @@ public final class ReportQueryParser {
             }
         }
 
-        var keyword = normalizedKeyword(values.get("keyword"));
+        var terms = com.bld.erp.shared.application.SearchTerms.parse(parameters.get("terms"));
+        var keyword = terms.isEmpty() ? normalizedKeyword(values.get("keyword")) : String.join(" ", terms);
         if (!keyword.isEmpty() && spec.keywordColumns().isEmpty()) {
             throw badRequest("当前报表不支持 keyword");
         }
-        var keywordTerms = keyword.isEmpty() ? List.<String>of() : List.of(keyword.split(" "));
+        var keywordTerms = !terms.isEmpty() ? terms : keyword.isEmpty() ? List.<String>of() : List.of(keyword.split(" "));
         if (keywordTerms.size() > MAX_KEYWORD_TERMS) {
             throw badRequest("keyword 最多允许 " + MAX_KEYWORD_TERMS + " 个词");
         }
@@ -94,6 +95,7 @@ public final class ReportQueryParser {
         }
         if (!keyword.isEmpty()) {
             echo.put("keyword", keyword);
+            if (!terms.isEmpty()) echo.put("terms", terms);
         }
         filters.forEach((key, value) -> echo.put(key, echoValue(value)));
         var columns = ReportColumnFilters.parse(values.get("columnFilters"), spec.columnFilters());
@@ -139,6 +141,7 @@ public final class ReportQueryParser {
     private Map<String, String> singleValues(Map<String, List<String>> parameters) {
         var values = new LinkedHashMap<String, String>();
         parameters.forEach((name, rawValues) -> {
+            if ("terms".equals(name)) return;
             if (rawValues == null || rawValues.size() != 1) {
                 throw badRequest("报表参数不得重复：" + safeName(name));
             }

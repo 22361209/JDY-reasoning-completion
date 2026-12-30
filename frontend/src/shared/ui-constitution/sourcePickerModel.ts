@@ -1,3 +1,4 @@
+import { matchesTerms } from '../../components/ui/searchTerms.ts'
 import { isPositive, sumDecimals } from './numberFormat.ts'
 
 export interface SourceLine {
@@ -70,8 +71,8 @@ export function summarize(rows: readonly SourceLine[]) {
   }
 }
 
-export function sourcePool(rows: readonly SourceLine[], type: string, query: string, onlyRemaining: boolean) {
-  const term = query.trim().toLowerCase()
+export function sourcePool(rows: readonly SourceLine[], type: string, query: string | readonly string[], onlyRemaining: boolean) {
+  const terms = typeof query === "string" ? [query.trim()] : query
   return rows.filter(x => x.type === type && (!onlyRemaining || isPositive(x.remaining)) &&
-    [x.billNo, x.material, x.partyName].some(value => value.toLowerCase().includes(term)))
+    matchesTerms(terms, [x.billNo, x.material, x.partyName]))
 }

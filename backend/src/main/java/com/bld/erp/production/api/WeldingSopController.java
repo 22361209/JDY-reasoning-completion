@@ -1,5 +1,7 @@
 package com.bld.erp.production.api;
 
+import com.bld.erp.shared.application.SearchTerms;
+import org.springframework.util.MultiValueMap;
 import com.bld.erp.production.application.*;
 import com.bld.erp.quality.PrivatePhotoStore;
 import com.bld.erp.system.security.*;
@@ -26,14 +28,14 @@ public class WeldingSopController {
 
     @GetMapping
     @RequirePermission("production.welding_sop.view")
-    public Object list(@RequestParam(defaultValue="") String q) {
-        return service.list(q,false,false);
+    public Object list(@RequestParam(defaultValue="") String q, @RequestParam MultiValueMap<String,String> params) {
+        return service.list(SearchTerms.whole(params.get("terms"), q),false,false);
     }
 
     @GetMapping("/editor")
     @RequirePermission("production.welding_sop.manage")
-    public Object drafts(@RequestParam(defaultValue="") String q,@RequestParam(defaultValue="false") boolean candidates) {
-        return service.list(q,true,candidates);
+    public Object drafts(@RequestParam(defaultValue="") String q, @RequestParam MultiValueMap<String,String> params,@RequestParam(defaultValue="false") boolean candidates) {
+        return service.list(SearchTerms.whole(params.get("terms"), q),true,candidates);
     }
 
     @GetMapping("/current")

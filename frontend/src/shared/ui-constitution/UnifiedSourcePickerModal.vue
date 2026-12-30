@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import AppSearchTagInput from "../../components/ui/AppSearchTagInput.vue"
+import AppSearchEmpty from "../../components/ui/AppSearchEmpty.vue"
 import { computed, ref, watch } from 'vue'
 import PickerDialog from './PickerDialog.vue'
 import RecordPager from './RecordPager.vue'
@@ -6,6 +8,7 @@ import { formatNumber } from './numberFormat'
 import { sourceKey, sourcePool, summarize, toggleSource, validateBasket, type SourceLine, type Guard } from './sourcePickerModel'
 
 // Mount once per picker session. A remote host validates snapshots by selected keys, not by the visible page.
+const searchBox = ref<InstanceType<typeof AppSearchTagInput>>()
 const props = defineProps<{
   types: readonly { key: string; label: string }[]
   rows: readonly SourceLine[]
@@ -18,9 +21,9 @@ const props = defineProps<{
   testPrefix?: string
   remotePages?: { page:number; hasNext:boolean }
 }>()
-const emit = defineEmits<{ close: []; edit: []; search: [keyword:string]; page: [page:number]; confirm: [rows: SourceLine[]] }>()
+const emit = defineEmits<{ close: []; edit: []; search: [terms:string[]]; page: [page:number]; confirm: [rows: SourceLine[]] }>()
 const type = ref(props.types[0]?.key ?? '')
-const text = ref(props.keyword ?? ''), query = ref(''), onlyRemaining = ref(true)
+const terms = ref(props.keyword?.trim() ? [props.keyword.trim()] : []), query = ref<string[]>([]), onlyRemaining = ref(true)
 const page = ref(1), pageSize = 20
 const selected = ref<SourceLine[]>([])
 const notice = ref('')
@@ -41,8 +44,8 @@ watch(() => props.types.map(t => t.key), types => {
 })
 function search() {
   if (props.loading) return
-  if (props.testPrefix) emit('search',text.value.trim())
-  else query.value = text.value
+  if (props.testPrefix) emit('search',terms.value)
+  else query.value = terms.value
   page.value = 1
   notice.value = ''
 }
@@ -90,9 +93,9 @@ function confirm() {
       </nav>
     </template>
     <div class="uc-tools">
-      <input v-model="text" :disabled="loading" :data-testid="testPrefix+'-source-selector-search'" type="search" autofocus placeholder="单号、物料、往来单位 · 回车查询"
-        aria-label="筛选源单" @keydown.enter="if (!$event.isComposing && $event.keyCode!==229) { $event.preventDefault(); search() }" @search="search">
-      <AppButton type="button" variant="secondary" :data-testid="testPrefix+'-source-selector-query'" :disabled="loading" @click="search">查询</AppButton>
+      <AppSearchTagInput ref="searchBox" v-model="terms" :disabled="loading" :data-testid="testPrefix+'-source-selector-search'"
+        autofocus placeholder="单号、物料、往来单位" aria-label="筛选源单" @query="search" />
+      <AppButton type="button" variant="secondary" :data-testid="testPrefix+'-source-selector-query'" :disabled="loading" @click="searchBox?.submit()">查询</AppButton>
       <label><input v-model="onlyRemaining" type="checkbox">仅看有可引余量</label>
       <span>{{ single ? '单选' : '限同一往来单位、同币别' }} {{ selected[0]?.partyName }} {{ guard?.currency ?? selected[0]?.currency }}</span>
       <RecordPager v-if="remotePages" :current="remotePages.page" :total="remotePages.page + Number(remotePages.hasNext)" :busy="loading" @change="emit('page',$event)" />
@@ -125,7 +128,7 @@ function confirm() {
           <span role="cell" class="uc-num" :title="row.pushed">{{ formatNumber(row.pushed) }}</span>
           <span role="cell" class="uc-num uc-remaining" :title="row.remaining">{{ formatNumber(row.remaining) }}</span>
         </div>
-        <p v-if="!visible.length" class="uc-empty">没有符合条件的明细</p>
+        <AppSearchEmpty v-if="!loading && !visible.length" :terms="terms" @clear="searchBox?.clear()"><p class="uc-empty">没有符合条件的明细</p></AppSearchEmpty>
       </div>
       <aside class="uc-basket">
         <h3>已选明细 [{{ selected.length }}]

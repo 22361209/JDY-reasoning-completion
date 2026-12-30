@@ -102,7 +102,7 @@
   <UnifiedSourcePickerModal v-if="sourceIndex!==null && canSales && canEdit" single test-prefix="production-plan"
     :types="[{key:'sales',label:'销售订单'}]" :rows="sourceRows.map(planSource)" :message="sourceNotice"
     :loading="picking || sourceLoading" :remote-pages="{page:sourcePage,hasNext}"
-    @page="searchSources" @search="sourceKeyword=$event; resetSearch(); searchSources(1)"
+    @page="searchSources" @search="sourceTerms=$event; sourceKeyword=$event.join(' '); resetSearch(); searchSources(1)"
     @confirm="verifyPlanSource" @close="closeSources" />
   <MasterSelectorDialog
     :open="productSelectorOpen"
@@ -260,6 +260,7 @@ const sourceIndex=computed(()=>{
   return index<0 ? null : index;
 });
 const sourceKeyword=ref("");
+const sourceTerms=ref<string[]>([]);
 const sourceNotice=ref("");
 const sourcePage=ref(1);
 const hasNext=ref(false);
@@ -359,6 +360,7 @@ function closeSources() {
   sourceLocalId.value=null;
   sourceRows.value=[];
   sourceKeyword.value="";
+  sourceTerms.value=[];
   hasNext.value=false; sourcePage.value=1;
   sourceNotice.value="";
 }
@@ -398,7 +400,7 @@ async function searchSources(page:number) {
   const epoch=++sourceEpoch;
   sourceLoading.value=true;
   sourceNotice.value="查询中…";
-  const response=await fetchPlanSalesSources(page,sourceKeyword.value);
+  const response=await fetchPlanSalesSources(page,sourceKeyword.value,sourceTerms.value);
   if (epoch!==sourceEpoch || !canSales.value || !canEdit.value) return;
   sourceLoading.value=false;
   if (!response.ok) { sourceNotice.value=response.message; return; }
@@ -1033,6 +1035,7 @@ onMounted(() => {
 async function fromSalesOrder(billNo: string, lineId: string, backlog: string) {
   if (!canEdit.value || !canSales.value || form.billNo || requestedLines.value.length || form.planReason.trim()) return;
   form.sourceType = "SALES";
+  sourceTerms.value = [];
   sourceKeyword.value = billNo;
   sourceLocalId.value = entryLines.value[0]?.localId ?? null;
   if (sourceIndex.value === null) return;

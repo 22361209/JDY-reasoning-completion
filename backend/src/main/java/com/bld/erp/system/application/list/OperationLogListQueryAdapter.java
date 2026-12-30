@@ -187,7 +187,7 @@ public class OperationLogListQueryAdapter implements ListQueryAdapter {
             "COALESCE(l.account_set_name, '')", "l.target_type", "COALESCE(l.target_id::text, '')",
             "COALESCE(l.target_no, '')", "COALESCE(l.failure_reason, '')"
         );
-        for (var token : support.keywordTokens(request.keyword())) {
+        for (var token : support.searchTokens(request)) {
             var clauses = keywordExpressions.stream().map(expression -> "lower(" + expression + ") LIKE ?").toList();
             where.add("(" + String.join(" OR ", clauses) + ")", java.util.Collections.nCopies(clauses.size(), likeValue(token, "contains")));
         }

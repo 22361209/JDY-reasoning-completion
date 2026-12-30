@@ -27,8 +27,8 @@ public class CatalogController {
     }
 
     @GetMapping @RequirePermission(READ)
-    public Object list(@ModelAttribute CatalogService.Filter filter) {
-        return service.list(filter,access.permissions().hasPermission(PRICE));
+    public Object list(@ModelAttribute CatalogService.Filter filter, @RequestParam org.springframework.util.MultiValueMap<String,String> params) {
+        return service.list(filter.withTerms(params.get("terms")),access.permissions().hasPermission(PRICE));
     }
 
     @PutMapping("/{id}") @RequirePermission(MANAGE)
@@ -75,14 +75,14 @@ public class CatalogController {
     }
 
     @GetMapping("/export") @RequirePermission(READ)
-    public void export(@ModelAttribute CatalogService.Filter filter,@RequestParam(defaultValue="false") boolean english,
+    public void export(@ModelAttribute CatalogService.Filter filter, @RequestParam org.springframework.util.MultiValueMap<String,String> params,@RequestParam(defaultValue="false") boolean english,
                        @RequestParam(required=false) UUID templateId,HttpServletResponse response) throws IOException {
         boolean prices=access.permissions().hasPermission(PRICE);
         var file=java.nio.file.Files.createTempFile("bld-catalog-", ".xlsx",
             java.nio.file.attribute.PosixFilePermissions.asFileAttribute(java.nio.file.attribute.PosixFilePermissions.fromString("rw-------")));
         try {
             try (var out=java.nio.file.Files.newOutputStream(file)) {
-                service.export(filter,english,templateId,prices,out);
+                service.export(filter.withTerms(params.get("terms")),english,templateId,prices,out);
             }
             download(response,"catalog.xlsx");
             response.setContentLengthLong(java.nio.file.Files.size(file));

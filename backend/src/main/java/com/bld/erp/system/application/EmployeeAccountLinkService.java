@@ -93,18 +93,19 @@ public class EmployeeAccountLinkService {
         return List.copyOf(result);
     }
 
-    public List<Map<String,Object>> candidates(String q,int page) {
+    public List<Map<String,Object>> candidates(String[] terms,int page) {
         var route=requireCurrentSessionTenant();
-        if(q.length()>100 || page<1 || page>10000) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"查询条件无效");
+        if(java.util.Arrays.stream(terms).anyMatch(term -> term.length()>100) || page<1 || page>10000) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"查询条件无效");
         var used=platformJdbcTemplate.queryForList("""
             SELECT employee_code FROM sys_user_account_set WHERE account_set_id=?::uuid
               AND enabled AND employee_code IS NOT NULL
             """,String.class,route.accountSetId());
         return tenantJdbcTemplate.queryForList("""
             SELECT code,name FROM md_employee WHERE enabled AND audit_status='AUDITED'
-              AND NOT (code=ANY(?::text[])) AND strpos(lower(code||' '||name),lower(?))>0
+              AND NOT (code=ANY(?::text[])) AND NOT EXISTS (SELECT FROM unnest(?::text[]) AS search(term)
+                WHERE strpos(lower(code||' '||name),lower(search.term))=0)
             ORDER BY name,code LIMIT 100 OFFSET ?
-            """,used.toArray(String[]::new),q,(page-1)*100);
+            """,used.toArray(String[]::new),terms,(page-1)*100);
     }
 
     private String unboundName(UUID userId,long version,TenantContext.Snapshot route) {

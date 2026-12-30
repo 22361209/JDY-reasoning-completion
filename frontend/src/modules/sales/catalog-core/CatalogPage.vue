@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import AppSearchTagInput from "../../../components/ui/AppSearchTagInput.vue"
+import AppSearchEmpty from "../../../components/ui/AppSearchEmpty.vue"
+import { searchParams } from "../../../components/ui/searchTerms.ts"
 import ActionBar from "../../../components/ActionBar.vue"
 import { defineAction } from "../../../components/actions/actionRegistry"
 import FeedbackToast from "../../../components/FeedbackToast.vue";
@@ -11,6 +14,7 @@ import { packagingError, packagingLabels, type Packaging } from "./catalogModel"
 import MasterDialog from "../../master-data/MasterDialog.vue"
 import FitmentEditor from "../../master-data/fitment/FitmentEditor.vue"
 
+const searchBox = ref<InstanceType<typeof AppSearchTagInput>>()
 const emit=defineEmits<{writing:[value:boolean],dirty:[value:boolean]}>()
 const props=defineProps<{revision?:number,account?:string,active?:boolean,inCatalog?:boolean,fitmentManage?:boolean}>()
 const fitment=ref<Item>()
@@ -33,7 +37,7 @@ const { api, picture, run, can, busy, error, notice, requestsFor }=useSales()
 const prices=can("sales.catalogPrice.read"), priceEdit=can("sales.catalogPrice.manage")
 const manage=can("sales.catalog.manage"), packEdit=can("master.product.write") && can("sales.catalog.read")
 const path="sales/catalog"
-const keyword=ref("")
+const keyword = ref<string[]>([])
 const pageSize=ref(50),jump=ref(1)
 const fields={brandSeries:"品牌系列",brandSeriesEn:"品牌系列 · 英文",itemNameZh:"中文品名",itemNameEn:"英文品名",productState:"产品状态",productStateEn:"产品状态 · 英文"}
 const packaging={netKg:"netWeightKg",grossKg:"grossWeightKg",unitsPerBox:"packQty",carton:"outerBoxSpec",bag:"innerBagSpec",volume:"unitVolumeCbm"} as const
@@ -104,7 +108,7 @@ async function load(n=page.value, query=applied,size=pageSize.value):Promise<voi
   page.value=n
   void images(result,epoch)
 }
-function query() { void run(()=>load(1,new URLSearchParams({q:keyword.value}).toString())) }
+function query() { void run(()=>load(1,searchParams(keyword.value))) }
 onMounted(query)
 let refreshPending=false
 watch([()=>props.revision,busy], ([revision,pending],[previous])=>{
@@ -238,17 +242,17 @@ async function output() {
 </script>
 <template>
   <section class="sales-pane" aria-label="产品目录">
-    <form class="uc-bar tools" @submit.prevent="query">
-      <input v-model.trim="keyword" type="search" placeholder="编码、OE、品牌号、品名、规格、品牌系列、车型" aria-label="统一搜索">
+    <form class="uc-bar tools" @submit.prevent="searchBox?.submit()">
+      <AppSearchTagInput ref="searchBox" v-model="keyword" :disabled="busy" aria-label="统一搜索" placeholder="编码、OE、品牌号、品名、规格、品牌系列、车型" @query="query()" />
       <ActionBar desk :actions="[
-        defineAction('query', { enabled: !busy, run: () => query() }),
+        defineAction('query', { enabled: !busy, run: () => searchBox?.submit() }),
         defineAction('chinese', { pressed: !english, run: () => english=false }),
         defineAction('english', { pressed: english, run: () => english=true }),
         defineAction('export', { label: '导出目录', enabled: !busy && !choosing && !!total, run: () => chooseTemplate() })
       ]" />
     </form>
     <FeedbackToast v-if="!edit" :message="error || notice" />
-    <div v-if="!total && (!error || edit)" class="uc-bar">{{ busy?'正在查询…':'未找到符合条件的产品' }}</div>
+    <div v-if="!total && (!error || edit)" class="uc-bar"><AppSearchEmpty :terms="busy ? [] : keyword" @clear="searchBox?.clear()">{{ busy?'正在查询…':'未找到符合条件的产品' }}</AppSearchEmpty></div>
     <TableCore  test-id="sales-catalog" :layout-key="'sales-catalog-'+prices+manage+packEdit+priceEdit+fitmentManage"
       :columns="columns" :rows="rows" :row-key="r=>r.productId" :cell-title="(r,c)=>r[c.key] || ''">
       <template #cell="{row,column:{key}}">

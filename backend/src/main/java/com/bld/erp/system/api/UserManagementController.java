@@ -1,5 +1,7 @@
 package com.bld.erp.system.api;
 
+import com.bld.erp.shared.application.SearchTerms;
+import org.springframework.util.MultiValueMap;
 import static com.bld.erp.system.application.AccountGrantRoleService.VISIBLE_USER;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
@@ -98,18 +100,18 @@ public class UserManagementController {
     }
 
     @RequirePermission("system.role_permission.manage")
-    public Map<String, Object> managedUsers() { return managedUsers(1,"",null,false,null,null); }
+    public Map<String, Object> managedUsers() { return managedUsers(1,"",null,false,null,null,new org.springframework.util.LinkedMultiValueMap<>()); }
 
     @GetMapping("/managed-users")
     @RequirePermission("system.role_permission.manage")
     public Map<String,Object> managedUsers(@RequestParam(defaultValue="1") int page,@RequestParam(defaultValue="") String q,
         @RequestParam(required=false) UUID departmentId,@RequestParam(defaultValue="false") boolean unassigned,
-        @RequestParam(required=false) Boolean enabled,@RequestParam(required=false) UUID roleId) {
+        @RequestParam(required=false) Boolean enabled,@RequestParam(required=false) UUID roleId, @RequestParam MultiValueMap<String,String> params) {
         if(page<1 || page>10000 || q.length()>100) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"查询条件无效");
         var accounts = accountSetRows();
         var visible = accounts.stream().map(row -> row.get("code")).collect(java.util.stream.Collectors.toSet());
         return Map.of(
-            "users", userRows(visible,page,q.strip(),departmentId,unassigned,enabled,roleId),
+            "users", userRows(visible,page,SearchTerms.whole(params.get("terms"), q),departmentId,unassigned,enabled,roleId),
             "platformAdmin","ADMIN".equals(currentSessionService.platformRoleCode()),
             "currentUserId",currentSessionService.currentUserId(),
             "roles", roleRows(),
@@ -121,8 +123,8 @@ public class UserManagementController {
 
     @GetMapping("/current-account-employee-links/candidates")
     @RequirePermission("system.role_permission.manage")
-    public Object employeeCandidates(@RequestParam(defaultValue="") String q,@RequestParam(defaultValue="1") int page) {
-        return employeeAccountLinkService.candidates(q,page);
+    public Object employeeCandidates(@RequestParam(defaultValue="") String q, @RequestParam MultiValueMap<String,String> params, @RequestParam(defaultValue="1") int page) {
+        return employeeAccountLinkService.candidates(SearchTerms.whole(params.get("terms"), q),page);
     }
     public record EmployeeCreate(Long version,String scopeToken) {}
     public record LinkedUser(UUID userId,UserRequest user,String scopeToken,Long grantVersion,
@@ -718,7 +720,7 @@ public class UserManagementController {
         return Map.of("ok", true);
     }
 
-    private List<Map<String, Object>> userRows(java.util.Set<Object> visible,int page,String q,
+    private List<Map<String, Object>> userRows(java.util.Set<Object> visible,int page,String[] terms,
         UUID departmentId,boolean unassigned,Boolean enabled,UUID roleId) {
         var users = jdbcTemplate.queryForList("""
             SELECT u.id::text AS id,
@@ -749,7 +751,8 @@ public class UserManagementController {
             LEFT JOIN sys_account_set default_account_set ON default_account_set.id = u.default_account_set_id
             LEFT JOIN sys_user_account_set uas ON uas.user_id = u.id AND uas.enabled = TRUE
             LEFT JOIN sys_account_set account_set ON account_set.id = uas.account_set_id AND account_set.enabled = TRUE AND account_set.status='READY'
-            WHERE (strpos(lower(u.username),lower(?))>0 OR strpos(lower(u.display_name),lower(?))>0)
+            WHERE NOT EXISTS (SELECT FROM unnest(?::text[]) AS search(term)
+                WHERE strpos(lower(u.username),lower(search.term))=0 AND strpos(lower(coalesce(u.display_name,'')),lower(search.term))=0)
               AND (?::uuid IS NULL OR u.department_id=?) AND (NOT ? OR u.department_id IS NULL)
               AND (?::boolean IS NULL OR u.enabled=?)
               AND (?::uuid IS NULL OR EXISTS(SELECT FROM sys_user_account_set membership
@@ -760,7 +763,7 @@ public class UserManagementController {
                      u.locked_until, u.last_login_at, u.active_session_token, u.active_session_started_at,
                      u.last_session_replaced_at, default_account_set.code
             ORDER BY CASE r.code WHEN 'ADMIN' THEN 0 WHEN 'WAREHOUSE' THEN 1 WHEN 'FINANCE' THEN 2 ELSE 3 END, u.username LIMIT 100 OFFSET ?
-            """.formatted(VISIBLE_USER),q,q,departmentId,departmentId,unassigned,enabled,enabled,roleId,
+            """.formatted(VISIBLE_USER),terms,departmentId,departmentId,unassigned,enabled,enabled,roleId,
             currentSessionService.currentAccountSetId(),roleId,"ADMIN".equals(currentSessionService.platformRoleCode()),
             currentSessionService.currentUserId(),(page-1)*100);
         var grants = jdbcTemplate.queryForList("""

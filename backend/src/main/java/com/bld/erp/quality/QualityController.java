@@ -1,5 +1,7 @@
 package com.bld.erp.quality;
 
+import com.bld.erp.shared.application.SearchTerms;
+import org.springframework.util.MultiValueMap;
 import com.bld.erp.system.security.*;
 import com.bld.erp.system.tenant.*;
 import com.fasterxml.jackson.databind.node.ObjectNode;
@@ -78,8 +80,8 @@ public class QualityController {
 
     @GetMapping("/products")
     @RequirePermission(value={"quality.inspection.view","quality.inspection.record","quality.spec.manage","quality.drawing.view","quality.drawing.manage"},anyOf=true)
-    public List<Map<String,Object>> products(@RequestParam(defaultValue="") String q) {
-        return quality.products(q);
+    public List<Map<String,Object>> products(@RequestParam(defaultValue="") String q, @RequestParam MultiValueMap<String,String> params) {
+        return quality.products(SearchTerms.whole(params.get("terms"), q));
     }
 
     @GetMapping("/products/{id}/archive")
@@ -89,9 +91,9 @@ public class QualityController {
     @GetMapping("/inspections") @RequirePermission(value={"quality.inspection.view","quality.inspection.record"},anyOf=true)
     public List<Map<String,Object>> history(@RequestParam(required=false) UUID product,
                                              @RequestParam(defaultValue="0") int page,
-                                             @RequestParam(defaultValue="") String q,
+                                             @RequestParam(defaultValue="") String q, @RequestParam MultiValueMap<String,String> params,
                                              @RequestParam(defaultValue="") String status) {
-        return quality.history(product,page,draftOwner(),deletionAccess(),q,status);
+        return quality.history(product,page,draftOwner(),deletionAccess(),SearchTerms.whole(params.get("terms"), q),status);
     }
 
     @GetMapping("/products/{id}")

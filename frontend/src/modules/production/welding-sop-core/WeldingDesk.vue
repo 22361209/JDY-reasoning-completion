@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import AppSearchTagInput from "../../../components/ui/AppSearchTagInput.vue"
+import AppSearchEmpty from "../../../components/ui/AppSearchEmpty.vue"
 import ActionBar from "../../../components/ActionBar.vue"
 import { defineAction } from "../../../components/actions/actionRegistry"
 import { computed, onBeforeUnmount, ref, shallowRef, watch } from "vue"
@@ -13,6 +15,7 @@ import WeldingSopViewer from "./WeldingSopViewer.vue"
 import { documentSession, photoIds, weldingApi, weldingIdentity, type Row } from "./weldingApi"
 import type { Part } from "./weldingSopModel"
 
+const searchBox = ref<InstanceType<typeof AppSearchTagInput>>()
 const props=defineProps<{active:boolean;mobile?:boolean;initialCode?:string}>()
 const emit=defineEmits<{dirty:[value:boolean];writing:[value:boolean];leave:[]}>()
 const session=useSessionStore()
@@ -22,7 +25,7 @@ const canPublish=session.hasPermission("production.welding_sop.publish")
 const identity=()=>weldingIdentity(session)
 const scope=identity(), controller=new AbortController()
 const api=weldingApi(session.accountSetId.value,controller.signal)
-const search=ref(props.initialCode ?? ""), rows=ref<Row[]>([]), error=ref("")
+const search=ref<string[]>(props.initialCode ? [props.initialCode] : []), rows=ref<Row[]>([]), error=ref("")
 const reading=ref(false), writing=ref(false), dirty=ref(false), choosing=ref(false)
 const images=ref<Record<string,string>>({}), parts=ref<Part[]>([]), editing=ref(false), stale=ref(false)
 const opened=shallowRef<ReturnType<typeof documentSession>>()
@@ -192,7 +195,7 @@ function back(force=false) {
     return
   }
   clear()
-  search.value=""
+  search.value=[]
   void list()
 }
 function goBack(){
@@ -221,18 +224,18 @@ defineExpose({goBack})
       </dialog>
     </template>
     <template v-else>
-      <form class="uc-bar" @submit.prevent="list(choosing)">
+      <form class="uc-bar" @submit.prevent="searchBox?.submit()">
 
         <strong v-if="choosing">选择待编制物料</strong>
-        <input v-model="search" aria-label="搜索物料" placeholder="物料编码、物料名称或 BOM 编码">
+        <AppSearchTagInput ref="searchBox" v-model="search" :disabled="writeBusy" aria-label="搜索物料" placeholder="物料编码、物料名称或 BOM 编码" @query="list(choosing)" />
         <ActionBar desk :actions="[
-          defineAction('create', { label: '+ 新建 SOP', visible: manage && !choosing, enabled: !writeBusy, run: () => { search=''; list(true) } }),
-          defineAction('query', { label: reading ? '查询中…' : '查询', enabled: !writeBusy, run: () => list(choosing) }),
-          defineAction('showList', { visible: choosing || !!(!mobile && reading && currentCode), label: '返回列表', enabled: !choosing || !writeBusy, run: () => { if (choosing) { search=''; list() } else back() } })
+          defineAction('create', { label: '+ 新建 SOP', visible: manage && !choosing, enabled: !writeBusy, run: () => { search=[]; list(true) } }),
+          defineAction('query', { label: reading ? '查询中…' : '查询', enabled: !writeBusy, run: () => searchBox?.submit() }),
+          defineAction('showList', { visible: choosing || !!(!mobile && reading && currentCode), label: '返回列表', enabled: !choosing || !writeBusy, run: () => { if (choosing) { search=[]; list() } else back() } })
         ]" />
         <span v-if="!mobile" class="uc-pager">{{ rows.length===500?"前 500":rows.length }} 条</span>
       </form>
-      <div v-if="error || (mobile && !reading && !rows.length)" role="status">{{ error || "未找到符合条件的物料" }}</div>
+      <div v-if="error || (mobile && !reading && !rows.length)" role="status"><AppSearchEmpty :terms="error ? [] : search" @clear="searchBox?.clear()">{{ error || "未找到符合条件的物料" }}</AppSearchEmpty></div>
       <div v-if="mobile" class="scroll">
         <button v-for="row in visible" :key="row.productId" class="pick" :disabled="writeBusy" @click="choose(row,false)">
           <b>{{ row.productCode }} · {{ row.productName }}</b><br>{{ row.fixtureCode }}　现行版 V{{ row.version }}
@@ -240,7 +243,7 @@ defineExpose({goBack})
       </div>
       <TableCore v-else test-id="welding-list" layout-key="welding-sop" fill-width :columns="columns" :rows="visible" :row-key="r=>r.productId">
         <template #overlay>
-          <span v-if="!error && !rows.length" class="query-empty" role="status">{{ reading ? "查询中…" : "未找到符合条件的物料" }}</span>
+          <span v-if="!error && !rows.length" class="query-empty" role="status"><AppSearchEmpty :terms="reading ? [] : search" @clear="searchBox?.clear()">{{ reading ? "查询中…" : "未找到符合条件的物料" }}</AppSearchEmpty></span>
         </template>
         <template #header-extra="{column}">
           <SortButton v-if="column.key!=='actions'" :title="column.title" :sort="sort" :field="column.key" @sort="order(column.key)"/>

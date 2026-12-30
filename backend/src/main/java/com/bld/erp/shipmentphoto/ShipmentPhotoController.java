@@ -1,5 +1,7 @@
 package com.bld.erp.shipmentphoto;
 
+import com.bld.erp.shared.application.SearchTerms;
+import org.springframework.util.MultiValueMap;
 import com.bld.erp.quality.PrivatePhotoStore;
 import com.bld.erp.system.security.CurrentSessionService;
 import com.bld.erp.system.security.RequirePermission;
@@ -32,11 +34,11 @@ public class ShipmentPhotoController {
 
     @GetMapping
     @RequirePermission(value={VIEW,CAPTURE},anyOf=true)
-    public Object list(@RequestParam(defaultValue="") String q) { return tasks.list(q); }
+    public Object list(@RequestParam(defaultValue="") String q, @RequestParam MultiValueMap<String,String> params) { return tasks.list(SearchTerms.whole(params.get("terms"), q)); }
 
     @GetMapping("/options")
     @RequirePermission({VIEW,REVIEW})
-    public Object options(@RequestParam(defaultValue="") String q) { return tasks.options(q); }
+    public Object options(@RequestParam(defaultValue="") String q, @RequestParam MultiValueMap<String,String> params) { return tasks.options(SearchTerms.whole(params.get("terms"), q)); }
 
     @GetMapping("/{id}")
     @RequirePermission(value={VIEW,CAPTURE},anyOf=true)

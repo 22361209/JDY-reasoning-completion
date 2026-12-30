@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import AppSearchTagInput from "../../../components/ui/AppSearchTagInput.vue"
+import AppSearchEmpty from "../../../components/ui/AppSearchEmpty.vue"
 import FeedbackToast from "../../../components/FeedbackToast.vue";
 import SettingsShell from "../../../components/SettingsShell.vue";
 import SettingsDialog from "../../../components/SettingsDialog.vue";
@@ -6,8 +8,10 @@ import { orderedRoles, roleOption } from "../permission/roleDisplay";
 import { computed,ref,watch } from "vue";
 import { useUserManagementPage } from "./useUserManagementPage";
 import PermissionMatrixPage from "../permission/PermissionMatrixPage.vue";
+const searchBox = ref<InstanceType<typeof AppSearchTagInput>>()
 const props=defineProps<{canManage:boolean;currentAccountSetCode:string;initialGroups:boolean}>();
 const emit=defineEmits<{signOut:[username:string];"dirty-change":[value:boolean]}>();
+const employeeBox = ref<InstanceType<typeof AppSearchTagInput>>()
 const matrix=ref<InstanceType<typeof PermissionMatrixPage>>();
 const {directoryLoading,question,respond,searching,dirty,availableGroups,links,resetTarget,chooseRequest,groups,busy,message,modal,directory,departments,roles,permissions,dept,selected,search,page,status,role,batch,candidates,
   keyword,employeePage,login,password,note,draft,original,link,pending,tree,filtered,mayLeave,choose,load,browse,selectDepartment,
@@ -64,7 +68,8 @@ async function switchTab(next:boolean) {
         </div>
       </div>
       <section>
-        <div class="row account-search"><AppButton size="sm" variant="secondary" @click="choose()">+ 新增账户</AppButton><input type="search" maxlength="100" v-model="search" placeholder="搜索姓名或登录名" @keyup.enter="browse(1)"><AppButton size="sm" variant="secondary" @click="browse(1)">搜索</AppButton></div>
+        <div class="row account-search"><AppButton size="sm" variant="secondary" @click="choose()">+ 新增账户</AppButton><AppSearchTagInput ref="searchBox" v-model="search" aria-label="搜索姓名或登录名" placeholder="姓名或登录名" @query="browse(1)" /><AppButton size="sm" variant="secondary" @click="searchBox?.submit()">搜索</AppButton></div>
+        <AppSearchEmpty v-if="!directoryLoading && !filtered.length" :terms="search" @clear="searchBox?.clear()" />
         <div class="row">
           <select aria-label="账户状态" v-model="status" @change="browse(1)"><option value="">全部状态</option><option value="true">启用</option><option value="false">停用</option></select>
           <select aria-label="权限组筛选" v-model="role" @change="browse(1)"><option value="">当前账套全部组</option><option v-for="g in sortedRoles" :key="g.id" :value="g.id">{{roleOption(g)}}</option></select>
@@ -146,10 +151,10 @@ async function switchTab(next:boolean) {
           </DialogFooter>
         </template>
         <template v-if="modal==='关联已有员工'">
-          <input v-model="keyword" maxlength="100" placeholder="姓名或员工编码" @keyup.enter="findEmployee()"><AppButton size="sm" variant="secondary" @click="findEmployee()">搜索</AppButton>
+          <AppSearchTagInput ref="employeeBox" v-model="keyword" aria-label="搜索员工" placeholder="姓名或员工编码" :disabled="searching" @query="findEmployee()" /><AppButton size="sm" variant="secondary" @click="employeeBox?.submit()">搜索</AppButton>
           <AppButton size="sm" variant="ghost" class="item" v-for="e in candidates" :key="e.code" @click="pick(e)">{{e.name}} <small>{{e.code}}</small></AppButton>
           <p v-if="searching">正在查询员工…</p>
-          <p v-else-if="!candidates.length">暂无可关联员工</p>
+          <AppSearchEmpty v-else-if="!candidates.length" :terms="keyword" @clear="employeeBox?.clear()">暂无可关联员工</AppSearchEmpty>
           <AppButton size="sm" variant="secondary" :disabled="employeePage===1" @click="findEmployee(employeePage-1)">上一页</AppButton> {{employeePage}} <AppButton size="sm" variant="secondary" :disabled="candidates.length<100" @click="findEmployee(employeePage+1)">下一页</AppButton>
         </template>
         <template v-if="modal==='账户安全'">
@@ -206,7 +211,7 @@ async function switchTab(next:boolean) {
 }
 .organization .account-search,.organization .role-layout aside > .row{flex-wrap:nowrap;white-space:nowrap}
 .organization .role-layout aside > .row button{padding-inline:4px;font-size:12px}
-.organization input[type=search]{flex:1;width:100px}
+.organization .account-search .search-tags{flex:1;min-width:90px}
 .organization input::placeholder{color:#526579}
 .organization :is(input[type=checkbox],input[type=radio]){width:15px;height:15px;margin:0}
 .organization .item:enabled:hover,.organization button.item.chosen:enabled{color:var(--uc-primary);background:var(--uc-selected);border-color:var(--erp-accent-border)}

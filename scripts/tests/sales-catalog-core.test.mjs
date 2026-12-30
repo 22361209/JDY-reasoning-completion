@@ -36,7 +36,14 @@ const api = compile(read("salesApi.ts"),{
 })
 const inquiry = compile(read("inquiryModel.ts"),{"./salesApi":api})
 const registry = compile(read("../../../components/actions/actionRegistry.ts"))
+const searchDeps = {
+  "./AppButton.vue":component("../../../components/ui/AppButton.vue"),
+  "./searchTerms":await import("../../frontend/src/components/ui/searchTerms.ts")
+}
 const dependencies = {
+  "../../../components/ui/AppSearchTagInput.vue":component("../../../components/ui/AppSearchTagInput.vue",searchDeps),
+  "../../../components/ui/AppSearchEmpty.vue":component("../../../components/ui/AppSearchEmpty.vue",searchDeps),
+  "../../../components/ui/searchTerms.ts":searchDeps["./searchTerms"],
   "../../../components/actions/actionRegistry": registry,
   "../../../components/ActionBar.vue": component("../../../components/ActionBar.vue",{
     "./actions/actionRegistry": registry, "../modules/collaboration/collaboration":{collaborationKey:Symbol()},

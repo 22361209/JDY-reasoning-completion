@@ -35,15 +35,16 @@ public class ExportDocuments {
     }
 
     @TenantTransactional(readOnly=true)
-    public Object list(String q) {
+    public Object list(String[] terms) {
         return db.queryForList("""
             SELECT d.id,d.bill_no AS number,d.status,d.version::text,d.owner_code AS owner,
                    r.result->'branch'->>'name' AS name,r.result->>'quantity' AS quantity,
                    r.result->'data'->>'container' AS container,r.result->>'amount' AS amount
             FROM sales_export_doc d JOIN sales_export_receipt r ON (r.doc_id,r.version)=(d.id,d.version)
-            WHERE strpos(lower(concat_ws(' ',d.bill_no,r.result->'branch'->>'name')),lower(?))>0
+            WHERE NOT EXISTS (SELECT FROM unnest(?::text[]) AS search(term)
+                WHERE strpos(lower(concat_ws(' ',d.bill_no,r.result->'branch'->>'name')),lower(search.term))=0)
             ORDER BY d.created_at DESC,d.id LIMIT 500
-            """,q.strip());
+            """,(Object) terms);
     }
 
     @TenantTransactional(readOnly=true)
@@ -64,7 +65,7 @@ public class ExportDocuments {
     }
 
     // Source versions and all commercial values come exclusively from this tenant.
-    private List<ObjectNode> sources(String q,String ids) {
+    private List<ObjectNode> sources(String[] terms,String ids) {
         return db.query("""
             SELECT l.id::text,o.id::text AS "orderId",o.bill_no AS "orderNo",o.customer_id::text AS customer,
               c.name AS "customerTitle",o.version::text AS "orderVersion",p.version::text AS "productVersion",
@@ -87,7 +88,8 @@ public class ExportDocuments {
               AND l.line_frozen_status='NORMAL' AND l.line_close_status='OPEN' AND NOT l.line_closed
               AND o.currency='USD' AND (?<>'' OR l.qty+l.reship_qty-l.closed_short_qty-coalesce(x.used,0)>=1)
               AND (?='' OR l.id=ANY(string_to_array(?,',')::uuid[]))
-              AND strpos(lower(concat_ws(' ',o.bill_no,c.name,p.code,p.name)),lower(?))>0
+              AND NOT EXISTS (SELECT FROM unnest(?::text[]) AS search(term)
+                WHERE strpos(lower(concat_ws(' ',o.bill_no,c.name,p.code,p.name)),lower(search.term))=0)
             ORDER BY o.bill_date DESC,o.bill_no,l.line_no LIMIT 500
             """,(rs,n)->{
                 var node=json.createObjectNode();
@@ -104,12 +106,12 @@ public class ExportDocuments {
                     for (int i=0;i<3;i++) size.put(keys[i],new BigDecimal(box.group(i+1)).movePointLeft(shift).toPlainString());
                 }
                 return node;
-            },ids,ids,ids,q);
+            },ids,ids,ids,terms);
     }
 
     @TenantTransactional(readOnly=true)
-    public Object references(String q) {
-        return Map.of("lines",sources(q,""),"branches",db.query("""
+    public Object references(String[] terms) {
+        return Map.of("lines",sources(terms,""),"branches",db.query("""
             SELECT id,customer_id,code,details::text,version FROM sales_export_consignee ORDER BY code
             """,(rs,n)->parse(rs.getString(4)).put("id",rs.getString(1)).put("customer",rs.getString(2))
                 .put("code",rs.getString(3)).put("version",rs.getString(5))));
@@ -228,7 +230,7 @@ public class ExportDocuments {
         String ids=wanted.keySet().stream().map(UUID::toString).collect(Collectors.joining(","));
         lockSources(ids,wanted.size());
         var available=new HashMap<UUID,ObjectNode>();
-        for (var row:sources("",ids)) available.put(id(row,"id"),row);
+        for (var row:sources(new String[0],ids)) available.put(id(row,"id"),row);
         var snapshot=json.createObjectNode().put("id",key.toString()).put("number",number)
             .put("version",Long.toString(expected+1)).put("status",action==Action.LOCK ? "LOCKED" : "DRAFT");
         snapshot.set("branch",branch);

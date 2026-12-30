@@ -2,6 +2,7 @@ import type { ProductAttachmentsResponse } from "../modules/master-data/product/
 
 export interface ListQuery {
   keyword: string;
+  terms?: string[];
   status?: string;
   page: number;
   pageSize: number;
@@ -429,6 +430,7 @@ function buildListSearch(query: ListQuery) {
     page: String(query.page),
     pageSize: String(query.pageSize)
   });
+  for (const term of query.terms ?? []) search.append("terms", term);
   if (query.status) {
     search.set("status", query.status);
   }

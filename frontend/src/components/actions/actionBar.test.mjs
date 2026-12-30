@@ -94,7 +94,7 @@ const legacy = {
   "modules/inventory/plant-transfer-core/MobileTransferReceiveView.vue": ["leave", "reload"], // 移动签收
   "modules/master-data/fitment/FitmentEditor.vue": ["add(kind,-1)"], // 适配行新增
   "modules/master-data/import/MasterDataImportPage.vue": ["importState.downloadTemplate", "importState.resetWorkspace()"], // 导入向导模板与重置
-  "modules/master-data/partner-price/PartnerPricePage.vue": ["create", "load(1)", "enabled=query=search='';findOwners();choose('')", "emit('import')", "adjusting=true", "audit()"], // 往来单位价格筛选与维护
+  "modules/master-data/partner-price/PartnerPricePage.vue": ["create", "query=[];enabled=search='';findOwners();choose('')", "emit('import')", "adjusting=true", "audit()"], // 往来单位价格筛选与维护
   "modules/master-data/product/ProductPdfPreview.vue": ["changePage(-1)", "changePage(1)"], // PDF 翻页
   "modules/production/welding-sop-core/WeldingSopViewer.vue": ["expanded=true"], // 手机全屏入口
   "modules/sales/export-doc-core/ExportDocWorkbench.vue": ["fill(k); emit('change')", "preview='CI'", "preview='PL'"], // 装箱批填及 CI/PL 预览

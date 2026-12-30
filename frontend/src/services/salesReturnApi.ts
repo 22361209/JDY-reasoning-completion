@@ -36,7 +36,7 @@ export interface SelectableSalesOutLine {
 export async function fetchSelectableSalesOutLines(query: SourceSelectorQueryChange) {
   const result = await fetchSourceSelectorRows({
     listKey: "sales-out-return-source-selector",
-    keyword: query.keyword,
+    keyword: query.keyword, terms: query.terms,
     columnFilters: query.columnFilters
   });
   if (!result.ok) {

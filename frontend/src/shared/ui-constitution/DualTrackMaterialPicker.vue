@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import AppSearchTagInput from "../../components/ui/AppSearchTagInput.vue"
+import AppSearchEmpty from "../../components/ui/AppSearchEmpty.vue"
 import { computed, nextTick, onBeforeUnmount, ref, useId, watch } from 'vue'
 import ProductCategorySidebar from '../../components/ProductCategorySidebar.vue'
 import PickerDialog from './PickerDialog.vue'
@@ -7,6 +9,7 @@ import { formatNumber } from './numberFormat'
 import { categoryTree, filterMaterials, lookupKey, matches, materialColumns, resolveMaterials, toggleMaterial,
   type Material, type Category } from './materialPickerModel'
 
+const searchBox = ref<InstanceType<typeof AppSearchTagInput>>()
 const props = defineProps<{
   single?: boolean
   singleTrigger?: boolean
@@ -64,7 +67,7 @@ const searchHint = '编码、名称、规格、单位、物料分类、条码'
 const suggestions = computed(() => !expanded.value ? [] : props.items.filter(x => !x.disabled && (props.single || matches(x, text.value))).slice(0, 8))
 const batch = ref(!!props.dialogOnly), drawer = ref(false)
 const drawerTrigger = ref<HTMLButtonElement>(), hideDrawer = ref<Pick<HTMLButtonElement, "focus">>()
-const category = ref(''), query = ref(props.dialogOnly ? text.value : '')
+const category = ref(''), query = ref(props.dialogOnly && text.value.trim() ? [text.value.trim()] : [])
 const descendants = ref(true), available = ref(true), inStock = ref(false), showDisabled = ref(false)
 const page = ref(1), pageSize = 20
 const ids = ref<string[]>([])
@@ -127,7 +130,7 @@ function more() {
   close()
   input.value?.focus()
   emit("load")
-  query.value = props.items.some(x=>x.code===text.value) ? "" : text.value
+  query.value = !text.value.trim() || props.items.some(x=>x.code===text.value) ? [] : [text.value.trim()]
   category.value = ''
   page.value = 1
   batch.value = true
@@ -243,7 +246,8 @@ onBeforeUnmount(() => { request++; close() })
   </div>
   <PickerDialog v-if="batch" :title="pickerTitle || '选择物料'" @dismiss="cancel" :data-testid="dialogOnly ? 'master-selector-source-selector-dialog' : 'material-batch-dialog'" @keydown.capture="escapeDrawer">
     <div class="uc-tools">
-      <input v-model="query" type="search" autofocus aria-label="查找物料" :placeholder="searchHint">
+      <AppSearchTagInput ref="searchBox" v-model="query" autofocus aria-label="查找物料" :placeholder="searchHint" />
+      <AppButton size="sm" @click="searchBox?.submit()">查询</AppButton>
       <label><input :disabled="canStock===false" v-model="inStock" type="checkbox">仅显示有货</label>
       <label><input v-model="showDisabled" type="checkbox">显示禁用</label>
       <RecordPager :current="page" :total="pages" show-count @change="page = $event" />
@@ -270,7 +274,7 @@ onBeforeUnmount(() => { request++; close() })
           </span>
           <span role="cell" class="uc-num" :title="item.stock">{{ formatNumber(item.stock) }}</span>
         </div>
-        <p v-if="!visible.length" class="uc-empty">没有符合条件的物料</p>
+        <AppSearchEmpty v-if="!visible.length" :terms="query" @clear="searchBox?.clear()"><p class="uc-empty">没有符合条件的物料</p></AppSearchEmpty>
       </div>
       <button ref="drawerTrigger" class="uc-btn drawer-trigger" data-kind="source" :aria-expanded="drawer"
         type="button" @click="toggleDrawer">已选 [{{ ids.length }}]</button>
@@ -312,7 +316,6 @@ input::placeholder { color:#465e76; opacity:1 }
 .categories label { display:flex; flex-direction:row; align-items:center; gap:5px; font-size:12px; }
 .categories label input { width:auto; height:auto; margin:0; }
 .uc-tools { flex-wrap:wrap; }
-.uc-tools input[type="search"] { width:min(290px,100%); font-size:12px; }
 .uc-split { min-width:0; }
 .products { --uc-columns: 36px 1.1fr 1.5fr 1.25fr .55fr 1fr .8fr; margin-right: 34px; }
 .uc-row { height:auto; min-height:var(--uc-row); }

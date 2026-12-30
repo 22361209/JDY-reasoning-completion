@@ -43,11 +43,11 @@ export interface SelectablePurchaseOrderLine {
 
 export async function fetchSelectablePurchaseOrderLines(
   supplierCode: string,
-  query: { keyword?: string; columnFilters?: SourceSelectorColumnFilters } = {}
+  query: { keyword?: string; terms?: string[]; columnFilters?: SourceSelectorColumnFilters } = {}
 ): Promise<{ ok: boolean; message: string; data: SelectablePurchaseOrderLine[] }> {
   const result = await fetchSourceSelectorRows({
     listKey: "purchase-order-source-selector",
-    keyword: query.keyword,
+    keyword: query.keyword, terms: query.terms,
     columnFilters: query.columnFilters,
     fixedFilters: exactSourceFilter("supplierCode", supplierCode)
   });
@@ -56,12 +56,12 @@ export async function fetchSelectablePurchaseOrderLines(
 
 export async function fetchSelectablePurchaseRequisitionLines(
   supplierCode: string,
-  query: { keyword?: string; columnFilters?: SourceSelectorColumnFilters } = {},
+  query: { keyword?: string; terms?: string[]; columnFilters?: SourceSelectorColumnFilters } = {},
   editingBillNo?: string
 ): Promise<{ ok: boolean; message: string; data: SelectablePurchaseOrderLine[] }> {
   const result = await fetchSourceSelectorRows({
     listKey: "purchase-requisition-source-selector", editingBillNo,
-    keyword: query.keyword,
+    keyword: query.keyword, terms: query.terms,
     columnFilters: query.columnFilters,
     fixedFilters: exactSourceFilter("supplierCode", supplierCode)
   });

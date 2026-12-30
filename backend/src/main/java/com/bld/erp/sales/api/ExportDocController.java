@@ -1,5 +1,7 @@
 package com.bld.erp.sales.api;
 
+import com.bld.erp.shared.application.SearchTerms;
+import org.springframework.util.MultiValueMap;
 import com.bld.erp.sales.exportdoc.ExportDocuments;
 import com.bld.erp.sales.exportdoc.ExportDocuments.Action;
 import com.bld.erp.sales.exportdoccore.CiPlWorkbookExporter;
@@ -29,7 +31,7 @@ public class ExportDocController {
 
     @GetMapping
     @RequirePermission("sales.export_doc.view")
-    public Object list(@RequestParam(defaultValue="") String q) { return service.list(q); }
+    public Object list(@RequestParam(defaultValue="") String q, @RequestParam MultiValueMap<String,String> params) { return service.list(SearchTerms.whole(params.get("terms"), q)); }
 
     @GetMapping("/{id}")
     @RequirePermission("sales.export_doc.view")
@@ -37,7 +39,7 @@ public class ExportDocController {
 
     @GetMapping("/references")
     @RequirePermission({"sales.export_doc.view","sales.export_doc.manage"})
-    public Object references(@RequestParam(defaultValue="") String q) { return service.references(q); }
+    public Object references(@RequestParam(defaultValue="") String q, @RequestParam MultiValueMap<String,String> params) { return service.references(SearchTerms.whole(params.get("terms"), q)); }
 
     @PostMapping("/consignees")
     @RequirePermission({"sales.export_doc.view","sales.export_doc.manage"})

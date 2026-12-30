@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import AppSearchTagInput from "../../../components/ui/AppSearchTagInput.vue"
+import AppSearchEmpty from "../../../components/ui/AppSearchEmpty.vue"
+import { searchParams } from "../../../components/ui/searchTerms.ts"
 import ActionBar from "../../../components/ActionBar.vue"
 import { defineAction } from "../../../components/actions/actionRegistry"
 import { printGuidance } from "./printGuidance";
@@ -21,6 +24,7 @@ import { useTransfer, useTransferDialog, useTransferDirty } from "./useTransfer"
 import { blank, groupSources, saveFields, validate, type Kind, type Source, type Bill, type Line } from "./transferBillModel";
 import { receiptDifference } from "./plantTransferModel";
 
+const searchBox = ref<InstanceType<typeof AppSearchTagInput>>()
 const props=defineProps<{active:boolean;entryId?:string}>();
 const emit=defineEmits<{dirty:[value:boolean];tabTitle:[value:string]}>();
 const account=useSessionStore().accountSetId.value;
@@ -50,7 +54,7 @@ watch(()=>[props.active,bill.value?.billNo,kind.value,!!bill.value,blocked.value
   emit("tabTitle",!bill.value || blocked.value?fallback:title.value+(bill.value.billNo?" · "+bill.value.billNo:""));
 },{immediate:true});
 const list=ref<Bill[]>([]);
-const search=ref("");
+const search=ref<string[]>([]);
 const options=ref<Option[]>([]);
 const lease=ref<string>();
 const editing=ref(false),changed=ref(false);
@@ -135,7 +139,7 @@ async function create(mode:Kind,signal:AbortSignal,rows?:Source[]) {
   changed.value=!!rows;
 }
 async function showList(signal?:AbortSignal) {
-  const rows=await api.read<Bill[]>(base+"bills/"+home+"?keyword="+encodeURIComponent(search.value),signal);
+  const rows=await api.read<Bill[]>(base+"bills/"+home+"?"+searchParams(search.value,"keyword"),signal);
   checkPage(signal);
   reset();
   kind.value=home;
@@ -330,12 +334,12 @@ async function print() {
           <span v-if="progress(bill)" class="progress">{{ progress(bill) }}</span>
         </div>
         <template v-if="!bill">
-          <form @submit.prevent="read(showList)">
-            <input v-model="search" placeholder="单号、仓库、制单人员或备注" aria-label="查询条件">
+          <form @submit.prevent="searchBox?.submit()">
+            <AppSearchTagInput ref="searchBox" v-model="search" placeholder="单号、仓库、制单人员或备注" aria-label="查询条件" @query="read(showList)" />
           </form>
           <ActionBar desk :actions="[
             defineAction('create', { visible: writable, run: () => read(signal=>create(home,signal)) }),
-            defineAction('query', { run: () => read(showList) })
+            defineAction('query', { run: () => searchBox?.submit() })
           ]" />
         </template>
         <template v-else>
@@ -410,6 +414,7 @@ async function print() {
         <button v-if="editing && !incoming" :disabled="bill.lines.length>=500" @click="bill.lines.push(blank());mark()">添加明细</button>
       </template>
       <div v-else class="grid">
+        <AppSearchEmpty v-if="!busy && !error && !list.length" :terms="search" @clear="searchBox?.clear()" />
         <p v-if="list.length===500">当前显示最近 500 张匹配单据，请输入关键词缩小范围。</p>
         <TableCore :test-id="'transfer-bills-'+kind" :columns="listColumns" :rows="listRows" :row-key="row=>row.id" fill-column="remark">
           <template #cell="{row,column}">

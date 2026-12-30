@@ -1,5 +1,7 @@
 package com.bld.erp.inventory.api;
 
+import com.bld.erp.shared.application.SearchTerms;
+import org.springframework.util.MultiValueMap;
 import com.bld.erp.inventory.planttransfer.TransitService;
 import com.bld.erp.inventory.planttransfer.TransferBills;
 import com.bld.erp.inventory.planttransfer.TransitService.*;
@@ -21,9 +23,9 @@ public class TransitController {
     @GetMapping("/bills/{kind}")
     @RequirePermission(value={TransferBills.READ,RECEIVE},anyOf=true)
     public Object bills(@PathVariable TransferBills.Kind kind,@RequestParam(required=false) UUID id,
-                        @RequestParam(defaultValue="") String keyword) {
+                        @RequestParam(defaultValue="") String keyword, @RequestParam MultiValueMap<String,String> params) {
         session.prepareTransfer(kind==TransferBills.Kind.IN?RECEIVE:TransferBills.READ);
-        return transfers.documents(kind,id,keyword);
+        return transfers.documents(kind,id,SearchTerms.whole(params.get("terms"), keyword));
     }
 
     @GetMapping("/defaults/{kind}")

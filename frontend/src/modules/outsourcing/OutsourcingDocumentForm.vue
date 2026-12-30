@@ -578,7 +578,7 @@ const sourceSelector = useSourceSelectorLifecycle<SourceOption>({
     const requestEpoch = accessEpoch;
     const result = await fetchSourceSelectorRows({
       listKey: sourceSelectorListKey(),
-      keyword: query.keyword,
+      keyword: query.keyword, terms: query.terms,
       columnFilters: query.columnFilters
     });
     if (!accessStillCurrent(requestEpoch, "create")) return { ok: false, message: "权限或上下文已变化。", data: [] };

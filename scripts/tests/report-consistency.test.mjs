@@ -50,6 +50,18 @@ function setup(overrides = {}) {
   return { state, requests, exported, complete };
 }
 
+test("报表条件逐项保留到翻页和导出",async()=>{
+  const { state, complete, requests, exported } = setup();
+  const phrases = ["TOYOTA CAMRY","球头,左"];
+  state.terms.value = [...phrases];
+  await complete(state.query());
+  state.terms.value = [];
+  await complete(state.goToPage(2));
+  assert.deepEqual(requests.at(-1).query.terms, phrases);
+  await state.exportCsv();
+  assert.deepEqual(exported.at(-1).terms, phrases);
+});
+
 test("报表查询区分草稿和生效条件，列筛、排序与页长复位", async () => {
   const { state, complete, requests, exported } = setup();
   state.keyword.value = "生效";

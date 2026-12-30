@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import AppSearchTagInput from "../../../components/ui/AppSearchTagInput.vue"
+import AppSearchEmpty from "../../../components/ui/AppSearchEmpty.vue"
+import { searchParams } from "../../../components/ui/searchTerms.ts"
 import ActionBar from "../../../components/ActionBar.vue"
 import { defineAction } from "../../../components/actions/actionRegistry"
 import { computed, onBeforeUnmount, ref, shallowRef, watch } from "vue"
@@ -12,10 +15,11 @@ import { AccountConflict, exportDocApi, type Consignee, type Options, type Origi
 import type { Source } from "./planning"
 import "./exportDocs.css"
 
+const searchBox = ref<InstanceType<typeof AppSearchTagInput>>()
 const props = defineProps<{ account:string; active:boolean; manage:boolean; canExport:boolean }>()
 const emit = defineEmits<{ dirty:[boolean]; writing:[boolean] }>()
 const api = exportDocApi(props.account)
-const query = ref(""), status = ref(""), error = ref("")
+const query = ref<string[]>([]), status = ref(""), error = ref("")
 const rows = ref<Summary[]>([])
 const options = ref<Options>()
 type Draft = { lines:Origin[]; branch:Consignee; bank:Payment; saved?:Snapshot }
@@ -106,9 +110,9 @@ async function write<T>(path:string, version:string, data:object, apply:(value:T
   }
 }
 function list() {
-  return read<Summary[]>("?q="+encodeURIComponent(query.value),data => { rows.value = data })
+  return read<Summary[]>("?"+searchParams(query.value),data => { rows.value = data })
 }
-let lastSourceQuery = ""
+let lastSourceQuery: string[] = []
 let refreshedWhileAway = false
 watch(() => props.active, active => {
   if (!active) stopRead()
@@ -124,9 +128,9 @@ onBeforeUnmount(() => {
   emit("dirty",false)
   emit("writing",false)
 })
-function search(q:string) {
+function search(q:string[]) {
   lastSourceQuery = q
-  return read<Options>("/references?q="+encodeURIComponent(q),data => { options.value = data })
+  return read<Options>("/references?"+searchParams(q),data => { options.value = data })
 }
 function saveBranch(form:Consignee) {
   return write<Consignee>("/consignees",form.version ?? "0",form,data => {
@@ -194,17 +198,18 @@ function back() {
   <section ref="surface" class="export-doc-page" aria-label="外贸单证 CI+PL">
     <p v-if="conflict" role="alert">{{ error }}</p>
     <template v-else-if="!draft">
-      <form class="doc-strip" @submit.prevent="list">
-        <input v-model.trim="query" aria-label="搜索单证" placeholder="单证编号或客户英文抬头">
+      <form class="doc-strip" @submit.prevent="searchBox?.submit()">
+        <AppSearchTagInput ref="searchBox" v-model="query" :disabled="busy" aria-label="搜索单证" placeholder="单证编号或客户英文抬头" @query="list()" />
         <select v-model="status" aria-label="按状态筛选">
           <option value="">全部状态</option><option value="DRAFT">草稿</option><option value="LOCKED">已锁定</option>
         </select>
         <span>{{ visible.length }} 条</span>
         <ActionBar desk :actions="[
-          defineAction('create', { label: '+ 新建单证', visible: manage && !options, enabled: !busy, run: () => search('') }),
-          defineAction('query', { label: reading ? '查询中…' : '查询', enabled: !busy, run: () => list() })
+          defineAction('create', { label: '+ 新建单证', visible: manage && !options, enabled: !busy, run: () => search([]) }),
+          defineAction('query', { label: reading ? '查询中…' : '查询', enabled: !busy, run: () => searchBox?.submit() })
         ]" />
       </form>
+      <AppSearchEmpty v-if="!busy && !error && !visible.length" :terms="query" @clear="searchBox?.clear()" />
       <TableCore class="doc-list" test-id="export-doc-list" :layout-key="compact ? 'sales-export-docs-small' : 'sales-export-docs'" fill-column="name"
         :min-width="0" :columns="columns" :rows="visible" :row-key="row=>row.id">
         <template #cell="{row,column:{key}}">

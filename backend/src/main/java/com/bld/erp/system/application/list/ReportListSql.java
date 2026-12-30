@@ -64,7 +64,7 @@ final class ReportListSql {
             clauses.add("status = ?");
             args.add(request.legacyStatus());
         }
-        for (var token : support.keywordTokens(request.keyword())) {
+        for (var token : support.searchTokens(request)) {
             var alternatives = new ArrayList<String>();
             for (var field : contract.keywordFields()) {
                 if (!fields.contains(field) && !("warehouseCode".equals(field) && "stock-alert-list".equals(request.listKey()))) continue;

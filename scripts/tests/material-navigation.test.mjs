@@ -295,7 +295,7 @@ test("return checks the category before one query, preserving keyword, status, c
     }
     await action;
     assert.deepEqual(calls, [{ name: outcome === "invalid" ? "" : "球销", category: outcome === "invalid" ? "" : outcome === "changed" ? "五金" : "其他",
-      keyword: outcome === "changed" ? "更新" : "部件", status: "启用", columns }]);
+      terms: [], keyword: outcome === "changed" ? "更新" : "部件", status: "启用", columns }]);
     if (outcome === "valid") assert.equal(state.categories.value[1].name,"其他");
     if (outcome === "offline") assert.deepEqual(state.pinnedCategory.value, { name: "其他", id:"", code: "", pending: true });
   }

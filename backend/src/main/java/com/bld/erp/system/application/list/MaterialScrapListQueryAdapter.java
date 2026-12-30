@@ -78,7 +78,7 @@ public class MaterialScrapListQueryAdapter implements ListQueryAdapter {
         var where = new StringBuilder(" WHERE 1 = 1");
         var args = new ArrayList<Object>();
         appendDateRange(where, args, contract.dateField(), request);
-        appendKeywords(where, args, support.keywordTokens(request.keyword()), spec.keywordFields(), support);
+        appendKeywords(where, args, support.searchTokens(request), spec.keywordFields(), support);
         appendColumnFilters(where, args, support.columnFilters(request), spec.filterExpressions());
 
         var from = " FROM (" + spec.sql() + ") source";

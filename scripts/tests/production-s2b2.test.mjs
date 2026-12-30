@@ -532,7 +532,7 @@ test("production filters reset with the visible query and permission changes pru
   isKitAnalysisList.value=true;props.listKey="kit-analysis-list";
   assert.deepEqual(filters(),{taskBillNo:{operator:"等于",value:"X"}});
   kitAnalysisMode.value="PLAN";assert.deepEqual(filters(),{});kitAnalysisMode.value="TASK";
-  const query={keyword:"",page:4},reportSort={value:{sortField:"moldNo"}};
+  const query={keyword:"",terms:["丰田"],page:4},reportSort={value:{sortField:"moldNo"}};
   const columnFilters={moldNo:{},billNo:{},sourceScrapCompletionBillNo:{}};
   const seq=[];
   extract(file,"resetProductionColumns",{reportSort,columnFilters,definition:{value:{columns:[{field:"billNo"}]}},
@@ -548,7 +548,7 @@ test("production filters reset with the visible query and permission changes pru
     replaceColumnFilters:noop,closeKitDemandSources:noop,filterDialogOpen:{},activeFilterColumn:{},
     persistCurrentColumnFilters:noop,presetMessage:{}})(false);
   assert.deepEqual([kitTask.value,kitInput.value,trackingMode.value,query.page],["","","all",1]);
-  assert.deepEqual(filters(),{});assert.match(empty(kitTask,query,kitAnalysisMode,{value:false},{}).title,/暂无执行/);
+  assert.deepEqual(query.terms,[]);assert.deepEqual(filters(),{});assert.match(empty(kitTask,query,kitAnalysisMode,{value:false},{}).title,/暂无执行/);
 });
 
 test("task preview clears all output counters and the private source",()=>{

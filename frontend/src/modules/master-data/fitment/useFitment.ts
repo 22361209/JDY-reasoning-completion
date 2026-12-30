@@ -8,7 +8,7 @@ export function useFitment(account: string, canManage: () => boolean) {
   const controller = new AbortController();
   const { request } = fitmentApi(account, "", controller.signal);
   const rows = ref<Product[]>([]);
-  const q = ref("");
+  const q = ref<string[]>([]);
   const enabled = ref("");
   const missing = ref<string[]>([]);
   const grouped = ref(false);
@@ -38,7 +38,8 @@ export function useFitment(account: string, canManage: () => boolean) {
     error.value = "";
     page.value = next;
     busy.value = true;
-    const params = new URLSearchParams({ q: q.value.trim(), page: String(next) });
+    const params = new URLSearchParams({ page: String(next) });
+    for (const term of q.value) params.append("terms", term);
     if (canManage() && grouped.value) params.set("grouped", "true");
     if (enabled.value) params.set("enabled", enabled.value);
     for (const key of missing.value) {
@@ -54,7 +55,8 @@ export function useFitment(account: string, canManage: () => boolean) {
     }
   }
   function reset() {
-    q.value = enabled.value = "";
+    q.value = [];
+    enabled.value = "";
     grouped.value = false;
     missing.value = [];
     void load();

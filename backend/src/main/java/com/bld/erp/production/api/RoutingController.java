@@ -1,5 +1,7 @@
 package com.bld.erp.production.api;
 
+import com.bld.erp.shared.application.SearchTerms;
+import org.springframework.util.MultiValueMap;
 import com.bld.erp.production.application.RoutingService;
 import com.bld.erp.production.application.RoutingService.*;
 import com.bld.erp.system.security.*;
@@ -21,9 +23,9 @@ public class RoutingController {
 
     @GetMapping
     @RequirePermission("production.routing.read")
-    public Object list(@RequestParam(defaultValue="") String q, @RequestParam(defaultValue="") String status,
+    public Object list(@RequestParam(defaultValue="") String q, @RequestParam MultiValueMap<String,String> params, @RequestParam(defaultValue="") String status,
                        @RequestParam(defaultValue="1") int page) {
-        return routes.list(q, status, page);
+        return routes.list(SearchTerms.whole(params.get("terms"), q), status, page);
     }
 
     @GetMapping("/{id}")
@@ -32,10 +34,10 @@ public class RoutingController {
 
     @GetMapping("/products")
     @RequirePermission("production.routing.read")
-    public Object products(@RequestParam(defaultValue="") String q, @RequestParam(required=false) UUID category,
+    public Object products(@RequestParam(defaultValue="") String q, @RequestParam MultiValueMap<String,String> params, @RequestParam(required=false) UUID category,
                            @RequestParam(required=false) UUID bound, @RequestParam(defaultValue="1") int page,
                            @RequestParam(defaultValue="false") boolean exact) {
-        return routes.products(q, category, bound, page, exact);
+        return routes.products(q, category, bound, page, exact, SearchTerms.parse(params.get("terms")));
     }
 
     @GetMapping("/workshops")

@@ -6,7 +6,7 @@
   <div class="query-tools">
     <AppButton size="compact" v-if="manage" :disabled="busy || !!draft || !!source" variant="create" @click="edit()">+ 新建车型</AppButton>
     <AppButton size="compact" :disabled="busy" @click="reload">刷新</AppButton>
-    <input :disabled="busy" v-model="keyword" placeholder="搜索车型或别名" />
+    <AppSearchTagInput ref="searchBox" :disabled="busy" v-model="keyword" aria-label="搜索车型或别名" placeholder="车型或别名" />
   </div>
   <form v-if="draft && manage" class="query-tools" @submit.prevent="save">
     <input :disabled="busy" v-model.trim="draft.nameZh" required maxlength="160" placeholder="中文车型" />
@@ -46,11 +46,14 @@
       <template v-else-if="column.key === 'aliases'">{{ row.aliases || '—' }}</template>
       <template v-else>{{ row[column.key] }}</template>
     </template>
-    <template #overlay><span v-if="!filtered.length" class="query-empty">{{busy ? '加载中…' : '暂无车型'}}</span></template>
+    <template #overlay><span v-if="!filtered.length" class="query-empty"><AppSearchEmpty :terms="busy ? [] : keyword" @clear="searchBox?.clear()">{{busy ? '加载中…' : '暂无车型'}}</AppSearchEmpty></span></template>
   </TableCore>
   </StandardListPage>
 </template>
 <script setup lang="ts">
+import AppSearchTagInput from "../../../components/ui/AppSearchTagInput.vue"
+import AppSearchEmpty from "../../../components/ui/AppSearchEmpty.vue"
+import { matchesTerms } from "../../../components/ui/searchTerms.ts"
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import StandardListPage from "../../../components/StandardListPage.vue";
 import AppButton from "../../../components/ui/AppButton.vue";
@@ -60,13 +63,14 @@ import { fitmentApi } from "../../../services/productFitmentApi";
 
 type Model = { id: string; nameZh: string; nameEn: string; aliases: string; enabled: boolean; version: number; [key: string]: unknown };
 type Plan = { affected: unknown[]; duplicates: number; remarks: string[]; confirmation: string };
+const searchBox = ref<InstanceType<typeof AppSearchTagInput>>()
 const props = defineProps<{ account: string; manage: boolean; revision?: number }>();
 const emit = defineEmits<{ dirty: [value: boolean]; writing: [value: boolean]; saved: [] }>();
 const controller = new AbortController();
 onBeforeUnmount(() => controller.abort());
 const { request } = fitmentApi(props.account, "", controller.signal);
 const models = ref<Model[]>([]);
-const keyword = ref("");
+const keyword = ref<string[]>([]);
 const page = ref(1), size = ref(20);
 watch([keyword,size,models], () => { page.value = 1; });
 const source = ref<Model>();
@@ -91,7 +95,7 @@ watch([() => props.revision, busy, draft, source], ([revision], [previous]) => {
 const locked = computed(() => busy.value || !!draft.value || !!source.value);
 watch([draft,source], () => emit("dirty", !!draft.value || !!source.value));
 const filtered = computed(() => models.value.filter(m =>
-  [m.nameZh,m.nameEn,m.aliases].join(" ").toLowerCase().includes(keyword.value.trim().toLowerCase())));
+  matchesTerms(keyword.value, [m.nameZh,m.nameEn,m.aliases])));
 const fields: [string,string,number][] = [["nameZh","中文车型",164],["nameEn","英文车型",200],["aliases","别名",160],["uses","引用物料数",104],["enabled","状态",76]];
 if (props.manage) fields.push(["action","操作",148]);
 const columns = fields.map(([key,title,width]) => ({ key,title,width,filterable:false }));

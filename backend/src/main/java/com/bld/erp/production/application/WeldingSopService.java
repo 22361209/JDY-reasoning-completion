@@ -59,7 +59,7 @@ public class WeldingSopService {
     }
 
     @TenantTransactional(readOnly=true)
-    public List<Map<String,Object>> list(String q,boolean editing,boolean candidates) {
+    public List<Map<String,Object>> list(String[] terms,boolean editing,boolean candidates) {
         return db.queryForList("""
             SELECT p.id AS "productId",p.code AS "productCode",p.name AS "productName",p.spec,
                    b.code AS "bomCode",v.edition AS version,v.status,r.created_at AS "updatedAt",
@@ -70,9 +70,10 @@ public class WeldingSopService {
                 AND (x.status='PUBLISHED' OR (? AND x.status='DRAFT')) ORDER BY edition DESC LIMIT 1) v ON true
             LEFT JOIN welding_sop_revision r ON r.product_id=p.id AND r.revision=v.revision
             WHERE p.enabled AND p.audit_status='AUDITED' AND b.enabled AND b.is_current AND b.audit_status='AUDITED'
-                AND (v.edition IS NULL)=? AND position(lower(?) in lower(concat_ws(' ',p.code,p.name,b.code)))>0
+                AND (v.edition IS NULL)=? AND NOT EXISTS (SELECT FROM unnest(?::text[]) AS search(term)
+                WHERE strpos(lower(concat_ws(' ',p.code,p.name,b.code)),lower(search.term))=0)
             ORDER BY p.code LIMIT 500
-            """,editing,candidates,q.strip());
+            """,editing,candidates,terms);
     }
 
     // Published images retain their edition revision. Editors also need the monotone

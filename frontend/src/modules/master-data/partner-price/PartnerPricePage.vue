@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import ActionBar from "../../../components/ActionBar.vue"
+import { defineAction } from "../../../components/actions/actionRegistry"
+import AppSearchTagInput from "../../../components/ui/AppSearchTagInput.vue"
+import AppSearchEmpty from "../../../components/ui/AppSearchEmpty.vue"
 import { useReadChannel } from "../useReadChannel";
 import StandardListPage from "../../../components/StandardListPage.vue";
 import MasterDialog from "../MasterDialog.vue";
@@ -14,11 +18,12 @@ import PartnerPriceCompareTab from "./PartnerPriceCompareTab.vue";
 import PartnerPriceAdjustmentDialog from "./PartnerPriceAdjustmentDialog.vue";
 import PartnerPriceAuditDrawer from "./PartnerPriceAuditDrawer.vue";
 
+const searchBox = ref<InstanceType<typeof AppSearchTagInput>>()
 const props = defineProps<{ active?: boolean; side: Side; account: string; manage: boolean; revision?: number }>();
 const emit = defineEmits<{ import: []; dirty: [value: boolean] }>();
 const owner = props.side === "customer" ? "客户" : "供应商";
 const rows = ref<Mapping[]>([]), partners = ref<Choice[]>([]), products = ref<Choice[]>([]), history = ref<Audit[]>([]);
-const query = ref(""), enabled = ref(""), page = ref(1), error = ref(""), saving = ref(false);
+const query = ref<string[]>([]), enabled = ref(""), page = ref(1), error = ref(""), saving = ref(false);
 const partner = ref(""), product = ref(""), code = ref(""), name = ref(""), remark = ref("");
 const mode = ref<"new" | "price" | "edit" | "audit" | "">("");
 const current = ref<Mapping>();
@@ -92,7 +97,8 @@ watch(() => props.revision, () => { void load(1); });
 function load(n: number, saved = false) {
   if (saving.value && !saved) return;
   error.value = "";
-  const params = new URLSearchParams({ q: query.value, page: String(n) });
+  const params = new URLSearchParams({ page: String(n) });
+  for (const term of query.value) params.append("terms", term);
   selected.value = [];
   rows.value = [];
   if (filter.value) params.set("partnerId",filter.value);
@@ -188,7 +194,7 @@ async function write(action: () => Promise<unknown>, another = false, targetPage
     catch (e) { if (!writes.signal.aborted) error.value = message(e); return; }
     if (writes.signal.aborted) return;
     requests.clear();
-    if (mode.value === "new") { query.value = enabled.value = ""; filter.value = partner.value; }
+    if (mode.value === "new") { query.value = []; enabled.value = ""; filter.value = partner.value; }
     if (another) {
       code.value = name.value = remark.value = "";
       initial.value = [];
@@ -269,14 +275,15 @@ void load(1);
       <select v-model="enabled" :disabled="saving" aria-label="启用状态" @change="load(1)">
         <option value="">全部状态</option><option value="true">启用</option><option value="false">停用</option>
       </select>
-      <input v-model="query" :disabled="saving" :placeholder="owner + '、物料、' + owner + '料号'" @keyup.enter="load(1)">
-      <button class="uc-btn" :disabled="saving || loading" @click="load(1)">查询</button>
-      <button class="uc-btn" :disabled="saving || loading" @click="enabled=query=search='';findOwners();choose('')">重置</button>
+      <AppSearchTagInput ref="searchBox" v-model="query" :disabled="saving" aria-label="物料与价格" :placeholder="owner + '、物料、' + owner + '料号'" @query="load(1)" />
+      <ActionBar desk :actions="[defineAction('query', { enabled: !saving && !loading, run: () => searchBox?.submit() })]" />
+      <AppButton size="sm" :disabled="saving || loading" @click="query=[];enabled=search='';findOwners();choose('')">重置</AppButton>
       <button class="uc-btn" v-if="manage" :disabled="saving || !!mode" @click="emit('import')">批量导入</button>
       <button class="uc-btn" v-if="manage && selected.length" :disabled="saving || loading" @click="adjusting=true">批量调价（{{ selected.length }}）</button>
       <AppButton size="xs" variant="link" v-if="batch" @click="audit()">批次审计</AppButton>
     </header></template>
     <FeedbackToast v-if="!mode" :message="error" />
+    <AppSearchEmpty v-if="!loading && !error && !rows.length" :terms="query" @clear="searchBox?.clear()" />
     <PartnerPriceGrid :supplier="side==='supplier'" v-model="selected" :rows="rows" :manage="manage" :loading="loading || saving" v-slot="{ row }">
       <template v-if="manage">
         <AppButton size="xs" variant="link" :disabled="saving" @click="edit(row)">编辑</AppButton>

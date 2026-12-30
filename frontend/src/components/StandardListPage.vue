@@ -46,3 +46,9 @@ defineEmits<{ switchView: []; page: [value: number]; pageSize: [value: number] }
     </footer>
   </div>
 </template>
+
+<style scoped>
+/* 标签在框内滚动，列表筛选栏为日期、状态和查询动作保留空间。 */
+.list-command-line :deep(.search-tags) { min-inline-size: min(150px, 100%); }
+.list-command-line :deep(.search-tags .phrases) { min-inline-size: 0; }
+</style>

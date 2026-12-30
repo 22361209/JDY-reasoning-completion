@@ -17,15 +17,14 @@
     <template #filters>
     <ListQueryBar
       :inert="documentBatchBusy"
-      v-model:keyword="query.keyword"
+      ref="queryBar" v-model:terms="query.terms"
       :keyword-placeholder="definition.keywordPlaceholder"
       :supports-quick-date-filter="definition.supportsQuickDateFilter"
       :date-from="query.dateFrom"
       :date-to="query.dateTo"
       :expanded="filtersExpanded"
       :has-create="createAction?.visible"
-      :has-expanded-filters="true"
-      :applied-keyword="appliedKeyword"
+      :has-expanded-filters="isOperationLogList"
       @update-date-range="applyQueryBarDateRange"
       @query="submitQuery"
       @reset="resetQuery()"
@@ -371,8 +370,10 @@
             <AppButton size="sm" variant="secondary" type="button" @click="clearPageFilters">清除本页筛选</AppButton>
           </div>
           <div v-if="!loading && listState === 'empty'" class="list-state-panel" data-testid="list-empty-state">
+            <AppSearchEmpty :terms="total ? [] : query.terms" @clear="queryBar?.clear()">
             <strong>{{ isKitAnalysisList ? kitEmptyState.title : "暂无数据" }}</strong>
             <span>{{ listFilters.conflict || (isKitAnalysisList ? kitEmptyState.message : "当前查询条件下没有匹配记录。") }}</span>
+            </AppSearchEmpty>
           </div>
           <div v-if="!loading && listState === 'forbidden'" class="list-state-panel" data-testid="list-forbidden-state">
             <strong>无权查看</strong>
@@ -634,6 +635,7 @@ import { auditLabels, planSources, stockInStatuses, labelFor } from "./list/disp
 import { cellValue, reportTotalValue, useDataListSummary } from "./list/useDataListSummary";
 import StandardListPage from "./StandardListPage.vue";
 import { projectBills, sequenceForOpen } from "./list/recordProjection";
+import AppSearchEmpty from "./ui/AppSearchEmpty.vue";
 import ListQueryBar from "./list/ListQueryBar.vue";
 import { categoryControls, type MaterialDictionary, type ProductFilters } from "../modules/master-data/materialNavigation";
 import ProductBatchDialog from "../modules/master-data/product/ProductBatchDialog.vue";
@@ -765,7 +767,7 @@ const reportTotals = ref<Record<string, string | number>[]>([]);
 const purchaseBase=computed(()=>reportTotals.value.find(g=>g.filteredMissingFxCount!=null));
 const appliedReport = ref<import("../services/listApi").ListQuery | null>(null);
 const purchaseFilterCount = computed(() =>
-  Object.keys(appliedReport.value?.columnFilters ?? {}).length + Number(!!appliedReport.value?.keyword));
+  Object.keys(appliedReport.value?.columnFilters ?? {}).length + (appliedReport.value?.terms?.length || Number(!!appliedReport.value?.keyword)));
 const reportSort = ref<{ sortField?: string; sortOrder?: "asc" | "desc" }>({});
 let committedKeyword = "";
 
@@ -799,6 +801,7 @@ function reloadFromFirstPage() {
 
 const query = reactive({
   keyword: "",
+  terms: [] as string[],
   status: defaultListStatus(),
   page: 1,
   pageSize: 200,
@@ -837,7 +840,7 @@ const kitSourceRow = ref<Record<string, unknown> | null>(null);
 const kitOnlyShortage = computed(() => columnFilters.status?.operator === "等于" && columnFilters.status.value === "缺料");
 const kitEmptyState = computed(() => {
   if (kitOnlyShortage.value) return { title: "当前条件下无缺料项", message: "可取消缺料筛选查看全部需求。" };
-  if (query.keyword.trim() || Object.keys(columnFilters).length || (kitAnalysisMode.value === "TASK" && Boolean(kitTask.value))) return { title: "当前条件下无匹配需求", message: "请调整查询条件，或重置后查看。" };
+  if (query.terms.length || query.keyword.trim() || Object.keys(columnFilters).length || (kitAnalysisMode.value === "TASK" && Boolean(kitTask.value))) return { title: "当前条件下无匹配需求", message: "请调整查询条件，或重置后查看。" };
   return kitAnalysisMode.value === "TASK"
     ? { title: "暂无执行中任务用料", message: "仅统计已审核且未关闭、未冻结的任务及用料行。可切换到计划总需求估算。" }
     : { title: "暂无已审核计划需求", message: "已审核计划的用料需求会显示在这里。" };
@@ -861,7 +864,7 @@ watch(() => [props.listKey,session.accountSetId.value,session.masterDataSessionK
 const isProductMasterList = computed(() => props.listKey === "product-master-list");
 const isBomList = computed(() => props.listKey === "bom-list");
 const isDetailView = ref(false);
-const appliedKeyword = ref("");
+const queryBar = ref<InstanceType<typeof ListQueryBar>>();
 const projectedBills = ref<string[]>();
 const setSequence = injectCo<(type:string, bills:string[])=>void>("setRecordSequence");
 let projectionRequest: AbortController | undefined;
@@ -1598,11 +1601,11 @@ if(co)watch([displayedRows,()=>props.listKey,co.revision,co.scope],async([page,l
 
 let productContext = "";
 let pendingProductRestore: symbol | undefined;
-watch(() => isProductMasterList.value ? [query.keyword, query.status, selectedProductCategory.value, selectedProductName.value, activeFacet.value, snapshotColumnFilters()] : null, () => {
+watch(() => isProductMasterList.value ? [query.terms, query.keyword, query.status, selectedProductCategory.value, selectedProductName.value, activeFacet.value, snapshotColumnFilters()] : null, () => {
   if (productContext && productContext === listContext.value) {
     emit("productFilters", {
       context: productContext, category: selectedProductCategory.value, name: selectedProductName.value, activeFacet: activeFacet.value,
-      keyword: query.keyword, status: query.status, columns: snapshotColumnFilters()
+      keyword: query.keyword, terms: query.terms, status: query.status, columns: snapshotColumnFilters()
     });
   }
 }, { flush: "sync" });
@@ -1747,6 +1750,7 @@ async function loadCurrentList() {
     const saved = props.savedProductFilters;
     if (saved?.context === listContext.value) {
       query.keyword = saved.keyword;
+      query.terms = saved.terms ?? [];
       query.status = saved.status;
       replaceColumnFilters(saved.columns);
       selectedProductCategory.value = saved.category;
@@ -1933,7 +1937,6 @@ async function reload() {
       if (restore) void nextTick(restore);
       if (isMasterList.value) masterMaintenance.restoreSelection(rows.value);
       total.value = response.data.total;
-      appliedKeyword.value = request.keyword;
       if ((isOpenableListRecord.value || isBomList.value) && !pageFilterLabels.value) {
         const controller = projectionRequest = new AbortController();
         const current = () => !controller.signal.aborted && !listUnmounted && serial === reloadSerial
@@ -2230,6 +2233,7 @@ async function deleteSelectedPreset() {
 function snapshotOperationLogQuery(): Record<string, string> {
   return {
     keyword: query.keyword,
+    terms: JSON.stringify(query.terms),
     module: query.module,
     action: query.action,
     operator: query.operator,
@@ -2260,6 +2264,7 @@ function switchKitAnalysisMode(mode: KitAnalysisMode) {
   reportSort.value = {};
   kitTask.value=kitInput.value="";
   kitAnalysisMode.value = mode;
+  query.terms = [];
   query.keyword = "";
   query.status = "";
   query.page = 1;
@@ -2374,12 +2379,22 @@ async function loadOperationLogPresets(applyDefault = false) {
   }
 }
 
+function presetTerms(saved: Record<string, string>): string[] {
+  try {
+    const values = JSON.parse(saved.terms || "null");
+    if (Array.isArray(values) && values.every(value => typeof value === "string")) return values;
+  } catch { /* Earlier presets have only a keyword. */ }
+  return (saved.keyword || "").trim().split(/\s+/).filter(Boolean);
+}
+
 function applyOperationLogPreset(preset: ListFilterPreset, message = "") {
   operationLogQueryRevision += 1;
   const previousScope = query.scope;
   const migrated = migratePresetStatusFilter(preset);
   Object.assign(query, {
     ...migrated.query,
+    terms: presetTerms(migrated.query),
+    keyword: "",
     page: 1
   });
   query.scope = normalizeOperationLogScope(migrated.query.scope);
@@ -2412,6 +2427,7 @@ function resetQuery(shouldReload = true) {
   reportSort.value = {};
   if (isOperationLogList.value) operationLogQueryRevision += 1;
   const previousScope = query.scope;
+  query.terms = [];
   query.keyword = "";
   query.status = defaultListStatus();
   const hadBranch = !!selectedProductCategory.value;

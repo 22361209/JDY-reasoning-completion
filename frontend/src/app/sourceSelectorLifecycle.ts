@@ -105,7 +105,7 @@ export function useSourceSelectorLifecycle<T extends object>(options: SourceSele
     keyword.value = query.keyword;
     loading.value = true;
     previewRead.cancel();
-    const result = await queryRead.run(signal => options.fetchRows({ keyword: query.keyword, columnFilters: query.columnFilters, signal }))
+    const result = await queryRead.run(signal => options.fetchRows({ keyword: query.keyword, terms: query.terms, columnFilters: query.columnFilters, signal }))
       .catch(() => undefined);
     if (!allowed() || !open.value || currentRequestSeq !== requestSeq) {
       return false;

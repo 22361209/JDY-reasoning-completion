@@ -46,14 +46,15 @@ public class ShipmentService {
     }
 
     @TenantTransactional(readOnly=true)
-    public Object list(String q) {
+    public Object list(String[] terms) {
         return db.queryForList("""
             SELECT id,bill_no AS "shipmentNo",specification->>'orderNo' AS "orderNo",
               specification->>'customer' AS customer,is_new_customer AS "isNewCustomer",status,version,
               to_char(created_at,'YYYY-MM-DD HH24:MI') AS "createdAt"
-            FROM shipment_photo_task WHERE strpos(lower(concat_ws(' ',bill_no,specification->>'customer',
-              specification->>'orderNo')),lower(?))>0 ORDER BY created_at DESC,id LIMIT 500
-            """,q.strip());
+            FROM shipment_photo_task WHERE NOT EXISTS (SELECT FROM unnest(?::text[]) AS search(term)
+                WHERE strpos(lower(concat_ws(' ',bill_no,specification->>'customer',
+              specification->>'orderNo')),lower(search.term))=0) ORDER BY created_at DESC,id LIMIT 500
+            """,(Object) terms);
     }
 
     private static final String NEW_CUSTOMER="""
@@ -64,18 +65,20 @@ public class ShipmentService {
         """;
 
     @TenantTransactional(readOnly=true)
-    public Object options(String q) {
+    public Object options(String[] terms) {
         return Map.of("customers",db.queryForList("SELECT c.id,c.code,c.name,"+NEW_CUSTOMER+"""
              AS "isNewCustomer" FROM md_customer c WHERE c.enabled AND c.audit_status='AUDITED'
-             AND strpos(lower(c.code||' '||c.name),lower(?))>0 ORDER BY c.code LIMIT 500
-            """,q.strip()),"orders",db.queryForList("""
+             AND NOT EXISTS (SELECT FROM unnest(?::text[]) AS search(term)
+                WHERE strpos(lower(c.code||' '||c.name),lower(search.term))=0) ORDER BY c.code LIMIT 500
+            """,(Object) terms),"orders",db.queryForList("""
             SELECT o.id,o.bill_no AS code,c.name,o.customer_id AS "customerId",o.kind FROM (
               SELECT id,bill_no,customer_id,status,bill_date,'订单' AS kind FROM sales_order
               UNION ALL SELECT id,bill_no,customer_id,status,bill_date,'发货通知' FROM delivery_notice
             ) o
             JOIN md_customer c ON c.id=o.customer_id WHERE o.status='AUDITED' AND c.enabled AND c.audit_status='AUDITED'
-            AND strpos(lower(o.bill_no||' '||c.name),lower(?))>0 ORDER BY o.bill_date DESC,o.id LIMIT 500
-            """,q.strip()));
+            AND NOT EXISTS (SELECT FROM unnest(?::text[]) AS search(term)
+                WHERE strpos(lower(o.bill_no||' '||c.name),lower(search.term))=0) ORDER BY o.bill_date DESC,o.id LIMIT 500
+            """,(Object) terms));
     }
 
     private Task task(UUID id,boolean lock) {

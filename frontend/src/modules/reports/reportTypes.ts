@@ -60,12 +60,13 @@ export interface ReportQueryParameters {
   dateFrom: string;
   dateTo: string;
   keyword?: string;
+  terms?: string[];
   columnFilters?: string;
   page: number;
   pageSize: number;
   sortField: string;
   sortOrder: "asc" | "desc";
-  [parameter: string]: string | number | undefined;
+  [parameter: string]: string | number | string[] | undefined;
 }
 
 export interface ReportQueryResponse {
@@ -75,7 +76,7 @@ export interface ReportQueryResponse {
   total: number;
   rows: ReportRow[];
   totals: ReportRow[];
-  query: Record<string, ReportScalar>;
+  query: Record<string, ReportScalar | string[]>;
   generatedAt: string;
 }
 

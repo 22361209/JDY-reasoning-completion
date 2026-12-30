@@ -54,11 +54,15 @@ public class ListStubController {
         this.operationLogListQueryAdapter = operationLogListQueryAdapter;
     }
 
-    private void validateReport(String key) {
+    // Read raw values so that a single phrase containing commas is never split by Spring.
+    private java.util.List<String> searchTerms(String key) {
         if (org.springframework.web.context.request.RequestContextHolder.getRequestAttributes()
                 instanceof org.springframework.web.context.request.ServletRequestAttributes attrs) {
             com.bld.erp.system.application.list.ListQuerySupport.validateReportParameters(key, attrs.getRequest().getParameterMap());
+            var values = attrs.getRequest().getParameterValues("terms");
+            if (values != null) return java.util.Arrays.asList(values);
         }
+        return java.util.List.of();
     }
 
     @RequirePermission(read = RequirePermission.Read.LIST)
@@ -91,7 +95,6 @@ public class ListStubController {
         @RequestParam(defaultValue = "PLAN") String analysisMode
     ) {
         stateGuard.assertReadable(listKey, scope);
-        validateReport(listKey);
 
         var request = listQueryRequest(listKey, keyword, status, page, pageSize, view, sortField, sortOrder, columnFilters, module, action, operator, targetType, actorType, scope, dateFrom, dateTo, snapshotToken, false, analysisMode);
         var result = listQueryService.query(request, seedRowsProvider);
@@ -193,7 +196,6 @@ public class ListStubController {
             jakarta.servlet.http.HttpServletResponse response) throws java.io.IOException {
         var key = "purchase-order-tracking";
         stateGuard.assertExportable(key, "current");
-        validateReport(key);
         var request = listQueryRequest(key,keyword,status,1,1,"header",sortField,sortOrder,columnFilters,
             "","","","","","current","","","",true,"PLAN");
         var writer = listQueryService.prepareTrackingExport(request,displayMode);
@@ -233,7 +235,6 @@ public class ListStubController {
         jakarta.servlet.http.HttpServletResponse response
     ) throws java.io.IOException {
         stateGuard.assertExportable(listKey, scope);
-        validateReport(listKey);
 
         var request = listQueryRequest(listKey, keyword, status, 1, pageSize, view, sortField, sortOrder, columnFilters, module, action, operator, targetType, actorType, scope, dateFrom, dateTo, "", true, analysisMode);
         var path = cleanup.createOwnedFile(listKey);
@@ -329,7 +330,8 @@ public class ListStubController {
             dateTo == null ? "" : dateTo,
             snapshotToken == null ? "" : snapshotToken,
             exportMode,
-            analysisMode == null || analysisMode.isBlank() ? "PLAN" : analysisMode.trim().toUpperCase(java.util.Locale.ROOT)
+            analysisMode == null || analysisMode.isBlank() ? "PLAN" : analysisMode.trim().toUpperCase(java.util.Locale.ROOT),
+            searchTerms(listKey)
         );
     }
 

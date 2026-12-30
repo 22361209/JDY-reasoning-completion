@@ -47,7 +47,7 @@ public class ControlArmKits {
                             List<Map<String,String>> checked,Map<String,String> stock) {}
 
     @TenantTransactional(readOnly=true)
-    public List<Map<String,Object>> list(String q) {
+    public List<Map<String,Object>> list(String[] terms) {
         return db.queryForList("""
             SELECT k.id,k.code,r.name,r.customer_code AS "customerCode",r.published,k.version,
               (SELECT sum(per_kit) FROM sales_kit_part WHERE kit_id=k.id AND revision=k.revision
@@ -56,8 +56,9 @@ public class ControlArmKits {
                 AND source='purchased') AS purchases,
               (SELECT sum(boxes) FROM sales_kit_dispatch WHERE kit_id=k.id) AS shipped
             FROM sales_kit k JOIN sales_kit_revision r ON (r.kit_id,r.revision)=(k.id,k.revision)
-            WHERE strpos(lower(concat_ws(' ',k.code,r.name,r.customer_code)),lower(?))>0 ORDER BY k.code
-            """,q.strip());
+            WHERE NOT EXISTS (SELECT FROM unnest(?::text[]) AS search(term)
+                WHERE strpos(lower(concat_ws(' ',k.code,r.name,r.customer_code)),lower(search.term))=0) ORDER BY k.code
+            """,(Object) terms);
     }
 
     @TenantTransactional(readOnly=true)

@@ -153,11 +153,11 @@ export async function fetchSalesOrderDetail(billNo: string): Promise<{ ok: boole
 
 export async function fetchSelectableSalesOrderLines(
   customerCode: string,
-  query: { keyword?: string; columnFilters?: SourceSelectorColumnFilters } = {}
+  query: { keyword?: string; terms?: string[]; columnFilters?: SourceSelectorColumnFilters } = {}
 ): Promise<{ ok: boolean; message: string; data: SelectableSalesOrderLine[] }> {
   const result = await fetchSourceSelectorRows({
     listKey: "sales-order-source-selector",
-    keyword: query.keyword,
+    keyword: query.keyword, terms: query.terms,
     columnFilters: query.columnFilters,
     fixedFilters: exactSourceFilter("customerCode", customerCode)
   });
@@ -166,11 +166,11 @@ export async function fetchSelectableSalesOrderLines(
 
 export async function fetchSelectableDeliveryNoticeLines(
   customerCode: string,
-  query: { keyword?: string; columnFilters?: SourceSelectorColumnFilters } = {}
+  query: { keyword?: string; terms?: string[]; columnFilters?: SourceSelectorColumnFilters } = {}
 ): Promise<{ ok: boolean; message: string; data: SelectableDeliveryNoticeLine[] }> {
   const result = await fetchSourceSelectorRows({
     listKey: "delivery-notice-source-selector",
-    keyword: query.keyword,
+    keyword: query.keyword, terms: query.terms,
     columnFilters: query.columnFilters,
     fixedFilters: exactSourceFilter("customerCode", customerCode)
   });

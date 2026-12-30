@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import AppSearchTagInput from "../../../components/ui/AppSearchTagInput.vue"
+import AppSearchEmpty from "../../../components/ui/AppSearchEmpty.vue"
+import { matchesTerms } from "../../../components/ui/searchTerms.ts"
 import ActionBar from "../../../components/ActionBar.vue"
 import { defineAction } from "../../../components/actions/actionRegistry"
 import { useReadChannel } from "../useReadChannel";
@@ -16,6 +19,7 @@ type Rule={id:string;shape:string;stateCode:string;axis:string;lo:string|null;hi
 type Market={revision:number;grade:Grade;rates:{baseKg:string|null;rules:Rule[]}}
 type Preview={impactDigest:string;impacts:{productId:string;code:string;name:string;spec:string;locked:boolean;before:Quote;after:Quote;percent:string|null}[]}
 type Audit={payload?:{rule?:Rule};revision:number;operator:string;operatedAt:string;reason:string;action:string;before?:{baseKg?:string};after?:{baseKg?:string}}
+const searchBox = ref<InstanceType<typeof AppSearchTagInput>>()
 const axes:Record<string,string>={STATE:"状态",OD:"外径",WALL_THICKNESS:"壁厚",SHEET_THICKNESS:"板厚"}
 const props=defineProps<{active:boolean}>()
 provide("costVisible",computed(()=>props.active))
@@ -24,7 +28,7 @@ const {api,rights}=useCost()
 const grades=ref<Grade[]>([]),gradeId=ref(""),market=ref<Market>(),rule=ref<Rule>(),gradeDialog=ref("")
 const ton=ref(""),kilo=ref(""),reason=ref(""),error=ref(""),busy=ref(false),preview=ref<Preview>(),request=ref<object>()
 const audit=ref<Audit[]>(),page=ref(1),selected=ref<Card>(),dirty=ref(false)
-const all=ref<Benchmark[]>([]),shape=ref(""),filter=ref(""),status=ref(""),keyword=ref(""),bulk=ref(false)
+const all=ref<Benchmark[]>([]),shape=ref(""),filter=ref(""),status=ref(""),keyword = ref<string[]>([]),bulk=ref(false)
 const priceDirty=computed(()=>{
   const base=market.value?.rates.baseKg||""
   return kilo.value!==base || ton.value!==convert(base,false)
@@ -32,7 +36,7 @@ const priceDirty=computed(()=>{
 watch(()=>dirty.value || priceDirty.value || !!rule.value || !!reason.value,value=>emit("dirty",value))
 const rows=computed(()=>all.value.flatMap(({card:c,quote:q,suppliers})=>{
   if(shape.value && shape.value!==c.geometry.shape || filter.value && filter.value!==c.geometry.gradeId ||
-    ![c.name,c.code,c.spec].join(" ").toLowerCase().includes(keyword.value.toLowerCase()))return []
+    !matchesTerms(keyword.value,[c.name,c.code,c.spec]))return []
   return (suppliers.length?suppliers:[undefined]).map(o=>({c,q,o,label:c.needsRepair?"算重待修复":high(o?.difference)?"供应商超标":state(q)}))
 }).filter(x=>!status.value || status.value===x.label))
 const ruleColumns = computed(() => {
@@ -215,7 +219,8 @@ function savedGrade(g:Grade){gradeDialog.value="";gradeId.value=g.id;run(refresh
 </TableCore>
 </div></div>
 <div v-else class="cost-grid">
-<div class="cost-bar"><strong>全厂核价与供应商异常</strong><input type="search" v-model.trim="keyword" placeholder="物料编码 / 物料名称 / 规格">
+<div class="cost-bar"><strong>全厂核价与供应商异常</strong><AppSearchTagInput ref="searchBox" v-model="keyword" :disabled="busy" aria-label="搜索物料卡" placeholder="物料编码 / 物料名称 / 规格" />
+<ActionBar desk :actions="[defineAction('query', { enabled: !busy, run: () => searchBox?.submit() })]" />
 <select v-model="shape"><option value="">全部形态</option><option v-for="(s,id) in shapes" :key="id" :value="id">{{s}}</option></select>
 <select v-model="filter"><option value="">全部牌号</option><option v-for="g in grades" :key="g.id" :value="g.id">{{g.code}}</option></select>
 <select v-model="status"><option value="">全部状态</option><option v-for="s in ['正常','待补行情','供应商超标','原核价异常','算重待修复']" :key="s">{{s}}</option></select><small class="end">人民币 · 元/件</small></div>
@@ -224,7 +229,7 @@ function savedGrade(g:Grade){gradeDialog.value="";gradeId.value=g.id;run(refresh
   <template #cell="{row,column}">
     <span :class="{over:column.key==='label' ? row.label!=='正常' : row.over && ['difference','rate'].includes(column.key)}">{{ row[column.key] }}</span>
   </template>
-  <template #overlay><span v-if="!bulkRows.length" class="query-empty">{{busy?'加载中…':'暂无匹配的物料卡'}}</span></template>
+  <template #overlay><span v-if="!bulkRows.length" class="query-empty"><AppSearchEmpty :terms="busy ? [] : keyword" @clear="searchBox?.clear()">{{busy?'加载中…':'暂无匹配的物料卡'}}</AppSearchEmpty></span></template>
 </TableCore>
 </div>
 <GradeDialog v-if="gradeDialog" :grade="gradeDialog==='edit'?market?.grade:undefined" @close="gradeDialog=''" @saved="savedGrade"/>

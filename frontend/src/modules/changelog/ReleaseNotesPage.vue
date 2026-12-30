@@ -1,10 +1,13 @@
 <script setup lang="ts">
+import AppSearchTagInput from "../../components/ui/AppSearchTagInput.vue"
+import AppSearchEmpty from "../../components/ui/AppSearchEmpty.vue"
 import { computed, onMounted, ref } from "vue"
 import { filterReleases, LATEST_RELEASE_VERSION, markReleaseSeen, TAG_LABELS, type ReleaseTag } from "./releaseNotes"
 
+const searchBox = ref<InstanceType<typeof AppSearchTagInput>>()
 const filters = { all: "全部", ...TAG_LABELS }
 const tag = ref<ReleaseTag | "all">("all")
-const keyword = ref("")
+const keyword = ref<string[]>([])
 const releases = computed(() => filterReleases(tag.value, keyword.value))
 
 onMounted(markReleaseSeen)
@@ -21,10 +24,10 @@ onMounted(markReleaseSeen)
         <button v-for="(label, key) in filters" :key="key" type="button"
           :aria-pressed="tag === key" @click="tag = key">{{ label }}</button>
       </div>
-      <input v-model="keyword" type="search" aria-label="搜索更新日志" placeholder="搜索模块或更新内容" />
+      <AppSearchTagInput ref="searchBox" v-model="keyword" aria-label="搜索更新日志" placeholder="搜索模块或更新内容" />
     </header>
 
-    <p v-if="!releases.length" role="status">没有匹配的更新，请更换关键词或筛选类型。</p>
+    <AppSearchEmpty v-if="!releases.length" :terms="keyword" @clear="searchBox?.clear()">没有匹配的更新，请更换关键词或筛选类型。</AppSearchEmpty>
     <article v-for="note in releases" :key="note.version" class="release-card"
       :class="{ latest: note.version === LATEST_RELEASE_VERSION }">
       <header>

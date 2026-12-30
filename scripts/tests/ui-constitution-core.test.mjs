@@ -595,6 +595,7 @@ test('material lookup renders five catalog fields, single renders three and both
     return module.exports.default
   }
   const dual = compile('DualTrackMaterialPicker', {
+    '../../components/ui/AppSearchTagInput.vue': () => null, '../../components/ui/AppSearchEmpty.vue': () => null,
     './materialPickerModel': pickerModel, './numberFormat': { formatNumber },
     './PickerDialog.vue': (_, { slots }) => slots.default(),
     './RecordPager.vue': () => null, '../../components/ProductCategorySidebar.vue': () => null

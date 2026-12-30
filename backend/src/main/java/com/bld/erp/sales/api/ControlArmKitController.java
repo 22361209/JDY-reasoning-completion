@@ -1,5 +1,7 @@
 package com.bld.erp.sales.api;
 
+import com.bld.erp.shared.application.SearchTerms;
+import org.springframework.util.MultiValueMap;
 import com.bld.erp.sales.application.ControlArmKits;
 import com.bld.erp.sales.application.ControlArmKits.Action;
 import com.bld.erp.system.security.*;
@@ -22,7 +24,7 @@ public class ControlArmKitController {
 
     @GetMapping
     @RequirePermission("sales.kit.view")
-    public Object list(@RequestParam(defaultValue="") String q) { return kits.list(q); }
+    public Object list(@RequestParam(defaultValue="") String q, @RequestParam MultiValueMap<String,String> params) { return kits.list(SearchTerms.whole(params.get("terms"), q)); }
 
     @GetMapping("/references")
     @RequirePermission("sales.kit.view")

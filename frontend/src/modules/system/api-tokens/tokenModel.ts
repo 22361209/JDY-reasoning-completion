@@ -4,10 +4,10 @@ export type ApiKeyRow = {
   lastUsedAt:string|null; lastUsedIp:string|null; status:"ACTIVE"|"REVOKED"|"EXPIRED"; version:number;
 }
 export const states = { ACTIVE:"有效", REVOKED:"已吊销", EXPIRED:"已过期" }
-export function matching(rows:ApiKeyRow[],term:string,status:string) {
-  const q=term.trim().toLowerCase()
+export function matching(rows:ApiKeyRow[],term:string | string[],status:string) {
+  const terms=typeof term==="string" ? [term.trim()] : term
   return rows.filter(row=>(!status || row.status===status) &&
-    [row.name,row.tokenPrefix,row.accountName,row.accountCode,row.roleName].some(s=>s.toLowerCase().includes(q)))
+    terms.every(q=>[row.name,row.tokenPrefix,row.accountName,row.accountCode,row.roleName].some(s=>s.toLowerCase().includes(q.toLowerCase()))))
 }
 export function instructions(origin:string) {
   return {

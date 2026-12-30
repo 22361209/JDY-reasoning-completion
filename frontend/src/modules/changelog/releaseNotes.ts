@@ -13,6 +13,15 @@ export type ReleaseNote = {
 // 新版本排在最前。同一天多次发布时，末尾序号越大越新。
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    version: "2026.12.30-6",
+    date: "2026-12-30",
+    title: "输词回车套小方框，越搜越准",
+    items: [
+      { tag: "improve", module: "全站搜索", text: "单据和资料列表、目录、报表、选单选料弹窗和工作台都能逐个加条件。输一个词按回车或点查询，就套上一个小方框，再输一个继续缩小范围。英文不分大小写，TOYOTA CAMRY 这样的词组会保留在一起。" },
+      { tag: "improve", module: "搜索条件", text: "最多叠加 8 个条件。点方框 × 或在空输入框按退格键可删掉一个，点右侧清空按钮可全部重搜。多个条件查不到结果时，页面会提醒你放宽条件。" }
+    ]
+  },
+  {
     version: "2026.12.30-5",
     date: "2026-12-30",
     title: "表格操作更紧凑，常用按钮更好找",
@@ -363,14 +372,13 @@ export function markReleaseSeen() {
   } catch { /* 禁用存储时也允许阅读。 */ }
 }
 
-export function filterReleases(tag: ReleaseTag | "all", keyword: string) {
-  const query = keyword.trim().toLowerCase()
+export function filterReleases(tag: ReleaseTag | "all", keyword: string | string[]) {
+  const terms = typeof keyword === "string" ? [keyword.trim()] : keyword
   return RELEASE_NOTES.flatMap(note => {
-    const matchesRelease = [note.version, note.date, note.title, note.summary]
-      .some(value => value?.toLowerCase().includes(query))
+    const fields = [note.version, note.date, note.title, note.summary]
     const items = note.items.filter(item =>
       (tag === "all" || item.tag === tag) &&
-      (matchesRelease || [item.module, item.text, TAG_LABELS[item.tag]].some(value => value.toLowerCase().includes(query))))
+      terms.every(term => [...fields, item.module, item.text, TAG_LABELS[item.tag]].some(value => value?.toLowerCase().includes(term.toLowerCase()))))
     return items.length ? [{ ...note, items }] : []
   })
 }

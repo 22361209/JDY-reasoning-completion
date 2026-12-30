@@ -1,5 +1,7 @@
 package com.bld.erp.sales.catalog;
 
+import com.bld.erp.shared.application.SearchTerms;
+import org.springframework.util.MultiValueMap;
 import com.bld.erp.system.tenant.*;
 import com.bld.erp.system.security.*;
 import com.bld.erp.shared.application.*;
@@ -25,8 +27,8 @@ public class ProspectController {
     }
 
     @GetMapping @RequirePermission(value={PROSPECT,USE},anyOf=true)
-    public Object list(@RequestParam(defaultValue="") String q,@RequestParam(defaultValue="1") int page) {
-        return service.list(q,access.permissions().hasPermission(PROSPECT),page);
+    public Object list(@RequestParam(defaultValue="") String q, @RequestParam MultiValueMap<String,String> params, @RequestParam(defaultValue="1") int page) {
+        return service.list(SearchTerms.whole(params.get("terms"), q),access.permissions().hasPermission(PROSPECT),page);
     }
 
     private UUID owner(ProspectService.Edit edit) {

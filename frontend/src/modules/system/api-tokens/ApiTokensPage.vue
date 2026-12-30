@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import AppSearchTagInput from "../../../components/ui/AppSearchTagInput.vue"
+import AppSearchEmpty from "../../../components/ui/AppSearchEmpty.vue"
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, toRefs, watch } from "vue"
 import SettingsShell from "../../../components/SettingsShell.vue"
 import TableCore, {type TableCoreColumn} from "../../../components/table/TableCore.vue"
@@ -8,12 +10,13 @@ import { instructions, matching, scopesFor, states, type ApiKeyRow } from "./tok
 
 type Option = {id:string; code:string; name:string}
 type Data = {items:ApiKeyRow[]; accounts:Option[]; roles:Option[]; labels:Record<string,string>}
+const searchBox = ref<InstanceType<typeof AppSearchTagInput>>()
 const props=defineProps<{accountSetId:string;isPlatformAdmin:boolean}>()
 const {accountSetId,isPlatformAdmin}=toRefs(props)
 const emit=defineEmits<{writing:[value:boolean]}>()
 const loading=ref(false), writing=ref(false), needsCheck=ref(false)
 const data=ref<Data>({items:[],accounts:[],roles:[],labels:{}})
-const query=ref(""), status=ref(""), error=ref(""), feedback=ref("")
+const query = ref<string[]>([]), status=ref(""), error=ref(""), feedback=ref("")
 const rows=computed(()=>matching(data.value.items,query.value,status.value))
 const modal=ref<HTMLDialogElement>(), secret=ref(""), selected=ref<ApiKeyRow>()
 const title=ref(""), docs=instructions(window.location.origin)
@@ -198,7 +201,7 @@ onBeforeUnmount(invalidate)
   <SettingsShell>
     <section class="keys">
       <div class="erp-settings-toolbar">
-        <input v-model="query" type="search" aria-label="搜索密钥" placeholder="名称、前缀、账套或权限组">
+        <AppSearchTagInput ref="searchBox" v-model="query" aria-label="搜索密钥" placeholder="名称、前缀、账套或权限组" />
         <select v-model="status" aria-label="密钥状态"><option value="">全部状态</option>
           <option v-for="(text,key) in states" :key :value="key">{{ text }}</option>
         </select>
@@ -219,7 +222,7 @@ onBeforeUnmount(invalidate)
           <div v-else class="value">{{ cell(row,column)[0] }}<small>{{ cell(row,column)[1] }}</small></div>
         </template>
       </TableCore>
-      <p v-if="!rows.length">{{ loading?"正在读取…":"暂无符合条件的密钥" }}</p>
+      <AppSearchEmpty v-if="!rows.length" :terms="loading || error ? [] : query" @clear="searchBox?.clear()">{{ loading?"正在读取…":"暂无符合条件的密钥" }}</AppSearchEmpty>
       <dialog ref="modal" class="erp-settings-dialog settings-modal" aria-labelledby="token-title" @cancel.prevent @pointerdown="backdrop.pointerdown"
         @pointercancel="backdrop.pointercancel" @click="backdrop.click">
         <header><h3 id="token-title">{{ title }}</h3>

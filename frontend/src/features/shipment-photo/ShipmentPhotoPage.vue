@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import AppSearchTagInput from "../../components/ui/AppSearchTagInput.vue"
+import AppSearchEmpty from "../../components/ui/AppSearchEmpty.vue"
 import ActionBar from "../../components/ActionBar.vue"
 import { defineAction } from "../../components/actions/actionRegistry"
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
@@ -11,6 +13,7 @@ import { readLane, statuses } from './model'
 import { shipmentPhotoApi, type Options, type Summary } from './shipmentPhotoApi'
 import './photos.css'
 
+const searchBox = ref<InstanceType<typeof AppSearchTagInput>>()
 const props = defineProps<{ account:string; active:boolean; manage?:boolean; capture?:boolean; canExport?:boolean; mobile?:boolean }>()
 const emit = defineEmits<{ dirty:[boolean]; writing:[boolean]; conflict:[] }>()
 const lane = readLane()
@@ -19,7 +22,7 @@ const rows = ref<Summary[]>([])
 const options = ref<Options>()
 const shipmentId = ref('')
 const creating = ref(false)
-const query = ref(''), status = ref(''), sourceQuery = ref(''), error = ref('')
+const query = ref<string[]>([]), status = ref(''), sourceQuery = ref<string[]>([]), error = ref('')
 const reading = ref(false), writing = ref(false), edited = ref(false)
 const visible = computed(() => rows.value.filter(r => !status.value || r.status === status.value))
 const columns = [
@@ -77,7 +80,8 @@ function toggleCreate(show:boolean) {
   if (writing.value) return
   cancel()
   options.value = undefined
-  sourceQuery.value = error.value = ''
+  sourceQuery.value = []
+  error.value = ''
   createRequestId = show ? clientUuid() : ''
   creating.value = show
   emit('dirty', show)
@@ -133,17 +137,18 @@ defineExpose({goBack(){
       <ShipmentPhotoReviewDesk v-else v-bind="detail" @back="open('')" @writing="busy" @dirty="dirty" />
     </template>
     <template v-else>
-      <form class="sp-bar" @submit.prevent="load">
-        <input v-model.trim="query" type="search" aria-label="搜索货照" placeholder="货照单号、来源单号或客户">
+      <form class="sp-bar" @submit.prevent="searchBox?.submit()">
+        <AppSearchTagInput ref="searchBox" v-model="query" :disabled="reading" aria-label="搜索货照" placeholder="货照单号、来源单号或客户" @query="load()" />
         <select v-if="!mobile" v-model="status" aria-label="放行状态">
           <option value="">全部状态</option><option v-for="(label,k) in statuses" :key="k" :value="k">{{ label }}</option>
         </select>
         <span>{{ visible.length }} 条</span>
         <ActionBar desk :actions="[
           defineAction('create', { label: '+ 新建货照任务', visible: manage && !creating, run: () => toggleCreate(true) }),
-          defineAction('query', { label: reading ? '查询中' : '查询', enabled: !reading, run: () => load() })
+          defineAction('query', { label: reading ? '查询中' : '查询', enabled: !reading, run: () => searchBox?.submit() })
         ]" />
       </form>
+      <AppSearchEmpty v-if="!reading && !error && !visible.length" :terms="query" @clear="searchBox?.clear()" />
       <div v-if="error && !creating" class="sp-error sp-alert" role="alert">{{ error }}</div>
       <div v-if="mobile" class="sp-cards">
         <button v-for="row in visible" :key="row.id" @click="open(row.id)">

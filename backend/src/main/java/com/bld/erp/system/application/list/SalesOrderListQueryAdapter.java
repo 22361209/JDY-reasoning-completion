@@ -41,7 +41,7 @@ public class SalesOrderListQueryAdapter implements ListQueryAdapter {
         var where = new StringBuilder(" WHERE 1 = 1");
         var args = new ArrayList<Object>();
         appendDateFilter(where, args, "so.bill_date", request);
-        appendHeaderKeywordFilter(where, args, support.keywordTokens(request.keyword()));
+        appendHeaderKeywordFilter(where, args, support.searchTokens(request));
         appendColumnFilters(where, args, support.columnFilters(request), headerFilterExpressions());
 
         var from = """
@@ -114,7 +114,7 @@ public class SalesOrderListQueryAdapter implements ListQueryAdapter {
         var where = new StringBuilder(" WHERE 1 = 1");
         var args = new ArrayList<Object>();
         appendDateFilter(where, args, "so.bill_date", request);
-        appendDetailKeywordFilter(where, args, support.keywordTokens(request.keyword()));
+        appendDetailKeywordFilter(where, args, support.searchTokens(request));
         appendColumnFilters(where, args, support.columnFilters(request), detailFilterExpressions());
 
         var from = """
@@ -306,7 +306,7 @@ public class SalesOrderListQueryAdapter implements ListQueryAdapter {
     }
 
     private void appendRepeatedLike(List<Object> args, String token, int count) {
-        var like = "%" + token + "%";
+        var like = com.bld.erp.shared.application.SearchTerms.containsPattern(token);
         for (int index = 0; index < count; index += 1) {
             args.add(like);
         }

@@ -23,8 +23,8 @@ const api=<T,>(path:string,method?:string,body?:unknown)=>organizationRequest<T>
 onBeforeUnmount(()=>controller.abort());
 const directory=ref<Directory>(), departments=ref<Department[]>([]), roles=ref<Group[]>([]), permissions=ref<PermissionCatalogItem[]>([]);
   const availableGroups=computed(()=>roles.value.filter(g=>g.enabled && !g.identityOnly));
-  const links=ref<Link[]>([]), dept=ref(blankDepartment()), selected=ref(""), search=ref(""), page=ref(1), status=ref(""), role=ref("");
-  const batch=ref(""), candidates=ref<Employee[]>([]), keyword=ref(""), employeePage=ref(1);
+  const links=ref<Link[]>([]), dept=ref(blankDepartment()), selected=ref(""), search=ref<string[]>([]), page=ref(1), status=ref(""), role=ref("");
+  const batch=ref(""), candidates=ref<Employee[]>([]), keyword=ref<string[]>([]), employeePage=ref(1);
   const login=ref(""), password=ref(""), note=ref("");
   const profile=(u?:User)=>({
     id:u?.id||"", username:u?.username||"", displayName:u?.displayName||"", enabled:u?.enabled??true,
@@ -101,7 +101,8 @@ const directory=ref<Directory>(), departments=ref<Department[]>([]), roles=ref<G
     try {
       const {current,org,rights,employees,invalidRole}=await readWithin(async signal=>{
         const api=<T,>(path:string)=>organizationRequest<T>(path,"GET",undefined,signal);
-        const params=new URLSearchParams({page:String(page.value),q:search.value});
+        const params=new URLSearchParams({page:String(page.value)});
+        for (const term of search.value) params.append("terms", term);
         if(selected.value==="-") params.set("unassigned","true");
         else if(selected.value) params.set("departmentId",selected.value);
         if(role.value) params.set("roleId",role.value);
@@ -193,7 +194,9 @@ const directory=ref<Directory>(), departments=ref<Department[]>([]), roles=ref<G
     const request=employeeQuery=new AbortController();
     searching.value=true;
     try {
-      const result=await readWithin(signal=>organizationRequest<Employee[]>(linksPath+"/candidates?page="+n+"&q="+encodeURIComponent(keyword.value),
+      const params=new URLSearchParams({page:String(n)});
+      for (const term of keyword.value) params.append("terms", term);
+      const result=await readWithin(signal=>organizationRequest<Employee[]>(linksPath+"/candidates?"+params,
         "GET",undefined,signal),request.signal);
       if(request!==employeeQuery) return;
       candidates.value=result;
@@ -238,7 +241,7 @@ const directory=ref<Directory>(), departments=ref<Department[]>([]), roles=ref<G
           createEmployee:d.createEmployee,employeeCode:d.employee?.code??null})
         : await api<{createdUserId?:string}>(d.id?"managed-users/"+d.id:"managed-users",d.id?"PUT":"POST",user);
       if(d.id===directory.value?.currentUserId) return signOut(d.username);
-      if(!d.id) { search.value=d.username; page.value=1; selected.value=role.value=status.value=""; }
+      if(!d.id) { search.value=[d.username]; page.value=1; selected.value=role.value=status.value=""; }
       committed("账户已保存",result.createdUserId||d.id);
     });
   }
@@ -249,7 +252,7 @@ const directory=ref<Directory>(), departments=ref<Department[]>([]), roles=ref<G
       const result=await api<{selfRenamed:boolean;username:string}>("managed-users/"+d.id+"/username","PUT",
         {newUsername:login.value,expectedVersion:d.expectedVersion});
       if(result.selfRenamed) return signOut(result.username);
-      search.value=result.username;
+      search.value=[result.username];
       page.value=1;
       committed("登录名已修改");
     });

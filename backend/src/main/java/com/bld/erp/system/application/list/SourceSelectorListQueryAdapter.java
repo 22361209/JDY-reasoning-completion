@@ -35,7 +35,7 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
     @TenantTransactional(readOnly = true)
     public ListQueryResult query(ListQueryRequest request, ListQueryContract contract, ListQuerySupport support, ListSeedRowsProvider seedRowsProvider) {
         var filters = support.columnFilters(request);
-        var tokens = support.keywordTokens(request.keyword());
+        var tokens = support.searchTokens(request);
         var spec = entryProjection(request.listKey(), sourceSpec(request.listKey()));
         if (DocumentSourceProjection.supports(request.listKey())) {
             if (request.exportMode()) {
@@ -132,7 +132,7 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
             }
             where.add("(" + String.join(" OR ", expressions) + ")");
             for (int i = 0; i < expressions.size(); i += 1) {
-                params.add("%" + token + "%");
+                params.add(com.bld.erp.shared.application.SearchTerms.containsPattern(token));
             }
         }
     }

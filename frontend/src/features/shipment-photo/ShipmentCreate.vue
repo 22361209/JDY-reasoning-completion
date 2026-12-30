@@ -1,11 +1,14 @@
 <script setup lang="ts">
+import AppSearchTagInput from "../../components/ui/AppSearchTagInput.vue"
+import AppSearchEmpty from "../../components/ui/AppSearchEmpty.vue"
 import { computed, reactive, ref, watch } from 'vue'
 import ShipmentDialog from './ShipmentDialog.vue'
 import type { Options } from './shipmentPhotoApi'
 
+const searchBox = ref<InstanceType<typeof AppSearchTagInput>>()
 const props = defineProps<{ options?:Options; writing:boolean; reading:boolean; error:string; active:boolean }>()
-const emit = defineEmits<{ close:[]; search:[string]; create:[object] }>()
-const q = ref('')
+const emit = defineEmits<{ close:[]; search:[string[]]; create:[object] }>()
+const q = ref<string[]>([])
 const kind = ref('独立批次')
 const selected = ref('')
 const fields = reactive({ batch:'', partNo:'', product:'', packing:'', marking:'', containers:'', extraItem:'', extraLoad:'' })
@@ -25,11 +28,12 @@ function submit() {
 </script>
 <template>
   <ShipmentDialog v-if="active" title="新建货照任务" :busy="writing" :error="error" @close="emit('close')">
-    <form class="sp-bar" @submit.prevent="emit('search',q)">
+    <form class="sp-bar" @submit.prevent="searchBox?.submit()">
       <select v-model="kind" aria-label="来源" :disabled="writing"><option>独立批次</option><option>订单</option><option>发货通知</option></select>
-      <input v-model="q" autofocus :disabled="writing" aria-label="查找客户或来源" placeholder="单号、客户名称或编码">
+      <AppSearchTagInput ref="searchBox" v-model="q" :disabled="writing || reading" aria-label="查找客户或来源" placeholder="单号、客户名称或编码" @query="emit('search',q)" autofocus />
       <button class="uc-btn" :disabled="writing || reading">{{ reading ? '查询中' : '查找' }}</button>
     </form>
+    <AppSearchEmpty v-if="!reading && !error && !choices?.length" :terms="q" @clear="searchBox?.clear()" />
     <form @submit.prevent="submit">
       <fieldset class="sp-fields" :disabled="writing">
         <label>{{ standalone ? '客户' : '来源单' }}

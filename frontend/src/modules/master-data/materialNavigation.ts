@@ -46,6 +46,7 @@ export interface ProductFilters {
   name: string;
   activeFacet: "category" | "name";
   keyword: string;
+  terms?: string[];
   status: string;
   columns: Record<string, { operator: string; value: string }>;
 }

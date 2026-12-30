@@ -872,10 +872,10 @@ public class TransitService {
     }
 
     @TenantTransactional(readOnly=true)
-    public Object documents(TransferBills.Kind kind,UUID id,String keyword) {
+    public Object documents(TransferBills.Kind kind,UUID id,String[] terms) {
         boolean in=kind==TransferBills.Kind.IN;
         transferActor(in?RECEIVE:TransferBills.READ);
-        var list=bills.list(kind,id,in?targets():null,keyword);
+        var list=bills.list(kind,id,in?targets():null,terms);
         if(id==null) return list;
         current(list.size()==1);
         var header=list.getFirst();

@@ -69,12 +69,13 @@ public class RoutingService {
         """;
 
     @TenantTransactional(readOnly=true)
-    public Object list(String q, String status, int page) {
-        require(page > 0 && page <= 100000 && q.length() <= 200);
+    public Object list(String[] terms, String status, int page) {
+        require(page > 0 && page <= 100000 && java.util.Arrays.stream(terms).allMatch(term -> term.length() <= 200));
         return db.queryForList(HEADER + """
-            WHERE strpos(lower(r.code||' '||r.name),lower(?))>0 AND (?='' OR r.status=?)
+            WHERE NOT EXISTS (SELECT FROM unnest(?::text[]) AS search(term)
+              WHERE strpos(lower(r.code||' '||r.name),lower(search.term))=0) AND (?='' OR r.status=?)
             ORDER BY r.code LIMIT 31 OFFSET ?
-            """, q.strip(), status, status, (page-1)*30);
+            """, terms, status, status, (page-1)*30);
     }
 
     @TenantTransactional(readOnly=true, isolation=Isolation.REPEATABLE_READ)
@@ -87,9 +88,11 @@ public class RoutingService {
     }
 
     @TenantTransactional(readOnly=true)
-    public Object products(String q, UUID category, UUID bound, int page, boolean exact) {
+    public Object products(String q, UUID category, UUID bound, int page, boolean exact, java.util.List<String> terms) {
         if (exact) q = field(q,80,true);
         require(page > 0 && page <= 100000 && q.length() <= 200);
+        var phrases = com.bld.erp.shared.application.SearchTerms.whole(terms, q);
+        String preferred = phrases.length == 1 ? phrases[0] : null;
         return db.queryForList("""
             SELECT p.id AS "productId",p.name,p.code,p.spec,c.name AS category,
                 r.id AS "routingId",r.name AS "routingName",r.version AS "routingVersion",r.status
@@ -98,9 +101,12 @@ public class RoutingService {
             WHERE ((?::uuid IS NULL AND p.enabled AND p.audit_status='AUDITED') OR b.routing_id=?)
               AND (?::uuid IS NULL OR c.id=?)
               AND (NOT ? OR p.code=?)
-              AND (strpos(lower(p.code||' '||p.name),lower(?))>0 OR p.barcode=?)
-            ORDER BY (p.code=? OR coalesce(p.barcode,'')=?) DESC,p.code,p.id LIMIT 31 OFFSET ?
-            """, bound, bound, category, category, exact, q, q.strip(), q.strip(), q.strip(), q.strip(), (page-1)*30);
+              AND NOT EXISTS (SELECT FROM unnest(?::text[]) AS search(term)
+                WHERE strpos(lower(p.code||' '||p.name),lower(search.term))=0
+                  AND lower(coalesce(p.barcode,''))<>lower(search.term))
+            ORDER BY (lower(p.code)=lower(?) OR lower(coalesce(p.barcode,''))=lower(?)) DESC,p.code,p.id LIMIT 31 OFFSET ?
+            """, bound, bound, category, category, exact, q,
+                phrases, preferred, preferred, (page-1)*30);
     }
 
     @TenantTransactional(readOnly=true)

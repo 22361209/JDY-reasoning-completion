@@ -145,6 +145,7 @@ function setup(t, filename, initial, overrides = {}) {
   const unmount = []
   const modules = {
     "../../../components/ActionBar.vue": {}, "../../../components/actions/actionRegistry": registry,
+    "../../../components/ui/AppSearchTagInput.vue":{}, "../../../components/ui/AppSearchEmpty.vue":{},
     "./weldingApi": apiModule, "../../workspace/overlayStack": overlay,
     "../../../services/readWithin": { readWithin },
     vue: { ...vue, onMounted() {}, onBeforeUnmount(fn) { unmount.push(fn) } }, "./weldingSopModel": model,

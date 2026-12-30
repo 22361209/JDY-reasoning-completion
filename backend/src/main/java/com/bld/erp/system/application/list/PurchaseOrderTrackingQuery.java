@@ -124,9 +124,9 @@ public class PurchaseOrderTrackingQuery implements ListQueryAdapter {
             sql.append(" AND status=?");
             args.add(request.legacyStatus());
         }
-        if (!request.keyword().isBlank()) {
+        for (var term : com.bld.erp.shared.application.SearchTerms.whole(request.terms(), request.keyword())) {
             sql.append(" AND strpos(lower(concat_ws(' ',\"billNo\",\"sourceBillNo\",supplier,\"productCode\",\"productName\",\"partnerMaterialCode\",\"partnerMaterialName\")),lower(?))>0");
-            args.add(request.keyword());
+            args.add(term);
         }
         return new Plan(sql.append(") ").toString(),"SELECT * FROM filtered ORDER BY \""+sort+"\" "+direction+",\"orderId\",\"orderLineId\"",args);
     }

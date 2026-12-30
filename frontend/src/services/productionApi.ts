@@ -294,6 +294,7 @@ export interface SelectableMaterialScrapSourceLine {
 }
 
 export interface ProductionSourceSelectorQuery {
+  terms?: string[];
   signal?: AbortSignal;
   keyword: string;
   columnFilters?: SourceSelectorColumnFilters;
@@ -501,7 +502,7 @@ export function fetchMaterialReturnPreview(sourceIssueNo: string, signal?: Abort
 export async function fetchSelectableProductionTasks(query: ProductionSourceSelectorQuery) {
   const result = await fetchSourceSelectorRows({
     listKey: "production-task-source-selector",
-    keyword: query.keyword,
+    keyword: query.keyword, terms: query.terms,
     signal: query.signal, columnFilters: query.columnFilters,
     pageSize: 1000
   });
@@ -515,7 +516,7 @@ export async function fetchSelectableProductionTasks(query: ProductionSourceSele
 export async function fetchSelectableProductInTasks(query: ProductionSourceSelectorQuery) {
   const result = await fetchSourceSelectorRows({
     listKey: "product-in-task-source-selector",
-    keyword: query.keyword,
+    keyword: query.keyword, terms: query.terms,
     signal: query.signal, columnFilters: query.columnFilters,
     pageSize: 1000
   });
@@ -529,7 +530,7 @@ export async function fetchSelectableProductInTasks(query: ProductionSourceSelec
 export async function fetchSelectableMaterialScrapSources(query: ProductionSourceSelectorQuery) {
   const result = await fetchSourceSelectorRows({
     listKey: "material-scrap-source-selector",
-    keyword: query.keyword,
+    keyword: query.keyword, terms: query.terms,
     signal: query.signal, columnFilters: query.columnFilters,
     pageSize: 1000
   });
@@ -586,14 +587,16 @@ export interface SelectableMaterialReturnLine extends Omit<MaterialIssuePreviewL
 
 export async function fetchSelectableMaterialReturnSources(query: ProductionSourceSelectorQuery) {
   const result = await fetchSourceSelectorRows({
-    listKey: "material-return-source-selector", keyword: query.keyword,
+    listKey: "material-return-source-selector", keyword: query.keyword, terms: query.terms,
     signal: query.signal, columnFilters: query.columnFilters, pageSize: 1000
   });
   return { ok: result.ok, message: result.message, data: result.rows as unknown as SelectableMaterialReturnLine[] };
 }
 
-export function fetchPlanSalesSources(page: number, keyword: string) {
-  return requestJson("/api/production/plans/sales-sources?page="+page+"&keyword="+encodeURIComponent(keyword),"GET");
+export function fetchPlanSalesSources(page: number, keyword: string, terms: string[] = []) {
+  const params = new URLSearchParams({page:String(page), keyword});
+  for (const term of terms) params.append("terms", term);
+  return requestJson("/api/production/plans/sales-sources?"+params,"GET");
 }
 
 export function previewPlanNetting(targetPlanId: string, releaseOverrides: Record<string,string>,signal?:AbortSignal) {

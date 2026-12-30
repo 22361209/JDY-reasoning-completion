@@ -1,14 +1,17 @@
 <script setup lang="ts">
+import AppSearchTagInput from "../../components/ui/AppSearchTagInput.vue"
+import AppSearchEmpty from "../../components/ui/AppSearchEmpty.vue"
 import { ref, watch } from "vue";
 import { dialogDismiss, showLayer } from "../workspace/overlayStack";
 import { fetchMasterCandidates } from "../../services/masterCandidateApi";
 import { useReadChannel } from "./useReadChannel";
 import type { MasterDataField } from "./types";
 
+const searchBox = ref<InstanceType<typeof AppSearchTagInput>>()
 const props = defineProps<{ field: MasterDataField }>();
 const emit = defineEmits<{ close: []; select: [row: Record<string, unknown>] }>();
 const panel = ref<HTMLDialogElement>();
-const keyword = ref("");
+const keyword = ref<string[]>([]);
 const rows = ref<Record<string, unknown>[]>([]);
 const error = ref("");
 const page = ref(1);
@@ -29,7 +32,7 @@ function query(next: number) {
   error.value = "";
   rows.value = [];
   void read.run(signal => fetchMasterCandidates(lookup.listKey, {
-    keyword: keyword.value.trim(), page: next, pageSize: size
+    keyword: "", terms: keyword.value, page: next, pageSize: size
   }, signal), result => {
     if (!result.ok || !result.data) {
       error.value = result.message || "查询失败，请重试。";
@@ -52,13 +55,13 @@ watch(panel, (element, _, cleanup) => {
     <dialog ref="panel" class="master-reference" :aria-label="'选择' + field.label" @cancel.prevent
       @pointerdown.capture="backdrop.pointerdown" @pointercancel="backdrop.pointercancel" @click="backdrop.click">
       <header><strong>选择{{ field.label }}</strong><ModalClose inline @close="close" /></header>
-      <form @submit.prevent="query(1)">
-        <input v-model="keyword" aria-label="编码或名称" placeholder="按编码或名称查询" />
+      <form @submit.prevent="searchBox?.submit()">
+        <AppSearchTagInput ref="searchBox" v-model="keyword" aria-label="编码或名称" placeholder="编码或名称" @query="query(1)" />
         <AppButton size="sm" variant="primary" type="submit">查询</AppButton>
       </form>
       <p v-if="read.loading.value" role="status">正在查询…</p>
       <p v-else-if="error" role="alert">{{ error }}</p>
-      <p v-else-if="!rows.length">没有匹配资料</p>
+      <AppSearchEmpty v-else-if="!rows.length" :terms="keyword" @clear="searchBox?.clear()">没有匹配资料</AppSearchEmpty>
       <button v-for="row in rows" :key="String(row.id)" class="choice" type="button" @click="emit('select', row)">
         <strong>{{ row.code }}</strong><span>{{ row.name }}</span>
       </button>

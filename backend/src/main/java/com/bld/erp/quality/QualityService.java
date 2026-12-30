@@ -627,13 +627,14 @@ public class QualityService {
         if(!rows.isEmpty()) db.batchUpdate("INSERT INTO quality_measurement VALUES(?,?,?,?,?,?,?)",rows);
     }
 
-    List<Map<String,Object>> products(String query) {
-        check(query.length()<=100);
+    List<Map<String,Object>> products(String[] terms) {
+        check(Arrays.stream(terms).allMatch(term -> term.length() <= 100));
         return db.queryForList("""
             SELECT id,code,name,spec FROM md_product
-            WHERE strpos(lower(concat_ws(' ',code,name,spec)),lower(?))>0
+            WHERE NOT EXISTS (SELECT FROM unnest(?::text[]) AS search(term)
+                WHERE strpos(lower(concat_ws(' ',code,name,spec)),lower(search.term))=0)
             ORDER BY enabled DESC,code,id LIMIT 100
-            """,query.strip());
+            """,(Object) terms);
     }
 
     List<ObjectNode> archive(UUID product) {
@@ -649,8 +650,8 @@ public class QualityService {
             """,id,actor.toString()).isEmpty());
     }
 
-    List<Map<String,Object>> history(UUID product,int page,UUID draftOwner,DeletionAccess access,String q,String status) {
-        check(page>=0 && page<=1000000 && q.length()<=100 && Set.of("","DRAFT","PASSED","FAILED","VOIDED").contains(status));
+    List<Map<String,Object>> history(UUID product,int page,UUID draftOwner,DeletionAccess access,String[] terms,String status) {
+        check(page>=0 && page<=1000000 && Arrays.stream(terms).allMatch(term -> term.length() <= 100) && Set.of("","DRAFT","PASSED","FAILED","VOIDED").contains(status));
         var rows=db.queryForList("""
             SELECT h.id,h.status,h.revision,h.snapshot->>'openedBy' creator,'JY-'||h.report_no AS "reportNo",
               coalesce(h.snapshot#>>'{product,code}',p.code) code,coalesce(h.snapshot#>>'{product,name}',p.name) name,s.version,h.snapshot->>'purpose' purpose,
@@ -660,10 +661,11 @@ public class QualityService {
               AND NOT EXISTS(SELECT FROM quality_receipt WHERE payload->>'discardedDraft'=h.id::text)
               AND (?::uuid IS NULL OR (h.status='DRAFT' AND h.snapshot->>'openedBy'=?::text))
               AND (?='' OR h.status=?)
-              AND strpos(lower(concat_ws(' ','JY-'||h.report_no,p.code,p.name,p.spec,h.snapshot#>>'{product,code}',
-                    h.snapshot#>>'{product,name}',h.snapshot#>>'{product,spec}')),lower(?))>0
+              AND NOT EXISTS (SELECT FROM unnest(?::text[]) AS search(term)
+                WHERE strpos(lower(concat_ws(' ','JY-'||h.report_no,p.code,p.name,p.spec,h.snapshot#>>'{product,code}',
+                    h.snapshot#>>'{product,name}',h.snapshot#>>'{product,spec}')),lower(search.term))=0)
             ORDER BY h.snapshot->>'openedAt' DESC NULLS LAST,h.id LIMIT 31 OFFSET ?
-            """,product,product,draftOwner,draftOwner,status,status,q.strip(),page*30);
+            """,product,product,draftOwner,draftOwner,status,status,terms,page*30);
         rows.forEach(access::describe);
         return rows;
     }

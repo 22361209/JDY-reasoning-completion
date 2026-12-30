@@ -34,15 +34,16 @@ public abstract class PartnerMappingRepository {
         if (!permissions.hasPermission(prefix+"read")) permissions.requirePermission(prefix+"manage");
     }
 
-    public List<Map<String,Object>> options(boolean products,String q) {
+    public List<Map<String,Object>> options(boolean products,String[] terms) {
         read();
         return db.queryForList("SELECT id,code,name"+(products?"":",default_currency_code AS \"defaultCurrencyCode\"")+" FROM "+(products?"md_product":table)+
-            " WHERE enabled AND audit_status='AUDITED' AND strpos(lower(code||' '||name),lower(?))>0 ORDER BY code LIMIT 100",q);
+            " WHERE enabled AND audit_status='AUDITED' AND NOT EXISTS (SELECT FROM unnest(?::text[]) AS search(term)"+
+            " WHERE strpos(lower(code||' '||name),lower(search.term))=0) ORDER BY code LIMIT 100",(Object) terms);
     }
 
     @com.bld.erp.system.tenant.TenantTransactional(readOnly=true,
         isolation=org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
-    public List<Map<String,Object>> mappings(UUID partner,UUID product,Boolean enabled,String q,int page) {
+    public List<Map<String,Object>> mappings(UUID partner,UUID product,Boolean enabled,String[] terms,int page) {
         read();
         var rows = db.queryForList("""
             SELECT m.id,m.product_id,m.partner_id,m.partner_product_code,m.partner_product_name,m.remark,
@@ -50,9 +51,10 @@ public abstract class PartnerMappingRepository {
             FROM md_product_partner_code m JOIN md_product p ON p.id=m.product_id JOIN %s b ON b.id=m.partner_id
             WHERE m.partner_type=? AND (?::uuid IS NULL OR m.partner_id=?)
               AND (?::uuid IS NULL OR m.product_id=?) AND (?::boolean IS NULL OR m.enabled=?)
-              AND strpos(lower(concat_ws(' ',m.partner_product_code,m.partner_product_name,p.code,p.name,b.code,b.name)),lower(?))>0
+              AND NOT EXISTS (SELECT FROM unnest(?::text[]) AS search(term)
+                WHERE strpos(lower(concat_ws(' ',m.partner_product_code,m.partner_product_name,p.code,p.name,b.code,b.name)),lower(search.term))=0)
             ORDER BY b.code,p.code,m.is_default DESC,m.id LIMIT 50 OFFSET ?
-            """.formatted(table),side,partner,partner,product,product,enabled,enabled,q,Math.max(0L,page-1L)*50);
+            """.formatted(table),side,partner,partner,product,product,enabled,enabled,terms,Math.max(0L,page-1L)*50);
         if (rows.isEmpty()) return rows;
         var ids=rows.stream().map(row -> (UUID)row.get("id")).toArray(UUID[]::new);
         var prices=db.queryForList("""

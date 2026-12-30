@@ -31,7 +31,11 @@ public class CatalogService {
     }
 
     public record Filter(String q,String number,String brand,String item,String model,String state,
-                         Boolean visibleZh,Boolean visibleEn,Integer page,Integer size) {}
+                         Boolean visibleZh,Boolean visibleEn,Integer page,Integer size,List<String> terms) {
+        Filter withTerms(List<String> raw) {
+            return new Filter(q,number,brand,item,model,state,visibleZh,visibleEn,page,size,SearchTerms.parse(raw));
+        }
+    }
     public record Profile(Long expectedVersion,String brandSeries,String brandSeriesEn,String itemNameZh,
                           String itemNameEn,String productState,String productStateEn,
                           boolean catalogVisibleZh,boolean catalogVisibleEn) {}
@@ -83,11 +87,16 @@ public class CatalogService {
                      string_agg(name_en,chr(10) ORDER BY sort_no,id) en
               FROM md_product_vehicle WHERE product_id=p.id
             ) v ON true
-            CROSS JOIN (SELECT oe_key_v1(?) AS key) search
-            WHERE p.catalog_visible AND p.audit_status='AUDITED' AND p.enabled AND (strpos(lower(concat_ws(' ',p.code,p.name,p.spec,p.brand,c.brand_series,c.brand_series_en,
-                      c.item_name_zh,c.item_name_en,c.product_state,c.product_state_en,v.zh,v.en,o.oe1,o.oe2)),lower(?))>0
-              OR (search.key<>'' AND (strpos(oe_key_v1(p.code),search.key)>0 OR EXISTS (
-                  SELECT 1 FROM md_product_oe n WHERE n.product_id=p.id AND strpos(n.oe_no_norm,search.key)>0))))
+            WHERE p.catalog_visible AND p.audit_status='AUDITED' AND p.enabled
+              AND NOT EXISTS (
+                SELECT FROM unnest(?::text[]) AS phrase(term)
+                CROSS JOIN LATERAL (SELECT nullif(oe_key_v1(term),'') AS oe, nullif(vehicle_key_v1(term),'') AS vehicle) search
+                WHERE strpos(lower(concat_ws(' ',p.code,p.name,p.spec,p.brand,c.brand_series,c.brand_series_en,
+                      c.item_name_zh,c.item_name_en,c.product_state,c.product_state_en,v.zh,v.en,o.oe1,o.oe2)),lower(term))=0
+                  AND NOT coalesce(strpos(oe_key_v1(p.code),search.oe)>0,false)
+                  AND NOT EXISTS (SELECT FROM md_product_oe n WHERE n.product_id=p.id AND strpos(n.oe_no_norm,search.oe)>0)
+                  AND NOT EXISTS (SELECT FROM md_product_vehicle m WHERE m.product_id=p.id
+                    AND (strpos(m.zh_key,search.vehicle)>0 OR strpos(m.en_key,search.vehicle)>0)))
               AND strpos(oe_key_v1(concat_ws(' ',p.code,o.oe1,o.oe2)),oe_key_v1(?))>0
               AND strpos(lower(concat_ws(' ',p.brand,c.brand_series,c.brand_series_en)),lower(?))>0
               AND strpos(lower(concat_ws(' ',p.name,c.item_name_zh,c.item_name_en)),lower(?))>0
@@ -99,7 +108,7 @@ public class CatalogService {
     }
 
     static ArrayList<Object> parameters(Filter f) {
-        return new ArrayList<>(Arrays.asList(clean(f.q),clean(f.q),clean(f.number),clean(f.brand),clean(f.item),
+        return new ArrayList<>(Arrays.asList(SearchTerms.whole(f.terms,f.q),clean(f.number),clean(f.brand),clean(f.item),
             clean(f.model),clean(f.state),f.visibleZh,f.visibleEn));
     }
 
@@ -136,7 +145,7 @@ public class CatalogService {
         var keys=CatalogExcelExporter.selected(template.columns(),template.includePrice(),template.includePackaging());
         var layout=new CatalogExcelExporter.Layout(english,keys,template.heading(),template.logo(),template.contact());
         var visible=new Filter(f.q,f.number,f.brand,f.item,f.model,f.state,
-            english?f.visibleZh:Boolean.TRUE,english?Boolean.TRUE:f.visibleEn,null,null);
+            english?f.visibleZh:Boolean.TRUE,english?Boolean.TRUE:f.visibleEn,null,null,f.terms);
         boolean photos=keys.contains("photo");
         new CatalogExcelExporter().write(layout,sink->{
             CatalogExportReader.Cursor cursor=null;

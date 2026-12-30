@@ -1,3 +1,4 @@
+import { matchesTerms } from '../../components/ui/searchTerms.ts'
 import { isPositive } from './numberFormat.ts'
 
 export interface Category { id: string; name: string; parentId?: string; disabled?: boolean }
@@ -59,13 +60,15 @@ export function categoryTree(categories: readonly Category[]) {
 }
 
 export function filterMaterials(items: readonly Material[], tree: ReturnType<typeof categoryTree>,
-  options: { category: string; descendants: boolean; inStock: boolean; showDisabled: boolean; query: string }) {
+  options: { category: string; descendants: boolean; inStock: boolean; showDisabled: boolean; query: string | readonly string[] }) {
   const included = new Set([options.category])
   if (options.descendants) {
     for (const node of tree) if (node.ancestors.includes(options.category)) included.add(node.id)
   }
   return items.filter(item => (!options.category || included.has(item.categoryId ?? '')) &&
-    (options.showDisabled || !item.disabled) && (!options.inStock || isPositive(item.stock)) && matches(item, options.query))
+    (options.showDisabled || !item.disabled) && (!options.inStock || isPositive(item.stock)) &&
+    (typeof options.query === "string" ? matches(item, options.query) :
+      matchesTerms(options.query, [...materialColumns.map(({ field }) => item[field]), item.barcode])))
 }
 
 export function toggleMaterial(ids: readonly string[], item: Material) {

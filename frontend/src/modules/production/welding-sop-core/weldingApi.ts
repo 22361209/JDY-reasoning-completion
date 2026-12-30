@@ -1,3 +1,4 @@
+import { searchParams } from "../../../components/ui/searchTerms.ts"
 import { clientUuid } from "../../../services/clientUuid.ts"
 import type { Part, Sop } from "./weldingSopModel"
 
@@ -53,7 +54,7 @@ export function weldingApi(account:string, scope:AbortSignal) {
     return result
   }
   return {
-    list:(q:string,edit:boolean,newOnly:boolean)=>request<Row[]>((edit?"/editor":"")+"?q="+encodeURIComponent(q)+"&candidates="+newOnly),
+    list:(q:string | string[],edit:boolean,newOnly:boolean)=>request<Row[]>((edit?"/editor":"")+"?"+searchParams(q)+"&candidates="+newOnly),
     current:(code:string)=>request<Detail>("/current?productCode="+encodeURIComponent(code)),
     detail:(id:string,edit:boolean)=>request<Detail>((edit?"/editor/":"/")+id),
     photo:(id:string,edit:boolean,photo:string,revision:number)=>request<Blob>(

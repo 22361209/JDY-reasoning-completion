@@ -1,3 +1,4 @@
+import { searchParams } from "../../components/ui/searchTerms.ts"
 import { compressPhoto } from '../../modules/quality/photoCompressor.ts'
 import type { PhotoApi, Shipment } from './model'
 
@@ -79,11 +80,11 @@ export function shipmentPhotoApi(account:string, conflict:()=>void) {
   }
   return {
     ...api,
-    async list(q:string, signal:AbortSignal):Promise<Summary[]> {
-      return (await request(base+'?q='+encodeURIComponent(q), signal)).json()
+    async list(q:string | string[], signal:AbortSignal):Promise<Summary[]> {
+      return (await request(base+'?'+searchParams(q), signal)).json()
     },
-    async options(q:string, signal:AbortSignal):Promise<Options> {
-      return (await request(base+'/options?q='+encodeURIComponent(q), signal)).json()
+    async options(q:string | string[], signal:AbortSignal):Promise<Options> {
+      return (await request(base+'/options?'+searchParams(q), signal)).json()
     },
     async create(input:object, requestId:string):Promise<{id:string}> {
       return (await request(base, undefined, { ...input, requestId, expectedVersion:0 })).json()

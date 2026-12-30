@@ -33,11 +33,11 @@ export interface SelectableSalesQuoteLine {
 
 export async function fetchSelectableSalesQuoteLines(
   customerCode: string,
-  query: { keyword?: string; columnFilters?: SourceSelectorColumnFilters } = {}
+  query: { keyword?: string; terms?: string[]; columnFilters?: SourceSelectorColumnFilters } = {}
 ): Promise<{ ok: boolean; message: string; data: SelectableSalesQuoteLine[] }> {
   const result = await fetchSourceSelectorRows({
     listKey: "sales-quote-source-selector",
-    keyword: query.keyword,
+    keyword: query.keyword, terms: query.terms,
     columnFilters: query.columnFilters,
     fixedFilters: exactSourceFilter("customerCode", customerCode)
   });

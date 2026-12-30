@@ -1,5 +1,7 @@
 package com.bld.erp.production.api;
 
+import com.bld.erp.shared.application.SearchTerms;
+import org.springframework.util.MultiValueMap;
 import java.util.Map;
 import com.bld.erp.inventory.planttransfer.TransitService;
 import com.bld.erp.system.security.CurrentSessionService;
@@ -188,8 +190,8 @@ public class ProductionController {
     @GetMapping("/plans/sales-sources")
     @RequirePermission({"production.task.read","sales.order.read"})
     public Map<String,Object> salesSources(@RequestParam(defaultValue="1") int page,
-            @RequestParam(defaultValue="30") int size,@RequestParam(defaultValue="") String keyword) {
-        return salesSources.page(page,size,keyword);
+            @RequestParam(defaultValue="30") int size,@RequestParam(defaultValue="") String keyword, @RequestParam MultiValueMap<String,String> params) {
+        return salesSources.page(page,size,SearchTerms.whole(params.get("terms"), keyword));
     }
 
     @PostMapping("/plans/netting-preview")

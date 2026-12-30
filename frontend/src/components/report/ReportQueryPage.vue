@@ -4,11 +4,12 @@
     :pagination="hasLoaded ? { total, size: pageSize, sizes: pageSizes, prefix: 'report' } : undefined"
     @page="goToPage" @page-size="changePageSize">
     <template #filters>
-      <form class="query-tools" data-testid="report-filter-form" @submit.prevent="query">
+      <form class="query-tools" data-testid="report-filter-form" @submit.prevent="search?.submit()">
         <BillDate v-model="dateFrom" required aria-label="开始日期" data-testid="report-date-from" />
         至
         <BillDate v-model="dateTo" required aria-label="结束日期" data-testid="report-date-to" />
-        <input v-model="keyword" class="report-keyword" type="search" aria-label="关键词" placeholder="关键词，空格分隔" data-testid="report-keyword" />
+        <AppSearchTagInput ref="search" v-model="terms" class="report-keyword" aria-label="关键词"
+          data-testid="report-keyword" @query="query()" />
         <AppButton size="sm" variant="primary" type="submit" :loading="loading" data-testid="report-query">查询</AppButton>
         <AppButton size="sm" :aria-expanded="filtersExpanded" data-testid="report-filter-toggle"
           :title="appliedSummary" @click="filtersExpanded = !filtersExpanded">
@@ -81,8 +82,10 @@
           </div>
           <div v-else-if="loading && !hasLoaded" class="query-empty" data-testid="report-loading">正在查询…</div>
           <div v-else-if="!errorMessage && !rows.length" class="query-empty" data-testid="report-empty">
+            <AppSearchEmpty :terms="loading || total ? [] : terms" @clear="search?.clear()">
             <strong>暂无匹配记录</strong>
             <span>调整日期或筛选条件后重新查询。</span>
+            </AppSearchEmpty>
           </div>
         </template>
         <template #header-extra="{ column }">
@@ -164,6 +167,9 @@ import FeedbackToast from "../FeedbackToast.vue";
 import BillDate from "../BillDate.vue";
 import { modalLayer } from "../../modules/workspace/overlayStack";
 import { scaled } from "../../app/tradeMath";
+import AppSearchTagInput from "../ui/AppSearchTagInput.vue";
+import AppSearchEmpty from "../ui/AppSearchEmpty.vue";
+const search = ref<InstanceType<typeof AppSearchTagInput>>();
 import { computed, nextTick, onMounted, onBeforeUnmount, ref, watch } from "vue";
 import TableCore, { type TableCoreColumn } from "../table/TableCore.vue";
 import { hasDocumentPermission } from "../../app/documentPermissions";
@@ -194,7 +200,7 @@ const queryState = useReportQuery(props.definition);
 const {
   dateFrom,
   dateTo,
-  keyword,
+  terms,
   filters,
   rows,
   totals,
@@ -326,9 +332,10 @@ const summaryItems = computed(() => {
   const query = normalizedQuery.value;
   if (Object.keys(query).length === 0) return [];
   const items: string[] = [];
-  if (query.keyword) items.push(`关键词：${displayText(query.keyword)}`);
+  if (Array.isArray(query.terms)) items.push(...query.terms);
+  else if (query.keyword) items.push(`关键词：${displayText(String(query.keyword))}`);
   for (const filter of props.definition.filters) {
-    if (query[filter.parameter]) items.push(`${filter.label}：${filterSummaryValue(filter.parameter, query[filter.parameter])}`);
+    if (query[filter.parameter]) items.push(`${filter.label}：${filterSummaryValue(filter.parameter, String(query[filter.parameter]))}`);
   }
   return items;
 });

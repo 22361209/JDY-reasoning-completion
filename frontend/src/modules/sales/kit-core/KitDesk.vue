@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import AppSearchTagInput from "../../../components/ui/AppSearchTagInput.vue"
+import AppSearchEmpty from "../../../components/ui/AppSearchEmpty.vue"
+import { searchParams } from "../../../components/ui/searchTerms.ts"
 import ActionBar from "../../../components/ActionBar.vue"
 import { defineAction } from "../../../components/actions/actionRegistry"
 import { computed,onBeforeUnmount,ref,watch } from "vue"
@@ -16,6 +19,7 @@ import { leadDays,piecesPerKit,summarize } from "./kitModel"
 import { AccountConflict,kitApi,recipe,type Summary,type References,type Detail } from "./kitApi"
 import "./kit.css"
 
+const searchBox = ref<InstanceType<typeof AppSearchTagInput>>()
 const props=defineProps<{active:boolean}>()
 const emit=defineEmits<{dirty:[boolean];writing:[boolean]}>()
 const session=useSessionStore()
@@ -23,7 +27,7 @@ const manage=session.hasPermission("sales.kit.manage"),pack=session.hasPermissio
 const quick={product:manage && session.hasPermission("master.product.write"),supplier:manage && session.hasPermission("master.data.manage")}
 const scope=new AbortController(),api=kitApi(session.accountSetId.value,scope.signal)
 const reading=ref(false),writing=ref(false),notice=ref(""),error=ref(""),attempt=ref(0)
-const search=ref(""),rows=ref<Summary[]>([]),kit=ref<Detail>(),refs=ref<References>()
+const search = ref<string[]>([]),rows=ref<Summary[]>([]),kit=ref<Detail>(),refs=ref<References>()
 const editor=ref<InstanceType<typeof KitRecipe>>()
 const mode=ref<"recipe"|"supply"|"packing">("recipe")
 type SplitLine={id:string;code:string;supplierCode:string;supplierName:string;qty:string;amount:string;boxes:string}
@@ -89,7 +93,7 @@ async function read(work:(signal:AbortSignal)=>Promise<void>) {
 function notify(message:string) {notice.value=message;attempt.value++}
 function list() {
   void read(async signal=>{
-    const result=await api.read<Summary[]>("?q="+encodeURIComponent(search.value),signal)
+    const result=await api.read<Summary[]>("?"+searchParams(search.value),signal)
     if(active() && !signal.aborted) rows.value=result
   })
 }
@@ -209,14 +213,15 @@ onBeforeUnmount(()=>{stopRead();scope.abort();emit("writing",false);emit("dirty"
   <section class="kit-surface desk" aria-label="控制臂套装">
     <p v-if="accountConflict" role="alert">账套已切换，请关闭并重新打开套装</p>
     <template v-if="!kit && !accountConflict">
-      <form class="kit-bar tools" @submit.prevent="list">
-        <input v-model="search" placeholder="物料编码、物料名称或客户料号" aria-label="搜索套装">
+      <form class="kit-bar tools" @submit.prevent="searchBox?.submit()">
+        <AppSearchTagInput ref="searchBox" v-model="search" :disabled="writing" aria-label="搜索套装" placeholder="物料编码、物料名称或客户料号" @query="list()" />
         <span>{{ rows.length }} 条</span>
         <ActionBar desk :actions="[
           defineAction('create', { label: '+ 新建套装', visible: manage, enabled: !locked, run: () => open('recipe') }),
-          defineAction('query', { label: reading ? '查询中…' : '查询', run: () => list() })
+          defineAction('query', { label: reading ? '查询中…' : '查询', run: () => searchBox?.submit() })
         ]" />
       </form>
+      <AppSearchEmpty v-if="!reading && !error && !rows.length" :terms="search" @clear="searchBox?.clear()" />
       <TableCore test-id="kit-list" layout-key="sales-kits" class="kit-grid list" fill-width :columns="columns" :rows="visible" :row-key="r=>r.id">
         <template #header-extra="{column}">
           <SortButton v-if="column.key!=='actions'" :title="column.title" :sort="sort" :field="column.key" @sort="order(column.key)"/>

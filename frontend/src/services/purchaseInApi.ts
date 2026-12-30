@@ -31,11 +31,11 @@ export interface SelectablePurchaseInLine {
 
 export async function fetchSelectablePurchaseInLines(
   supplierCode: string,
-  query: { keyword?: string; columnFilters?: SourceSelectorColumnFilters } = {}
+  query: { keyword?: string; terms?: string[]; columnFilters?: SourceSelectorColumnFilters } = {}
 ): Promise<{ ok: boolean; message: string; data: SelectablePurchaseInLine[] }> {
   const result = await fetchSourceSelectorRows({
     listKey: "purchase-in-source-selector",
-    keyword: query.keyword,
+    keyword: query.keyword, terms: query.terms,
     columnFilters: query.columnFilters,
     fixedFilters: exactSourceFilter("supplierCode", supplierCode)
   });

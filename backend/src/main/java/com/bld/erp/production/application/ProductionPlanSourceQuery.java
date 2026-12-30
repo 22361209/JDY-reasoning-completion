@@ -28,12 +28,13 @@ public class ProductionPlanSourceQuery {
         """;
 
     @TenantTransactional(readOnly=true)
-    public Map<String,Object> page(int page,int size,String keyword) {
+    public Map<String,Object> page(int page,int size,String[] terms) {
         if (page<1 || size<1 || size>100) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"分页无效");
         var rows=db.queryForList("SELECT * FROM ("+SQL+"""
-            ) t WHERE "allocatableQty">0 AND position(lower(?) in lower(concat_ws(' ',"sourceSalesOrderNo","productCode","productName")))>0
+            ) t WHERE "allocatableQty">0 AND NOT EXISTS (SELECT FROM unnest(?::text[]) AS search(term)
+                WHERE strpos(lower(concat_ws(' ',"sourceSalesOrderNo","productCode","productName")),lower(search.term))=0)
             ORDER BY "needDate","sourceSalesOrderNo","lineNo","sourceSalesOrderLineId" LIMIT ? OFFSET ?
-            """,(Object)null,keyword.strip(),size+1,(long)(page-1)*size);
+            """,(Object)null,terms,size+1,(long)(page-1)*size);
         rows.forEach(row->row.put("allocatableQty",((BigDecimal)row.get("allocatableQty")).toPlainString()));
         return Map.of("rows",rows.stream().limit(size).toList(),"hasNext",rows.size()>size);
     }

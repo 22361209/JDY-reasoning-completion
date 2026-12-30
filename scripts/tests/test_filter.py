@@ -67,7 +67,7 @@ class FilterTest(unittest.TestCase):
             return {"com.bld.erp." + short for short in text.split()}
 
         reporting = names("""
-            WorkbenchHttpTest workbench.WorkbenchTest OpenApiHttpTest
+            WorkbenchHttpTest workbench.WorkbenchTest OpenApiHttpTest sales.catalog.SearchTermsTest
             ArapCutTest ArchitectureTest BomConcurrencyTest BomHardeningTest BomPhase2QueryDiffTest
             BomPurchaseFlowTest BomUpgradeTest BomWorkbookTest DbPerTenantHttpSecurityTest
             DbPerTenantIsolationTest ErpTestRebuildTest BldErpApplicationTests OutsourcingBaselineIT

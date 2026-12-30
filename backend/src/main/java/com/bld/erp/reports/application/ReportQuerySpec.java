@@ -33,7 +33,7 @@ public final class ReportQuerySpec {
         "drop", "truncate", "grant", "revoke", "into"
     );
     private static final Set<String> RESERVED_PARAMETERS = Set.of(
-        "dateFrom", "dateTo", "page", "pageSize", "sortField", "sortOrder", "keyword",
+        "dateFrom", "dateTo", "page", "pageSize", "sortField", "sortOrder", "keyword", "terms",
         "scope", "scopeId", "dataScope", "dataScopeId", "schema",
         "accountSetId", "accountSet", "tenantId", "tenant"
     );

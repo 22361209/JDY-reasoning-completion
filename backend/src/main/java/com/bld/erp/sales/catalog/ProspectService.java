@@ -29,15 +29,16 @@ public class ProspectService {
     public record Edit(String shortName,String countryRegion,String contactInfo,UUID ownerUserId,Long expectedVersion) {}
     public record Change(Long expectedVersion,Boolean enabled) {}
 
-    public Object list(String q,boolean manage,int page) {
+    public Object list(String[] terms,boolean manage,int page) {
         check(page>=1 && page<=100000,"页码无效");
         return db.queryForList("""
             SELECT id,code,short_name AS "shortName",country_region AS "countryRegion",status,version
             """+(manage?",contact_info AS \"contactInfo\",owner_user_id AS \"ownerUserId\",promoted_customer_id AS \"promotedCustomerId\" ":" ")+"""
             FROM sales_prospect WHERE (? OR status='ACTIVE')
-            AND strpos(lower(concat_ws(' ',code,short_name,country_region)),lower(?))>0
+            AND NOT EXISTS (SELECT FROM unnest(?::text[]) AS search(term)
+              WHERE strpos(lower(concat_ws(' ',code,short_name,country_region)),lower(search.term))=0)
             ORDER BY created_at DESC,id LIMIT 100 OFFSET ?
-            """,manage,q.strip(),(page-1)*100);
+            """,manage,terms,(page-1)*100);
     }
 
     // Call under the same tenant lock used by customer creation and renaming.

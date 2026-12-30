@@ -1,3 +1,4 @@
+import { searchParams } from "../../components/ui/searchTerms.ts"
 import { clientUuid } from "../../services/clientUuid.ts"
 import { readWithin } from "../../services/readWithin.ts"
 import type { Rotation } from "./drawingCanvas"
@@ -63,11 +64,11 @@ export function qualityApi(account:string,signal:AbortSignal) {
     return result
   }
   return {
-    products:(q:string,local?:AbortSignal)=>json<Product[]>("products?q="+encodeURIComponent(q),undefined,local),
+    products:(q:string | string[],local?:AbortSignal)=>json<Product[]>("products?"+searchParams(q),undefined,local),
     versions:(id:string)=>json<Baseline>("products/"+id),
     archive:(id:string)=>json<Spec[]>("products/"+id+"/archive"),
-    history:(page:number,id:string,q="",status="")=>json<Row[]>("inspections?page="+page+(id?"&product="+id:"")+
-      (q?"&q="+encodeURIComponent(q):"")+(status?"&status="+encodeURIComponent(status):"")),
+    history:(page:number,id:string,q:string | string[]="",status="")=>json<Row[]>("inspections?page="+page+(id?"&product="+id:"")+
+      (q.length?"&"+searchParams(q):"")+(status?"&status="+encodeURIComponent(status):"")),
     discard:async(doc:Pick<InspectionTarget,"id"|"revision">,reason?:string)=>{
       const key=JSON.stringify([doc.id,doc.revision,reason])
       const requestId=deletions.get(key)??clientUuid()

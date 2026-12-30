@@ -34,7 +34,7 @@ public class SnapshotPagingListQueryAdapter implements ListQueryAdapter {
             throw new IllegalStateException("Snapshot paging adapter only supports " + LIST_KEY);
         }
 
-        var tokens = support.keywordTokens(request.keyword());
+        var tokens = support.searchTokens(request);
         var filters = support.columnFilters(request);
         var rows = seedRowsProvider
             .seedRows(request.listKey(), request.normalizedView(), request.pageSize())
@@ -88,6 +88,7 @@ public class SnapshotPagingListQueryAdapter implements ListQueryAdapter {
         update(digest, Long.toString(tenant.routeVersion()));
         update(digest, request.listKey());
         update(digest, request.keyword());
+        request.terms().forEach(term -> update(digest, term));
         update(digest, request.legacyStatus());
         update(digest, Integer.toString(request.pageSize()));
         update(digest, request.normalizedView());

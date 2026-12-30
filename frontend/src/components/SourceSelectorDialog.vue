@@ -10,14 +10,8 @@
       <h3>{{ title }}</h3>
       <p>{{ description }}<span v-if="!pagination" class="picker-filter-note">列筛选仅作用于已加载的明细。</span></p>
       <div class="source-selector-toolbar">
-        <input
-          v-model="draftKeyword"
-          :data-testid="`${testPrefix}-source-selector-search`"
-          :placeholder="searchPlaceholder"
-          @compositionstart="keywordComposing = true"
-          @compositionend="keywordComposing = false"
-          @keydown.enter="handleKeywordEnter"
-        />
+        <AppSearchTagInput ref="searchBox" v-model="terms" :disabled="loading" :aria-label="searchPlaceholder"
+          :data-testid="`${testPrefix}-source-selector-search`" :placeholder="searchPlaceholder" @query="submitTerms" />
         <AppButton size="sm" variant="secondary" type="button" :data-testid="`${testPrefix}-source-selector-query`" @click="applyKeyword">查询</AppButton>
         <AppButton size="sm" variant="secondary" v-if="Object.keys(columnFilters).length" type="button" @click="resetFilters">清除筛选（{{ Object.keys(columnFilters).length }}）</AppButton>
         <strong :data-testid="`${testPrefix}-source-selector-count`">{{ loading ? "数量加载中..." : countLabel }}</strong>
@@ -85,7 +79,7 @@
             </template>
             <template #overlay>
               <div v-if="loading" class="list-state-panel">加载中...</div>
-              <div v-else-if="displayedRows.length === 0" class="list-state-panel">{{ emptyText }}</div>
+              <div v-else-if="displayedRows.length === 0" class="list-state-panel"><AppSearchEmpty :terms="terms" @clear="searchBox?.clear()">{{ emptyText }}</AppSearchEmpty></div>
             </template>
           </TableCore>
         </div>
@@ -157,6 +151,8 @@
 </template>
 
 <script setup lang="ts">
+import AppSearchTagInput from "./ui/AppSearchTagInput.vue"
+import AppSearchEmpty from "./ui/AppSearchEmpty.vue"
 import UnifiedSourcePickerModal from "../shared/ui-constitution/UnifiedSourcePickerModal.vue";
 import { modalLayer } from "../modules/workspace/overlayStack";
 import { projectSourceRow } from "../shared/ui-constitution/sourceProjection";
@@ -198,12 +194,14 @@ export interface SourceSelectorPagination {
 export interface SourceSelectorQueryChange {
   signal?: AbortSignal;
   keyword: string;
+  terms?: string[];
   // Local source lists expose calculated values (e.g. remaining after allocations).
   displayedRowFilter?: (row: unknown, index: number) => boolean;
   filterOnly?: boolean;
   columnFilters: Record<string, { operator: string; value: string }>;
 }
 
+const searchBox = ref<InstanceType<typeof AppSearchTagInput>>()
 const props = withDefaults(defineProps<{
   picker?: { pickerRows:()=>object[]; single: boolean; quantityField?: string; clearSelection: () => void;
     refreshSelected: (bills:string[],signal?:AbortSignal)=>Promise<object[]|undefined>; captureContext:()=>()=>boolean };
@@ -269,10 +267,11 @@ const verificationError = ref("");
 function projectSource(raw:unknown) {
   return projectSourceRow(raw as Record<string,unknown>, props.testPrefix, props.rowKey(raw), props.picker?.quantityField);
 }
-function searchSource(keyword:string) {
+function searchSource(values:string[]) {
+  const keyword = values.join(" ");
   verificationError.value = "";
   emit("update:keyword",keyword);
-  emit("queryChange",{keyword, columnFilters:{}});
+  emit("queryChange",{keyword, terms: values, columnFilters:{}});
 }
 async function confirmFresh(selection: SourceLine[]) {
   const picker = props.picker;
@@ -300,7 +299,7 @@ async function confirmFresh(selection: SourceLine[]) {
 
 const columnDialogOpen = ref(false);
 const draftKeyword = ref(props.keyword);
-const keywordComposing = ref(false);
+const terms = ref(props.keyword.trim() ? [props.keyword.trim()] : []);
 const localPage = ref(1);
 const localPageSize = ref(props.pagination?.pageSize ?? props.pageSizeOptions[0] ?? 200);
 const moduleKey = inject<Ref<string> | null>("erp-table-layout-page", null);
@@ -416,8 +415,9 @@ function resetFilters() {
   emitQueryChange(draftKeyword.value.trim(), true);
 }
 
-function applyKeyword() {
-  const keyword = draftKeyword.value.trim();
+function applyKeyword() { searchBox.value?.submit(); }
+function submitTerms(values: string[]) {
+  const keyword = draftKeyword.value = values.join(" ");
   emit("update:keyword", keyword);
   emit("search", keyword);
   emitQueryChange(keyword);
@@ -434,14 +434,6 @@ function clearSourceColumnFilter() {
   clearColumnFilter();
   localPage.value = 1;
   emitQueryChange(draftKeyword.value.trim(), true);
-}
-
-function handleKeywordEnter(event: KeyboardEvent) {
-  if (event.isComposing || keywordComposing.value) {
-    return;
-  }
-  event.preventDefault();
-  applyKeyword();
 }
 
 function toggleVisibleSelection(checked: boolean) {
@@ -469,6 +461,7 @@ watch(sourceDialog,(el,_,cleanup) => {
 },{flush:"post"});
 watch(() => props.keyword, (value) => {
   draftKeyword.value = value;
+  if (value !== terms.value.join(" ")) terms.value = value.trim() ? [value.trim()] : [];
 });
 
 watch(() => props.open, (open) => {
@@ -476,6 +469,7 @@ watch(() => props.open, (open) => {
   clearAllColumnFilters();
   if (open) {
     draftKeyword.value = props.keyword;
+    terms.value = props.keyword.trim() ? [props.keyword.trim()] : [];
     localPage.value = 1;
   }
 });
@@ -521,12 +515,12 @@ function emitQueryChange(keyword: string, filterOnly = false) {
   // Snapshot the requested conditions. The parent must not depend on reactive child props.
   const filters = Object.entries(columnFilters).map(([key, filter]) => [key, { ...filter }] as const);
   if (props.pagination) {
-    emit("queryChange", { keyword, columnFilters: Object.fromEntries(filters) });
+    emit("queryChange", { keyword, terms: terms.value, columnFilters: Object.fromEntries(filters) });
     return;
   }
   const format = props.formatCell;
   const displayedRowFilter = filters.length ? (row: unknown) => filters.every(([key, filter]) =>
     matchesColumnFilter(String(format(row, key) ?? "").replace(/^[-—]$/, ""), filter)) : undefined;
-  emit("queryChange", { keyword, columnFilters: {}, displayedRowFilter, filterOnly });
+  emit("queryChange", { keyword, terms: terms.value, columnFilters: {}, displayedRowFilter, filterOnly });
 }
 </script>

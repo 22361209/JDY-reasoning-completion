@@ -1,9 +1,13 @@
 <script setup lang="ts">
+import AppSearchTagInput from "../../../components/ui/AppSearchTagInput.vue"
+import AppSearchEmpty from "../../../components/ui/AppSearchEmpty.vue"
+import { searchParams } from "../../../components/ui/searchTerms.ts"
 import { onMounted, onBeforeUnmount, ref, watch } from "vue"
 import TableCore from "../../../components/table/TableCore.vue"
 import SalesDialog from "./SalesDialog.vue"
 import { col, useSales } from "./salesApi"
 
+const searchBox = ref<InstanceType<typeof AppSearchTagInput>>()
 const props=defineProps<{picker?:boolean, quick?:boolean, selected?:string}>()
 const emit=defineEmits<{choose:[type:"CUSTOMER"|"PROSPECT",id:string,name:string], invalid:[id:string], busy:[value:boolean]}>()
 const {can,busy,error,notice,api,run}=useSales()
@@ -13,16 +17,16 @@ const manage=can("sales.prospect.manage")
 const path="sales/prospects"
 const states={ACTIVE:"启用",DISABLED:"停用",PROMOTED:"已转正"}
 type Row={id:string,code:string,shortName:string,countryRegion:string,contactInfo?:string,ownerUserId?:string,status:keyof typeof states,version:number}
-const rows=ref<Row[]>([]), q=ref(""),page=ref(1)
+const rows=ref<Row[]>([]), q=ref<string[]>([]),page=ref(1)
 const owners=ref<{userId:string,displayName:string}[]>([])
 const columns=[col("code","潜客编码",125),col("shortName","客户简称",195),col("countryRegion","国家 / 地区",128),
   ...(manage?[col("contactInfo","联系方式",180),col("owner","负责人",110)]:[]),col("state","状态",90),col("actions","操作",202)]
 const dialog=ref<"快速建档"|"编辑潜在客户"|"一键转正为正式客户">()
 const current=ref<Row>()
 const edit=ref({shortName:"",countryRegion:"",contactInfo:"",ownerUserId:""})
-let query=""
+let query:string[]=[]
 async function load(n=1,term=query) {
-  const result=await api<Row[]>(path+"?page="+n+"&q="+encodeURIComponent(term))
+  const result=await api<Row[]>(path+"?page="+n+"&"+searchParams(term))
   rows.value=manage?result:result.filter(r=>r.status==="ACTIVE")
   page.value=n
   query=term
@@ -62,8 +66,8 @@ async function save() {
     dialog.value=undefined
     if (props.picker && (!row || row.id===props.selected)) return emit("choose","PROSPECT",row?.id || result.id,shortName)
   }
-  q.value=""
-  await load(1,"")
+  q.value=[]
+  await load(1,[])
 }
 async function toggle(row:Row) {
   await api(path+"/"+row.id+"/status",{expectedVersion:row.version,enabled:row.status==="DISABLED"})
@@ -73,13 +77,13 @@ async function toggle(row:Row) {
 </script>
 <template>
   <section class="sales-pane" aria-label="潜在客户池">
-    <form class="uc-bar sales-filters" @submit.prevent="run(()=>load(1,q))">
+    <form class="uc-bar sales-filters" @submit.prevent="searchBox?.submit()">
       <button v-if="manage" type="button" class="uc-btn" data-kind="create" :disabled="busy" @click="open()">＋ 快速建档</button>
-      <input v-model.trim="q" placeholder="编码 / 简称 / 地区" aria-label="搜索潜客" type="search">
+      <AppSearchTagInput ref="searchBox" v-model="q" placeholder="编码 / 简称 / 地区" aria-label="搜索潜客" :disabled="busy" @query="run(()=>load(1,q))" />
       <button class="uc-btn" :disabled="busy">查询</button>
       <span v-if="notice" class="ok" role="status">{{ notice }}</span>
       <span v-if="error&&!dialog" role="alert">{{ error }}</span>
-      <small v-else-if="!rows.length&&!busy">暂无潜在客户</small>
+      <AppSearchEmpty v-else-if="!rows.length&&!busy" :terms="q" @clear="searchBox?.clear()">暂无潜在客户</AppSearchEmpty>
       <span class="uc-pager"><button type="button" :disabled="busy||page<=1" @click="run(()=>load(page-1))">上一页</button>
         第 {{ page }} 页<button type="button" :disabled="busy||rows.length<100" @click="run(()=>load(page+1))">下一页</button></span>
     </form>
