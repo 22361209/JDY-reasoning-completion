@@ -104,6 +104,31 @@ test("词法隔离注释、预览与原附件，识别脚本和模板中的拼�
   assert.deepEqual(scan("window.print()","services/outputPipeline.ts"),[])
 })
 
+test("独立脚本和 Vue 模板均检查两段常量拼接的计算属性及嵌套窗口",()=>{
+  for (const [setup,action,expected] of [
+    ['const k="pr",s="int";','window[k+s]()',["raw-window-print"]],
+    ['const k="down",s="load";','a[k+s]=name',["raw-blob-download"]],
+    ['const k="fo",s="cus";','window[k+s]()',[]],
+    ['const k="ti",s="tle";','a[k+s]=name',[]]
+  ]) {
+    assert.deepEqual(checkOutput("x.ts",setup+action).map(h=>h.rule),expected,action)
+    const vue=`<script setup>${setup}</script><template><button @click="${action}"/></template>`
+    assert.deepEqual(checkOutput("x.vue",vue).map(h=>h.rule),expected,vue)
+  }
+  assert.deepEqual(checkOutput("x.ts","window.frames[0].window.print()").map(h=>h.rule),["raw-window-print"])
+  assert.deepEqual(checkOutput("x.ts","window.frames[0].window.focus()"),[])
+})
+
+test("仅静态普通导航可豁免，服务端导出、附件和动态路径均拦截",()=>{
+  const scan=href=>checkOutput("x.ts",`const a=document.createElement("a");a.href=${href};a.click()`).map(h=>h.rule)
+  for (const href of [
+    '"/api/orders/export.csv"','`/api/${id}/print.pdf`','"https://cdn.example.com/report.xlsx"',
+    '"/api/orders"','"/files/export"','"/reports/print?x"','"/files/order-download#x"','"/file.PDF?q"',
+    '"//cdn.example.com/help"','`/help/${id}`','"/"+"help"'
+  ]) assert.deepEqual(scan(href),["raw-blob-download"],href)
+  for (const href of ['"/help"','`/help`','"https://example.com/help"']) assert.deepEqual(scan(href),[],href)
+})
+
 test("仅九个文件的十三处预览可豁免，普通导航不计下载",()=>{
   const preview="/* image-preview */ URL.createObjectURL(b);"
   const scan=(src,file="x.ts")=>checkOutput(file,src).map(x=>x.rule)

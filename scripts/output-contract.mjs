@@ -8,9 +8,8 @@ const frontend = createRequire(new URL("../frontend/package.json",import.meta.ur
 const { parse } = frontend("@babel/parser")
 const { parse:template } = frontend("@vue/compiler-dom")
 const root = new URL("../frontend/src/",import.meta.url)
-const syntax = { sourceType:"module", plugins:["typescript","jsx"] }
-const relevant = /createObjectURL|download|createElement|print|['"`]\s*\+|\+\s*['"`]|\$\{|saveAs|runOutputTransfer|export|\\[ux]|&#/i
-const outputs = /createObjectURL|download|createElement|print|['"`]\s*\+|\+\s*['"`]|\$\{|saveAs|runOutputTransfer|\\[ux]|&#|\.(csv|xlsx?|pdf|zip|docx?|json|html?)\b/i
+const syntax = { sourceType:"module", attachComment:false, plugins:["typescript","jsx"] }
+const outputs = /createObjectURL|download|createElement|print|\+|\[|\$\{|saveAs|runOutputTransfer|\\[ux]|&#|\.(csv|xlsx?|pdf|zip|docx?|json|html?)\b/i
 const filename = /\.(?:csv|xlsx?|pdf|zip|docx?|json|html?)$/i
 const global = new Set(["window","globalThis","self","document.defaultView","top","parent"])
 const previewQuota = new Map([
@@ -28,7 +27,7 @@ function walk(node, visit) {
   if (!node?.type || typeof node.type !== "string") return
   visit(node)
   for (const key in node) {
-    if (/^(loc|extra|.*[Cc]omments|tokens)$/.test(key)) continue
+    if (key==="loc" || key==="extra" || key.endsWith("Comments") || key==="comments" || key==="tokens") continue
     const child = node[key]
     if (Array.isArray(child)) child.forEach(item => walk(item, visit))
     else if (child?.type) walk(child, visit)
@@ -44,6 +43,7 @@ export function checkOutput(file, source) {
     const n = unwrap(node)
     if (n?.type==="Identifier") return values.get(n.name)
     if (n?.type==="StringLiteral") return n.value
+    if (n?.type==="NumericLiteral") return String(n.value)
     if (n?.type==="TemplateLiteral") return n.quasis.map((x,i)=>x.value.cooked +
       (i<n.expressions.length ? literal(n.expressions[i])??"#" : "")).join("")
     if (n?.type==="BinaryExpression" && n.operator==="+") return (literal(n.left)??"#")+(literal(n.right)??"#")
@@ -82,7 +82,16 @@ export function checkOutput(file, source) {
     if (path==="print") return true
     if (!path.endsWith(".print")) return false
     const owner = path.slice(0,-6)
-    return global.has(owner) || /^(?:(?:window|globalThis|self)\.)+(?:window|globalThis|self)$/.test(owner) || /(?:^|\.)(?:defaultView|contentWindow|top|parent|frames\.[^.]+)$/.test(owner)
+    return global.has(owner) || /^(?:(?:window|globalThis|self)\.)+(?:window|globalThis|self)$/.test(owner) ||
+      /(?:^|\.)(?:defaultView|contentWindow|top|parent|frames\.[^.]+)(?:\.(?:window|globalThis|self))*$/.test(owner)
+  }
+  function staticNavigation(node) {
+    const n = unwrap(node)
+    if (n.type!=="StringLiteral" && !(n.type==="TemplateLiteral" && !n.expressions.length)) return false
+    const url = literal(n)
+    return /^(?:\/(?!\/)|https?:\/\/)/i.test(url) && !/^\/api(?:\/|$)/i.test(url) &&
+      !/(?:^|[/_-])(?:export|download|print)(?:[._/?#-]|$)/i.test(url) &&
+      !/\.(?:csv|xlsx?|pdf|zip|docx?|json|html?)(?:[?#]|$)/i.test(url)
   }
   function carriesDownload(node, seen=new Set()) {
     const n = unwrap(node)
@@ -95,7 +104,8 @@ export function checkOutput(file, source) {
       ? carriesDownload(p.argument,seen) : key(p.key,p.computed)==="download")
   }
   function inspect(code, directive) {
-    if (directive!=="script" && !relevant.test(code) && !outputs.test(code) && ![...aliases.keys(),...values.keys(),...objects.keys()].some(k=>code.includes(k))) return
+    if (directive!=="script" && !outputs.test(code) && !/export/i.test(code) &&
+        ![...aliases.keys(),...values.keys(),...objects.keys()].some(k=>code.includes(k))) return
     let ast
     try { ast = parse(code,syntax) }
     catch (error) { throw Error(file+" "+code.slice(0,180)+" "+error.message) }
@@ -115,8 +125,7 @@ export function checkOutput(file, source) {
             objects.set(left.name,unwrap(right))
           if (left.object?.type==="Identifier" && key(left.property,left.computed)==="href" &&
               ["@anchor","@navigation"].includes(name(left.object))) {
-            const url = literal(right)
-            aliases.set(left.object.name, url && /^(?:\/(?!\/)|https?:\/\/)/i.test(url) ? "@navigation" : "@anchor")
+            aliases.set(left.object.name, staticNavigation(right) ? "@navigation" : "@anchor")
           }
           const value = literal(right)
           if (left.type==="Identifier" && value!==undefined) values.set(left.name,value)
