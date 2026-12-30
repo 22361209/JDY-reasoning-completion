@@ -304,7 +304,7 @@ void load(1);
     </StandardListPage></div>
     <PartnerPriceAdjustmentDialog :active="active" v-if="adjusting && manage" :ids="selected" :account="account" :side="side"
       @dirty="emit('dirty',$event)" @close="adjusting=false" @saved="saved" />
-    <MasterDialog v-if="mode" :drawer="mode === 'audit'" :active="active" :busy="saving" @close="close"
+    <MasterDialog v-if="mode" :drawer="mode === 'audit'" :active="active" :busy="saving" :dirty="isDirty" @close="clearDrawer"
       :title="mode === 'new' ? '新建对照' : (mode === 'audit' ? '价格审计 · ' : mode === 'edit' ? '编辑 · ' : '调价 · ') + (mode === 'audit' && wholeBatch ? '整批' : current?.partner_product_code ?? '批次')">
       <form :class="mode==='audit' ? 'price-form' : 'price-edit'" novalidate @submit.prevent="save(($event.submitter as HTMLButtonElement)?.value === 'another')">
         <fieldset v-if="mode !== 'audit'" class="body" :disabled="saving || !manage">

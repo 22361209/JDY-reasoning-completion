@@ -2146,9 +2146,6 @@ async function openEntry(entry: ShellEntry, stockAlertProduct: StockAlertProduct
     await openCreateListRecord({listKey:"production-task-form-list"});
     return;
   }
-  if (entry.id === stockAlertListEntry.id) {
-    stockAlertProductContext.value = stockAlertProduct;
-  }
   const documentType = documentPermissionTypeByTabId(entry.id);
   const documentReadOnlyEntry = entry.mode === "form" && documentType && !hasDocumentPermission(session.hasPermission, documentType, "create");
   const effectiveEntry = documentReadOnlyEntry ? { ...entry, mode: "list" as WorkTabKind, dirty: false } : entry;
@@ -2158,6 +2155,9 @@ async function openEntry(entry: ShellEntry, stockAlertProduct: StockAlertProduct
   const guard = !!tabs.activeTab.value?.discardOnLeave;
   const approval = guard ? await tabs.confirmLeave(isForm ? tabs.documentTarget(id,isForm) : id) : undefined;
   if (guard && (!approval || !canOpenEntry(entry))) return;
+  if (entry.id === stockAlertListEntry.id) {
+    stockAlertProductContext.value = stockAlertProduct;
+  }
   activeModuleName.value = effectiveEntry.module;
   const previousPendingTodo = pendingTodosByList[id];
   if (effectiveEntry.mode === "list") {

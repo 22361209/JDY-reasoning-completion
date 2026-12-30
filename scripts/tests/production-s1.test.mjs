@@ -213,7 +213,7 @@ test("production task and plan selections submit a single atomic batch and repor
     const calls=[];
     const ctx={AbortController,session:{accountSetId:{value:"account"}},props:{listKey},computed:fn=>({value:fn()}),documentBatchBusy:{value:false},
       pendingAction:{value:"反审核"},pendingReason:{value:" 复核 "},pendingActionRequiresReason:{value:true},
-      pendingVoidUsername:{value:""},pendingVoidPassword:{value:""},pendingActionMessage:{},isMasterList:{value:false},
+      pendingVoidUsername:{value:""},pendingVoidPassword:{value:""},pendingActionAttempt:{value:0},pendingActionMessage:{},isMasterList:{value:false},
       pendingDocumentContext:1,masterListContext:()=>1,canSubmitDocumentAction:()=>true,listUnmounted:false,
       selectedUniqueBillRows:{value:[{id:1,billNo:"A",version:0},{id:2,billNo:"B",version:5}]},
       listOwner:{},runListWrite:(_,fn)=>fn(),batchSerial:0,batchController:null,batchMessage:{},closePendingAction(){},refreshInPlace(){},
@@ -225,6 +225,19 @@ test("production task and plan selections submit a single atomic batch and repor
       between(src,"function purchaseMutation(","function singleDocumentType(")
     ].join("\n")),ctx);
     ctx.selectedRows={value:[...ctx.selectedUniqueBillRows.value]};
+    ctx.pendingAction.value="作废";
+    for(const reason of ["","复核"]){
+      ctx.pendingReason.value=reason;
+      const start=ctx.pendingActionAttempt.value;
+      for(let count=1;count<=2;count++){
+        await ctx.submitPendingAction();
+        assert.equal(ctx.pendingActionAttempt.value,start+count);
+        assert.equal(ctx.pendingActionMessage.value,reason?"作废需要当前账号和密码确认。":"请填写操作原因。");
+      }
+    }
+    assert.equal(calls.length,0);
+    ctx.pendingAction.value="反审核";
+    assert.match(src,/:message="pendingActionMessage" :attempt="pendingActionAttempt"/);
     const events=[];
     ctx.publishBatch=(...args)=>events.push(args);
     ctx.runListWrite=async(_,write,publish)=>{const receipt=await write();publish(receipt);return receipt;};

@@ -596,7 +596,7 @@ test("资料弹窗仅在当前页签注册并在保存时阻止关闭", () => {
   }
   for(const name of ["PartnerPricePage","PartnerPriceAdjustmentDialog"]) {
     const source=read("modules/master-data/partner-price/"+name+".vue");
-    assert.match(source,/<MasterDialog [^>]*:busy="saving" @close="close"/);
+    assert.match(source,/<MasterDialog [^>]*:busy="saving" :dirty="(?:isDirty|dirty)" @close="(?:clearDrawer|finishClose)"/);
     assert.match(source,/:disabled="saving" @click="close">关闭/);
   }
   const page=read("modules/master-data/partner-price/PartnerPricePage.vue");

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import AppDialog from "../../components/ui/AppDialog.vue"
 import AppDrawer from "../../components/ui/AppDrawer.vue"
-withDefaults(defineProps<{ title: string; busy?: boolean; dirty?: boolean; active?: boolean; drawer?: boolean }>(), { active: true })
+withDefaults(defineProps<{ title: string; busy?: boolean; dirty?: boolean; active?: boolean; drawer?: boolean }>(), { active: true, dirty: undefined })
 const emit = defineEmits<{ close: [] }>()
 </script>
 <template>
@@ -12,6 +12,7 @@ const emit = defineEmits<{ close: [] }>()
 
 <style>
 .master-panel { box-sizing:border-box; max-width:calc(100vw - 2 * var(--rail-gap,0px) - 24px); max-height:94dvh; overflow:auto; background:white; color:var(--uc-ink); padding:0 16px 14px; font-size:13px; border-radius:5px }
+.master-panel.app-drawer { max-height:100dvh; border-radius:0 }
 .master-panel > header { display:flex; justify-content:space-between; align-items:center; position:sticky; top:0; z-index:6; background:white; height:42px; border-bottom:1px solid var(--uc-border); margin-bottom:10px }
 .master-panel :is(.price-form,.price-edit) { display:flex; flex-direction:column; gap:12px }
 .master-panel fieldset { display:flex; flex-wrap:wrap; align-items:center; gap:8px; border:0; margin:0; padding:0; min-width:0 }

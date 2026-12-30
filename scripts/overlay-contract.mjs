@@ -23,7 +23,7 @@ function contents(source, match) {
 
 // Keep source offsets while ignoring literals and comments. A quoted property
 // key on a global is a member access, not an inert message string.
-function nativeDialogs(code) {
+function nativeDialogs(code,aliases) {
   const clean = code.replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\/|"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|\x60(?:\\[\s\S]|[^\x60\\])*\x60/g,
     (s,i) => {
       if (/^["'](?:alert|prompt|confirm)["']$/.test(s) && /\[\s*$/.test(code.slice(Math.max(0,i-12),i))) return s
@@ -35,7 +35,6 @@ function nativeDialogs(code) {
   for (const m of clean.matchAll(native)) {
     if (!/\bfunction\s+$/.test(clean.slice(Math.max(0,m.index-32),m.index))) hits.push(m)
   }
-  const aliases=new Set()
   for (const m of clean.matchAll(/\b(?:const|let|var)\s*\{([^{}]+)\}\s*=\s*(?:window|globalThis|self)\b/g)) {
     for (const field of m[1].split(",")) {
       const alias=field.match(/^\s*(?:alert|prompt|confirm)\s*:\s*([\w$]+)/)
@@ -62,11 +61,14 @@ export function checkOverlay(file, source) {
     hits.push({ rule, file, index:match.index, text:normalized })
   }
   if (!file.endsWith(".css") && /\b(?:alert|prompt|confirm)\b/.test(text)) {
+    const aliases=new Set()
     const inspect = (code,offset) => {
-      for (const hit of nativeDialogs(code)) add("native-browser-dialog",{index:offset+hit.index,0:hit[0]})
+      for (const hit of nativeDialogs(code,aliases)) add("native-browser-dialog",{index:offset+hit.index,0:hit[0]})
     }
     if (/<(?:template|script)\b/i.test(text) || /^\s*</.test(text)) {
-      for (const m of text.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>|(?:@|v-|:)[\w.:_-]+\s*=\s*(?:"([^"]*)"|'([^']*)')|\{\{([\s\S]*?)\}\}/gi)) {
+      // Vue templates can precede script setup. Resolve script aliases first.
+      const fragments=[...text.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>|(?:@|v-|:)[\w.:_-]+\s*=\s*(?:"([^"]*)"|'([^']*)')|\{\{([\s\S]*?)\}\}/gi)]
+      for (const m of fragments.sort((a,b)=>Number(!!b[1])-Number(!!a[1]))) {
         const code=m[1]??m[2]??m[3]??m[4]
         if (code) inspect(code,m.index+m[0].indexOf(code))
       }

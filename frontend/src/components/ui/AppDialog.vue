@@ -27,10 +27,10 @@ const dismiss = dialogDismiss(() => emit("close"), () => !!props.busy || !props.
   () => generation)
 function nativeClose() {
   const el = panel.value
-  if (!el || el.open || !props.active) return
-  // A platform close may bypass cancel. Restore the editing surface before
-  // asking to discard, including when another confirmation is pending.
-  if (props.busy || (props.dirty ?? edited)) el.showModal()
+  if (!el?.isConnected || el.open || !props.active) return
+  // The parent may still veto the close asynchronously. Restore the modal
+  // before dispatch so its confirmation stays above a live editing surface.
+  el.showModal()
   void dismiss.close()
 }
 watch([panel, () => props.active], ([el, active], _, cleanup) => {

@@ -88681,7 +88681,7 @@
     },
     "scripts/tests/draft-receipt.test.mjs": {
       "count": 55,
-      "sha256": "55ce6b704fd060f2f4383a53f7606058af2497e289b24383ac416a1405be18a3"
+      "sha256": "ad369a313e36db89effde2af486c9d8af7695a913d4e1f008601d2c601a74a73"
     },
     "scripts/tests/export-doc.test.mjs": {
       "count": 23,
@@ -88753,7 +88753,7 @@
     },
     "scripts/tests/production-s1.test.mjs": {
       "count": 9,
-      "sha256": "f32bc69ca736144771c14b784b1980dc1d2609795079f398691fb933f7ee6caa"
+      "sha256": "d1890588fb8059d90184df2d5720c13a8aff7dc1af799a3b834eca877f1997a1"
     },
     "scripts/tests/production-s2a.test.mjs": {
       "count": 9,
@@ -88857,7 +88857,7 @@
     },
     "scripts/tests/ui-wave2.test.mjs": {
       "count": 87,
-      "sha256": "0106b912dde2a8a019d0b3b553957c103f5614b3fae695bf7c68a3d041201054"
+      "sha256": "0c13fc49d7e1ca34a1445ec0942d80298d9c4a155764556f4a2ecbcc444fdc46"
     },
     "scripts/tests/ui402.test.mjs": {
       "count": 11,
@@ -88916,16 +88916,16 @@
       "sha256": "96312009b2f3413e69358178296d06597a290fd9ab06b8474cc8db9200bd7d74"
     },
     "scripts/tests/overlay-browser.test.mjs": {
-      "count": 10,
-      "sha256": "2a35af2d9580e0a6be73e43bef7c3cbb7eab8ad110595ae3bdf1cdd5468d3252"
+      "count": 11,
+      "sha256": "4ee6f943cfc663fe7db3311615d5af3b9171f413e1bb6ad37f7d733a0e126bc7"
     },
     "scripts/tests/overlays.test.mjs": {
-      "count": 8,
-      "sha256": "34804795d640691d827cb8622be86240aa6a54bcf044e24d8ab5e18aae2b368c"
+      "count": 9,
+      "sha256": "3d4c0d4ff4e5270da3313f12a3baf2b4bcbec17227e60b4497739727e118dfa6"
     },
     "scripts/tests/overlay-transitions.test.mjs": {
-      "count": 6,
-      "sha256": "9e7d7be24b0825b6720a9ea48863617909e333fe2332ad90cc0d15384fe7a81e"
+      "count": 7,
+      "sha256": "c49ee4cccd4eabd9ce17ac6c4c0828b40eb79b9db2d54dfdd158c64b66ca10db"
     }
   }
 }

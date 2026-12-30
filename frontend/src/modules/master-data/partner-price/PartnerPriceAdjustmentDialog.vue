@@ -33,6 +33,9 @@ const controller = new AbortController();
 onBeforeUnmount(() => { controller.abort(); emit("dirty",false); });
 async function close() {
   if (saving.value || (dirty.value && !await appFeedback.confirm({ title: "确认操作", message: "放弃本次调价？", danger: true }))) return;
+  finishClose();
+}
+function finishClose() {
   previewRead.cancel();
   emit("close");
 }
@@ -96,7 +99,7 @@ const rows = computed(() => preview.value?.details.map(d => ({
 })) ?? []);
 </script>
 <template>
-  <MasterDialog :active="active" :title="'批量调价 · 已选 '+ids.length+' 条'" :busy="saving" @close="close">
+  <MasterDialog :active="active" :title="'批量调价 · 已选 '+ids.length+' 条'" :busy="saving" :dirty="dirty" @close="finishClose">
   <form class="price-form" @submit.prevent>
     <fieldset :disabled="saving || previewing">
       <select v-model="form.currencyCode"><option v-for="c in currencies" :key="c">{{ c }}</option></select>

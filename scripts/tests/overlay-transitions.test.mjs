@@ -175,3 +175,12 @@ test("出库选源等待客户写回，取消或客户变化不打开；待核�
   assert.match(read("modules/inventory/plant-transfer-core/ReceiveDesk.vue"),/<FeedbackToast[^>]*:persistent="uncertain"/)
   assert.match(read("components/DataListPage.vue"),/:attempt="stockAlertAttempt"[^]*submitStockAlertSetting\(\)[^]*stockAlertAttempt.value\+\+/)
 })
+
+test("取消切页不改变库存预警物料上下文",async()=>{
+  const code=section(app,"async function openEntry(","async function openHelpTab(")
+  const before={productCode:"A"},stockAlertProductContext=ref(before)
+  const open=execute(code,{stockAlertProductContext,canOpenEntry:()=>true,stockAlertListEntry:{id:"alert"},
+    documentPermissionTypeByTabId:()=>undefined,tabs:{activeTab:ref({discardOnLeave:"修改"}),confirmLeave:async()=>undefined}},"openEntry")
+  await open({id:"alert",mode:"list"},{productCode:"B"})
+  assert.equal(stockAlertProductContext.value,before)
+})

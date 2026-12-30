@@ -91,3 +91,14 @@ test("词法检测全局别名、解构、指针遮罩和 v-show，忽略注释�
   assert.deepEqual(hits('<div v-show="error" role="alert">'),["layout-shift-feedback"])
   assert.deepEqual(hits('<AppInlineNotice v-show="error"/>'),[])
 })
+
+test("跨 Vue 脚本与模板解析全局对话框别名，文件间隔离",()=>{
+  const template='<template><button @click="ask()">继续</button></template>'
+  for(const script of ["const ask=window.confirm","const {alert:ask}=globalThis","const ask=self.prompt"]){
+    const setup="<script setup>"+script+"</script>"
+    for(const sfc of [template+setup,setup+template])
+      assert.deepEqual(hits(sfc),["native-browser-dialog"])
+  }
+  assert.deepEqual(hits(template+"<script setup>const ask=feedback.confirm</script>"),[])
+  assert.deepEqual(hits(template),[])
+})

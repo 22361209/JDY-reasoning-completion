@@ -24,6 +24,7 @@ import { useAppFeedback } from "/src/components/ui/useAppFeedback.ts"
 import "/src/styles/tokens.css"
 import "/src/styles/base.css"
 import "/src/styles/workspace.css"
+import MasterDialog from "/src/modules/master-data/MasterDialog.vue"
 import ExportSource from "/src/modules/sales/export-doc-core/ExportSource.vue"
 import SettingsDialog from "/src/components/SettingsDialog.vue"
 import FeedbackToast from "/src/components/FeedbackToast.vue"
@@ -44,6 +45,10 @@ window.openPanel=(edited=false,side=false)=>{
 window.lock=value=>busy.value=value
 const app=createApp({render:()=>[
   h(AppFeedbackHost),h(AppConfirmHost),
+  example.value.startsWith("master")?h(MasterDialog,{
+    title:"批量调价",...(example.value==="master-parent"?{dirty:false}:{}),
+    onClose:async()=>{if(example.value!=="master-parent" || await feedback.discard())example.value=""}
+  },()=>h("form",[h("input",{id:"adjustment"})])):null,
   example.value==="raw"?h("dialog",{ref:el=>{if(el&&!el.open)el.showModal()}}):null,
   example.value==="export"?h(ExportSource,{active:true,reading:false,writing:false,error:"",save:async()=>{},options:{lines:[],branches:[]}}):null,
   example.value==="settings"||example.value==="clean"?h(SettingsDialog,{label:"设置",class:example.value==="clean"?"pt-overlay clean":"settings-modal",size:example.value==="clean"?"full":"md"}):null,
@@ -221,6 +226,24 @@ test("390×844 确认与反馈所有操作的触控热区至少 44×44",async()=
   await page.getByText("再试",{exact:true}).click()
   await page.keyboard.press("Escape")
 })
+test("MasterDialog 原生强关后壳或父级取消弃稿，编辑器仍为可用模态窗口",async()=>{
+  for(const mode of ["master","master-parent"]){
+    await page.evaluate(k=>window.example(k),mode)
+    const editor=page.locator(".master-panel")
+    await editor.locator("input").fill("待核价格")
+    await editor.evaluate(el=>el.close())
+    await page.getByText("继续编辑",{exact:true}).click()
+    assert.equal(await editor.evaluate(el=>el.open && el.matches(":modal")),true)
+    assert.equal(await page.inputValue("#adjustment"),"待核价格")
+    await page.fill("#adjustment","继续修改")
+    await page.keyboard.press("Escape")
+    await page.getByText("放弃并关闭",{exact:true}).click()
+    await editor.waitFor({state:"detached"})
+    await page.click("#origin")
+    await page.keyboard.press("Escape")
+  }
+})
+
 test("3.8 秒后相同库存错误随再次提交重新显示",async()=>{
   await page.clock.install()
   await page.evaluate(()=>window.example("retry"))

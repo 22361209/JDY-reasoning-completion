@@ -2,7 +2,7 @@
 import AppDialog from "../../../components/ui/AppDialog.vue"
 import { inject, ref } from "vue"
 const visible = inject("costVisible", ref(true))
-defineProps<{ title: string; busy?: boolean; dirty?: boolean; wide?: boolean }>()
+withDefaults(defineProps<{ title: string; busy?: boolean; dirty?: boolean; wide?: boolean }>(), { dirty: undefined })
 const emit = defineEmits<{ close: [] }>()
 </script>
 <template>

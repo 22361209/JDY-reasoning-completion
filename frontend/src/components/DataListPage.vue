@@ -538,7 +538,7 @@
           <input :disabled="documentBatchBusy" v-model="pendingVoidPassword" data-testid="batch-void-password" type="password" placeholder="请输入密码确认" />
         </label>
         <p v-if="isPurchaseOrderList && ['关闭','反关闭','冻结','解冻'].includes(pendingAction)">仅更改整单状态，明细行的关闭和冻结设置将保留。</p>
-        <FeedbackToast :message="pendingActionMessage" tone="info" />
+        <FeedbackToast :message="pendingActionMessage" :attempt="pendingActionAttempt" tone="info" />
         <div class="dialog-actions">
           <button type="button" :disabled="documentBatchBusy" @click="closePendingAction">取消</button>
           <button class="danger-action" type="button" :disabled="documentBatchBusy" @click="submitPendingAction">确定</button>
@@ -737,6 +737,7 @@ const pendingReason = ref("");
 const pendingVoidUsername = ref("");
 const pendingVoidPassword = ref("");
 const pendingActionMessage = ref("");
+const pendingActionAttempt = ref(0);
 const batchMessage = ref("");
 const rows = ref<Record<string, unknown>[]>([]);
 const total = ref(0);
@@ -2739,6 +2740,7 @@ async function submitPendingAction() {
     batchMessage.value = "权限、账套或单据状态已变化，请重新选择操作。";
     return;
   }
+  pendingActionAttempt.value++;
   pendingActionMessage.value = "";
   const reason = pendingReason.value.replace(/^[\s\u001c-\u001f\u200b-\u200d]+|[\s\u001c-\u001f\u200b-\u200d]+$/gu, "");
   if (pendingActionRequiresReason.value && (!reason || reason.length > 1000)) {

@@ -1131,7 +1131,7 @@ test("列表批删采购订单防重入，冲突重载，切换丢弃迟到响�
     useSessionStore:()=>({accountSetId:ref("A")}),publishBatch:(...args)=>events.push(args),
     computed,ref,AbortController,isMasterList:off,listUnmounted:false,masterListContext:()=>"A",
     pendingDocumentContext:"A",pendingReason:ref("核查"),pendingVoidUsername:ref(""),pendingVoidPassword:ref(""),
-    pendingActionMessage:ref(""),pendingActionRequiresReason:ref(true),batchMessage:ref(""),purchaseBatchType:ref("purchaseOrder"),
+    pendingActionAttempt:ref(0),pendingActionMessage:ref(""),pendingActionRequiresReason:ref(true),batchMessage:ref(""),purchaseBatchType:ref("purchaseOrder"),
     props:{listKey:"purchase-order-form-list"},purchaseBatchActions:{"删除":"delete"},
     selectedBillRows:ref([{billNo:"A",status:"草稿"}]),selectedContainsLockedRow:off,hasListDocumentAction:a=>a==="delete",
     selectedUniqueBillRows:ref([{billNo:"A",id:"first",version:2}]),canBatchAudit:off,canBatchReverse:off,
