@@ -71,7 +71,7 @@
         </details>
       </div>
       <div v-if="manual && canEdit && !entryLines.length" class="requisition-tools">
-        <button type="button" class="uc-link" @click="selectReplacement(-1, true)">添加物料</button>
+        <AppButton size="xs" variant="link" type="button" @click="selectReplacement(-1, true)">添加物料</AppButton>
         <input data-testid="paste-start" placeholder="在此粘贴编码和数量" aria-label="在此粘贴编码和数量" />
       </div>
       <PurchasePlanningEntryTable

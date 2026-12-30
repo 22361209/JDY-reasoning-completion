@@ -16,27 +16,12 @@
     :row-draggable="false"
   >
     <template #cell="{ row: line, column, rowIndex }">
-      <span v-if="column.key === 'rowNo'" class="entry-row-no">
-        <span class="entry-row-no__value">{{ rowIndex + 1 }}</span>
-        <span class="entry-row-no__quick-actions">
-          <button
-            type="button"
-            :disabled="!isDraft"
-            :data-testid="`production-plan-insert-line-${rowIndex + 1}`"
-            data-action="add" title="在下方新增型号"
-            @click.stop="insertLineAfter(rowIndex)"
-          >+</button>
-          <button
-            type="button"
-            :disabled="!isDraft"
-            :data-testid="`production-plan-remove-line-${rowIndex + 1}`"
-            data-action="remove" title="删除本行"
-            @click.stop="emit('removeLine', rowIndex)"
-          >-</button>
-        </span>
-      </span>
+      <EntryRowActions v-if="column.key === 'rowNo'" :index="rowIndex" can-add can-remove
+        add-label="在下方新增型号" :add-disabled="!isDraft" :remove-disabled="!isDraft"
+        :add-test-id="`production-plan-insert-line-${rowIndex + 1}`" :remove-test-id="`production-plan-remove-line-${rowIndex + 1}`"
+        @add="insertLineAfter(rowIndex)" @remove="emit('removeLine', rowIndex)" />
       <span v-else-if="column.key === 'source'">
-        <button v-if="sales && isDraft" :disabled="!canSales" :title="canSales ? undefined : '需要销售订单查看权限'" type="button" @click="emit('pickSource',rowIndex)">选销售行</button>
+        <AppButton size="xs" variant="link" v-if="sales && isDraft" :disabled="!canSales" :title="canSales ? undefined : '需要销售订单查看权限'" type="button" @click="emit('pickSource',rowIndex)">选销售行</AppButton>
         <template v-if="canSales">{{ line.sourceSalesOrderNo }} {{ line.sourceLine ? '第'+line.sourceLine+'行' : '' }}
         {{ line.allocatableQty ? '可分配 '+line.allocatableQty : '' }}</template>
       </span>
@@ -144,6 +129,7 @@
 </template>
 
 <script setup lang="ts">
+import EntryRowActions from "./EntryRowActions.vue";
 import { stockColumns, isStockColumn, lineStockPreview } from "../modules/documents/useLineStockPreview";
 import BillDate from "./BillDate.vue";
 import {inject as injectCo} from "vue";

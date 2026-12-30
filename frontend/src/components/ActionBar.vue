@@ -20,16 +20,16 @@
       </template>
       <div v-if="index === 0 && hasCollaboration() && !menuCollaboration" data-slot="doc-collab-action-slot">
         <slot name="collaboration" />
-        <button v-if="co?.doc.value?.draft && !audited" type="button" title="发待办 / 催审核" aria-label="发待办 / 催审核"
-          @click="co.begin(co.doc.value)"><span class="doc-wide-label">发待办 / 催审核</span><span class="doc-short-label">待办</span></button>
+        <AppButton :size="size" v-if="co?.doc.value?.draft && !audited" type="button" title="发待办 / 催审核" aria-label="发待办 / 催审核"
+          @click="co.begin(co.doc.value)"><span class="doc-wide-label">发待办 / 催审核</span><span class="doc-short-label">待办</span></AppButton>
       </div>
     </template>
     <div v-if="moreActions.length || (menuCollaboration && hasCollaboration())" ref="menu" class="command-menu"
       @keydown.esc.stop="closeMenu" @focusout="closeWhenLeaving">
-      <button ref="trigger" class="command-trigger" :data-testid="moreTestId" type="button"
-        :aria-expanded="expanded" @click="expanded = !expanded">更多 <ControlIcon name="down" /></button>
+      <AppButton :size="size" ref="trigger" class="command-trigger" :data-testid="moreTestId" type="button"
+        :aria-expanded="expanded" @click="expanded = !expanded">更多 <ControlIcon name="down" /></AppButton>
       <div v-if="expanded" class="command-panel" role="group" aria-label="更多操作">
-        <div v-if="menuCollaboration && hasCollaboration()" data-slot="doc-collab-action-slot"><slot name="collaboration" /><button v-if="co?.doc.value?.draft && !audited" type="button" @click="co.begin(co.doc.value)">发待办 / 催审核</button></div>
+        <div v-if="menuCollaboration && hasCollaboration()" data-slot="doc-collab-action-slot"><slot name="collaboration" /><AppButton :size="size" v-if="co?.doc.value?.draft && !audited" type="button" @click="co.begin(co.doc.value)">发待办 / 催审核</AppButton></div>
         <AppButton v-for="action in moreActions" :key="action.key"
           :class="{ 'command-critical': critical.has(action.key) }"
           :size="size" :aria-pressed="action.pressed" :disabled="!action.enabled" :title="action.title" :data-action="action.key" :data-testid="action.testId"
@@ -161,7 +161,7 @@ function measure() {
   }
   if (!el.querySelector(":scope > [data-slot=doc-collab-action-slot]") && (!menuCollaboration.value || !menu.value)) collaborationWidth=0;
   const result=fitActions(orderedActions.value, widths, available-fixed, gap,
-    trigger.value?.getBoundingClientRect().width||72, collaborationWidth, props);
+    trigger.value?.getBoundingClientRect()?.width||72, collaborationWidth, props);
   if (result.keys.size!==overflow.value.size || [...result.keys].some(k=>!overflow.value.has(k))) overflow.value=result.keys;
   menuCollaboration.value=result.collaboration;
   if (mainActions.value.length===orderedActions.value.length && !result.collaboration) expanded.value=false;
@@ -179,7 +179,7 @@ onMounted(()=>{
 onUpdated(schedule);
 onBeforeUnmount(()=>{observer?.disconnect();cancelAnimationFrame(frame);});
 const menu = ref<HTMLElement>();
-const trigger = ref<HTMLButtonElement>();
+const trigger = ref<InstanceType<typeof AppButton>>();
 const expanded = ref(false);
 const icons = new Map([["batchAttributes","edit"],["batchAudit", "audit"], ["batchReverse", "reverse"], ["batchDelete", "delete"]]);
 const critical = new Set(["void", "redReverse", "delete", "batchVoid", "batchDelete", "publishConfirm", "clearSpec"]);
@@ -244,7 +244,7 @@ watch(expanded, (open, _, cleanup) => {
 
 function buttonClass(action: ActionBarItem) {
   return {
-    "desk-ghost": props.desk && ["showList", "cancel", "refresh", "fullscreen"].includes(action.key),
+    "desk-ghost": props.desk && ["cancel", "refresh", "fullscreen"].includes(action.key),
     "primary-action": action.variant === "primary",
     "danger-action": action.variant === "danger",
     "command-critical": critical.has(action.key)

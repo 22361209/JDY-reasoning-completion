@@ -22,13 +22,13 @@
           <label v-if="column.key === 'enabled'" class="check">
             <input :checked="rule.enabled" disabled type="checkbox" :aria-label="numberingCellValue(rule, column.key)" :data-testid="`numbering-enabled-${rule.documentType}`" />
           </label>
-          <button
+          <AppButton size="xs" variant="link"
             v-else-if="column.key === 'operation'"
-            type="button" class="list-cell-link"
+            type="button"
             :disabled="!canManage || loading || saving"
             :data-testid="`numbering-edit-${rule.documentType}`"
             @click="requestSelectRule(rule)"
-          >编辑规则</button>
+          >编辑规则</AppButton>
           <span v-else>{{ numberingCellValue(rule, column.key) }}</span>
         </template>
         <template #overlay>
@@ -42,7 +42,7 @@
     <section v-if="selectedRule && draftRule" class="rule-editor" data-testid="numbering-rule-editor">
       <div class="erp-settings-toolbar">
         <strong class="settings-caption" :title="selectedRule.typeCode">{{ ruleLabel(selectedRule) }} · 版本 {{ selectedRule.version }}</strong>
-        <button class="erp-settings-button" type="button" popovertarget="numbering-help">取号说明</button>
+        <AppButton variant="secondary" type="button" popovertarget="numbering-help">取号说明</AppButton>
         <div popover id="numbering-help" class="inline-help">当前流水只能上调。取号后即使草稿被放弃或删除也不会复用。禁用后将阻止该单据生成新编号。</div>
         <ActionBar size="compact" :actions="numberingEditorHeadActions" @action="handleAction" />
       </div>
@@ -97,16 +97,15 @@
     <SettingsDialog v-if="pendingDialog" class="settings-modal" :label="pendingDialogTitle" :busy="saving" @close="cancelDialog" data-testid="numbering-confirm-dialog">
         <h3 id="numbering-confirm-title">{{ pendingDialogTitle }}</h3>
         <p>{{ pendingDialogMessage }}</p>
-        <div class="settings-actions">
-          <button class="erp-settings-button" type="button" :disabled="saving" data-testid="numbering-confirm-cancel" @click="cancelDialog">取消</button>
-          <button
-            class="erp-settings-button" :data-kind="pendingDialog === 'save' ? 'confirm' : 'danger'"
+        <DialogFooter class="settings-actions">
+          <template #cancel><AppButton variant="secondary" type="button" :disabled="saving" data-testid="numbering-confirm-cancel" @click="cancelDialog">取消</AppButton></template>
+          <template #confirm><AppButton :variant="pendingDialog === 'save' ? 'primary' : 'danger'"
             type="button"
             :disabled="saving"
             data-testid="numbering-confirm-accept"
             @click="confirmDialog"
-          >{{ pendingDialog === "save" ? "确认保存" : "不保存" }}</button>
-        </div>
+          >{{ pendingDialog === "save" ? "确认保存" : "不保存" }}</AppButton></template>
+        </DialogFooter>
     </SettingsDialog>
   </SettingsShell>
 </template>

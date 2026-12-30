@@ -223,9 +223,9 @@ onBeforeUnmount(()=>{stopRead();scope.abort();emit("writing",false);emit("dirty"
         </template>
         <template #cell="{row,column:{key:field}}">
           <template v-if="field==='actions'">
-            <button class="kit-link" @click="open('recipe',row)">{{ manage?"编辑":"查看" }}</button>
-            <button v-if="manage && row.published" class="kit-link" @click="open('supply',row)">比价拆供</button>
-            <button v-if="pack && row.published" class="kit-link" @click="open('packing',row)">现配装箱</button>
+            <AppButton size="xs" variant="link" @click="open('recipe',row)">{{ manage?"编辑":"查看" }}</AppButton>
+            <AppButton size="xs" variant="link" v-if="manage && row.published" @click="open('supply',row)">比价拆供</AppButton>
+            <AppButton size="xs" variant="link" v-if="pack && row.published" @click="open('packing',row)">现配装箱</AppButton>
           </template>
           <span v-else-if="field==='state'" class="kit-badge" :class="{draft:!row.published}">{{ row.state }}</span>
           <span v-else>{{ row[field] }}</span>

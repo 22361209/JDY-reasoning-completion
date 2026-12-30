@@ -21,22 +21,20 @@
           :filter-value="cellText"
         >
           <template #cell="{ row: line, column }">
-            <button
+            <AppButton size="xs" variant="link"
               v-if="column.key === 'sourceInNo' && line.sourceInNo"
               type="button"
-              class="source-line-link"
               :disabled="submitting"
               :data-testid="`purchase-return-replenishment-source-in-${line.returnLineNo}`"
               @click="emit('openDocument', { type: 'purchaseIn', billNo: line.sourceInNo, sourceLineNo: line.sourceInLineNo })"
-            >{{ line.sourceInNo }}</button>
-            <button
+            >{{ line.sourceInNo }}</AppButton>
+            <AppButton size="xs" variant="link"
               v-else-if="column.key === 'sourceOrderNo' && line.sourceOrderNo"
               type="button"
-              class="source-line-link"
               :disabled="submitting"
               :data-testid="`purchase-return-replenishment-source-order-${line.returnLineNo}`"
               @click="emit('openDocument', { type: 'purchaseOrder', billNo: line.sourceOrderNo, sourceLineNo: line.sourceOrderLineNo })"
-            >{{ line.sourceOrderNo }}</button>
+            >{{ line.sourceOrderNo }}</AppButton>
             <template v-else>{{ cellText(line, column) }}</template>
           </template>
           <template #body-extra="{ columns: visible }">
@@ -138,7 +136,7 @@ function cellAttrs(line: PurchaseReturnReplenishmentLine, column: TableCoreColum
 .replenishment-dialog { width: min(1772px, calc(100vw - 48px)); max-height: calc(100vh - 64px); overflow: auto; box-sizing: border-box; }
 .replenishment-dialog > p { line-height: 1.55; }
 .replenishment-grid { max-height: 42vh; }
-.replenishment-grid .source-line-link { text-align: left; overflow-wrap: anywhere; }
+.replenishment-grid .app-button--link { text-align: left; overflow-wrap: anywhere; }
 .replenishment-error { color: #b42318; background: #fff1f0; border: 1px solid #f5c2bd; border-radius: 4px; padding: 9px 12px; white-space: pre-wrap; }
 .replenishment-notice { color: #176241; }
 .replenishment-help { color: #586676; font-size: 13px; }

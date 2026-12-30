@@ -11075,6 +11075,9 @@
       "frontend/src/modules/finance/CashTransferForm.vue"
     ],
     "frontend/src/components/EntryRowActions.vue": [
+      "frontend/src/components/BomEntryTable.vue",
+      "frontend/src/components/EntryTable.vue",
+      "frontend/src/components/ProductionPlanEntryTable.vue",
       "frontend/src/modules/inventory/opening-stock/OpeningStockPage.vue",
       "frontend/src/modules/master-data/costing/CostCardEditor.vue",
       "frontend/src/modules/master-data/fitment/FitmentEditor.vue",
@@ -139801,6 +139804,10 @@
         ],
         [
           "frontend/src/components/BomEntryTable.vue",
+          "ts:./EntryRowActions.vue"
+        ],
+        [
+          "frontend/src/components/BomEntryTable.vue",
           "ts:./entry-table/entryFocus"
         ],
         [
@@ -144337,6 +144344,10 @@
         [
           "frontend/src/components/ProductionPlanEntryTable.vue",
           "ts:./BillDate.vue"
+        ],
+        [
+          "frontend/src/components/ProductionPlanEntryTable.vue",
+          "ts:./EntryRowActions.vue"
         ],
         [
           "frontend/src/components/ProductionPlanEntryTable.vue",

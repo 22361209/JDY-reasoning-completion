@@ -24,17 +24,17 @@
         <template #cell="{row,column}">
           <span v-if="column.key==='actions'" class="vendor-actions">
             <template v-if="view==='summary'">
-              <button @click="drill(row)">明细流水</button>
+              <AppButton size="xs" variant="link" @click="drill(row)">明细流水</AppButton>
               <template v-if="can('create') && row.qtyBalance > 0">
-                <button @click="start(row,'scraps')">对账报废核销</button>
-                <button @click="start(row,'returns')">毛坯退料回仓</button>
+                <AppButton size="xs" variant="link" @click="start(row,'scraps')">对账报废核销</AppButton>
+                <AppButton size="xs" variant="link" @click="start(row,'returns')">毛坯退料回仓</AppButton>
               </template>
             </template>
             <template v-else>
-              <button :disabled="busy" @click="detail(row)">详情</button>
-              <button v-if="row.status==='DRAFT' && can('audit')" :disabled="busy" @click="act(row,'audit')">审核</button>
-              <button v-if="row.status==='DRAFT' && can('delete')" :disabled="busy" @click="act(row,'void')">作废</button>
-              <button v-if="row.status==='AUDITED' && can('reverse')" :disabled="busy" @click="act(row,'reverse')">反审核</button>
+              <AppButton size="xs" variant="link" :disabled="busy" @click="detail(row)">详情</AppButton>
+              <AppButton size="xs" variant="link" v-if="row.status==='DRAFT' && can('audit')" :disabled="busy" @click="act(row,'audit')">审核</AppButton>
+              <AppButton size="xs" variant="link" tone="danger" v-if="row.status==='DRAFT' && can('delete')" :disabled="busy" @click="act(row,'void')">作废</AppButton>
+              <AppButton size="xs" variant="link" v-if="row.status==='AUDITED' && can('reverse')" :disabled="busy" @click="act(row,'reverse')">反审核</AppButton>
             </template>
           </span>
           <span v-else-if="column.key==='statusLabel'" class="uc-status"
@@ -389,9 +389,7 @@ defineExpose({async openReturn(billNo:string, scrap=false) {
 .vendor-tools input::placeholder { color:var(--uc-muted); }
 .vendor-context { flex:none; color:var(--uc-ink); }
 .vendor-views { display:flex; gap:4px; margin-left:auto; }
-.vendor-actions { display:inline-flex; gap:6px; }
-.vendor-actions button { font:inherit; color:var(--uc-primary); padding:0 2px; height:26px; background:transparent; border:0; }
-.vendor-actions button:disabled { color:var(--uc-muted); }
+.vendor-actions { display:inline-flex; gap:2px; }
 .vendor-mask { font:13px/1.5 var(--erp-font-family); color:var(--uc-ink); }
 .vendor-mask :deep(.bill-date button.bill-date-icon) { color:var(--erp-color-text-secondary); opacity:1; }
 .vendor-mask :deep(.entry-date-popover) { font-family:var(--erp-font-family); }

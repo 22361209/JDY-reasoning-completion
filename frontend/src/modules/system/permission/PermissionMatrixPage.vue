@@ -195,8 +195,8 @@ function confirmRoleModal() {
 <template>
   <div class="layout role-layout">
     <aside :inert="modalOpen" :aria-hidden="modalOpen || undefined">
-      <div class="row"><button class="uc-btn new-role" @click="open('新建用户组')">+ 新建用户组</button><button :disabled="busy || refreshing" @click="refresh">刷新</button><button :disabled="!group.id || !!missing.length" @click="open('复制当前组')">复制当前组</button></div>
-      <button class="item" v-for="g in sortedRoles" :key="g.id" :class="{chosen:group.id===g.id}" @click="select(g)">
+      <div class="row"><AppButton size="sm" variant="secondary" class="new-role" @click="open('新建用户组')">+ 新建用户组</AppButton><AppButton size="sm" variant="secondary" :disabled="busy || refreshing" @click="refresh">刷新</AppButton><AppButton size="sm" variant="secondary" :disabled="!group.id || !!missing.length" @click="open('复制当前组')">复制当前组</AppButton></div>
+      <AppButton size="sm" variant="ghost" class="item" v-for="g in sortedRoles" :key="g.id" :class="{chosen:group.id===g.id}" @click="select(g)">
         <span class="group-info" :title="'真实用户组编码 · '+g.code">
           <strong>{{g.name}}</strong>
           <span class="codes">
@@ -205,18 +205,18 @@ function confirmRoleModal() {
           </span>
         </span>
         <small>{{!g.deletable?'系统核心 · ':g.builtIn?'预置 · ':''}}{{g.enabled?g.memberCount+' 人':'已停用'}}</small>
-      </button>
+      </AppButton>
     </aside>
     <main :inert="modalOpen" :aria-hidden="modalOpen || undefined">
       <fieldset :disabled="busy || refreshing">
         <div class="row role-toolbar">
           <label :title="'用户组编码 · '+group.code">用户组名称<input type="text" v-model.trim="group.name" maxlength="120" placeholder="用户组名称" aria-label="用户组名称"></label>
           <label :title="enabledTip"><input type="checkbox" v-model="group.enabled" :disabled="!group.id || group.code==='ADMIN' || group.identityOnly">启用</label>
-          <button v-if="group.id" @click="showMembers(1)">查看成员</button>
+          <AppButton size="sm" variant="secondary" v-if="group.id" @click="showMembers(1)">查看成员</AppButton>
           <span v-if="group.id" :title="deleteTip">
-            <button :disabled="!group.deletable || group.memberCount>0" @click="open('删除用户组')">删除用户组</button>
+            <AppButton size="sm" variant="danger-outline" :disabled="!group.deletable || group.memberCount>0" @click="open('删除用户组')">删除用户组</AppButton>
           </span>
-          <button class="erp-settings-button" data-kind="confirm" :disabled="!group.name || !group.code || !!missing.length" @click="saveSelectedRole">保存用户组</button>
+          <AppButton variant="primary" :disabled="!group.name || !group.code || !!missing.length" @click="saveSelectedRole">保存用户组</AppButton>
         </div>
         <p role="status" v-if="!action && (error || missing.length)">{{error || '请补选读取权限 · '+missing.join('、')}}</p>
         <small v-if="group.permissionCodes.includes('system.businessParams.manage')">
@@ -241,10 +241,10 @@ function confirmRoleModal() {
           <label class="dialog-field">用户组编码<input v-model="code" @input="manualCode=true" :disabled="busy" maxlength="80" placeholder="英文字母开头，自动转为大写"></label>
         </template>
         <p v-if="error" role="alert">{{error}}</p>
-        <div class="settings-actions">
-          <button type="button" :disabled="busy" @click="closeAction">取消</button>
-          <button type="submit" class="erp-settings-button" :disabled="busy" :data-kind="action==='删除用户组'||action==='放弃更改'?'danger':'confirm'">{{busy?'处理中…':'确认'}}</button>
-        </div>
+        <DialogFooter class="settings-actions">
+          <template #cancel><AppButton variant="secondary" type="button" :disabled="busy" @click="closeAction">取消</AppButton></template>
+          <template #confirm><AppButton type="submit" :disabled="busy" :variant="action==='删除用户组'||action==='放弃更改'?'danger':'primary'">{{busy?'处理中…':'确认'}}</AppButton></template>
+        </DialogFooter>
       </form>
     </SettingsDialog>
     <SettingsDialog v-if="members" label="查看成员" class="settings-modal" @close="closeMembers">
@@ -252,7 +252,7 @@ function confirmRoleModal() {
         <p v-for="(m,i) in members" :key="i">{{m.displayName}} · {{m.departmentName||'未分配部门'}} · {{m.accounts}}</p>
         <p v-if="reading || error">{{reading ? "正在读取成员…" : error}}</p>
         <p v-else-if="!members.length">本页暂无成员</p>
-        <button :disabled="reading || page===1" @click="showMembers(page-1)">上一页</button> {{page}} <button :disabled="reading || members.length<100" @click="showMembers(page+1)">下一页</button>
+        <AppButton size="sm" variant="secondary" :disabled="reading || page===1" @click="showMembers(page-1)">上一页</AppButton> {{page}} <AppButton size="sm" variant="secondary" :disabled="reading || members.length<100" @click="showMembers(page+1)">下一页</AppButton>
       </article>
     </SettingsDialog>
   </div>
@@ -267,7 +267,7 @@ function confirmRoleModal() {
 .codes code { font:600 12px/18px ui-monospace, monospace; padding-inline:5px; border-radius:4px;
   background:#edf0f5; color:#34445a; max-width:100%; box-sizing:border-box; overflow-wrap:anywhere; white-space:normal; }
 .codes .rank { color:#084886; background:#d8eaff; }
-.role-layout aside .item > small { white-space:nowrap; }
+.role-layout aside .item small { white-space:nowrap; }
 .role-layout main > fieldset { display:flex; flex-direction:column; height:100%; gap:8px; }
 .role-layout main .role-toolbar { flex-wrap:nowrap; }
 .role-layout main .role-toolbar > :not(:first-child) { flex:none; white-space:nowrap; }

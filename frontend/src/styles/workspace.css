@@ -66,7 +66,7 @@
 }
 .content-area > .capability-boundary { margin: 0 0 8px; }
 
-:is(.dialog-actions, .source-selector-toolbar, .source-selector-pagination, .preset-controls, .list-pagination, .grid-tools, .column-filter-popover, .command-menu, .table-core-frame td) > button:not(.app-button, .master-selector__open, .selector-trigger, .list-cell-link, .report-source-link) {
+:is(.dialog-actions, .source-selector-toolbar, .source-selector-pagination, .preset-controls, .list-pagination, .grid-tools, .column-filter-popover, .command-menu, .table-core-frame td) > button:not(.app-button, .master-selector__open, .selector-trigger) {
   min-height: var(--erp-control-height-compact);
   padding-inline: 10px;
   border: 1px solid var(--erp-color-border);
@@ -106,7 +106,7 @@ body button:is(.primary-action, .app-button--primary):enabled:active {
   border-color: var(--erp-color-primary-active);
 }
 .command-menu { position: relative; }
-.command-trigger span { margin-left: 4px; }
+.command-trigger .app-button__label { display:inline-flex; align-items:center; gap:4px; }
 .command-panel {
   position: absolute;
   top: calc(100% + 6px);
@@ -230,7 +230,6 @@ body button:is(.primary-action, .app-button--primary):enabled:active {
 .list-state-panel::before, .table-viewport > .query-empty::before { content: ""; width: 42px; height: 33px; border-radius: 5px; background: repeating-linear-gradient(#ecf1f6 0 4px, transparent 4px 9px); border: 2px solid #e2eaf1; }
 .list-state-panel { pointer-events: none; }
 .list-state-panel button { pointer-events: auto; }
-.list-cell-link, .report-source-link { color: var(--erp-color-primary); }
 /* Keep space for the filter on sortable headers so the sort target never moves on hover. */
 .table-core-frame .table-core-header-cell.has-filter:has(.report-sort-button) {
   --table-core-header-padding: 0 27px 0 4px;
@@ -505,12 +504,12 @@ body button:is(.primary-action, .app-button--primary):enabled:active {
 .qty-with-hint { display: flex; align-items: center; min-width: 0; }
 .qty-with-hint input { min-width: 0; }
 .stock-hint { color: #ad5a00; background: #fff2cf; padding: 0 3px; cursor: help; }
-.erp-shell .table-core-frame td:has(.list-cell-link + .copy-inline) { padding-right: 4px; }
-.erp-shell .table-core-frame .vxe-cell:has(> .list-cell-link + .copy-inline) {
+.erp-shell .table-core-frame td:has(.app-button--link + .copy-inline) { padding-right: 4px; }
+.erp-shell .table-core-frame .vxe-cell:has(> .app-button--link + .copy-inline) {
   display: flex; align-items: center; gap: 3px; min-width: 0;
 }
-.erp-shell .table-core-frame .list-cell-link:has(+ .copy-inline) { min-width: 0; text-overflow: ellipsis; overflow: hidden; }
-.erp-shell .table-core-frame .list-cell-link + button.copy-inline { position: static; transform: none; flex: none; }
+.erp-shell .table-core-frame .app-button--link:has(+ .copy-inline) { min-width: 0; text-overflow: ellipsis; overflow: hidden; }
+.erp-shell .table-core-frame .app-button--link + button.copy-inline { position: static; transform: none; flex: none; }
 
 .semantic-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .erp-shell .document-head:has(.semantic-title) {
@@ -555,11 +554,10 @@ body .doc-toast button.modal-close.modal-close-inline:enabled { pointer-events: 
   background: var(--erp-grid-head); color: #326075; border: 0; cursor: pointer;
 }
 .erp-shell .gear-anchor button:hover { color: var(--erp-color-primary-hover); background: var(--erp-accent-soft); }
-:where(.erp-shell, .dialog, dialog, .modal-mask) :where(button, select) {
-  font: inherit; color: var(--erp-color-primary-hover); background: var(--erp-accent-soft); border: 1px solid var(--erp-accent-border); border-radius: 5px; padding: 4px 8px;
-}
-.entry-table .entry-inline-pill {
-  margin-inline: 5px; border: 0; border-radius: 12px; background: var(--erp-accent-soft); color: var(--erp-color-primary-hover); padding: 3px 8px; font: inherit;
+/* Neutral defaults for native controls. Component variants own their surfaces. */
+:where(.erp-shell, .dialog, dialog, .modal-mask) :where(button:not(.app-button), select) {
+  font: inherit; color: var(--erp-color-text); background: #ffffff;
+  border: 1px solid #c7d4e2; border-radius: var(--erp-radius-sm); padding: 4px 8px;
 }
 .form-head-fields .source-order-field:empty { display: none; }
 
@@ -601,7 +599,7 @@ body .doc-toast button.modal-close.modal-close-inline:enabled { pointer-events: 
 .list-toolbar:not(:has(.list-create)) .audit-switch { margin-left:auto; }
 /* Keep filters, selection and bulk tools together, with the primary action at the far end. */
 .erp-shell .list-toolbar > .list-create,
-:is(.erp-shell,.qw-actions,.uc-bar) button:is(.uc-btn[data-kind="create"],.app-button--create,.secondary-create) {
+:is(.list-toolbar,.qw-actions,.uc-bar) button:is(.uc-btn[data-kind="create"],.app-button--create) {
   order:10; margin-inline-start:auto; flex:none; white-space:nowrap;
 }
 .document-identity { display:flex; gap:4px; align-items:center; min-width:0; margin-inline-end:auto; }

@@ -28,21 +28,20 @@
 .uc-shell-bar { height: var(--uc-topbar); background: white; }
 .uc-sidebar { background: var(--uc-sidebar); }
 .uc-bar, .uc-tools, .uc-tabs { overflow-x: auto; font-size: var(--uc-font); }
-.uc-btn, .uc-link, .uc-pager button {
+.uc-btn, .uc-pager button {
   font: inherit; white-space: nowrap; cursor: pointer; color: var(--uc-ink);
   border: 1px solid #a6b4c5; border-radius: 4px; background: var(--uc-default); padding: 0 12px; min-height: 28px;
 }
 .uc-btn[data-kind="primary"]:enabled { background: var(--uc-primary); border-color: var(--uc-primary); color: white; }
 .uc-btn[data-kind="create"]:enabled { background: var(--uc-create); border-color: var(--uc-create); color: var(--uc-create-text); }
 .uc-btn[data-kind="source"]:enabled { background: var(--uc-source); border-color: var(--uc-source-border); color: var(--uc-source-text); }
-.uc-batch .uc-btn, .uc-link, .uc-pager button { border: none; background: transparent; padding: 0 6px; }
-.uc-link { color: var(--uc-primary); }
+.uc-batch .uc-btn, .uc-pager button { border: none; background: transparent; padding: 0 6px; }
 .erp-shell .uc-bar > button.uc-btn { height: var(--erp-control-height-regular); }
 .uc-icon { font-size: 14px; margin-right: 3px; }
 .uc-pager { gap: 1px; margin-left: auto; font-size: 12px; font-variant-numeric: tabular-nums; }
 .uc-pager button { min-width: 26px; font-weight: 600; }
-:is(.uc-link,.uc-btn,.uc-pager button):enabled:hover { box-shadow: inset 0 0 0 1px currentColor; }
-:is(.uc-link,.uc-btn,.uc-pager button):disabled { color: var(--uc-disabled-text); background: var(--uc-disabled-bg); border-color: var(--uc-disabled-border); opacity: 1; cursor: not-allowed; }
+:is(.uc-btn,.uc-pager button):enabled:hover { box-shadow: inset 0 0 0 1px currentColor; }
+:is(.uc-btn,.uc-pager button):disabled { color: var(--uc-disabled-text); background: var(--uc-disabled-bg); border-color: var(--uc-disabled-border); opacity: 1; cursor: not-allowed; }
 :is(.uc-modal,.uc-bar,.uc-pager,.uc-grid,.uc-matrix,.uc-lookup,.uc-suggest) :focus-visible:not(.uc-lookup:has(> .selector-trigger) > *) {
   outline: 2px solid #154fa0; outline-offset: -2px; box-shadow: inset 0 0 0 4px white;
 }

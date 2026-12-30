@@ -33,7 +33,7 @@ defineExpose({add,offer})
     <label>物料编码 <input v-model.trim="kit.code" :disabled="!editable || !!kit.version" maxlength="80"></label>
     <label>物料名称 <input v-model.trim="kit.name" :disabled="!editable" maxlength="200"></label>
     <label>客户料号 <input v-model.trim="kit.customerCode" :disabled="!editable" maxlength="120"></label>
-    <button v-if="editable && kit.version" class="kit-link" @click="emit('copy')">复制建套</button>
+    <AppButton size="xs" variant="link" v-if="editable && kit.version" @click="emit('copy')">复制建套</AppButton>
   </div>
   <div v-if="editable" class="kit-bar">
     <select v-model="product" aria-label="选择物料">
@@ -41,7 +41,7 @@ defineExpose({add,offer})
       <option v-for="p in options" :key="p.id" :value="p.id">{{ p.code }}　{{ p.name }}</option>
     </select>
     <button class="uc-btn" :disabled="!product || kit.parts.length>=64" @click="add(product)">添加子件</button>
-    <button v-if="quick.product" class="kit-link" :disabled="kit.parts.length>=64" @click="emit('create','product')">+ 快建物料</button>
+    <AppButton size="xs" variant="link" v-if="quick.product" :disabled="kit.parts.length>=64" @click="emit('create','product')">+ 快建物料</AppButton>
   </div>
   <KitGrid :rows="kit.parts" label="销售套件清单" scope="recipe" :columns="[
     ['code','物料编码',115],['name','物料名称',144],['source','来源',106],['position','安装位置',110],
@@ -52,10 +52,10 @@ defineExpose({add,offer})
       </select>
       <input v-else-if="editable && field==='position'" v-model.trim="row.position" class="kit-field" aria-label="安装位置" maxlength="120">
       <input v-else-if="editable && field==='perKit'" v-model.trim="row.perKit" class="kit-field" aria-label="每套数量" :disabled="row.source==='carton'">
-      <button v-else-if="field==='offers' && editable && row.source!=='made'" class="kit-link" @click="focus=row.id;vendor=''">
+      <AppButton size="xs" variant="link" v-else-if="field==='offers' && editable && row.source!=='made'" @click="focus=row.id;vendor=''">
         {{ row.offers.find(o=>o.preferred)?.name || '选择供应商' }} · {{ row.offers.length }} 家
-      </button>
-      <button v-else-if="field==='actions' && editable" class="kit-link" @click="kit.parts.splice(kit.parts.indexOf(row),1)">移除</button>
+      </AppButton>
+      <AppButton size="xs" variant="link" tone="danger" v-else-if="field==='actions' && editable" @click="kit.parts.splice(kit.parts.indexOf(row),1)">移除</AppButton>
       <span v-else>{{ value }}</span>
     </template>
   </KitGrid>
@@ -67,7 +67,7 @@ defineExpose({add,offer})
         <option v-for="s in refs.suppliers" :key="s.id" :value="s.id" :disabled="selected.offers.some(o=>o.id===s.id)">{{ s.code }}　{{ s.name }}</option>
       </select>
       <button class="uc-btn" :disabled="!vendor || selected.offers.length>=3" @click="offer(vendor)">添加报价</button>
-      <button v-if="quick.supplier" class="kit-link" :disabled="selected.offers.length>=3" @click="emit('create','supplier')">+ 快建供应商</button>
+      <AppButton size="xs" variant="link" v-if="quick.supplier" :disabled="selected.offers.length>=3" @click="emit('create','supplier')">+ 快建供应商</AppButton>
     </div>
     <KitGrid scope="quotes" :rows="selected.offers" label="供应商比价" :columns="[
       ['code','供应商编码',128],['name','供应商名称',170],['price','含税单价',105],['days','交期（天）',95],['preferred','首选',90],['remove','操作',75]]">
@@ -75,8 +75,8 @@ defineExpose({add,offer})
         <input v-if="field==='price'" v-model.trim="row.price" aria-label="含税单价" class="kit-field">
         <input v-else-if="field==='days'" :value="row.days" @input="row.days=leadDays(($event.target as HTMLInputElement).value)"
           aria-label="交期" type="number" min="0" max="2147483647" class="kit-field">
-        <button v-else-if="field==='preferred'" class="kit-link" @click="selected?.offers.forEach(o=>o.preferred=o.id===row.id)">{{ value }}</button>
-        <button v-else-if="field==='remove'" class="kit-link" @click="selected?.offers.splice(selected.offers.indexOf(row),1)">移除</button>
+        <AppButton size="xs" variant="link" v-else-if="field==='preferred'" @click="selected?.offers.forEach(o=>o.preferred=o.id===row.id)">{{ value }}</AppButton>
+        <AppButton size="xs" variant="link" tone="danger" v-else-if="field==='remove'" @click="selected?.offers.splice(selected.offers.indexOf(row),1)">移除</AppButton>
         <span v-else>{{ value }}</span>
       </template>
     </KitGrid>

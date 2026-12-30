@@ -36,22 +36,22 @@ function apply(mode: Mode, scope: Scope = {}) {
   <div class="uc-matrix" tabindex="0" role="table" aria-label="单据与功能权限">
     <section v-for="section in sections" :key="section.title" role="rowgroup">
     <div class="section-heading">{{ section.title }}
-      <button v-for="mode in section.batchModes" :key="mode" type="button" class="uc-link"
-        :disabled="disabled" @click="apply(mode, { standard: section.standard })">{{ modes[mode] }}</button>
+      <AppButton size="xs" variant="link" v-for="mode in section.batchModes" :key="mode" type="button"
+        :disabled="disabled" @click="apply(mode, { standard: section.standard })">{{ modes[mode] }}</AppButton>
     </div>
     <div v-if="section.standard" class="matrix-line heading" role="row">
       <strong role="columnheader">单据 / 功能</strong>
       <strong v-for="title in columns" :key="title" role="columnheader">{{ title }}</strong>
       <div role="columnheader" class="row-actions">全表
-        <button v-for="mode in allModes" :key="mode" type="button" class="uc-link"
-          :disabled="disabled" @click="apply(mode)">{{ modes[mode] }}</button>
+        <AppButton size="xs" variant="link" v-for="mode in allModes" :key="mode" type="button"
+          :disabled="disabled" @click="apply(mode)">{{ modes[mode] }}</AppButton>
       </div>
     </div>
     <section v-for="group in section.modules" :key="group.name" role="rowgroup">
       <div role="row" class="module">
         <div role="rowheader" aria-colspan="7">{{ group.name }}
-          <button v-for="mode in group.batchModes" :key="mode" class="uc-link" type="button"
-            :disabled="disabled" @click="apply(mode, { module: group.name, standard: section.standard })">{{ modes[mode] }}</button>
+          <AppButton size="xs" variant="link" v-for="mode in group.batchModes" :key="mode" type="button"
+            :disabled="disabled" @click="apply(mode, { module: group.name, standard: section.standard })">{{ modes[mode] }}</AppButton>
         </div>
       </div>
       <div v-for="row in group.rows" :key="row.object" class="matrix-line" role="row">
@@ -66,8 +66,8 @@ function apply(mode: Mode, scope: Scope = {}) {
           </label>
         </div>
         <div role="cell" class="row-actions">
-          <button v-for="mode in row.batchModes" :key="mode" class="uc-link" type="button"
-            :disabled="disabled" @click="apply(mode, { module: group.name, object: row.object })">{{ modes[mode] }}</button>
+          <AppButton size="xs" variant="link" v-for="mode in row.batchModes" :key="mode" type="button"
+            :disabled="disabled" @click="apply(mode, { module: group.name, object: row.object })">{{ modes[mode] }}</AppButton>
         </div>
       </div>
     </section>
@@ -106,7 +106,6 @@ section, .matrix-line, .module { display: grid; grid-template-columns: subgrid; 
 .uc-matrix label:has(:focus-visible) { outline: 2px solid #154fa0; outline-offset: 1px; }
 @container (max-width: 760px) {
   .matrix-line > .row-actions { gap: 0; padding-inline: 2px; }
-  .uc-link { padding-inline: 4px; }
   .module > div { padding-block: 1px; }
   .heading strong:not(:first-child) { padding-inline: 0; }
   .matrix-line > .actions { padding-block: 3px; }

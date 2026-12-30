@@ -369,14 +369,6 @@ textarea:focus-visible {
   padding: 0 6px;
 }
 
-.settings-table button {
-  height: 26px;
-  border: 1px solid #c7d4e2;
-  border-radius: 4px;
-  background: #fff;
-  color: #203247;
-  padding: 0 9px;
-}
 
 .settings-table .number-cell {
   text-align: right;
@@ -421,15 +413,6 @@ textarea:focus-visible {
   justify-content: flex-end;
 }
 
-.settings-actions button,
-.settings-card__head button {
-  height: 28px;
-  border: 1px solid #c7d4e2;
-  border-radius: 4px;
-  background: #fff;
-  color: #203247;
-  padding: 0 10px;
-}
 
 .numbering-editor {
   margin: 0 12px 12px;
@@ -2755,6 +2738,11 @@ tr .entry-row-no__quick-actions {
   line-height: 20px;
 }
 
+.entry-cell-value.app-button--link:not(.entry-cell-value--number) {
+  justify-content: flex-start;
+}
+
+.entry-cell-value.app-button--link.entry-cell-value--number,
 .entry-cell-value--number {
   justify-content: flex-end;
   padding-right: 9px;
@@ -2948,44 +2936,6 @@ tr .entry-row-no__quick-actions {
   background: transparent;
 }
 
-.source-line-link {
-  min-width: 0;
-  border: 0;
-  border-radius: 3px;
-  background: transparent;
-  color: #1f67b1;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.source-line-link.entry-cell-value {
-  height: 28px;
-  display: flex;
-  justify-content: flex-start;
-  text-align: left;
-}
-
-.source-line-link.entry-cell-value--number {
-  justify-content: flex-end;
-  text-align: right;
-}
-
-.source-line-link:hover {
-  background: var(--erp-accent-soft);
-}
-
-.downstream-doc-link {
-  border: 0;
-  background: transparent;
-  color: #1f67b1;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.downstream-doc-link:hover {
-  text-decoration: underline;
-}
-
 tr.is-dragging td {
   background: var(--erp-accent-soft);
   opacity: 0.72;
@@ -3074,26 +3024,6 @@ th {
   background: #fff0ed;
   border-color: #f1b7ad;
   color: #a33a2a;
-}
-
-.list-cell-link {
-  border: 0;
-  padding: 0;
-  background: transparent;
-  color: #1b66d2;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.list-cell-link:hover {
-  text-decoration: underline;
-}
-
-.list-cell-link:disabled {
-  color: #6b7280;
-  cursor: not-allowed;
-  text-decoration: none;
 }
 
 .locked-row-mark {
@@ -3557,7 +3487,6 @@ th {
   gap: 8px;
 }
 
-.master-data-import-page button,
 .master-data-import-page select {
   min-height: 28px;
   border: 1px solid var(--erp-color-border);
@@ -3567,25 +3496,12 @@ th {
   padding: 0 9px;
 }
 
-.master-data-import-page button:disabled,
 .master-data-import-page select:disabled {
   cursor: not-allowed;
   color: var(--uc-disabled-text);
   border-color: var(--uc-disabled-border);
   background: var(--uc-disabled-bg);
   opacity: 1;
-}
-
-.master-data-import-page button.primary-action:enabled {
-  border-color: var(--erp-color-primary);
-  background: var(--erp-color-primary);
-  color: #ffffff;
-}
-
-.master-data-import-page button.danger-action:enabled {
-  border-color: var(--uc-danger);
-  background: #fff5f2;
-  color: var(--uc-danger);
 }
 
 .master-data-import-layout {
@@ -3985,15 +3901,20 @@ th {
 }
 
 .master-data-import-recent-list > button {
+  white-space: normal;
+  text-align: left;
+  padding: 7px 8px;
+  border-color: #d8e1eb;
+}
+
+.master-data-import-recent-list > button > .app-button__label {
+  width: 100%;
   height: auto;
   min-width: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 8px;
-  border-color: #d8e1eb;
-  padding: 7px 8px;
-  text-align: left;
 }
 
 .master-data-import-recent-list > button:hover:not(:disabled) {
@@ -4001,13 +3922,13 @@ th {
   background: #f3f8fd;
 }
 
-.master-data-import-recent-list > button span {
+.master-data-import-recent-list > button > .app-button__label > span {
   min-width: 0;
   display: grid;
   gap: 2px;
 }
 
-.master-data-import-recent-list > button span:last-child {
+.master-data-import-recent-list > button > .app-button__label > span:last-child {
   justify-items: end;
 }
 
@@ -4198,18 +4119,6 @@ th {
   white-space: normal;
 }
 
-.report-source-link {
-  max-width: 100%;
-  border: 0;
-  border-bottom: 1px solid currentColor;
-  background: transparent;
-  color: #176aa9;
-  cursor: pointer;
-  padding: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 
 .report-source-readonly {
   display: inline-flex;

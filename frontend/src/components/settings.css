@@ -30,8 +30,7 @@
   transform: rotate(-45deg);
 }
 .erp-settings-section[open] > summary::before { transform: rotate(45deg) translateY(-2px); }
-:is(.erp-settings-toolbar,.erp-settings-fields) :where(select,input:not([type=checkbox],[type=radio]),textarea),
-button.erp-settings-button, .erp-settings-fields button {
+:is(.erp-settings-toolbar,.erp-settings-fields) :where(select,input:not([type=checkbox],[type=radio]),textarea) {
   box-sizing: border-box;
   min-width: 0;
   height: 28px;
@@ -43,17 +42,7 @@ button.erp-settings-button, .erp-settings-fields button {
   font: 12px/1.4 var(--erp-font-family);
 }
 :is(.erp-settings-toolbar,.erp-settings-fields) textarea { height: auto; min-height: 52px; padding: 4px 7px; resize: vertical; }
-:is(.erp-settings-toolbar,.erp-settings-fields) :is(select,input,textarea):focus-visible,
-button.erp-settings-button:focus-visible { outline: 1px solid var(--uc-primary); outline-offset: 1px; }
-button.erp-settings-button, .erp-settings-fields button { cursor: pointer; white-space: nowrap; }
-button.erp-settings-button:enabled:hover, .erp-settings-fields button:enabled:hover { border-color: var(--uc-primary); color: var(--uc-primary); }
-button.erp-settings-button[data-kind=confirm]:enabled { background: var(--uc-primary); color: #fff; border-color: var(--uc-primary); }
-button.erp-settings-button[data-kind=confirm]:enabled:hover { background: var(--erp-color-primary-hover); color: #fff; border-color: var(--erp-color-primary-hover); }
-button.erp-settings-button:disabled, :is(.erp-settings-toolbar,.erp-settings-fields) button:disabled {
-  background: var(--uc-disabled-bg); border-color: var(--uc-disabled-border);
-  color: var(--erp-color-text-disabled); opacity: 1; cursor: not-allowed;
-}
-.erp-settings-toolbar button.erp-settings-button { height: var(--erp-control-height-regular); }
+:is(.erp-settings-toolbar,.erp-settings-fields) :is(select,input,textarea):focus-visible { outline: 1px solid var(--uc-primary); outline-offset: 1px; }
 :is(.erp-settings-toolbar,.erp-settings-fields) :is(input,textarea,select):disabled {
   background: #f6f8fa;
   color: var(--erp-color-text-disabled, #526579);
@@ -81,7 +70,7 @@ button.erp-settings-button:disabled, :is(.erp-settings-toolbar,.erp-settings-fie
 .erp-settings-dialog.settings-modal { width:min(460px,90vw); max-height:88vh; padding:16px; overflow:auto; overflow-wrap:anywhere; }
 .settings-modal h3 { margin:0 0 10px; font-size:14px; }
 .settings-modal label { margin-block:10px; }
-.settings-modal .settings-actions { display:flex; align-items:center; justify-content:flex-end; gap:8px; margin-top:14px; }
+.settings-modal .settings-actions { margin-top:14px; }
 @media(max-width:800px) {
   .erp-settings-shell .settings-compare { grid-template-columns:minmax(0,1fr); }
   .settings-compare > dl { border:0; border-top:1px solid #dfe6ed; }

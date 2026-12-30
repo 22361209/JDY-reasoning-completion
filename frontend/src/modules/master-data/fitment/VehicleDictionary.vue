@@ -39,9 +39,9 @@
     <template #cell="{row,column}">
       <template v-if="column.key === 'enabled'">{{ row.enabled ? '启用' : '停用' }}</template>
       <div class="grid-actions" v-else-if="column.key === 'action'">
-        <button :disabled="locked" @click="edit(row)">编辑</button>
-        <button :disabled="locked" @click="toggle(row)">{{ row.enabled ? '停用' : '启用' }}</button>
-        <button v-if="row.enabled" :disabled="locked" @click="source = row">合并</button>
+        <AppButton size="xs" variant="link" :disabled="locked" @click="edit(row)">编辑</AppButton>
+        <AppButton size="xs" variant="link" :disabled="locked" @click="toggle(row)">{{ row.enabled ? '停用' : '启用' }}</AppButton>
+        <AppButton size="xs" variant="link" v-if="row.enabled" :disabled="locked" @click="source = row">合并</AppButton>
       </div>
       <template v-else-if="column.key === 'aliases'">{{ row.aliases || '—' }}</template>
       <template v-else>{{ row[column.key] }}</template>

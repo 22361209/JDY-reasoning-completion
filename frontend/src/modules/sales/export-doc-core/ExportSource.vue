@@ -77,7 +77,7 @@ function toggle(row:Origin) {
       <input v-model.trim="query" placeholder="订单编号、客户、物料编码或名称" aria-label="搜索销售订单">
       <button class="uc-btn" :disabled="busy">查询</button>
       <span>已审核 · USD　已选 {{ documents }} 张 · {{ total }} 件</span>
-      <button type="button" class="doc-link" :disabled="busy || !selected.length" @click="selected=[]">清空选择</button>
+      <AppButton size="xs" variant="link" type="button" :disabled="busy || !selected.length" @click="selected=[]">清空选择</AppButton>
     </form>
     <form @submit.prevent="submit">
       <fieldset :disabled="busy">
@@ -103,7 +103,7 @@ function toggle(row:Origin) {
             <aside>
               <strong>已选明细 · {{ selected.length }} 行</strong>
               <div v-for="row in selected" :key="row.id">
-                <button type="button" class="doc-link" @click="toggle(row)">移除</button>
+                <AppButton size="xs" variant="link" tone="danger" type="button" @click="toggle(row)">移除</AppButton>
                 {{ row.orderNo }}<br>{{ row.code }} × {{ row.qty }}
               </div>
               <p v-if="!options.lines.length">未查到可出运的美元订单</p>
@@ -115,8 +115,8 @@ function toggle(row:Origin) {
               <option value="" disabled>{{ customer?'请选择或新增抬头':'请先选择订单' }}</option>
               <option v-for="b in branches" :key="b.id" :value="b.id">{{ b.code }} · {{ b.name }} · {{ b.address }}</option>
             </select></label>
-            <button type="button" class="doc-link" :disabled="!customer || !!conflict" @click="edit()">+ 新增抬头</button>
-            <button type="button" class="doc-link" :disabled="!branch || !!conflict" @click="edit(branch)">编辑地址</button>
+            <AppButton size="xs" variant="link" type="button" :disabled="!customer || !!conflict" @click="edit()">+ 新增抬头</AppButton>
+            <AppButton size="xs" variant="link" type="button" :disabled="!branch || !!conflict" @click="edit(branch)">编辑地址</AppButton>
           </div>
           <h3>收款信息 <small>{{ bound?'已绑定来源订单':'首次保存后，所选订单将绑定此收款主体及账户' }}</small></h3>
           <div class="details" :class="{alert:conflict}">

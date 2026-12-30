@@ -44,42 +44,42 @@ async function switchTab(next:boolean) {
 <template>
 <SettingsShell v-if="canManage" class="organization">
   <div class="row org-tabs" :inert="matrix?.modalOpen" :aria-hidden="matrix?.modalOpen || undefined">
-    <button class="org-tab" :aria-pressed="!groups" @click="switchTab(false)">用户账户</button>
-    <button class="org-tab" :aria-pressed="groups" @click="switchTab(true)">权限用户组</button>
+    <AppButton size="sm" variant="ghost" class="org-tab" :aria-pressed="!groups" @click="switchTab(false)">用户账户</AppButton>
+    <AppButton size="sm" variant="ghost" class="org-tab" :aria-pressed="groups" @click="switchTab(true)">权限用户组</AppButton>
     <span v-if="directoryLoading" role="status">正在刷新目录…</span>
     <FeedbackToast v-if="!modal" :message="busy ? '处理中…' : message" />
-    <button v-if="!groups && directory && !directoryLoading && pending.length" @click="modal='找回密码'">找回密码 · {{pending.length}}</button>
-    <button v-if="!directory && !busy && !directoryLoading" @click="browse(1)">重试</button>
+    <AppButton size="sm" variant="secondary" v-if="!groups && directory && !directoryLoading && pending.length" @click="modal='找回密码'">找回密码 · {{pending.length}}</AppButton>
+    <AppButton size="sm" variant="secondary" v-if="!directory && !busy && !directoryLoading" @click="browse(1)">重试</AppButton>
   </div>
   <PermissionMatrixPage ref="matrix" v-if="groups && directory" :roles="roles" :permissions="permissions" :reload="load"/>
   <fieldset class="layout" v-else-if="directory" :disabled="busy || directoryLoading">
     <aside>
-      <div class="row"><button v-if="directory.platformAdmin" class="uc-btn secondary-create" @click="editDepartment()">+ 新建部门</button><b>公司部门</b></div>
+      <div class="row"><AppButton size="sm" variant="secondary" v-if="directory.platformAdmin" @click="editDepartment()">+ 新建部门</AppButton><b>公司部门</b></div>
       <div class="tree">
-        <button class="item" :class="{chosen:!selected}" @click="selectDepartment('')">全部人员</button>
-        <button class="item" :class="{chosen:selected==='-'}" @click="selectDepartment('-')">未分配部门</button>
+        <AppButton size="sm" variant="ghost" class="item" :class="{chosen:!selected}" @click="selectDepartment('')">全部人员</AppButton>
+        <AppButton size="sm" variant="ghost" class="item" :class="{chosen:selected==='-'}" @click="selectDepartment('-')">未分配部门</AppButton>
         <div class="row" v-for="d in tree" :key="d.id">
-          <button class="item" :class="{chosen:selected===d.id}" @click="selectDepartment(d.id)">{{d.label}} <small>{{d.memberCount}}</small></button>
-          <button v-if="directory.platformAdmin" @click="editDepartment(d)">编辑</button>
+          <AppButton size="sm" variant="ghost" class="item" :class="{chosen:selected===d.id}" @click="selectDepartment(d.id)">{{d.label}} <small>{{d.memberCount}}</small></AppButton>
+          <AppButton size="xs" variant="link" v-if="directory.platformAdmin" @click="editDepartment(d)">编辑</AppButton>
         </div>
       </div>
       <section>
-        <div class="row account-search"><button class="uc-btn" data-kind="create" @click="choose()">+ 新增账户</button><input type="search" maxlength="100" v-model="search" placeholder="搜索姓名或登录名" @keyup.enter="browse(1)"><button @click="browse(1)">搜索</button></div>
+        <div class="row account-search"><AppButton size="sm" variant="secondary" @click="choose()">+ 新增账户</AppButton><input type="search" maxlength="100" v-model="search" placeholder="搜索姓名或登录名" @keyup.enter="browse(1)"><AppButton size="sm" variant="secondary" @click="browse(1)">搜索</AppButton></div>
         <div class="row">
           <select aria-label="账户状态" v-model="status" @change="browse(1)"><option value="">全部状态</option><option value="true">启用</option><option value="false">停用</option></select>
           <select aria-label="权限组筛选" v-model="role" @change="browse(1)"><option value="">当前账套全部组</option><option v-for="g in sortedRoles" :key="g.id" :value="g.id">{{roleOption(g)}}</option></select>
         </div>
-        <button class="item" v-for="u in filtered" :key="u.id" :class="{chosen:u.id===draft.id}" @click="choose(u)">
+        <AppButton size="sm" variant="ghost" class="item" v-for="u in filtered" :key="u.id" :class="{chosen:u.id===draft.id}" @click="choose(u)">
           <span>{{u.displayName}} <small>{{u.username}}</small></span><small>{{u.departmentName||'未分配'}} · {{u.enabled?'启用':'停用'}}</small>
-        </button>
+        </AppButton>
         <p v-if="!filtered.length">本页无匹配账户</p>
-        <div class="row" v-if="page>1 || directory.users.length===100"><button :disabled="page===1" @click="browse(page-1)">上一页</button>{{page}}<button :disabled="directory.users.length<100" @click="browse(page+1)">下一页</button></div>
+        <div class="row" v-if="page>1 || directory.users.length===100"><AppButton size="sm" variant="secondary" :disabled="page===1" @click="browse(page-1)">上一页</AppButton>{{page}}<AppButton size="sm" variant="secondary" :disabled="directory.users.length<100" @click="browse(page+1)">下一页</AppButton></div>
       </section>
     </aside>
     <main>
       <div class="row"><b>{{draft.id?original?.displayName:'新增账户'}}</b>
-        <button v-if="draft.id" @click="password='';modal='账户安全'">账户安全</button>
-        <button class="erp-settings-button" data-kind="confirm" :disabled="!draft.displayName || !draft.username || (!draft.id && !draft.password)" @click="save">保存账户</button>
+        <AppButton size="sm" variant="secondary" v-if="draft.id" @click="password='';modal='账户安全'">账户安全</AppButton>
+        <AppButton variant="primary" :disabled="!draft.displayName || !draft.username || (!draft.id && !draft.password)" @click="save">保存账户</AppButton>
       </div>
       <section>
         <div class="row">
@@ -90,7 +90,7 @@ async function switchTab(next:boolean) {
         </div>
         <div class="row">
           <label>登录名<input maxlength="64" autocomplete="off" v-model.trim="draft.username" :readonly="!!draft.id"></label>
-          <button v-if="draft.id && directory.platformAdmin" @click="login='';modal='修改登录名'">修改登录名</button>
+          <AppButton size="sm" variant="secondary" v-if="draft.id && directory.platformAdmin" @click="login='';modal='修改登录名'">修改登录名</AppButton>
           <label v-if="!draft.id">初始密码<input v-model="draft.password" type="password" autocomplete="new-password"></label>
           <label v-if="directory.platformAdmin"><input type="checkbox" v-model="draft.admin">系统超级管理员</label>
         </div>
@@ -98,15 +98,15 @@ async function switchTab(next:boolean) {
       <section v-if="links.length && draft.accountSetCodes.includes(currentAccountSetCode)">
         <div class="row"><b>当前账套员工</b>
           <span>{{draft.employee===null?'待解除':draft.employee?.name || link?.employeeName || '未关联'}}</span>
-          <button @click="findEmployee()">关联已有员工</button>
-          <button v-if="link?.employeeCode || draft.employee" @click="pick(null)">解除关联</button>
+          <AppButton size="sm" variant="secondary" @click="findEmployee()">关联已有员工</AppButton>
+          <AppButton size="sm" variant="secondary" v-if="link?.employeeCode || draft.employee" @click="pick(null)">解除关联</AppButton>
           <label v-else><input type="checkbox" v-model="draft.createEmployee">同步在当前账套建员工档案</label>
         </div>
       </section>
       <section>
         <div class="row"><b>账套与权限用户组</b>
           <select v-model="batch" aria-label="批量权限组"><option value="">选择权限组</option><option v-for="g in sortedAvailable" :key="g.id" :value="g.id">{{roleOption(g)}}</option></select>
-          <button :disabled="!batch" @click="applyGroup">套用到已勾账套</button>
+          <AppButton size="sm" variant="secondary" :disabled="!batch" @click="applyGroup">套用到已勾账套</AppButton>
         </div>
         <div class="grant" v-for="a in directory.accountSets" :key="a.code">
           <label><input type="checkbox" v-model="draft.accountSetCodes" :value="a.code">{{a.name}}</label>
@@ -127,7 +127,10 @@ async function switchTab(next:boolean) {
         <template v-if="modal==='修改登录名'">
           <p>{{draft.displayName}} · {{draft.username}}</p>
           <label>新登录名<input v-model.trim="login" maxlength="64" placeholder="字母开头，4–64 位"></label>
-          <button class="erp-settings-button" data-kind="confirm" :disabled="!login" @click="rename">确认修改</button>
+          <DialogFooter class="settings-actions">
+            <template #cancel><AppButton @click="closeModal">取消</AppButton></template>
+            <template #confirm><AppButton variant="primary" :disabled="!login" @click="rename">确认修改</AppButton></template>
+          </DialogFooter>
         </template>
         <template v-if="modal==='部门设置'">
           <label>部门名称<input v-model.trim="dept.name" maxlength="80"></label>
@@ -136,33 +139,42 @@ async function switchTab(next:boolean) {
           </select></label>
           <label>排序<input type="number" v-model.number="dept.sortOrder"></label>
           <label><input type="checkbox" v-model="dept.enabled">启用部门</label>
-          <button v-if="dept.id" class="danger-action" @click="storeDepartment(true)">删除</button>
-          <button class="erp-settings-button" data-kind="confirm" @click="storeDepartment()">保存部门</button>
+          <AppButton variant="danger-outline" v-if="dept.id" @click="storeDepartment(true)">删除</AppButton>
+          <DialogFooter class="settings-actions">
+            <template #cancel><AppButton @click="closeModal">取消</AppButton></template>
+            <template #confirm><AppButton variant="primary" @click="storeDepartment()">保存部门</AppButton></template>
+          </DialogFooter>
         </template>
         <template v-if="modal==='关联已有员工'">
-          <input v-model="keyword" maxlength="100" placeholder="姓名或员工编码" @keyup.enter="findEmployee()"><button @click="findEmployee()">搜索</button>
-          <button class="item" v-for="e in candidates" :key="e.code" @click="pick(e)">{{e.name}} <small>{{e.code}}</small></button>
+          <input v-model="keyword" maxlength="100" placeholder="姓名或员工编码" @keyup.enter="findEmployee()"><AppButton size="sm" variant="secondary" @click="findEmployee()">搜索</AppButton>
+          <AppButton size="sm" variant="ghost" class="item" v-for="e in candidates" :key="e.code" @click="pick(e)">{{e.name}} <small>{{e.code}}</small></AppButton>
           <p v-if="searching">正在查询员工…</p>
           <p v-else-if="!candidates.length">暂无可关联员工</p>
-          <button :disabled="employeePage===1" @click="findEmployee(employeePage-1)">上一页</button> {{employeePage}} <button :disabled="candidates.length<100" @click="findEmployee(employeePage+1)">下一页</button>
+          <AppButton size="sm" variant="secondary" :disabled="employeePage===1" @click="findEmployee(employeePage-1)">上一页</AppButton> {{employeePage}} <AppButton size="sm" variant="secondary" :disabled="candidates.length<100" @click="findEmployee(employeePage+1)">下一页</AppButton>
         </template>
         <template v-if="modal==='账户安全'">
           <p>{{draft.displayName}} · {{draft.username}}</p>
-          <button :disabled="!original?.locked" @click="secure('unlock')">解除锁定</button>
-          <button :disabled="!original?.activeSession" @click="secure('disconnect')">结束会话</button>
+          <AppButton size="sm" variant="secondary" :disabled="!original?.locked" @click="secure('unlock')">解除锁定</AppButton>
+          <AppButton size="sm" variant="secondary" :disabled="!original?.activeSession" @click="secure('disconnect')">结束会话</AppButton>
           <label>新密码<input type="password" autocomplete="new-password" v-model="password"></label>
-          <button :disabled="!password" @click="secure('password')">重置密码</button>
+          <DialogFooter class="settings-actions">
+            <template #cancel><AppButton @click="closeModal">取消</AppButton></template>
+            <template #confirm><AppButton variant="danger" :disabled="!password" @click="secure('password')">重置密码</AppButton></template>
+          </DialogFooter>
         </template>
         <template v-if="modal==='核验重置'">
           <p>正在重置 {{pending.find(p=>p.userId===resetTarget)?.username}} 的密码</p>
           <label>新密码<input type="password" autocomplete="new-password" v-model="password"></label>
-          <button class="erp-settings-button" data-kind="confirm" :disabled="!password" @click="secure('password',resetTarget)">重置密码</button>
+          <DialogFooter class="settings-actions">
+            <template #cancel><AppButton @click="closeModal">取消</AppButton></template>
+            <template #confirm><AppButton variant="danger" :disabled="!password" @click="secure('password',resetTarget)">重置密码</AppButton></template>
+          </DialogFooter>
         </template>
         <template v-if="modal==='找回密码'">
           <label>驳回说明<input v-model="note" maxlength="240"></label>
           <section v-for="p in pending" :key="p.id">{{p.displayName}} · {{p.username}}<p>{{p.contactNote}}</p>
-            <button @click="secure('',p.userId,p.id)">驳回</button>
-            <button @click="chooseRequest(p.userId)">核验后重置</button>
+            <AppButton size="xs" variant="link" tone="danger" @click="secure('',p.userId,p.id)">驳回</AppButton>
+            <AppButton size="xs" variant="link" @click="chooseRequest(p.userId)">核验后重置</AppButton>
           </section>
         </template>
         </fieldset>
@@ -172,10 +184,10 @@ async function switchTab(next:boolean) {
   <SettingsDialog v-if="question" label="确认操作" class="settings-modal" @close="respond(false)">
     <h3>确认操作</h3>
     <p>{{ question }}</p>
-    <div class="settings-actions">
-      <button type="button" class="erp-settings-button" @click="respond(false)">取消</button>
-      <button type="button" class="erp-settings-button" data-kind="danger" @click="respond(true)">确认</button>
-    </div>
+    <DialogFooter class="settings-actions">
+      <template #cancel><AppButton variant="secondary" type="button" @click="respond(false)">取消</AppButton></template>
+      <template #confirm><AppButton variant="danger" type="button" @click="respond(true)">确认</AppButton></template>
+    </DialogFooter>
   </SettingsDialog>
 </SettingsShell>
 </template>
@@ -188,7 +200,7 @@ async function switchTab(next:boolean) {
 .organization .row,.organization label{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
 .organization .row+.row{margin-top:8px}
 .organization .row b,.organization .row span[role=status]{margin-right:auto}
-.organization :is(button:not(.uc-link,.erp-settings-button),input:not([type=checkbox],[type=radio]),select){
+.organization :is(input:not([type=checkbox],[type=radio]),select){
   height:28px;box-sizing:border-box;border:1px solid #dfe6ed;border-radius:3px;color:#263953;
   background:white;padding:0 7px;font:inherit;min-width:0;max-width:100%
 }
@@ -197,10 +209,9 @@ async function switchTab(next:boolean) {
 .organization input[type=search]{flex:1;width:100px}
 .organization input::placeholder{color:#526579}
 .organization :is(input[type=checkbox],input[type=radio]){width:15px;height:15px;margin:0}
-.organization button{cursor:pointer}
-.organization button:not([data-kind]):hover:enabled,.organization button.item.chosen{color:#174dbd;background:#eaf1ff;border-color:#b8d0ff}
-.organization button:disabled,.organization button.erp-settings-button:disabled{background:var(--uc-disabled-bg); color:var(--uc-disabled-text); border-color:var(--uc-disabled-border); cursor:not-allowed;}
+.organization .item:enabled:hover,.organization button.item.chosen:enabled{color:var(--uc-primary);background:var(--uc-selected);border-color:var(--erp-accent-border)}
 .organization button.item{display:flex;width:100%;flex:1;align-items:center;justify-content:space-between;text-align:left;border-color:transparent;height:auto;min-height:32px;overflow-wrap:anywhere;gap:8px;white-space:normal}
+.organization .item .app-button__label{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;white-space:normal}
 .organization .org-tabs{border-bottom:1px solid #dfe6ed;padding-inline:8px}
 .organization .org-tabs button.org-tab{height:36px;border:0;border-radius:0;border-bottom:2px solid transparent;padding:0 12px}
 .organization .org-tabs button.org-tab[aria-pressed=true]{color:var(--uc-primary);border-color:var(--uc-primary);font-weight:600}

@@ -285,20 +285,20 @@ function bind() {
       ]" />
     </form>
     <div v-if="origin" class="bar">当前物料 · {{ origin }}　选择路线后可在绑定物料中查看
-      <button class="link" :disabled="busy" @click="origin=''">清除</button></div>
+      <AppButton size="xs" variant="link" :disabled="busy" @click="origin=''">清除</AppButton></div>
     <p v-if="error && !opened" role="alert">{{ error }}</p>
     <div class="grid">
       <TableCore test-id="production-routing" :columns="columns" :rows="list" :row-key="row=>row.id" fill-column="stepSummary">
         <template #cell="{row,column}">
-          <button v-if="column.key==='code'" class="link" :disabled="busy" @click="open('view',row.id)">{{ row.code }}</button>
+          <AppButton size="xs" variant="link" v-if="column.key==='code'" :disabled="busy" @click="open('view',row.id)">{{ row.code }}</AppButton>
           <div v-else-if="column.key==='tools'" class="tools">
-            <button class="link" :disabled="busy" @click="open('view',row.id)">查看</button>
+            <AppButton size="xs" variant="link" :disabled="busy" @click="open('view',row.id)">查看</AppButton>
             <template v-if="write">
-              <button class="link" :disabled="busy" @click="open('edit',row.id)">编辑</button>
-              <button class="link" :disabled="busy" @click="open('copy',row.id)">复制</button>
-              <button class="link" :disabled="busy" @click="open('bind',row.id)">绑定物料</button>
-              <button class="link" :disabled="busy" @click="toggleStatus(row)">{{ row.status==='ENABLED'?'停用':'启用' }}</button>
-              <button class="link danger" :disabled="busy" @click="remove(row)">删除</button>
+              <AppButton size="xs" variant="link" :disabled="busy" @click="open('edit',row.id)">编辑</AppButton>
+              <AppButton size="xs" variant="link" :disabled="busy" @click="open('copy',row.id)">复制</AppButton>
+              <AppButton size="xs" variant="link" :disabled="busy" @click="open('bind',row.id)">绑定物料</AppButton>
+              <AppButton size="xs" variant="link" :disabled="busy" @click="toggleStatus(row)">{{ row.status==='ENABLED'?'停用':'启用' }}</AppButton>
+              <AppButton size="xs" variant="link" tone="danger" :disabled="busy" @click="remove(row)">删除</AppButton>
             </template>
           </div>
           <span v-else-if="column.key==='name'" :title="row.remark">{{ row.name }}</span>
@@ -365,9 +365,9 @@ function bind() {
                 :disabled="busy || !active" :search="workshops" @update:model-value="(name,code)=>selectWorkshop(s,name,code)" />
               <select v-else v-model="s.vendorId" aria-label="默认外协厂" @change="s.vendorName=''"><option :value="null">外协厂待定</option>
                 <option v-for="v in options.vendors" :key="v.id" :value="v.id">{{ v.name }}（{{ v.code }}）</option></select>
-              <button type="button" class="right" :disabled="!i" @click="change(i,-1)">上移</button>
-              <button type="button" :disabled="i===draft.steps.length-1" @click="change(i,1)">下移</button>
-              <button type="button" :disabled="draft.steps.length===1" @click="change(i,0)">删除</button>
+              <AppButton size="xs" variant="link" type="button" class="right" :disabled="!i" @click="change(i,-1)">上移</AppButton>
+              <AppButton size="xs" variant="link" type="button" :disabled="i===draft.steps.length-1" @click="change(i,1)">下移</AppButton>
+              <AppButton size="xs" variant="link" tone="danger" type="button" :disabled="draft.steps.length===1" @click="change(i,0)">删除</AppButton>
             </div>
             <div class="bar">
               <label>下步去向<input v-model="s.nextDestination" required maxlength="200" placeholder="做完送哪里"></label>
@@ -399,19 +399,16 @@ function bind() {
 .option-code { width:250px }
 fieldset > form.bar { margin-bottom:10px }
 .bar label input { margin-left:6px }
-.tools { gap:6px; justify-content:center }
+.tools { gap:2px; flex-wrap:nowrap; justify-content:center }
 .right { margin-left:auto }
-button:not(.modal-close),input,select,textarea { font:inherit; color:#213955; background:white; box-sizing:border-box; border:1px solid #65778d; border-radius:4px; min-height:32px; padding:4px 9px; max-width:100% }
+button:not(.modal-close,.app-button),input,select,textarea { font:inherit; color:#213955; background:white; box-sizing:border-box; border:1px solid #65778d; border-radius:4px; min-height:32px; padding:4px 9px; max-width:100% }
 input::placeholder { color:#52657c }
 button { cursor:pointer }
-button:not(.modal-close):disabled { background:var(--uc-disabled-bg); color:var(--uc-disabled-text); border-color:var(--uc-disabled-border); cursor:not-allowed; }
-button:not(.modal-close):enabled:hover { border-color:var(--uc-primary); background:#eff6ff; color:var(--erp-color-primary-hover) }
+button:not(.modal-close,.app-button):disabled { background:var(--uc-disabled-bg); color:var(--uc-disabled-text); border-color:var(--uc-disabled-border); cursor:not-allowed; }
+button:not(.modal-close,.app-button):enabled:hover { border-color:var(--uc-primary); background:#eff6ff; color:var(--erp-color-primary-hover) }
 button.primary-action:enabled { background:var(--uc-primary); color:white; border-color:var(--uc-primary) }
 button.primary-action:enabled:hover { background:var(--erp-color-primary-hover); color:white }
-.routing-desk .grid button.link { border:0; background:transparent; padding:1px 2px }
-.routing-desk .grid button.link:hover { text-decoration:underline }
-button.link { min-height:26px; padding:2px; border:0; color:var(--erp-color-primary-hover); background:transparent }
-button.danger,[role=alert] { color:var(--uc-danger) }
+[role=alert] { color:var(--uc-danger) }
 dialog { position:fixed; inset:0; margin:auto; width:min(960px,94vw); max-height:90dvh; padding:0; border:1px solid #65778d; border-radius:8px; color:#213955; overflow:auto; overflow-wrap:anywhere }
 dialog::backdrop { background:rgb(10 25 45 / 40%) }
 header { position:sticky; top:0; z-index:1; background:white; padding:12px 48px 12px 16px; border-bottom:1px solid #bccbde }

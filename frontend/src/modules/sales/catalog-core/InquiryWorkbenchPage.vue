@@ -269,7 +269,7 @@ async function records() {
         <span v-else-if="key==='target'">{{ decimal(material(r)?.targetIncludedPrice) || '—' }}</span>
         <span v-else-if="key==='history'" :title="material(r)?.customerHistory?.date">{{ priceText(material(r)?.customerHistory) }}</span>
         <template v-else-if="key==='contract'">
-          <button v-if="material(r)?.customerContracts?.length" class="uc-link" @click="contracts(r)">{{ priceText(material(r)?.customerContracts?.[0]) }} <ControlIcon name="down" /></button>
+          <AppButton size="xs" variant="link" v-if="material(r)?.customerContracts?.length" @click="contracts(r)">{{ priceText(material(r)?.customerContracts?.[0]) }} <ControlIcon name="down" /></AppButton>
           <span v-else>—</span>
         </template>
         <input v-else-if="key==='price'" aria-label="含税单价" :disabled="busy || r.status!=='MATCHED'" :value="prices[r.input.row]?.value ?? decimal(material(r)?.standardCatalogPrice)"
@@ -278,8 +278,8 @@ async function records() {
         <span v-else-if="key==='action'">
           <mark v-if="r.input.warnings.length" :title="warning(r.input.warnings)"><ControlIcon v-if="r.status==='UNMATCHED' && r.input.number" name="warning" /><template v-else>{{ warning(r.input.warnings) }}</template></mark>
           <template v-if="r.unmatchedNumbers.length">
-            <button v-if="can('sales.catalog.manage')" class="uc-link" :disabled="busy" @click="pick('追加号码',r)">追加号码</button>
-            <button class="uc-link" :disabled="busy||allIssued(r)" @click="pick('新品评估',r)">{{ allIssued(r)?'已发评估':'新品评估' }}</button>
+            <AppButton size="xs" variant="link" v-if="can('sales.catalog.manage')" :disabled="busy" @click="pick('追加号码',r)">追加号码</AppButton>
+            <AppButton size="xs" variant="link" :disabled="busy||allIssued(r)" @click="pick('新品评估',r)">{{ allIssued(r)?'已发评估':'新品评估' }}</AppButton>
           </template>
         </span>
       </template>
@@ -318,7 +318,7 @@ async function records() {
         <label v-if="dialog==='新品评估'">评估说明<input v-model.trim="remark" maxlength="300"></label>
         <form class="uc-bar span" @submit.prevent="search()">
           <input :disabled="busy" v-model.trim="lookup" @input="candidates.cancel();selected='';choices=[]" maxlength="100" :placeholder="dialog==='新品评估'?'搜索负责人':'搜索编码 / 名称'">
-          <button class="uc-btn" data-kind="primary" :disabled="busy || candidates.loading.value">{{ candidates.loading.value ? "查询中…" : "查询" }}</button><small>最多显示 100 项</small>
+          <AppButton type="submit" variant="secondary" :disabled="busy || candidates.loading.value">{{ candidates.loading.value ? "查询中…" : "查询" }}</AppButton><small>最多显示 100 项</small>
         </form>
         <label class="span">{{ dialog==='新品评估'?'工程 / 核价负责人':dialog==='追加号码'?'目标物料':'正式客户' }}
           <select v-model="selected"><option value="">请选择</option><option v-for="c in choices" :key="c.id" :value="c.id">{{ c.code }} {{ c.name }}</option></select>

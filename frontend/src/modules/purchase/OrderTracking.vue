@@ -196,8 +196,8 @@ onMounted(search);
     <form v-if="selected" class="query-tools reason" @submit.prevent="changeLine(selected)">
       {{ selected.billNo }} 第 {{ selected.lineNo }} 行
       <input v-model="reason" placeholder="操作原因" required>
-      <button type="button" @click="selected=undefined">取消</button>
-      <button :class="{ 'danger-action': selected.lineCloseStatus !== 'CLOSED' }" :disabled="busy || !reason.trim()" :title="busy?'正在处理，请稍候':!reason.trim()?'请填写操作原因':''">确认{{ selected.lineCloseStatus==='CLOSED'?'重开':'关闭' }}</button>
+      <AppButton variant="secondary" type="button" @click="selected=undefined">取消</AppButton>
+      <AppButton type="submit" :variant="selected.lineCloseStatus === 'CLOSED' ? 'secondary' : 'danger'" :disabled="busy || !reason.trim()" :title="busy?'正在处理，请稍候':!reason.trim()?'请填写操作原因':''">确认{{ selected.lineCloseStatus==='CLOSED'?'重开':'关闭' }}</AppButton>
     </form>
     <TableCore ref="grid" fill-last test-id="tracking-grid" table-label="采购订单执行跟踪" :legacy-hidden-key="columnsKey"
       :columns="tableColumns" :rows="rows" :row-key="row => row.orderLineId" :cell-title="(row,column) => cell(row,column.key)"
@@ -208,15 +208,15 @@ onMounted(search);
       </template>
       <template #cell="{ row:r, column:c }">
         <span v-if="c.key === 'actions'" class="line-actions">
-          <button v-if="session.hasPermission('purchase.in.create')" :disabled="!!receiveReason(r)"
-            :title="receiveReason(r)" @click="receive(r)">收货</button>
-          <button v-if="session.hasPermission('purchase.order.audit') && r.documentStatus==='AUDITED' && !r.sourcePlanNo"
+          <AppButton size="xs" variant="link" v-if="session.hasPermission('purchase.in.create')" :disabled="!!receiveReason(r)"
+            :title="receiveReason(r)" @click="receive(r)">收货</AppButton>
+          <AppButton size="xs" variant="link" v-if="session.hasPermission('purchase.order.audit') && r.documentStatus==='AUDITED' && !r.sourcePlanNo"
             :disabled="!!lineReason(r)" :title="lineReason(r)"
-            @click="selected=r;reason=''">{{ r.lineCloseStatus==='CLOSED'?'行重开':'行关闭' }}</button>
+            @click="selected=r;reason=''">{{ r.lineCloseStatus==='CLOSED'?'行重开':'行关闭' }}</AppButton>
         </span>
-        <button class="list-cell-link" v-else-if="c.key==='billNo'" @click="emit('order',r)">{{ r.billNo }}</button>
-        <button class="list-cell-link" v-else-if="c.key==='sourceBillNo' && r.sourceBillNo" @click="emit('requisition',r.sourceBillNo)">{{ r.sourceBillNo }}</button>
-        <button class="list-cell-link" v-else-if="c.key==='sourcePlanNo' && r.sourcePlanNo" @click="history=r.sourcePlanNo">{{ r.sourcePlanNo }}</button>
+        <AppButton size="xs" variant="link" v-else-if="c.key==='billNo'" @click="emit('order',r)">{{ r.billNo }}</AppButton>
+        <AppButton size="xs" variant="link" v-else-if="c.key==='sourceBillNo' && r.sourceBillNo" @click="emit('requisition',r.sourceBillNo)">{{ r.sourceBillNo }}</AppButton>
+        <AppButton size="xs" variant="link" v-else-if="c.key==='sourcePlanNo' && r.sourcePlanNo" @click="history=r.sourcePlanNo">{{ r.sourcePlanNo }}</AppButton>
         <span v-else-if="c.key==='status'" class="status-pill"
           :class="{audited: documentLifecycleStatusLabel(r.status)==='已审核', draft: documentLifecycleStatusLabel(r.status)==='草稿'}">{{ cell(r,c.key) }}</span>
         <span v-else :class="{warning: (['overReceivedQty','pendingReviewQty'].includes(c.key) && Number(r[c.key])>0) || ['CLOSED','FROZEN'].includes(r[c.key])}">{{ cell(r,c.key) }}</span>
@@ -242,8 +242,6 @@ onMounted(search);
 .tracking .query-tools input.material-search { width: 158px; }
 .reason { padding: 4px 10px; }
 .line-actions { display: flex; justify-content: center; gap: 8px; }
-.line-actions button { color: var(--uc-primary); background: none; padding: 0; border: 0; font-size: inherit; }
-.line-actions button:disabled { color: #576778; cursor: not-allowed; }
 .warning { color: #984700; font-weight: 600; }
 .tracking-totals { max-height: 94px; overflow: auto; background: var(--uc-total); padding: 3px 10px; line-height: 22px; }
 .tracking-totals span { margin-left: 14px; display: inline-block; font-variant-numeric: tabular-nums; }

@@ -1088,7 +1088,7 @@ useEntryGrid({rows:()=>form.lines,editable:()=>form.enabled && !isAudited.value 
   gap:8px;
 }
 .section-title-row h3 { margin-right:auto }
-.section-title-row .uc-link { padding:5px 10px; border:1px solid #bacada; border-radius:6px; text-decoration:none; color:#12569c }
+.section-title-row a[target="_blank"] { padding:5px 10px; border:1px solid #bacada; border-radius:6px; text-decoration:none; color:#12569c }
 .bom-fields label > span:first-child { text-align:left; align-self:flex-start }
 .bom-product-fields [data-field=remark] { grid-column:1/-1 }
 .diff-grid { height:calc(38px + var(--rows) * var(--table-core-row-height)); min-height:0 }

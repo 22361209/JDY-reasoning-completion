@@ -208,7 +208,7 @@ function back() {
       <TableCore class="doc-list" test-id="export-doc-list" :layout-key="compact ? 'sales-export-docs-small' : 'sales-export-docs'" fill-column="name"
         :min-width="0" :columns="columns" :rows="visible" :row-key="row=>row.id">
         <template #cell="{row,column:{key}}">
-          <button v-if="key==='number'" class="doc-link" :title="row.number" :disabled="busy" @click="open(row.id)">{{ row.number }}</button>
+          <AppButton size="xs" variant="link" v-if="key==='number'" :title="row.number" :disabled="busy" @click="open(row.id)">{{ row.number }}</AppButton>
           <span v-else-if="key==='status'" class="stamp" :class="{locked:row.status==='已锁定'}">{{ row.status }}</span>
           <span v-else :title="String(row[key])" :class="{numeric:key==='amount' || key==='quantity'}">{{ row[key] }}</span>
         </template>
@@ -238,12 +238,12 @@ function back() {
     </ExportDocWorkbench>
     <ExportDialog v-if="discard && active" title="放弃未保存的更改？" :busy="!!writing" @close="discard=false">
       <footer class="doc-strip">
-        <button type="button" class="uc-btn" :disabled="!!writing" @click="discard=false">取消</button>
-        <button type="button" class="uc-btn" data-kind="primary" :disabled="!!writing" @click="back">放弃并返回</button>
+        <AppButton variant="secondary" type="button" :disabled="!!writing" @click="discard=false">取消</AppButton>
+        <AppButton variant="secondary" type="button" :disabled="!!writing" @click="back">放弃并返回</AppButton>
       </footer>
     </ExportDialog>
     <div v-if="error && !conflict && !options" class="doc-error" role="alert">
-      {{ error }} <button class="doc-link" @click="error=''">关闭</button>
+      {{ error }} <AppButton size="xs" variant="link" @click="error=''">关闭</AppButton>
     </div>
   </section>
 </template>

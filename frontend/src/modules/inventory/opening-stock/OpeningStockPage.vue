@@ -33,8 +33,8 @@
         <template #cell="{ row, column, rowIndex }">
           <span v-if="column.key === 'rowNo' && row.id" class="saved-index" :tabindex="canEdit ? 0 : undefined">
             <span>{{ rowIndex+1 }}</span>
-            <button v-if="canEdit" type="button" class="reset-stock"
-            :aria-label="'归零 ' + row.productCode + ' ' + row.warehouseCode" @click="updateAmount(row, 'qty', '0')">归零</button>
+            <AppButton size="xs" variant="link" tone="danger" v-if="canEdit" type="button" class="reset-stock"
+            :aria-label="'归零 ' + row.productCode + ' ' + row.warehouseCode" @click="updateAmount(row, 'qty', '0')">归零</AppButton>
           </span>
           <EntryRowActions v-else-if="column.key === 'rowNo'" :index="rowIndex" :can-add="canEdit" :can-remove="canEdit"
             @add="addRow(row)" @remove="removeRow(row)" />
@@ -418,6 +418,5 @@ async function saveRows() {
 .saved-index .reset-stock { opacity:0; pointer-events:none; }
 .opening-stock-table :deep(tr:is(:hover,:focus-within)) .reset-stock { opacity:1; pointer-events:auto; }
 .opening-stock-table :deep(tr:is(:hover,:focus-within)) .saved-index>span:has(+button) { visibility:hidden; }
-.reset-stock { color:#923420; background:#fff; border:1px solid #c3998b; border-radius:4px; padding:2px 6px; cursor:pointer; }
 .stock-key:disabled { color:#334b62; -webkit-text-fill-color:#334b62; background:transparent; opacity:1; }
 </style>

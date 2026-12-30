@@ -214,8 +214,8 @@ defineExpose({ settings })
             <span>{{ actual ? '实测 cm · 实磅 kg（含托）' : '预计 cm · 毛重 kg（含托）' }}</span>
             <template v-if="actual && !frozen">
               <span>按首托批填</span>
-              <button v-for="(label,k) in fields" :key="k" type="button" class="doc-link" :aria-label="'批填'+label"
-                :disabled="!(measurements[0]?.[k]>0)" @click="fill(k); emit('change')">{{ label }}</button>
+              <AppButton size="xs" variant="link" v-for="(label,k) in fields" :key="k" type="button" :aria-label="'批填'+label"
+                :disabled="!(measurements[0]?.[k]>0)" @click="fill(k); emit('change')">{{ label }}</AppButton>
             </template>
           </div>
           <TableCore test-id="export-loads" class="doc-list" table-label="托盘分组" fill-column="warning"

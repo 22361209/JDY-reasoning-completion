@@ -179,18 +179,18 @@ function savedGrade(g:Grade){gradeDialog.value="";gradeId.value=g.id;run(refresh
 <div v-if="!bulk" class="market" :inert="busy">
 <div class="cost-box">
 <div class="cost-bar">
-<button v-if="rights.geometry" class="uc-btn" data-kind="create" @click="gradeDialog='new'">+ 新增牌号</button>
 <strong>牌号基价</strong>
 <select v-model="gradeId" aria-label="牌号" @change="run(rates)"><option v-for="g in grades" :key="g.id" :value="g.id">{{g.code}} · {{g.name}}</option></select>
 <small v-if="market">{{market.grade.density}} g/cm³</small>
-<button v-if="rights.geometry && market" @click="gradeDialog='edit'">维护密度</button></div>
+<AppButton size="sm" variant="secondary" v-if="rights.geometry && market" @click="gradeDialog='edit'">维护密度</AppButton>
+<AppButton size="sm" variant="secondary" class="end" v-if="rights.geometry" @click="gradeDialog='new'">+ 新增牌号</AppButton></div>
 <div class="fields" v-if="market">
 <label>含税元/吨<input v-model.trim="ton" :disabled="!rights.manage || !!rule" @input="kilo=convert(($event.target as HTMLInputElement).value.trim(),true)"></label>
 <label>含税元/kg<input v-model.trim="kilo" :disabled="!rights.manage || !!rule" @input="ton=convert(($event.target as HTMLInputElement).value.trim(),false)"></label>
 <label v-if="rights.manage">调价原因<input v-model.trim="reason" maxlength="500"></label></div>
 </div>
 <div class="cost-grid"><div class="cost-bar"><strong>工艺与阶梯加价</strong><small>元/kg</small>
-<button class="end" v-if="rights.manage && market" :disabled="!!rule || busy" @click="edit()">＋ 规则</button></div>
+<AppButton size="sm" variant="secondary" class="end" v-if="rights.manage && market" :disabled="!!rule || busy" @click="edit()">＋ 规则</AppButton></div>
 <div v-if="rule" class="cost-row">
 <select v-model="rule.shape" @change="rule.axis='STATE'"><option v-for="s in Object.keys(shapes).slice(0,3)" :key="s" :value="s">{{shapes[s]}}</option></select>
 <input v-model.trim="rule.stateCode" placeholder="工艺状态" size="9">
@@ -200,7 +200,7 @@ function savedGrade(g:Grade){gradeDialog.value="";gradeId.value=g.id;run(refresh
 <TableCore class="master-grid" test-id="steel-rules" fill-column="range" :columns="ruleColumns" :rows="ruleRows"
   :row-key="row=>row.rule.id" :cell-title="(row,col)=>row[col.key]">
   <template #cell="{row,column}">
-    <button v-if="column.key==='actions'" class="grid-link" :disabled="!!rule || busy" @click="edit(row.rule)">调整</button>
+    <AppButton size="xs" variant="link" v-if="column.key==='actions'" :disabled="!!rule || busy" @click="edit(row.rule)">调整</AppButton>
     <template v-else>{{row[column.key]}}</template>
   </template>
   <template #overlay><span v-if="!ruleRows.length" class="query-empty">{{busy?'加载中…':'暂无加价规则'}}</span></template>

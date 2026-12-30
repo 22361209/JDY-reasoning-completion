@@ -3,7 +3,7 @@
     <DocumentCommandHeader class="settings-command" title="通知渠道设置">
       <template #actions>
         <span class="settings-caption">系统通知通道 · 用于找回密码等系统消息</span>
-        <button class="erp-settings-button" type="button" popovertarget="NotificationProviderSettingsPage-help">说明</button>
+        <AppButton variant="secondary" type="button" popovertarget="NotificationProviderSettingsPage-help">说明</AppButton>
         <div popover id="NotificationProviderSettingsPage-help" class="inline-help">本地通知只写发件箱与审计。模拟接口和模拟邮件只保存参数，不向外部发送。</div>
         <ActionBar size="compact" :actions="notificationActions" @action="handleAction" />
       </template>

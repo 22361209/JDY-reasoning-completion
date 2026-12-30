@@ -105,9 +105,9 @@ function display(row:Record<string,string>,key:string) {
         <TableCore test-id="transfer-lines" fill-column="name" :columns="shipmentCols" :rows="shipments" :row-key="r=>r.lineId">
           <template #cell="{row,column}">
             <span v-if="column.key==='tools'" class="links">
-              <button v-if="!row.billNo.startsWith('DBCK')" @click="open('跟车小票',row)" :disabled="busy">跟车小票</button>
+              <AppButton size="xs" variant="link" v-if="!row.billNo.startsWith('DBCK')" @click="open('跟车小票',row)" :disabled="busy">跟车小票</AppButton>
               <template v-for="(name,i) in actions" :key="name">
-                <button v-if="i<2?row.state==='DRAFT':row.state===inFlight && (i===2?!row.billNo.startsWith('DBCK')&&!Number(row.receivedQty):row.expired)" :class="{destructive:i===1||i===2}" :disabled="busy" @click="open(name,row)">{{name}}</button>
+                <AppButton size="xs" variant="link" :tone="i===1 || i===2 ? 'danger' : undefined" v-if="i<2?row.state==='DRAFT':row.state===inFlight && (i===2?!row.billNo.startsWith('DBCK')&&!Number(row.receivedQty):row.expired)" :disabled="busy" @click="open(name,row)">{{name}}</AppButton>
               </template>
             </span>
             <strong v-else-if="column.key==='stage'" :class="[row.state,{warn:row.expired}]">{{row.stage}}</strong>
@@ -119,7 +119,7 @@ function display(row:Record<string,string>,key:string) {
         <h2>差异核销台 <small>待处理 {{cases.length}} 笔</small></h2>
         <TableCore test-id="transfer-cases" fill-column="tools" :columns="caseCols" :rows="cases" :row-key="r=>r.id">
           <template #cell="{row,column}">
-            <span v-if="column.key==='tools'" class="links"><button :disabled="busy" @click="open('差异核销',row)">处理差异</button></span>
+            <span v-if="column.key==='tools'" class="links"><AppButton size="xs" variant="link" :disabled="busy" @click="open('差异核销',row)">处理差异</AppButton></span>
             <strong v-else-if="column.key==='variancePending'" class="warn">{{quantity(row.variancePending)}}</strong>
             <template v-else>{{display(row,column.key)}}</template>
           </template>
@@ -166,24 +166,22 @@ function display(row:Record<string,string>,key:string) {
 .transit {height:100%;min-width:0;overflow:auto;background:#f2f6fc;padding:20px;color:#193452;font:15px/1.5 system-ui}
 header,form,.leg,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .transit header { justify-content:flex-end }
-.transit > header > button.uc-btn[data-kind="create"] { margin-inline-start:0 }
 .leg { padding:10px 0; border-bottom:1px solid #dce4ee }
 h1,h2{margin:0 auto 0 0;font-size:22px}
 h2{font-size:18px;padding:14px 0}
 dialog h2{padding-top:0}
 small{margin-left:14px;font-weight:400;color:#435b77;font-size:14px}
-button,input,select{font:inherit;background:white;color:#144b86;border:1px solid #657f9b;border-radius:5px;padding:6px 12px;max-width:100%}
+button:not(.app-button),input,select{font:inherit;background:white;color:#144b86;border:1px solid #657f9b;border-radius:5px;padding:6px 12px;max-width:100%}
 button{cursor:pointer;font-weight:600}
-button:hover{background:#e7f2ff}
+button:not(.app-button):hover{background:#e7f2ff}
 button.blue:enabled,button.blue:enabled:hover{background:var(--uc-primary);color:white;border-color:var(--uc-primary)}
-button:disabled{background:var(--uc-disabled-bg); color:var(--uc-disabled-text); border-color:var(--uc-disabled-border); cursor:not-allowed;}
+button:not(.app-button):disabled{background:var(--uc-disabled-bg); color:var(--uc-disabled-text); border-color:var(--uc-disabled-border); cursor:not-allowed;}
 .panel{margin:16px 0;background:white;border:1px solid #d7e2ef;border-radius:8px;padding:0 18px 18px;min-width:0}
 .panel :deep(.table-core-frame){height:clamp(155px,30vh,430px)}
 .panel :deep(td){padding:5px 10px;color:#193452;font-size:14px}
-.links button{border:0;padding:3px 8px;color:#0756ab;font-size:14px}
 .variance :deep(.table-core-frame){height:191px}
 .panel :deep(.canvas-rows td){padding:0}
-.links button.destructive,.links button.destructive:enabled:hover,strong.RECEIVED_WITH_VARIANCE{color:#a12412}
+strong.RECEIVED_WITH_VARIANCE{color:#a12412}
 strong{color:#475569}
 strong.DISPATCHED_IN_TRANSIT{color:#0756ab}
 strong.RECEIVED{color:#11603b}

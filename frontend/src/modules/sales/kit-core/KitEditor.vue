@@ -58,10 +58,10 @@ function saved(value: Kit, focus?: string) {
         <input v-else-if="field === 'position'" class="kit-field" :aria-label="row.name + '安装位置'"
           :value="value" maxlength="120" @change="edit(row, 'position', $event)" />
         <template v-else-if="field === 'offers'">
-          <button v-if="row.source !== 'made'" type="button" class="kit-link" :aria-label="row.name + '比价'"
+          <AppButton size="xs" variant="link" v-if="row.source !== 'made'" type="button" :aria-label="row.name + '比价'"
             :aria-expanded="target?.id === row.id" @click="selected = target?.id === row.id ? undefined : row.id">
             {{ row.offers.find(o => o.preferred)?.name || '待选' }} · {{ row.offers.length }} 家
-          </button>
+          </AppButton>
         </template>
         <span v-else :class="{ 'uc-remaining': field === 'source' && row.source === 'made' }">{{ value }}</span>
       </template>
@@ -77,8 +77,8 @@ function saved(value: Kit, focus?: string) {
         :columns="[['name','供应商名称',140],['supplierPartNo','供应商料号',124],['supplierPartName','供应商品名',139],
           ['price','单价',100],['days','交期（天）',112],['preferred','首选',108]]">
         <template #cell="{ row, field, value }">
-          <button v-if="field === 'preferred'" type="button" class="kit-link" :aria-pressed="row.preferred"
-            :disabled="row.preferred" @click="replace(prefer(target!, row.id))">{{ row.preferred ? "已首选" : "设为首选" }}</button>
+          <AppButton size="xs" variant="link" v-if="field === 'preferred'" type="button" :aria-pressed="row.preferred"
+            :disabled="row.preferred" @click="replace(prefer(target!, row.id))">{{ row.preferred ? "已首选" : "设为首选" }}</AppButton>
           <span v-else>{{ value || (field === 'price' ? '待报价' : '—') }}</span>
         </template>
       </KitGrid>

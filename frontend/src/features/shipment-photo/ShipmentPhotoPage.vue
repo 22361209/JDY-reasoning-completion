@@ -154,7 +154,7 @@ defineExpose({goBack(){
       <TableCore v-else class="sp-list" test-id="shipment-photo-list" layout-key="sales-shipment-photos" fill-column="customer"
         :min-width="0" :columns="columns" :rows="visible" :row-key="row => row.id">
         <template #cell="{row,column:{key}}">
-          <button v-if="key==='shipmentNo'" class="sp-link" @click="open(row.id)">{{ row.shipmentNo }}</button>
+          <AppButton size="xs" variant="link" v-if="key==='shipmentNo'" @click="open(row.id)">{{ row.shipmentNo }}</AppButton>
           <span v-else-if="key==='type'">{{ row.isNewCustomer ? '新客户' : '老客户' }}</span>
           <span v-else-if="key==='status'" class="sp-stamp" :data-status="row.status">{{ statuses[row.status as Summary['status']] }}</span>
           <span v-else :title="String(row[key])">{{ row[key] }}</span>

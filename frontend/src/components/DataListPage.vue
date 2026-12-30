@@ -315,56 +315,52 @@
                   #{{ parent.lineNo }} · {{ parent.productCode }} {{ parent.productName }} · 计划 {{ parent.plannedQty }} · 完工 {{ parent.completedQty }}
                 </option>
               </select>
-              <button v-else-if="listKey==='task-track-report' && column.key==='productCode' && row.parentLineNo"
-                type="button" class="list-cell-link" @click.stop="openTaskParent(row,Number(row.parentLineNo))">
+              <AppButton size="xs" variant="link" v-else-if="listKey==='task-track-report' && column.key==='productCode' && row.parentLineNo"
+                type="button" @click.stop="openTaskParent(row,Number(row.parentLineNo))">
                 #{{ row.parentLineNo }} · {{ row.productCode }}
-              </button>
+              </AppButton>
               <span v-else-if="isStatusColumn(column.key)" class="status-pill" :class="statusClass(documentLifecycleStatusLabel(row[column.key]))">{{ documentLifecycleStatusLabel(row[column.key]) }}</span>
-              <button v-else-if="listKey==='task-track-report' && column.key==='sourceScrapCompletionBillNo'
-                  && row.sourceScrapCompletionBillNo && session.hasPermission('production.document.read')" class="list-cell-link"
+              <AppButton size="xs" variant="link" v-else-if="listKey==='task-track-report' && column.key==='sourceScrapCompletionBillNo'
+                  && row.sourceScrapCompletionBillNo && session.hasPermission('production.document.read')"
                   type="button" @click.stop="emit('openDocument',{type:'productIn',row:{billNo:row.sourceScrapCompletionBillNo}})">
                 {{ row.sourceScrapCompletionBillNo }}
-              </button>
-              <button
+              </AppButton>
+              <AppButton size="xs" variant="link"
                 v-else-if="isKitAnalysisList && kitAnalysisMode === 'TASK' && column.key === 'sourceCount'"
-                class="list-cell-link"
                 type="button"
                 data-testid="kit-demand-sources-open"
                 :aria-label="`查看需求来源，共 ${row.taskCount} 个任务、${row.sourceCount} 条用料分录`"
                 @click.stop="openKitDemandSources(row)"
-              >{{ row.taskCount }} 个任务 / {{ row.sourceCount }} 条</button>
+              >{{ row.taskCount }} 个任务 / {{ row.sourceCount }} 条</AppButton>
               <span v-else-if="isKitAnalysisList && isKitQuantityColumn(column.key)" :data-testid="`kit-quantity-${column.key}`">{{ displayField(column.key, cellValue(row, listColumnByKey(column.key))) }}</span>
               <span v-else-if="column.key==='costWeight'">{{kg(weightCards[String(row.code)]?.weights?.effectiveGrossWeightKg)}}</span>
-              <button
+              <AppButton size="xs" variant="link"
                 v-else-if="isOperationLogList && column.key === 'operatedAt'"
-                class="list-cell-link"
                 type="button"
                 :data-testid="`operation-log-open-detail-${row.id}`"
                 @click.stop="openOperationLogDetail(row)"
               >
                 {{ cellValue(row, listColumnByKey(column.key)) }}
-              </button>
+              </AppButton>
               <template v-else-if="column.key === 'billNo'">
-              <button v-if="isOpenableListRecord"
-                class="list-cell-link"
+              <AppButton size="xs" variant="link" v-if="isOpenableListRecord"
                 type="button"
                 :data-testid="`open-document-${cellValue(row, listColumnByKey(column.key))}`"
                 @click.stop="reviewNo ? selectReview(row) : openDocument(row)"
               >
                 {{ cellValue(row, listColumnByKey(column.key)) }}
-              </button>
+              </AppButton>
               <span v-else>{{ displayField(column.key, cellValue(row, listColumnByKey(column.key))) }}</span>
               <BillNumberCopy :bill-no="String(cellValue(row, listColumnByKey(column.key)) ?? '')" compact />
               </template>
-              <button
+              <AppButton size="xs" variant="link"
                 v-else-if="isOpenableMasterCodeColumn(column.key)"
-                class="list-cell-link"
                 type="button"
                 :data-testid="`open-master-${cellValue(row, listColumnByKey(column.key))}`"
                 @click.stop="openMasterRecord(row)"
               >
                 {{ cellValue(row, listColumnByKey(column.key)) }}
-              </button>
+              </AppButton>
               <span v-else>{{ displayField(column.key, cellValue(row, listColumnByKey(column.key))) }}</span>
             </div>
           </template>
@@ -506,8 +502,8 @@
             :row-attrs="row => ({'data-testid': `stock-alert-setting-${row.productCode}-${row.warehouseCode}`})">
             <template #cell="{ row: setting, column }">
               <template v-if="column.key === 'actions'">
-                  <button type="button" :disabled="!canMaintainStockAlert || stockAlertSettingsBusy" :data-testid="`stock-alert-edit-${setting.productCode}-${setting.warehouseCode}`" @click="editStockAlertSetting(setting)">编辑</button>
-                  <button type="button" :disabled="!canMaintainStockAlert || stockAlertSettingsBusy" :data-testid="`stock-alert-delete-${setting.productCode}-${setting.warehouseCode}`" @click="removeStockAlertSetting(setting.id)">删除</button>
+                  <AppButton size="xs" variant="link" type="button" :disabled="!canMaintainStockAlert || stockAlertSettingsBusy" :data-testid="`stock-alert-edit-${setting.productCode}-${setting.warehouseCode}`" @click="editStockAlertSetting(setting)">编辑</AppButton>
+                  <AppButton size="xs" variant="link" tone="danger" type="button" :disabled="!canMaintainStockAlert || stockAlertSettingsBusy" :data-testid="`stock-alert-delete-${setting.productCode}-${setting.warehouseCode}`" @click="removeStockAlertSetting(setting.id)">删除</AppButton>
               </template>
               <span v-else>{{ setting[column.key] ?? "—" }}</span>
             </template>

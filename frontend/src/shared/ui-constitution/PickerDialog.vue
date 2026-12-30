@@ -26,7 +26,7 @@ onBeforeUnmount(() => {
     <header>
       <strong>{{ title }}</strong>
       <slot name="tabs" />
-      <button class="uc-link uc-end" type="button" :aria-label="full ? '退出全屏' : '全屏'" @click="full = !full"><ControlIcon name="fullscreen" /></button>
+      <AppButton size="xs" variant="link" class="uc-end" type="button" :aria-label="full ? '退出全屏' : '全屏'" @click="full = !full"><ControlIcon name="fullscreen" /></AppButton>
       <ModalClose inline @close="$emit('dismiss')" />
     </header>
     <slot />

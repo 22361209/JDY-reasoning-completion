@@ -352,8 +352,12 @@ test('every entry row control explicitly identifies add and remove, without copy
       assert.deepEqual(actions.sort(), ['add', 'remove'], file)
     }
   }
-  for (const name of ['EntryRowActions', 'EntryTable', 'BomEntryTable', 'ProductionPlanEntryTable'])
-    assert.ok(found.has('components/' + name + '.vue'), name)
+  assert.deepEqual([...found], ['components/EntryRowActions.vue'])
+  for (const name of ['EntryTable', 'BomEntryTable', 'ProductionPlanEntryTable']) {
+    const template = sourceText('components/' + name + '.vue')
+    assert.match(template, /<EntryRowActions [^]*?column.key === 'rowNo'[^]*?:add-disabled="!isDraft"[^]*?:remove-disabled="!isDraft[^]*?@add="insertLineAfter\([^)]+\)" @remove=/)
+    assert.equal((template.match(/<EntryRowActions\b/g) ?? []).length,1)
+  }
 })
 
 const stock = sourceText('modules/inventory/opening-stock/OpeningStockPage.vue')

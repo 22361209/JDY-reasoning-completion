@@ -63,7 +63,7 @@ const columns = computed(() => props.single ? materialColumns.slice(0, 3) : mate
 const searchHint = '编码、名称、规格、单位、物料分类、条码'
 const suggestions = computed(() => !expanded.value ? [] : props.items.filter(x => !x.disabled && (props.single || matches(x, text.value))).slice(0, 8))
 const batch = ref(!!props.dialogOnly), drawer = ref(false)
-const drawerTrigger = ref<HTMLButtonElement>(), hideDrawer = ref<HTMLButtonElement>()
+const drawerTrigger = ref<HTMLButtonElement>(), hideDrawer = ref<Pick<HTMLButtonElement, "focus">>()
 const category = ref(''), query = ref(props.dialogOnly ? text.value : '')
 const descendants = ref(true), available = ref(true), inStock = ref(false), showDisabled = ref(false)
 const page = ref(1), pageSize = 20
@@ -237,7 +237,7 @@ onBeforeUnmount(() => { request++; close() })
       </div>
       <footer v-if="!single" class="uc-footer">
         <AppButton size="sm" variant="link" icon="add" :disabled="!canCreate" @click="create">新增</AppButton>
-        <button type="button" class="uc-link uc-end" @click="more">… 更多 (F7)</button>
+        <AppButton size="xs" variant="link" type="button" class="uc-end" @click="more">… 更多 (F7)</AppButton>
       </footer>
     </div>
   </div>
@@ -276,11 +276,11 @@ onBeforeUnmount(() => { request++; close() })
         type="button" @click="toggleDrawer">已选 [{{ ids.length }}]</button>
       <aside v-if="drawer" class="uc-basket drawer">
         <h3>已选 [{{ ids.length }}]
-          <button type="button" class="uc-link uc-end" @click="ids = []">清空</button>
-          <button ref="hideDrawer" type="button" class="uc-link" @click="toggleDrawer">收起</button>
+          <AppButton size="xs" variant="link" type="button" class="uc-end" @click="ids = []">清空</AppButton>
+          <AppButton size="xs" variant="link" ref="hideDrawer" type="button" @click="toggleDrawer">收起</AppButton>
         </h3>
         <article v-for="row in basket" :key="row.id">
-          <button type="button" class="uc-link" @click="ids = ids.filter(id => id !== row.id)">移除</button>
+          <AppButton size="xs" variant="link" tone="danger" type="button" @click="ids = ids.filter(id => id !== row.id)">移除</AppButton>
           {{ row.item?.code }} {{ row.item?.name ?? '已失效' }} {{ row.item?.disabled ? '（禁用）' : '' }}
         </article>
       </aside>

@@ -134,10 +134,10 @@ function save() {
         <template v-else-if="key==='status'">{{ row.primary?'默认模板':row.enabled?'已启用':'已停用' }}</template>
         <template v-else-if="key==='includePrice'||key==='includePackaging'">{{ row[key]?'包含':'不含' }}</template>
         <div v-else-if="key==='actions'">
-          <button class="uc-link" :disabled="busy" @click="run(async()=>edit(await detail(row)))">编辑</button>
-          <button class="uc-link" :disabled="busy" @click="run(async()=>edit(await detail(row),true))">复制</button>
-          <button class="uc-link" v-if="!row.primary && row.enabled" :disabled="busy" @click="run(async()=>persist({...await detail(row),primary:true}))">设为默认</button>
-          <button class="uc-link" v-if="!row.primary" :disabled="busy" @click="run(async()=>persist({...await detail(row),enabled:!row.enabled}))">{{ row.enabled?'停用':'启用' }}</button>
+          <AppButton size="xs" variant="link" :disabled="busy" @click="run(async()=>edit(await detail(row)))">编辑</AppButton>
+          <AppButton size="xs" variant="link" :disabled="busy" @click="run(async()=>edit(await detail(row),true))">复制</AppButton>
+          <AppButton size="xs" variant="link" v-if="!row.primary && row.enabled" :disabled="busy" @click="run(async()=>persist({...await detail(row),primary:true}))">设为默认</AppButton>
+          <AppButton size="xs" variant="link" v-if="!row.primary" :disabled="busy" @click="run(async()=>persist({...await detail(row),enabled:!row.enabled}))">{{ row.enabled?'停用':'启用' }}</AppButton>
         </div>
         <template v-else>{{ row[key] }}</template>
       </template>
@@ -158,7 +158,7 @@ function save() {
           <button type="button" class="uc-btn" @click="logoInput?.click()">上传 Logo</button>
           <span>{{ logoName }}</span>
           <img v-if="draft.logo" :src="draft.logo" alt="Logo">
-          <button type="button" class="uc-link" v-if="draft.logo" @click="draft.logo='';logoName='未上传'">移除</button>
+          <AppButton size="xs" variant="link" tone="danger" type="button" v-if="draft.logo" @click="draft.logo='';logoName='未上传'">移除</AppButton>
         </div>
         <div class="span uc-bar">
           <label><input type="checkbox" v-model="draft.includePrice" @change="toggle('includePrice')">包含目录价</label>
@@ -170,8 +170,8 @@ function save() {
           <span class="sequence">{{ index+1 }}</span>
           <label><input type="checkbox" v-model="draft.columns" :value="key"
             :disabled="!allowed(draft,key)">{{ titles[key] }}</label>
-          <button class="uc-link" :disabled="!index" @click="move(index,-1)">上移</button>
-          <button class="uc-link" :disabled="index===order.length-1" @click="move(index,1)">下移</button>
+          <AppButton size="xs" variant="link" :disabled="!index" @click="move(index,-1)">上移</AppButton>
+          <AppButton size="xs" variant="link" :disabled="index===order.length-1" @click="move(index,1)">下移</AppButton>
         </div>
       </fieldset>
       <template #actions>
@@ -199,5 +199,4 @@ function save() {
 .sequence {min-width:20px;color:#425a77;font-variant-numeric:tabular-nums;text-align:right}
 .editor :disabled {color:#495e74;opacity:1;-webkit-text-fill-color:#495e74}
 .editor img {width:54px;height:36px;object-fit:contain}
-.editor .column .uc-link:disabled {background:transparent;color:#687585;-webkit-text-fill-color:#687585;cursor:not-allowed;opacity:1}
 </style>

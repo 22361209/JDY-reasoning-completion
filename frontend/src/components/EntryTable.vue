@@ -35,12 +35,12 @@
             </template>
             <span v-else-if="column.key === 'partnerMaterialName'">{{ line.partnerMaterialName || '未维护' }}</span>
             <span v-else-if="tradeForm && column.key === 'priceSource'">
-              <button v-if="(line.mappingRequired || (line.openSourcePrice && line.unitPrice==null)) && isDraft && canLookup(tradeForm)" type="button" @click="lookup(tradeForm,line);emit('markDirty')">选择{{ partnerLabels(tradeForm.tradeType).code }}</button>
+              <AppButton size="xs" variant="link" v-if="(line.mappingRequired || (line.openSourcePrice && line.unitPrice==null)) && isDraft && canLookup(tradeForm)" type="button" @click="lookup(tradeForm,line);emit('markDirty')">选择{{ partnerLabels(tradeForm.tradeType).code }}</AppButton>
               <span v-else>{{ line.priceHint || labels[line.priceSource || (line.unitPrice == null ? 'UNPRICED' : 'MANUAL')] }}</span>
               <template v-if="line.productCode && isDraft && !sourceLockedLines && !priceLocked(line)">
-                <button class="entry-inline-pill" type="button" @click="line.taxIncluded=!line.taxIncluded; handleManualUnitPriceInput(lineIndex)">{{ line.taxIncluded ? '含税' : '未税' }}</button>
-                <button v-if="line.partnerMappingId" type="button" @click="clearPrice(line,true); emit('markDirty')">解绑</button>
-                <button v-if="canReadHistory(line) && !tradeForm.tradeType?.startsWith('purchase')" type="button" @click="lookup(tradeForm,line,undefined,true).then(changed=>{if(changed) emit('markDirty')})">历史成交</button>
+                <AppButton size="xs" variant="link" type="button" @click="line.taxIncluded=!line.taxIncluded; handleManualUnitPriceInput(lineIndex)">{{ line.taxIncluded ? '含税' : '未税' }}</AppButton>
+                <AppButton size="xs" variant="link" tone="danger" v-if="line.partnerMappingId" type="button" @click="clearPrice(line,true); emit('markDirty')">解绑</AppButton>
+                <AppButton size="xs" variant="link" v-if="canReadHistory(line) && !tradeForm.tradeType?.startsWith('purchase')" type="button" @click="lookup(tradeForm,line,undefined,true).then(changed=>{if(changed) emit('markDirty')})">历史成交</AppButton>
               </template>
             </span>
             <template v-else-if="column.key === 'productCode'">
@@ -52,26 +52,11 @@
                 @update:model-value="editProduct(line,lineIndex,$event)"
                 @choose="chooseProducts(line,lineIndex,$event)" @focus-quantity="focusQuantity(line)" />
             </template>
-            <span v-else-if="column.key === 'rowNo'" class="entry-row-no">
-              <span class="entry-row-no__value">{{ lineLineNo(line, lineIndex) }}</span>
-              <span class="entry-row-no__quick-actions">
-                <button
-                  v-if="!sourceLockedLines && !sourceFixedQuantities"
-                  type="button"
-                  :disabled="!isDraft"
-                  :data-testid="lineInsertTestId(lineIndex)"
-                  data-action="add" title="在下方新增行"
-                  @click.stop="insertLineAfter(lineIndex)"
-                >+</button>
-                <button
-                  type="button"
-                  :disabled="!isDraft || sourceFixedQuantities"
-                  :data-testid="lineDeleteTestId(lineIndex)"
-                  data-action="remove" title="删除本行"
-                  @click.stop="removeEntry(lineIndex)"
-                >-</button>
-              </span>
-            </span>
+            <EntryRowActions v-else-if="column.key === 'rowNo'" :index="lineIndex" :line-no="lineLineNo(line, lineIndex)"
+              :can-add="!sourceLockedLines && !sourceFixedQuantities" can-remove
+              :add-disabled="!isDraft" :remove-disabled="!isDraft || sourceFixedQuantities"
+              :add-test-id="lineInsertTestId(lineIndex)" :remove-test-id="lineDeleteTestId(lineIndex)"
+              @add="insertLineAfter(lineIndex)" @remove="removeEntry(lineIndex)" />
             <span v-else-if="column.key === 'partyCode'" class="entry-cell-value" :data-testid="columnCellTestId(column.key, lineIndex)">{{ partyCodeForLine }}</span>
             <input
               v-else-if="column.key === 'customerMaterialCode'"
@@ -182,40 +167,37 @@
               </span>
             </template>
             <template v-else-if="column.key === 'sourceOrderNo'">
-              <button
-                v-if="line.sourceOrderNo"
-                class="entry-cell-value source-line-link"
+              <AppButton size="xs" variant="link"
+                v-if="line.sourceOrderNo" class="entry-cell-value"
                 type="button"
                 :data-testid="`${lineSourceOrderNoTestId(lineIndex)}-open`"
                 @click="emit('traceSourceOrder', line.sourceLineNo, line.sourceOrderNo)"
               >
                 {{ line.sourceOrderNo }}
-              </button>
+              </AppButton>
               <span v-else class="entry-cell-value">-</span>
             </template>
             <template v-else-if="column.key === 'sourceDeliveryNoticeNo'">
-              <button
-                v-if="line.sourceDeliveryNoticeNo?.trim()"
-                class="entry-cell-value source-line-link"
+              <AppButton size="xs" variant="link"
+                v-if="line.sourceDeliveryNoticeNo?.trim()" class="entry-cell-value"
                 type="button"
                 :data-testid="`${lineSourceOrderNoTestId(lineIndex)}-delivery-notice-open`"
                 :title="`来源发货通知 ${line.sourceDeliveryNoticeNo}${line.sourceDeliveryLineNo == null ? '' : ` / #${line.sourceDeliveryLineNo}`}`"
                 @click="emit('traceSourceDeliveryNotice', line.sourceDeliveryLineNo, line.sourceDeliveryNoticeNo)"
               >
                 {{ line.sourceDeliveryNoticeNo }}<template v-if="line.sourceDeliveryLineNo != null"> / #{{ line.sourceDeliveryLineNo }}</template>
-              </button>
+              </AppButton>
               <span v-else class="entry-cell-value">-</span>
             </template>
             <template v-else-if="column.key === 'sourceLineNo'">
-              <button
-                v-if="line.sourceOrderNo && line.sourceLineNo"
-                class="entry-cell-value source-line-link"
+              <AppButton size="xs" variant="link"
+                v-if="line.sourceOrderNo && line.sourceLineNo" class="entry-cell-value"
                 type="button"
                 :data-testid="lineSourceTraceTestId(lineIndex)"
                 @click="emit('traceSourceOrder', line.sourceLineNo, line.sourceOrderNo)"
               >
                 {{ lineSourceLineNo(line) }}
-              </button>
+              </AppButton>
               <span v-else class="entry-cell-value">-</span>
             </template>
             <input v-else-if="column.key === 'scrapQty'" v-model="line.scrapQty" type="text" inputmode="decimal"
@@ -241,15 +223,14 @@
             </span>
             </template>
             <template v-else-if="column.key === 'executedQty'">
-              <button
-                v-if="line.downstreamDocs?.length"
-                class="entry-cell-value entry-cell-value--number source-line-link"
+              <AppButton size="xs" variant="link"
+                v-if="line.downstreamDocs?.length" class="entry-cell-value entry-cell-value--number"
                 type="button"
                 :data-testid="lineDownstreamTraceTestId(lineIndex)"
                 @click="emit('openDownstreamTrace', line, lineIndex)"
               >
                 {{ lineExecutedQty(line) }}
-              </button>
+              </AppButton>
               <span v-else class="entry-cell-value entry-cell-value--number">{{ lineExecutedQty(line) }}</span>
             </template>
             <span v-else-if="column.key === 'remainingQty'" class="line-lifecycle-state">
@@ -413,6 +394,7 @@
 </template>
 
 <script setup lang="ts">
+import EntryRowActions from "./EntryRowActions.vue";
 import { isStockColumn, lineStockPreview } from "../modules/documents/useLineStockPreview";
 import ControlIcon from "./ui/ControlIcon.vue";
 import BillDate from "./BillDate.vue";

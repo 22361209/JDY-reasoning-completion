@@ -247,8 +247,8 @@ defineExpose({goBack})
         </template>
         <template #cell="{row,column:{key}}">
           <template v-if="key==='actions'">
-            <button v-if="manage" class="uc-link" :disabled="writeBusy" @click="choose(row,true)">{{ choosing?"编制":row.status==="PUBLISHED"?"升版":"编辑" }}</button>
-            <button v-if="view && row.hasCurrent" class="uc-link" :disabled="writeBusy" @click="choose(row,false)">车间看图</button>
+            <AppButton size="xs" variant="link" v-if="manage" :disabled="writeBusy" @click="choose(row,true)">{{ choosing?"编制":row.status==="PUBLISHED"?"升版":"编辑" }}</AppButton>
+            <AppButton size="xs" variant="link" v-if="view && row.hasCurrent" :disabled="writeBusy" @click="choose(row,false)">车间看图</AppButton>
           </template>
           <span v-else-if="key==='version'">{{ row.version?'V'+row.version:'—' }}</span>
           <span v-else>{{ row[key] || "—" }}</span>
@@ -262,9 +262,6 @@ defineExpose({goBack})
 .welding-desk { height:100%; min-height:0; min-width:0; display:flex; flex-direction:column; color:#24364d; background:white; font-size:12px; }
 .welding-desk :deep(.table-core-frame) { flex:1; min-height:0; --table-core-row-height:31px; }
 .welding-desk :deep(.report-sort-button svg) { color:#526579; }
-.welding-desk :deep(.table-core-body-wrapper .uc-link) {
-  font:inherit; padding:0 6px; height:24px; min-height:24px; background:transparent; color:#095dbd; border:none;
-}
 .welding-desk :deep(.table-core-body-wrapper td) { padding-block:0; font-size:12px; }
 .uc-bar { flex:none; padding:8px 12px; border-bottom:1px solid #dce4ee; }
 input { font:inherit; width:248px; min-width:0; height:28px; padding:0 8px; border:1px solid #637388; border-radius:4px; }

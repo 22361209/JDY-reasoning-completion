@@ -91,19 +91,18 @@
         </template>
         <template #cell="{ row, column }">
           <div v-if="tracking && column.key === 'actions' && trustedSource(row)" class="tracking-links">
-            <button v-if="canNotify" :disabled="!canSchedule(row)" @click="emit('notifyOrder', row)">发货通知</button>
-            <button v-if="canPlan" :disabled="!canSchedule(row)" @click="emit('planOrder', row)">生产计划</button>
-            <button v-if="canClose" :disabled="!closable(row)" @click="openClose(row)">关闭余量</button>
+            <AppButton size="xs" variant="link" v-if="canNotify" :disabled="!canSchedule(row)" @click="emit('notifyOrder', row)">发货通知</AppButton>
+            <AppButton size="xs" variant="link" v-if="canPlan" :disabled="!canSchedule(row)" @click="emit('planOrder', row)">生产计划</AppButton>
+            <AppButton size="xs" variant="link" v-if="canClose" :disabled="!closable(row)" @click="openClose(row)">关闭余量</AppButton>
           </div>
-          <button
+          <AppButton size="xs" variant="link"
             v-else-if="isSourceBillColumn(column.key) && trustedSource(row)"
             type="button"
-            class="report-source-link"
             :data-testid="`report-source-${reportRowIdentity(row)}`"
             @click="openSource(row)"
           >
             {{ displayText(row[column.key]) }}
-          </button>
+          </AppButton>
           <span v-else-if="column.key === 'businessDate'" class="report-date-cell">
             <span>{{ displayText(row.businessDate) }}</span>
             <small v-if="row.dateBasis === 'POSTING_FALLBACK'" title="历史记账日期（业务日期缺失）" aria-label="历史记账日期（业务日期缺失）"><ControlIcon name="info" /></small>
@@ -502,8 +501,6 @@ function filterSummaryValue(parameter: string, value: ReportScalar) {
 :deep(tr.overdue td) { background: #fff5e7 !important; }
 :deep(tr.overdue td:first-child) { box-shadow: inset 3px 0 #cf6013; }
 .tracking-links { display: flex; justify-content: space-evenly; gap: 5px; }
-.tracking-links button { border: none; background: none; color: #095eaf; font-size: 12px; cursor: pointer; padding: 0; }
-.tracking-links button:disabled { color: #576778; opacity: 1; cursor:not-allowed; }
 .tracking-close { margin: auto; width: 420px; padding: 20px; border: 0; border-radius: 8px; }
 .tracking-close input { width: 100%; margin: 8px 0; }
 </style>

@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs"
 
 const baseline = JSON.parse(readFileSync(new URL("../config/button-legacy-baseline.json", import.meta.url)))
 // One exemption per existing responsibility. Never exempt an entire file, even
-// inside components/ui. ActionBar's three buttons remain in the tracked budget.
+// inside components/ui. ActionBar uses AppButton throughout.
 const nativeControls = new Map([
   ["components/ui/AppButton.vue",["app-button menu-trigger","app-button"]],
   ["components/ui/ModalClose.vue",["modal-close"]],
@@ -22,11 +22,12 @@ const nativeControls = new Map([
   ]],
   ["modules/print/PrintTemplateDesigner.vue",[
     "emit('copy')","upgrade","handle(layout.header.fields,i)","balance","handle(layout.table.columns,i)",
-    "handle(layout.signatures.slots,i)","addSignatures","collapsed=!collapsed","load(bill)","bill=''; load('')",
-    "large=true","compare(r.revisionNo)"
+    "handle(layout.signatures.slots,i)","addSignatures"
   ]]
 ])
-const legacy = /(?<![\w-])(?:uc-btn|erp-settings-button|primary-action|danger-action|qw-primary|mw-primary|sp-danger|kit-link|doc-link|grid-link)(?![\w-])/g
+// Retired names have no budget, even inside files with unrelated legacy classes.
+const retired = /(?<![\w-])(?:erp-settings-button|uc-link|kit-link|doc-link|sp-link|grid-link|list-cell-link)(?![\w-])/g
+const legacy = /(?<![\w-])(?:uc-btn|primary-action|danger-action|qw-primary|mw-primary|sp-danger)(?![\w-])/g
 const hex = /#(?:[\da-f]{8}|[\da-f]{6}|[\da-f]{3,4})\b/gi
 function brand(value) {
   const digits = value.slice(1)
@@ -172,6 +173,7 @@ export function buttonContract(path, clean, report) {
       if (key.startsWith("handle(")) handles.add(match.index)
     }
   }
+  for (const match of clean.matchAll(retired)) report("legacy-button-class",match)
   for (const match of clean.matchAll(legacy)) count("legacy-button-class", match)
 
   function colors(text, start) {
@@ -194,6 +196,8 @@ export function buttonContract(path, clean, report) {
         colors(declarations,index)
       if (broken(declarations) && disabledButton(selector))
         report("broken-disabled-style",{ index, 0:declarations })
+      if (boundary === "{" && /\.link(?![\w-])/.test(body.slice(split)))
+        report("legacy-button-class",{index:index+split,0:body.slice(split)})
       if (boundary === "{") parents.push(body.slice(split).trim())
       else parents.pop()
     }
@@ -215,6 +219,9 @@ export function buttonContract(path, clean, report) {
       if (/^(?:(?:v-bind)?:)?style$/.test(key) && disabledStyles(attrs,value))
         report("broken-disabled-style",whole)
     }
+    if (attrs.get("class")?.split(/\s+/).includes("link") ||
+        /(?:^|['"\x60\s{,])link(?=['"\x60\s:]|$)/.test(attrs.get(":class") ?? attrs.get("v-bind:class") ?? ""))
+      report("legacy-button-class",whole)
     const tabClose=attrs.get("class")?.split(/\s+/).includes("tab-close")
     const close=[...attrs].some(([key,value])=>/^(?:(?:v-bind)?:)?(?:aria-label|title)$/.test(key) && /^\s*['"\x60]?\s*关闭/.test(value))
     const icon=/<(?:svg|img|i|[\w-]*icon)\b/i.test(body) || attrs.has("icon") || attrs.has(":icon") || !label

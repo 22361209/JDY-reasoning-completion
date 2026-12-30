@@ -7,7 +7,7 @@
       <p v-else-if="!manage">仅可查看适配资料。</p>
       <section v-for="kind in kinds" :key="kind">
         <header>{{ kind === 'vehicles' ? '适配车型' : 'OE 互换码' }}
-          <button v-if="editable && !draft[kind].length" type="button" class="uc-link" :disabled="busy" @click="add(kind,-1)">新增一行</button>
+          <AppButton size="xs" variant="link" v-if="editable && !draft[kind].length" type="button" :disabled="busy" @click="add(kind,-1)">新增一行</AppButton>
         </header>
         <TableCore :ref="element => registerGrid(kind,element)" fill-last class="master-grid" :test-id="'edit-'+kind" :columns="columns[kind]" :rows="draft[kind]"
           :row-key="(row,index)=>row.id || index" :filter-value="(row,col)=>col.key==='primary' ? (row.primary?'是':'否') : row[col.key]">
@@ -21,15 +21,15 @@
             <input v-else-if="column.key==='oeNo'" v-model="row.oeNo" aria-label="OE 号" maxlength="120" :disabled="!editable || busy" />
             <div v-else class="grid-actions">
               <input v-model="row.remark" aria-label="备注" maxlength="500" :disabled="!editable || busy" />
-              <button v-if="editable && kind === 'vehicles' && !row.modelId && row.nameZh && row.nameEn" :disabled="busy"
-                @click="row.createModel = !row.createModel">{{ row.createModel ? '取消入库' : '存入字典' }}</button>
+              <AppButton size="xs" variant="link" v-if="editable && kind === 'vehicles' && !row.modelId && row.nameZh && row.nameEn" :disabled="busy"
+                @click="row.createModel = !row.createModel">{{ row.createModel ? '取消入库' : '存入字典' }}</AppButton>
             </div>
           </template>
           <template #overlay><span v-if="!draft[kind].length" class="query-empty">暂无记录</span></template>
         </TableCore>
         <div class="suggestions" v-if="kind==='vehicles' && active && options.length">
           第 {{ draft.vehicles.indexOf(active)+1 }} 行候选
-          <button class="uc-link" v-for="m in options" :key="m.id" :disabled="busy" @click="active && choose(active,m)">{{ m.nameZh }} · {{ m.nameEn }}</button>
+          <AppButton size="xs" variant="link" v-for="m in options" :key="m.id" :disabled="busy" @click="active && choose(active,m)">{{ m.nameZh }} · {{ m.nameEn }}</AppButton>
         </div>
       </section>
       <footer v-if="editable">

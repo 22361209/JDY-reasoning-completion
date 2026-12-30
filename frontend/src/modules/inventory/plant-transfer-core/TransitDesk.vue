@@ -401,7 +401,7 @@ async function print() {
                 <template v-else>{{ difference(l) }}{{l.confirmShortage?"（已转差异）":""}}</template>
               </template>
               <input v-else-if="key==='remark' && editing" v-model="l.remark" @input="mark" maxlength="1000" aria-label="分录备注">
-              <button v-else-if="key==='tools'" class="danger" @click="bill.lines.splice(index,1);mark()">移除</button>
+              <AppButton size="xs" variant="link" tone="danger" v-else-if="key==='tools'" @click="bill.lines.splice(index,1);mark()">移除</AppButton>
               <template v-else>{{ l[key] }}</template>
             </template>
           </TableCore>
@@ -413,7 +413,7 @@ async function print() {
         <p v-if="list.length===500">当前显示最近 500 张匹配单据，请输入关键词缩小范围。</p>
         <TableCore :test-id="'transfer-bills-'+kind" :columns="listColumns" :rows="listRows" :row-key="row=>row.id" fill-column="remark">
           <template #cell="{row,column}">
-            <button v-if="column.key==='billNo'" class="link" @click="read(signal=>open(row.id,signal))">{{ row.billNo }}</button>
+            <AppButton size="xs" variant="link" v-if="column.key==='billNo'" @click="read(signal=>open(row.id,signal))">{{ row.billNo }}</AppButton>
             <template v-else>{{ row[column.key] }}</template>
           </template>
         </TableCore>
@@ -426,7 +426,7 @@ async function print() {
       <TableCore test-id="transfer-source" :columns="sourceColumns" :min-width="690" :show-tools="false"
         :rows="sourceRows" :row-key="row=>row.lineId" fill-column="name">
         <template #cell="{row,column}">
-          <button v-if="column.key==='tools'" class="primary" :disabled="busy" @click="read(signal=>choose(row.rows,signal))">选入</button>
+          <AppButton size="xs" variant="link" v-if="column.key==='tools'" :disabled="busy" @click="read(signal=>choose(row.rows,signal))">选入</AppButton>
           <template v-else-if="column.key==='name'">{{row.name}} 等 {{row.rows.length}} 行</template>
           <template v-else>{{row[column.key]}}</template>
         </template>
@@ -468,12 +468,10 @@ header {padding-bottom:14px;border-bottom:1px solid #dbe4ee}
 h2 {margin:0 10px 0 0;font-size:19px}
 .status-group {display:flex;align-items:center;gap:8px;margin-right:auto}
 .progress {color:#184e8a;background:#e9f2ff;padding:2px 8px;border-radius:4px;font-size:13px}
-button:where(:not(.modal-close)),input,select,textarea {font:inherit;border:1px solid #657f9b;color:#153654;background:white;border-radius:4px;min-height:34px;padding:5px 10px}
+button:where(:not(.modal-close,.app-button)),input,select,textarea {font:inherit;border:1px solid #657f9b;color:#153654;background:white;border-radius:4px;min-height:34px;padding:5px 10px}
 button {cursor:pointer;white-space:nowrap}
-.primary-action:enabled,.primary-action:enabled:hover {background:var(--uc-primary);color:white;border-color:var(--uc-primary)}
-button:enabled:hover,.primary {background:#e0efff;color:#114e89;border-color:#51759c}
-.danger,[role=alert] {color:var(--uc-danger)}
-.link {color:#154e96;border:0;background:transparent;text-decoration:underline}
+button:not(.app-button):enabled:hover {background:#e0efff;color:#114e89;border-color:#51759c}
+[role=alert] {color:var(--uc-danger)}
 input,select,textarea {width:100%;min-width:0;box-sizing:border-box}
 input[type=checkbox] {width:16px;min-height:16px}
 textarea:read-only,input:read-only,select:disabled,input:disabled {-webkit-text-fill-color:currentColor;background:#f5f8fb;color:#324a64;opacity:1}
@@ -495,8 +493,6 @@ label {display:grid;grid-template-columns:max-content 1fr;align-items:center;gap
 .grid {overflow:auto;margin:16px 0;min-height:270px}
 .transfer-desk :deep(.table-core-frame) {height:clamp(290px,48vh,620px)}
 .transfer-desk dialog :deep(.table-core-frame) {height:240px}
-.transfer-desk :deep(.table-core-frame td > button:is(.danger,.primary)) {border-color:#59738e!important}
-.transfer-desk :deep(.table-core-frame td > button.primary) {color:#114e89!important;background:#e0efff!important}
 .grid :deep(td) {padding:4px 6px}
 .grid :deep(:is(th,td)) {box-sizing:border-box}
 .grid :deep(.table-core-column-resizer) {cursor:col-resize;z-index:2;pointer-events:auto}

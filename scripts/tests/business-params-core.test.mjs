@@ -161,11 +161,11 @@ test("quick and full creation omit inherited and unauthorized product overrides"
 
 test("parameter button hover applies only when enabled and all states meet AA", () => {
   const view = source("modules/system/business-params/BusinessParamsView.vue");
-  assert.match(view,/<button type="submit" class="erp-settings-button" data-kind="confirm" :disabled="!saveable"/);
-  const styles=source("components/settings.css");
-  assert.match(styles,/button.erp-settings-button\[data-kind=confirm\]:enabled:hover { background: var\(--erp-color-primary-hover\); color: #fff/);
-  assert.match(styles,/button.erp-settings-button\[data-kind=confirm\]:enabled { background: var\(--uc-primary\); color: #fff/);
-  assert.match(styles,/button.erp-settings-button:disabled,[^{]+{[^}]*background: var\(--uc-disabled-bg\);[^}]*color: var\(--erp-color-text-disabled/);
+  assert.match(view,/<AppButton variant="primary" type="submit" :disabled="!saveable"/);
+  const styles=source("components/ui/AppButton.vue");
+  assert.match(styles,/\.app-button--primary:not\(:disabled\):hover {[^}]*background: var\(--erp-color-primary-hover\)/);
+  assert.match(styles,/\.app-button--primary {[^}]*background: var\(--erp-color-primary\);[^}]*color: var\(--erp-color-surface\)/);
+  assert.match(styles,/\.app-button:disabled {[^}]*background: var\(--erp-color-disabled\);[^}]*color: var\(--erp-color-text-disabled\)/);
   assert.match(source("styles/tokens.css"),/--erp-color-text-disabled: var\(--uc-disabled-text\)/);
   assert.match(source("shared/ui-constitution/constitution.css"),/--uc-primary: #095dbd/);
   assert.doesNotMatch(view,/button(?:\.primary)?:hover/);

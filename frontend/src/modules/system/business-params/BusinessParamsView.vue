@@ -82,12 +82,12 @@ defineExpose({ beforeLeave });
     <DocumentCommandHeader class="settings-command" title="业务参数">
       <template #actions>
         <span class="settings-caption">当前账套 · 版本 {{ draft.version }}{{ !canManage ? ' · 只读' : dirty ? ' · 未保存' : '' }}</span>
-        <button class="erp-settings-button" type="button" popovertarget="BusinessParamsView-help">说明</button>
+        <AppButton variant="secondary" type="button" popovertarget="BusinessParamsView-help">说明</AppButton>
         <div popover id="BusinessParamsView-help" class="inline-help">仅影响当前账套后续保存和审核的单据，已审核记录保持原样。仅账套或平台管理员可修改。</div>
-        <button class="erp-settings-button" type="button" :disabled="busy || (!dirty && !stale)" @click="reset">
+        <AppButton variant="secondary" type="button" :disabled="busy || (!dirty && !stale)" @click="reset">
           {{ stale ? '载入最新版本' : '重置' }}
-        </button>
-        <button type="submit" class="erp-settings-button" data-kind="confirm" :disabled="!saveable">{{ busy ? '保存中…' : '保存' }}</button>
+        </AppButton>
+        <AppButton variant="primary" type="submit" :disabled="!saveable">{{ busy ? '保存中…' : '保存' }}</AppButton>
       </template>
     </DocumentCommandHeader>
     <FeedbackToast :persistent="stale" :message="stale ? '参数已有新版本。请核对修改后载入最新版本，这会放弃本页草稿。' : error" />

@@ -416,15 +416,27 @@ test("密钥页面拒绝无效日期，创建超时、502、504 或解析失败�
 });
 
 test("吊销需二次确认并使用行版本，审计标签为中文",async ()=>{
-  const calls=[];
+  const calls=[], post=Promise.withResolvers();
+  let signal, reads=0;
   const vm=setup((path,options)=>{
-    if (options.method) calls.push([path,JSON.parse(options.body)]);
-    return list();
+    if (!options.method) { reads++; return list(); }
+    signal=options.signal;
+    calls.push([path,JSON.parse(options.body)]);
+    return post.promise;
   });
   await vm.show("吊销密钥",{id:"key",version:3});
   assert.equal(calls.length,0);
   assert.match(page,/@click="write\(revoke\)">确认吊销/);
+  const writing=vm.write(vm.revoke);
+  vm.close();
   await vm.write(vm.revoke);
+  assert.equal(vm.modal.value.open,true);
+  assert.equal(reads,0);
+  assert.equal(signal.aborted,false);
+  post.resolve(new Response(null,{status:204}));
+  await writing;
+  assert.equal(reads,1);
+  assert.equal(signal.aborted,false);
   assert.deepEqual(calls,[["/api/system/api-tokens/revoke",{id:"key",expectedVersion:3}]]);
   assert.equal(vm.modal.value.open,false);
   assert.equal(auditLabels.action.API_CREATE_DRAFT,"接口建草稿");

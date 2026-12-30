@@ -15,9 +15,9 @@ const src = computed(() => {
 watch(() => props.photo, () => { broken.value = false; open.value = false; });
 </script>
 <template>
-  <button v-if="src" type="button" class="kit-link" :aria-label="'预览' + name" @click="open = true">
+  <AppButton size="xs" variant="link" v-if="src" type="button" :aria-label="'预览' + name" @click="open = true">
     <img class="kit-photo" :src="src" :alt="name" @error="broken = true" />
-  </button>
+  </AppButton>
   <span v-else class="uc-status">暂无图</span>
   <KitDialog v-if="open && src" :title="name" @close="open = false">
     <img :src="src" :alt="name" style="display:block;width:100%;max-height:70vh;object-fit:contain" />

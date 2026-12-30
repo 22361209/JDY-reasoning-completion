@@ -32,7 +32,6 @@
 .qw-history .query-tools :is(input,select,button) { min-height:32px; color:#24364d; background:white; border:1px solid #75869b; border-radius:4px; padding:0 9px; font:inherit; }
 .qw-history .query-tools input { width:228px; max-width:100%; }
 .qw-history .qw-new { margin-left: auto; }
-.qw-history .list-cell-link { font: inherit; color: var(--uc-primary); }
 .qw-top,.qw-tools,.qw-line,.qw-actions,.qw-bottom,.qw-summary,.qw-photos,.qw-reading,.qw-tools form {
   display: flex;
   align-items: center;

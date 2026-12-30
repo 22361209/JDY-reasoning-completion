@@ -665,10 +665,10 @@ if(!props.target && mode.value==="list")reloadHistory()
         :cell-title="historyCell" :filter-value="historyCell">
         <template #cell="{row,column}">
           <template v-if="column.key==='actions'">
-            <button type="button" class="list-cell-link" :disabled="busy" @click.stop="openRow(row)">
+            <AppButton size="xs" variant="link" type="button" :disabled="busy" @click.stop="openRow(row)">
               {{ row.status==='DRAFT' && canRecord?'继续录入':'查看详情' }}
-            </button>
-            <button type="button" v-if="canRemove(row)" class="list-cell-link qw-delete" :disabled="busy" @click.stop="confirmRemoval(row)">删除</button>
+            </AppButton>
+            <AppButton size="xs" variant="link" tone="danger" type="button" v-if="canRemove(row)" :disabled="busy" @click.stop="confirmRemoval(row)">删除</AppButton>
           </template>
           <span v-else-if="column.key==='status'" :class="row.status">{{ historyCell(row,column) }}</span>
           <template v-else>{{ historyCell(row,column) }}</template>

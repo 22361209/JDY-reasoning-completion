@@ -132,8 +132,8 @@ async function toggle(enabled: boolean) {
         </div>
         <div v-if="current.status === 'REJECTED'" class="sp-alert sp-error">驳回原因　{{ current.reason }}</div>
         <div v-if="reviewing" class="sp-controls">
-          <button type="button" class="uc-btn sp-danger" :disabled="writing || !loaded" @click="error = ''; rejecting = true">驳回重拍</button>
-          <button type="button" class="uc-btn" data-kind="primary" :disabled="writing || !loaded" @click="review(true)">通过</button>
+          <AppButton variant="danger-outline" type="button" :disabled="writing || !loaded" @click="error = ''; rejecting = true">驳回重拍</AppButton>
+          <AppButton variant="secondary" type="button" :disabled="writing || !loaded" @click="review(true)">通过</AppButton>
         </div>
       </section>
     </div>

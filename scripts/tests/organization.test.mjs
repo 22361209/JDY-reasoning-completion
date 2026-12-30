@@ -119,9 +119,9 @@ test("协同只按账套接收刷新信号，审核任务跟随审核，聚合�
   assert.match(matrix,/await nextTick\(\);[\s\S]*restoreFocus\(returnTarget\)/);
   assert.match(matrix,/function refresh\(\) \{\s*mayLeave[\s\S]*reloadGroup/);
   assert.match(matrix,/e.status!==409 \|\| dirty.value[\s\S]*await reloadGroup\(g.code,e.message\)/);
-  assert.match(matrix,/class="erp-settings-button" data-kind="confirm".*saveSelectedRole/);
-  assert.match(matrix,/data-kind="action===.*'danger':'confirm'"/);
-  assert.match(source("components/settings.css"),/button.erp-settings-button:disabled,[^{]+{[^}]*color: var\(--erp-color-text-disabled/);
+  assert.match(matrix,/<AppButton variant="primary".*saveSelectedRole/);
+  assert.match(matrix,/:variant="action===.*'danger':'primary'"/);
+  assert.match(source("components/ui/AppButton.vue"),/\.app-button:disabled {[^}]*color: var\(--erp-color-text-disabled/);
   assert.match(source("modules/system/user/useUserManagementPage.ts"),/invalidRole=!!role.value && !rights.roles.some[\s\S]*params.delete\("roleId"\);\s*params.set\("page","1"\);\s*current=await api<Directory>[\s\S]*if\(invalidRole\) \{ role.value=""; page.value=1;/);
   assert.match(matrix,/<SettingsDialog v-if="members"[^>]*@close="closeMembers"/);
   assert.match(matrix,/if\(request!==memberQuery\) return/);

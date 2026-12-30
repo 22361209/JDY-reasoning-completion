@@ -3,7 +3,6 @@
     :left-tree="false" :busy="busy" :page="1" :pages="1">
     <template #filters>
       <div class="erp-settings-toolbar">
-        <button class="uc-btn" data-kind="create" :disabled="busy || !builtin || inactive" @click="builtin && startName(builtin,true)">＋ 新建模板</button>
         <label class="erp-settings-field">单据类型
           <select v-model="type" data-testid="print-template-document-type" :disabled="busy">
             <option v-for="doc in types" :key="doc.documentType" :value="doc.documentType">{{ doc.documentTitle }}</option>
@@ -16,16 +15,17 @@
             <option v-if="inactive" :value="role" disabled>{{ roleLabel(roles,role) }}</option>
           </select>
         </label>
-        <button class="uc-btn" :disabled="busy" @click="resetFilters">重置</button>
+        <AppButton variant="secondary" :disabled="busy" @click="resetFilters">重置</AppButton>
         <span v-if="!busy && !builtin" role="status">缺少内置模板，暂时无法新建</span>
         <span v-else-if="rows.length" role="status">共 {{ rows.length }} 个模板</span>
+        <AppButton :variant="target ? 'secondary' : 'create'" :disabled="busy || !builtin || inactive" @click="builtin && startName(builtin,true)">＋ 新建模板</AppButton>
       </div>
     </template>
     <form v-if="target" class="erp-settings-toolbar pt-name" @submit.prevent="submit">
       <span v-if="creating">适用角色 · {{ roleLabel(roles,scope) }}</span>
       <label class="erp-settings-field">{{ creating?'新模板名称':'重命名模板' }}<input ref="nameInput" v-model="name" maxlength="120" required /></label>
-      <button type="button" class="erp-settings-button" @click="target=undefined">取消</button>
-      <button class="erp-settings-button" data-kind="confirm" :disabled="busy || !name.trim() || (creating && inactive)">确定</button>
+      <AppButton variant="secondary" type="button" @click="target=undefined">取消</AppButton>
+      <AppButton variant="primary" type="submit" :disabled="busy || !name.trim() || (creating && inactive)">确定</AppButton>
     </form>
     <TableCore test-id="print-template-grid" table-label="打印模板" layout-key="settings:print-templates"
       :columns="columns" :rows="rows" :row-key="row=>row.templateCode" :filter-value="cell" fill-width :min-width="780">
@@ -37,18 +37,18 @@
           {{ state(row) }} <span v-if="row.hasDraft" class="pt-draft">草稿</span>
         </span>
         <div v-else-if="column.key==='actions'" class="pt-links">
-          <button :disabled="busy" @click="emit('action','design',row)">{{ row.isBuiltin?'查看':'设计' }}</button>
-          <button :disabled="busy || !canCopy(row)" @click="emit('action','clone',row)">复制</button>
-          <AppButton v-if="!row.isBuiltin" :disabled="busy || row.archived">
+          <AppButton size="xs" variant="link" :disabled="busy" @click="emit('action','design',row)">{{ row.isBuiltin?'查看':'设计' }}</AppButton>
+          <AppButton size="xs" variant="link" :disabled="busy || !canCopy(row)" @click="emit('action','clone',row)">复制</AppButton>
+          <AppButton size="xs" variant="link" v-if="!row.isBuiltin" :disabled="busy || row.archived">
             <template #menu>
-              <button :disabled="busy" @click="startName(row,false)">重命名</button>
-              <button :disabled="busy || !row.enabled || row.isDefault" @click="emit('action','default',row)">设默认</button>
-              <button :disabled="busy" @click="emit('action','history',row)">查看历史</button>
+              <AppButton size="xs" variant="link" :disabled="busy" @click="startName(row,false)">重命名</AppButton>
+              <AppButton size="xs" variant="link" :disabled="busy || !row.enabled || row.isDefault" @click="emit('action','default',row)">设默认</AppButton>
+              <AppButton size="xs" variant="link" :disabled="busy" @click="emit('action','history',row)">查看历史</AppButton>
               <hr>
-              <button :disabled="busy" @click="emit('action','archive',row)">删除</button>
+              <AppButton size="xs" variant="link" tone="danger" :disabled="busy" @click="emit('action','archive',row)">删除</AppButton>
             </template>
           </AppButton>
-          <button v-else :disabled="busy || !hasCommon" @click="emit('action','restore',row)">恢复通用默认</button>
+          <AppButton size="xs" variant="link" v-else :disabled="busy || !hasCommon" @click="emit('action','restore',row)">恢复通用默认</AppButton>
         </div>
         <template v-else>{{ cell(row,column) }}</template>
       </template>

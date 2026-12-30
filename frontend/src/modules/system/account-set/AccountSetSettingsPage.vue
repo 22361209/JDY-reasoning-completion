@@ -5,13 +5,13 @@
       :pagination="{total:rows.length,size,sizes:[20,50,100],prefix:'account-sets'}">
       <template #filters>
         <div class="erp-settings-toolbar account-tools">
-          <AppButton size="compact" v-if="isAdmin" variant="create" data-testid="account-set-create" :disabled="busy || !canManage" @click="openCreate">+ 新建账套</AppButton>
-          <AppButton size="compact" :disabled="busy || !canManage" @click="reload">刷新</AppButton>
+          <AppButton variant="secondary" :disabled="busy || !canManage" @click="reload">刷新</AppButton>
           <span v-if="current" class="identity" :title="target">当前登录 · <strong>{{ current.name }}</strong> · {{ purposeLabel(current.environment) }} · {{ state(current) }}</span>
           <select aria-label="快捷切换账套" :disabled="busy || !canManage" @change="quickSwitch">
             <option value="">快捷切换</option>
             <option v-for="row in choices" :key="row.code" :value="row.code">{{ row.name }} · {{ purposeLabel(row.environment) }}</option>
           </select>
+          <AppButton v-if="isAdmin" variant="create" data-testid="account-set-create" :disabled="busy || !canManage" @click="openCreate">+ 新建账套</AppButton>
         </div>
       </template>
       <TableCore test-id="account-grid" table-label="账套列表" layout-key="settings:accounts" fill-width
@@ -20,16 +20,16 @@
         <template #cell="{row,column}">
           <div v-if="column.key==='actions'" class="line actions">
             <small v-if="row === current">当前账套</small>
-            <AppButton v-else size="compact" :disabled="busy || !canManage || row === current || row.status !== 'READY'"
+            <AppButton v-else size="xs" variant="link" :disabled="busy || !canManage || row === current || row.status !== 'READY'"
               @click="switchTo(row.code)">切换进入</AppButton>
-            <AppButton v-if="isAdmin && ['READY','DISABLED','ARCHIVED'].includes(row.status || '')">
+            <AppButton size="xs" variant="link" v-if="isAdmin && ['READY','DISABLED','ARCHIVED'].includes(row.status || '')">
               <template #menu>
                 <AppButton v-if="isAdmin && canMaintain && (row.status === 'READY' || row.status === 'DISABLED')"
-                size="compact" :disabled="busy || row.version == null" @click="openRename(row)">修改名称</AppButton>
-                <AppButton v-if="isAdmin && (row.status === 'READY' || row.status === 'DISABLED')" size="compact" :disabled="busy || !canManage || row === current"
+                size="xs" variant="link" :disabled="busy || row.version == null" @click="openRename(row)">修改名称</AppButton>
+                <AppButton v-if="isAdmin && (row.status === 'READY' || row.status === 'DISABLED')" size="xs" variant="link" :disabled="busy || !canManage || row === current"
                 @click="toggle(row)">{{ row.status === 'DISABLED' ? "启用" : "停用" }}</AppButton>
                 <hr v-if="row.status === 'READY' || row.status === 'ARCHIVED'">
-                <AppButton v-if="isAdmin && (row.status === 'READY' || row.status === 'ARCHIVED')" size="compact"
+                <AppButton v-if="isAdmin && (row.status === 'READY' || row.status === 'ARCHIVED')" size="xs" variant="link" tone="danger"
                 :disabled="busy || !canManage || row === current" @click="maintain(row)">
                 {{ row.status === "ARCHIVED" ? "删除" : "归档" }}
                 </AppButton>
@@ -48,17 +48,17 @@
         <h4>当前账套 · {{ target }}</h4>
         <div v-if="canRepair" class="line erp-settings-toolbar">
           <p class="warning">历史异常：未初始化但期初已锁定。补齐后可恢复正式过账。</p>
-          <AppButton size="compact" :disabled="busy" @click="repair">补齐初始化状态（保留全部业务数据与期初锁）</AppButton>
+          <AppButton size="sm" :disabled="busy" @click="repair">补齐初始化状态（保留全部业务数据与期初锁）</AppButton>
         </div>
         <div class="line erp-settings-toolbar">
-          <AppButton size="compact" :disabled="busy || !confirmed" @click="backup">备份当前账套</AppButton>
+          <AppButton size="sm" :disabled="busy || !confirmed" @click="backup">备份当前账套</AppButton>
           <select v-model="backupName" aria-label="选择备份" :disabled="busy">
             <option value="">选择备份</option>
             <option v-for="item in backups" :key="item.backupName" :value="item.backupName">
               {{ new Date(item.createdAt).toLocaleString() }} · {{ item.sizeBytes.toLocaleString() }} 字节
             </option>
           </select>
-          <AppButton size="compact" :disabled="busy || !backupName || !canRestore" @click="restore">恢复所选备份</AppButton>
+          <AppButton size="sm" :disabled="busy || !backupName || !canRestore" @click="restore">恢复所选备份</AppButton>
         </div>
         <p>当前账套或备份已锁定期初、有正式库存时禁止覆盖恢复。恢复期间会退出登录，请重新登录后查看任务。</p>
         <div v-for="item in backups" :key="item.backupName" class="resource">
@@ -69,8 +69,8 @@
         <h4 v-if="isAdmin">全平台备份默认目录</h4>
         <div v-if="isAdmin" class="line erp-settings-toolbar">
           <input v-model.trim="directory" aria-label="全平台备份默认目录" :disabled="busy || !directoryLoaded" />
-          <AppButton size="compact" :disabled="busy || !directory || !directoryLoaded" @click="locationAction(true)">保存默认位置</AppButton>
-          <AppButton size="compact" :disabled="busy" @click="locationAction(false)">重新加载</AppButton>
+          <AppButton size="sm" :disabled="busy || !directory || !directoryLoaded" @click="locationAction(true)">保存默认位置</AppButton>
+          <AppButton size="sm" :disabled="busy" @click="locationAction(false)">重新加载</AppButton>
         </div>
       </details>
 
@@ -81,7 +81,7 @@
         <template v-else>
           <p>操作目标　<strong>{{ target }}</strong></p>
           <div class="line erp-settings-toolbar">
-            <AppButton size="compact" variant="danger" :disabled="busy || !canActivate" data-testid="account-set-inventory-activate"
+            <AppButton size="sm" variant="danger" :disabled="busy || !canActivate" data-testid="account-set-inventory-activate"
               @click="activate">正式启用当前账套</AppButton>
             <span>永久锁定库存期初，无法撤销。请先核对期初数量和成本。</span>
           </div>
@@ -93,7 +93,7 @@
           <div class="line erp-settings-toolbar">
             <label><input v-model="clearBusinessData" type="checkbox" :disabled="!canReset || busy" /> 清空业务数据</label>
             <input v-model.trim="word" aria-label="重置确认词" placeholder="输入“重置”确认" :disabled="!canReset || busy" />
-            <AppButton size="compact" variant="danger" :disabled="busy || !canReset || word !== '重置'" @click="reset">重置当前账套</AppButton>
+            <AppButton size="sm" variant="danger" :disabled="busy || !canReset || word !== '重置'" @click="reset">重置当前账套</AppButton>
           </div>
         </template>
       </details>
@@ -106,10 +106,10 @@
         <label v-if="approval.code">输入账套编码 {{ approval.code }} 确认
           <input v-model="confirmCode" required autocomplete="off" :disabled="busy">
         </label>
-        <div class="settings-actions">
-          <button type="button" :disabled="busy" @click="approval=undefined">取消</button>
-          <button class="erp-settings-button danger-action" data-kind="danger" :disabled="busy || (!!approval.code && confirmCode!==approval.code)">确认{{ approval.title }}</button>
-        </div>
+        <DialogFooter class="settings-actions">
+          <template #cancel><AppButton variant="secondary" type="button" :disabled="busy" @click="approval=undefined">取消</AppButton></template>
+          <template #confirm><AppButton variant="danger" type="submit" :disabled="busy || (!!approval.code && confirmCode!==approval.code)">确认{{ approval.title }}</AppButton></template>
+        </DialogFooter>
       </form>
     </SettingsDialog>
     <SettingsDialog v-if="dialog" class="settings-modal" :busy="busy" @close="dialog=false"
@@ -119,18 +119,18 @@
         <p>账套编码　{{ editing.code }}</p>
         <label class="erp-settings-toolbar">账套名称<input v-model="name" autofocus required :disabled="busy" /></label>
         <p v-if="!validName">请输入 1 至 200 字的账套名称。</p>
-        <div class="line erp-settings-toolbar">
-          <AppButton size="compact" :disabled="busy" @click="dialog=false">取消</AppButton>
-          <AppButton size="compact" type="submit" variant="primary" :loading="busy" :disabled="busy || !validName">保存</AppButton>
-        </div>
+        <DialogFooter class="settings-actions">
+          <template #cancel><AppButton variant="secondary" :disabled="busy" @click="dialog=false">取消</AppButton></template>
+          <template #confirm><AppButton type="submit" variant="primary" :loading="busy" :disabled="busy || !validName">保存</AppButton></template>
+        </DialogFooter>
       </form>
       <template v-else-if="created">
         <p><strong>{{ created.name }}</strong> {{ created.code }}</p>
         <p>留在当前账套不会撤销建账，稍后可从列表切换。</p>
-        <div class="line erp-settings-toolbar">
-          <AppButton size="compact" :disabled="busy" @click="dialog=false">留在当前账套</AppButton>
-          <AppButton size="compact" variant="primary" :disabled="busy || !created.code" @click="switchTo(created.code)">立即切换进入</AppButton>
-        </div>
+        <DialogFooter class="settings-actions">
+          <template #cancel><AppButton variant="secondary" :disabled="busy" @click="dialog=false">留在当前账套</AppButton></template>
+          <template #confirm><AppButton variant="primary" :disabled="busy || !created.code" @click="switchTo(created.code)">立即切换进入</AppButton></template>
+        </DialogFooter>
       </template>
       <form class="account-form" v-else @submit.prevent="create">
         <label class="erp-settings-toolbar">账套名称<input v-model.trim="name" autofocus required maxlength="200" :disabled="busy" /></label>
@@ -140,10 +140,10 @@
             <input v-model="environment" type="radio" name="environment" :value="purpose" /> {{ purpose }}
           </label>
         </fieldset>
-        <div class="line erp-settings-toolbar">
-          <AppButton size="compact" :disabled="busy" @click="dialog=false">取消</AppButton>
-          <AppButton size="compact" type="submit" variant="primary" :loading="busy" :disabled="!name">创建账套</AppButton>
-        </div>
+        <DialogFooter class="settings-actions">
+          <template #cancel><AppButton variant="secondary" :disabled="busy" @click="dialog=false">取消</AppButton></template>
+          <template #confirm><AppButton type="submit" variant="primary" :loading="busy" :disabled="!name">创建账套</AppButton></template>
+        </DialogFooter>
       </form>
       <p v-if="message" role="status">{{ message }}</p>
     </SettingsDialog>
@@ -524,5 +524,4 @@ small { color:#174dbd; font-size:12px; }
 .maintenance select { max-width:100%; }
 .danger summary,.warning { color:#a12821; }
 fieldset { display:flex; gap:12px; border:0; margin:8px 0; padding:0; }
-.account-form .line { justify-content:flex-end; }
 </style>

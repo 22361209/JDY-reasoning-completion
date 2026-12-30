@@ -64,13 +64,14 @@ test("secondary actions cannot compete with save, confirm or preview", () => {
   for (const file of ["modules/system/permission/PermissionMatrixPage.vue","modules/system/user/UserManagementPage.vue",
     "modules/sales/catalog-core/InquiryWorkbenchPage.vue","shared/ui-constitution/DualTrackMaterialPicker.vue"]) {
     if (file.endsWith("PermissionMatrixPage.vue")) {
-      assert.match(read(file), /class="uc-btn new-role"[^>]*>\+ 新建用户组/);
+      assert.match(read(file), /variant="secondary" class="new-role"[^>]*>\+ 新建用户组/);
       assert.doesNotMatch(read(file), /data-kind="create"/);
-      assert.match(read(file), /data-kind="confirm"[^>]*>保存用户组/);
+      assert.match(read(file), /variant="primary"[^>]*>保存用户组/);
     } else if (file.startsWith("modules/system/")) {
       const page = read(file);
-      assert.match(page, /class="row(?: account-search)?">\s*<button class="uc-btn" data-kind="create"[^>]*>\+ 新/);
-      assert.equal(page.match(/data-kind="create"/g).length, 1);
+      assert.match(page, /class="row(?: account-search)?">\s*<AppButton size="sm" variant="secondary"[^>]*>\+ 新/);
+      assert.match(page, /variant="primary"[^>]*>保存账户/);
+      assert.doesNotMatch(page.slice(0,page.indexOf("<main")), /variant="primary"/);
       assert.doesNotMatch(page.slice(page.indexOf("<main")), /data-kind="create"/);
     } else assert.doesNotMatch(read(file), /data-kind="create"/);
     assert.deepEqual(checkConstitution(file, read(file)), []);
@@ -111,7 +112,7 @@ test("toast overlays the page, only its dismiss button captures taps", () => {
 test("shared document commands keep fullscreen beside pager and stamp with Escape available", () => {
   const page = read("components/StandardDocPage.vue");
   assert.doesNotMatch(page, /entry-heading|<strong>\{\{ title/);
-  assert.match(page, /<template #actions>\s*<div class="document-identity">[\s\S]*?<DocStamp v-if="!full && statusLabel"[^>]*\/>\s*<span v-if="dirty" class="dirty-tip">未保存<\/span>\s*<\/div>\s*<slot name="actions" :audited="isReadOnlyDocument\(statusLabel\)" \/>\s*<button[^>]*data-testid="entry-fullscreen"[\s\S]+?<RecordPager v-if="!full"/);
+  assert.match(page, /<template #actions>\s*<div class="document-identity">[\s\S]*?<DocStamp v-if="!full && statusLabel"[^>]*\/>\s*<span v-if="dirty" class="dirty-tip">未保存<\/span>\s*<\/div>\s*<slot name="actions" :audited="isReadOnlyDocument\(statusLabel\)" \/>\s*<AppButton[^>]*data-testid="entry-fullscreen"[\s\S]+?<RecordPager v-if="!full"/);
   assert.match(page, /@keydown.esc="escape"/);
   assert.match(page, /function escape\([\s\S]*?event.defaultPrevented[\s\S]*?toggleFull\(\)/);
   const styles = read("styles/workspace.css");
@@ -440,7 +441,7 @@ test("trade documents keep save first and one output menu before fullscreen, ord
   const doc = read("components/StandardDocument.vue");
   assert.match(doc,/<ActionBar [^]*?<\/ActionBar>\s*<TradeOutputMenu v-if="tradeForm"[^>]*:allowed="canOutput"/);
   assert.equal(doc.match(/<TradeOutputMenu\b/g).length,1);
-  assert.match(read("components/StandardDocPage.vue"),/<slot name="actions"[^]*?class="uc-link detail-toggle"[^]*?<RecordPager/);
+  assert.match(read("components/StandardDocPage.vue"),/<slot name="actions"[^]*?variant="link"[^>]*class="detail-toggle"[^]*?<RecordPager/);
   assert.match(read("components/DocumentForm.vue"),/<StandardDocument [^>]*:trade-form="form.tradeType \?/);
   const actions = tradeForm => normalizeActions(buildDocumentActions({
     tradeForm,canSave:true,canOutput:true,showSourceSelect:true

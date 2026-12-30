@@ -140,7 +140,8 @@ test("设计变量提供统一色彩、控件和表格密度", async () => {
   assert(css.includes(".work-tab > .tab-close") && !css.includes(".work-tab > button"));
   assert.match(css,/\.form-head-fields textarea\s*\{[^}]*height: auto; min-height: 48px/);
   assert.doesNotMatch(css,/\.form-head-fields [^{}]*textarea[^{}]*\{[^}]*\bheight:\s*(?:32px|var\(--erp-control-height-regular\))/);
-  assert(!css.includes("td span button:not") && css.includes(".entry-inline-pill"));
+  assert(!css.includes("td span button:not") && !css.includes(".entry-inline-pill"));
+  assert.match(entry, /<AppButton size="xs" variant="link"[^>]*@click="line.taxIncluded=/);
   for (const path of ["modules/shell/QuickHelp","components/TradeOutputMenu","components/table/ColumnSettingsDialog"]) {
     const source = await read("frontend/src/"+path+".vue");
     if (path.endsWith("Dialog")) {

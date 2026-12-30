@@ -86,11 +86,11 @@ async function toggle(row:Row) {
     <TableCore fill-width test-id="prospect-pool" :layout-key="'sales-prospects-'+manage+!!picker" :columns="columns" :rows="rows" :row-key="r=>r.id">
       <template #cell="{row,column:{key}}">
         <span v-if="key==='actions'">
-          <button v-if="picker && row.status==='ACTIVE'" class="uc-link" :disabled="busy" @click="emit('choose','PROSPECT',row.id,row.shortName)">选择</button>
+          <AppButton size="xs" variant="link" v-if="picker && row.status==='ACTIVE'" :disabled="busy" @click="emit('choose','PROSPECT',row.id,row.shortName)">选择</AppButton>
           <template v-if="manage && row.status!=='PROMOTED'">
-            <button class="uc-link" :disabled="busy" @click="open(row)">编辑</button>
-            <button class="uc-link" :disabled="busy" @click="run(()=>toggle(row))">{{ row.status==='ACTIVE'?'停用':'启用' }}</button>
-            <button v-if="row.status==='ACTIVE'" class="uc-link" :disabled="busy" @click="open(row,true)">一键转正</button>
+            <AppButton size="xs" variant="link" :disabled="busy" @click="open(row)">编辑</AppButton>
+            <AppButton size="xs" variant="link" :disabled="busy" @click="run(()=>toggle(row))">{{ row.status==='ACTIVE'?'停用':'启用' }}</AppButton>
+            <AppButton size="xs" variant="link" v-if="row.status==='ACTIVE'" :disabled="busy" @click="open(row,true)">一键转正</AppButton>
           </template>
         </span>
         <span v-else-if="key==='state'" :class="{ok:row.status==='ACTIVE',bad:row.status==='DISABLED'}">{{ states[row.status as keyof typeof states] }}</span>

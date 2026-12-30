@@ -21,12 +21,6 @@
 .export-doc-page .uc-btn:disabled, .export-doc-page dialog input:disabled, .export-doc-page dialog select:disabled {
   color:var(--uc-disabled-text); background:var(--uc-disabled-bg); border-color:var(--uc-disabled-border); cursor:not-allowed; opacity:1; -webkit-text-fill-color:currentColor;
 }
-.export-doc-page button.doc-link, .export-doc-page .doc-list td button.doc-link {
-  font:inherit; color:#134da5; cursor:pointer; background:transparent; border:0; box-shadow:none;
-  padding:0; min-height:24px; vertical-align:middle;
-}
-.export-doc-page button.doc-link:disabled { color:#475569; opacity:1; cursor:not-allowed; }
-.export-doc-page button.doc-link:hover:enabled { color:#093876; text-decoration:underline; }
 .export-doc-page .stamp { display:inline-block; font-size:12px; padding:2px 9px; border-radius:12px; color:#475569; background:#edf1f5; }
 .export-doc-page .stamp.locked { color:#144996; background:#e3eeff; }
 .export-doc-page .doc-list { flex:1; min-height:0; font-size:12px; --table-core-row-height:31px; border-radius:0; }

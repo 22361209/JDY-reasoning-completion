@@ -202,10 +202,10 @@ onBeforeUnmount(invalidate)
         <select v-model="status" aria-label="密钥状态"><option value="">全部状态</option>
           <option v-for="(text,key) in states" :key :value="key">{{ text }}</option>
         </select>
-        <button class="erp-settings-button" :disabled="writing" @click="load">刷新</button>
+        <AppButton variant="secondary" :disabled="writing" @click="load">刷新</AppButton>
         <div class="actions">
-          <button class="erp-settings-button" data-kind="confirm" :disabled="writing || loading || needsCheck" @click="show('新建 API 密钥')">+ 新建 API 密钥</button>
-          <button class="erp-settings-button" :disabled="writing" @click="show('接入文档与 MCP 配置')">接入文档与 MCP 配置</button>
+          <AppButton variant="secondary" :disabled="writing" @click="show('接入文档与 MCP 配置')">接入文档与 MCP 配置</AppButton>
+          <AppButton variant="primary" :disabled="writing || loading || needsCheck" @click="show('新建 API 密钥')">+ 新建 API 密钥</AppButton>
         </div>
       </div>
       <p v-if="error && !title" role="alert">{{ error }}</p>
@@ -213,7 +213,7 @@ onBeforeUnmount(invalidate)
         :columns="columns" :rows="rows" :row-key="row=>row.id" :cell-title="label" :filter-value="label">
         <template #cell="{row,column}">
           <template v-if="column.key==='action'">
-            <button v-if="row.status!=='REVOKED'" class="danger" :disabled="writing || loading || needsCheck" @click="show('吊销密钥',row)">吊销</button>
+            <AppButton size="xs" variant="link" tone="danger" v-if="row.status!=='REVOKED'" :disabled="writing || loading || needsCheck" @click="show('吊销密钥',row)">吊销</AppButton>
           </template>
           <span v-else-if="column.key==='status'" class="badge" :class="{live:row.status==='ACTIVE'}">{{ label(row,column) }}</span>
           <div v-else class="value">{{ cell(row,column)[0] }}<small>{{ cell(row,column)[1] }}</small></div>
@@ -272,7 +272,7 @@ onBeforeUnmount(invalidate)
           <div v-for="(text,key) in docs" :key>
             <strong>{{ {address:"OpenAPI 3.1",curl:"curl 示例",config:"MCP 配置"}[key] }}</strong>
             <pre>{{ text }}</pre>
-            <button class="erp-settings-button" @click="copy(text)">复制</button>
+            <AppButton variant="secondary" @click="copy(text)">复制</AppButton>
             <a v-if="key==='address'" :href="text" download="openapi.json">下载文档</a>
           </div>
         </template>
@@ -286,21 +286,16 @@ onBeforeUnmount(invalidate)
 .keys{display:flex;flex-direction:column;min-height:0;padding:12px;gap:12px;color:#26364a}
 .actions,footer,header{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .actions{margin-left:auto}header{justify-content:space-between}footer{justify-content:flex-end;margin-top:14px}
-.keys button{cursor:pointer;min-height:32px}.keys button:disabled{cursor:not-allowed}
 .keys input,.keys select{height:32px}.keys input[type=search]{width:min(220px,100%)}
 .keys input::placeholder{color:#526579}
-.keys :is(input,select,.erp-settings-button,dialog,pre){border:1px solid #687b90}
-.keys .erp-settings-button:not(.danger,[data-kind=confirm]):enabled:hover{border-color:var(--uc-primary);color:var(--uc-primary)}
-.keys button.danger:enabled:hover{color:var(--erp-color-danger-hover);border-color:var(--erp-color-danger-hover);background:#fff3f3}
-.keys button[data-kind=confirm]:enabled{background:var(--uc-primary);color:white;border-color:var(--uc-primary)}
+.keys :is(input,select,dialog,pre){border:1px solid #687b90}
 .keys{flex:1;min-width:0}
-.keys :deep(.table-core-body-wrapper td){height:48px;padding:2px 5px}
-.keys .value,.keys small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:19px}
+.keys :deep(.table-core-body-wrapper td){height:var(--erp-table-row-list);padding:0 5px}
+.keys .value,.keys small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:14px}
 .keys .badge{display:inline-block;background:#edf1f6;color:#46566b;border-radius:3px;padding:2px 5px}
 .keys .live{background:#e9f1ff;color:#164d98}
 .keys small{display:block;color:#46566b;font-size:12px}
-.keys button.danger:not(.erp-settings-button){display:inline-grid;place-items:center;border:1px solid #687b90;background:none;padding:4px}
-.keys .danger,.keys [role=alert]{color:var(--uc-danger)}.keys .warning{color:#804300}
+.keys [role=alert]{color:var(--uc-danger)}.keys .warning{color:#804300}
 .keys dialog{width:min(540px,90vw);max-height:85vh;box-sizing:border-box}
 .keys h3{margin:0}.keys fieldset{min-width:0;border:0;padding:0}
 .keys fieldset>label>:is(select,input:not([type=checkbox])){flex:1;margin-left:auto;max-width:75%}

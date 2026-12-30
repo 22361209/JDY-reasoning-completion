@@ -42,15 +42,15 @@
       </template>
       <span v-else-if="column.key==='partnerMaterialName'">{{ line.partnerMaterialName || '未维护' }}</span>
       <input v-else-if="column.key==='unitPrice'" :placeholder="line.productCode ? '待定价' : ''" class="entry-number-input" style="text-align:right" :value="!line.productCode && Number(line.unitPrice) === 0 ? '' : line.unitPrice" @input.capture="line.unitPrice=($event.target as HTMLInputElement).value" :disabled="!isDraft || mode==='plan'" @input="manual(line); emit('markDirty')" />
-      <button class="entry-inline-pill" v-else-if="column.key==='taxIncluded'" :disabled="!isDraft || mode==='plan'" @click="line.taxIncluded=!line.taxIncluded;manual(line);emit('markDirty')">{{ line.taxIncluded ? "含税" : "未税" }}</button>
+      <AppButton size="xs" variant="link" v-else-if="column.key==='taxIncluded'" :disabled="!isDraft || mode==='plan'" @click="line.taxIncluded=!line.taxIncluded;manual(line);emit('markDirty')">{{ line.taxIncluded ? "含税" : "未税" }}</AppButton>
       <input v-else-if="column.key==='taxRate'" class="entry-number-input" :disabled="!isDraft || mode==='plan'" :value="line.taxRate ?? 13" @input="line.taxRate=($event.target as HTMLInputElement).value;manual(line);emit('markDirty')" />
       <span v-else-if="column.key in amounts(line)">{{ columnValue(line,column,rowIndex) }}</span>
       <span v-else-if="column.key==='priceSource'">{{ line.priceHint || labels[line.priceSource || 'UNPRICED'] }}
-        <button v-if="line.mappingRequired && isDraft && mode==='requisition'" @click="lookup(tradeForm,line);emit('markDirty')">选择供应商料号</button>
-        <button v-if="mode==='requisition' && isDraft && line.partnerMappingId" type="button" @click="clearPrice(line,true);emit('markDirty')">解绑</button>
+        <AppButton size="xs" variant="link" v-if="line.mappingRequired && isDraft && mode==='requisition'" @click="lookup(tradeForm,line);emit('markDirty')">选择供应商料号</AppButton>
+        <AppButton size="xs" variant="link" tone="danger" v-if="mode==='requisition' && isDraft && line.partnerMappingId" type="button" @click="clearPrice(line,true);emit('markDirty')">解绑</AppButton>
       </span>
-      <button v-else-if="column.key === 'productCode' && manualEntry && isDraft" title="更换物料"
-        @click="emit('replaceProduct',rowIndex)">{{ line.productCode }}</button>
+      <AppButton size="xs" variant="link" v-else-if="column.key === 'productCode' && manualEntry && isDraft" title="更换物料"
+        @click="emit('replaceProduct',rowIndex)">{{ line.productCode }}</AppButton>
       <span v-else-if="column.key === 'productCode'" class="entry-cell-value">{{ line.productCode }}</span>
       <span v-else-if="isStockColumn(column.key)" class="entry-cell-value number-text">{{ stocks?.text(line, column.key) }}</span>
       <span v-else-if="column.key === 'productName'" class="entry-cell-value">{{ line.productName }}</span>

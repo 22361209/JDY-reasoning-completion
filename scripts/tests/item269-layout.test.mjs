@@ -25,7 +25,8 @@ test("H1 create follows list actions, review retains first-record fallback in to
 test("H2 row actions only add and remove, settings and tools do not depend on cell focus", () => {
   const entry = component("EntryTable");
   assert.doesNotMatch(entry, /focusedLine|#tools/);
-  assert.match(entry, /table-label="物料明细"[\s\S]*quick-actions[\s\S]*data-action="add"[\s\S]*data-action="remove"/);
+  assert.match(entry, /table-label="物料明细"[\s\S]*<EntryRowActions [^]*?:line-no="lineLineNo\(line, lineIndex\)"[^]*?@add="insertLineAfter\(lineIndex\)" @remove="removeEntry\(lineIndex\)"/);
+  assert.match(component("EntryRowActions"), /quick-actions[\s\S]*data-action="add"[\s\S]*data-action="remove"/);
   assert.doesNotMatch(entry, /copyLine|row-copy|复制本行/);
   assert.match(component("table/TableCore"), /showTools && \$slots.tools\) \|\| activeCount/);
   assert.match(component("DocumentForm"), /refresh-entry-stock/);
@@ -75,7 +76,7 @@ test("H5 source remains accessible in compact mode", () => {
 test("M7 audit is direct for readers and in a top-layer menu for managers", () => {
   const page=read("modules/master-data/partner-price/PartnerPricePage.vue");
   assert.doesNotMatch(read("modules/master-data/partner-price/PartnerPriceGrid.vue"), /\.price-actions[^{]*\{[^}]*\bwidth\s*:\s*1%/);
-  assert.match(page, /<template #menu>[\s\S]*audit\(row\)[\s\S]*<hr>[\s\S]*enabled: !row.enabled[\s\S]*<button v-else[^>]*audit\(row\)/);
+  assert.match(page, /<template #menu>[\s\S]*audit\(row\)[\s\S]*<hr>[\s\S]*enabled: !row.enabled[\s\S]*<AppButton size="xs" variant="link" v-else[^>]*audit\(row\)/);
   assert.match(component("ui/AppButton"),/popover="auto"/);
 });
 
@@ -88,7 +89,7 @@ test("M10 metadata is shared across layout versions and publishing retains dirty
 test("L5 cancel precedes submit and cannot submit either form", () => {
   for (const file of ["print/PrintTemplateList","purchase/OrderTracking"]) {
     const form=read("modules/"+file+".vue").split("<form").at(-1).split("</form>")[0];
-    assert.match(form,/@submit.prevent[\s\S]*<button type="button"[^>]*>取消<\/button>\s*<button[^>]*>确/);
+    assert.match(form,/@submit.prevent[\s\S]*<AppButton variant="secondary" type="button"[^>]*>取消<\/AppButton>\s*<AppButton[^>]*type="submit"[^>]*>确/);
   }
 });
 

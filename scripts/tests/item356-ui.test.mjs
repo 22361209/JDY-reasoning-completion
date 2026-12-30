@@ -115,7 +115,7 @@ test("single master lookup hides multi-line controls and empty tables have no mi
   assert.match(picker, /:disabled="singleLookup && \(loading \|\| !selectedCount\)"/);
   assert.match(read("components/DataListPage.vue"), /displayedRows.length && !isStockReport && hasListSummary/);
   assert.match(read("modules/master-data/partner-price/PartnerPricePage.vue"), /Array.isArray\(list\) \? list.filter/);
-  assert.match(read("modules/print/PrintTemplateList.vue"), /data-kind="create" :disabled="busy \|\| !builtin \|\| inactive"/);
+  assert.match(read("modules/print/PrintTemplateList.vue"), /:variant="target \? 'secondary' : 'create'" :disabled="busy \|\| !builtin \|\| inactive"/);
 });
 
 // Run the component handlers, shared channel and API adapters against a transport

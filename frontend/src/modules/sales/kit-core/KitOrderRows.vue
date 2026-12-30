@@ -26,17 +26,17 @@ function fill(kit: Kit) {
     <KitGrid label="订单套装" scope="order" :rows="rows"
       :columns="[['code','物料编码',140],['name','物料名称',180],['pieces','套装构成',132],['boxes','套数',100],['total','产品只数',120]]">
       <template #cell="{ row, field, value }">
-        <button v-if="field === 'pieces'" type="button" class="kit-link" @click="selected = row.id; editing = false">
+        <AppButton size="xs" variant="link" v-if="field === 'pieces'" type="button" @click="selected = row.id; editing = false">
           <span class="kit-badge">{{ value }} 只/套</span>
           <svg width="14" height="14" fill="none" stroke="currentColor" aria-hidden="true"><path d="M4 2l5 5-5 5" /></svg>
-        </button>
+        </AppButton>
         <span v-else>{{ value }}</span>
       </template>
     </KitGrid>
     <footer class="kit-bar kit-total">合计　共 {{ total.totalKits }} 套 · 折合产品 {{ total.totalProductPieces }} 只（含零卖 {{ total.standalonePieces }} 只）</footer>
     <KitDialog v-if="line" wide title="套装构成" @close="selected = undefined">
       <div v-if="access" class="kit-bar">
-        <button type="button" class="kit-link" @click="editing = !editing">{{ editing ? '返回构成' : '编辑本行配套' }}</button>
+        <AppButton size="xs" variant="link" type="button" @click="editing = !editing">{{ editing ? '返回构成' : '编辑本行配套' }}</AppButton>
       </div>
       <KitEditor v-if="editing && access" :key="line.id" :model-value="line.kit" :access="access" @update:model-value="fill" />
       <KitPackingCard v-else :kit="line.kit" :boxes="line.boxes" preview />

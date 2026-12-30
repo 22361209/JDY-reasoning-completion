@@ -67,12 +67,12 @@
     </div>
     <section class="pt-view">
       <div class="pt-bar erp-settings-toolbar">
-        <button class="erp-settings-button" aria-controls="pt-settings-panel" :aria-expanded="!collapsed" @click="collapsed=!collapsed">{{ collapsed?'展开配置':'收起配置' }}</button>
+        <AppButton variant="secondary" aria-controls="pt-settings-panel" :aria-expanded="!collapsed" @click="collapsed=!collapsed">{{ collapsed?'展开配置':'收起配置' }}</AppButton>
         <input v-model.trim="bill" placeholder="输入单号用真实单据预演" :disabled="!canRead" />
-        <button class="erp-settings-button" @click="load(bill)" :disabled="!current || !canRead || !bill">真实预演</button>
-        <button class="erp-settings-button" :disabled="!current" @click="bill=''; load('')">脱敏样例</button>
+        <AppButton variant="secondary" @click="load(bill)" :disabled="!current || !canRead || !bill">真实预演</AppButton>
+        <AppButton variant="secondary" :disabled="!current" @click="bill=''; load('')">脱敏样例</AppButton>
         <select v-model="zoom" aria-label="缩放"><option :value="0">适应宽度</option><option :value=".75">75%</option><option :value="1">100%</option><option :value="1.25">125%</option></select>
-        <button class="erp-settings-button" v-if="real && data && form.enabled" @click="large=true">大图预览已发布版</button>
+        <AppButton variant="secondary" v-if="real && data && form.enabled" @click="large=true">大图预览已发布版</AppButton>
         <span v-if="v2">毫米标尺 · {{ dirty||form.hasDraft?'草稿':'已发布' }}</span>
       </div>
       <p v-if="!canRead">无单据读权，仅可使用脱敏样例。</p>
@@ -85,9 +85,9 @@
     <SettingsDialog v-if="history" class="pt-overlay" label="修订历史" @close="closeHistory">
       <div class="pt-bar erp-settings-toolbar"><strong>修订历史 · 只读</strong></div>
       <div class="pt-bar erp-settings-toolbar">
-        <button class="erp-settings-button" v-for="r in history" :key="r.revisionNo" @click="compare(r.revisionNo)">
+        <AppButton variant="secondary" v-for="r in history" :key="r.revisionNo" @click="compare(r.revisionNo)">
           V{{ r.revisionNo }} · {{ r.publishedBy }} · {{ new Date(r.publishedAt!).toLocaleString() }} {{ r.changeSummary }}
-        </button>
+        </AppButton>
         <span v-if="historyLoading">正在加载修订…</span>
         <span v-else-if="!history.length && !historyError">尚无发布修订</span>
       </div>

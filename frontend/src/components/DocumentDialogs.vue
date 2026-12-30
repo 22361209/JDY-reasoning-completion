@@ -51,15 +51,14 @@
         :cell-title="downstreamText"
       >
         <template #cell="{ row: doc, column, rowIndex }">
-          <button
+          <AppButton size="xs" variant="link"
             v-if="column.key === 'billNo'"
-            class="downstream-doc-link"
             type="button"
             :data-testid="downstreamDocTestId(rowIndex)"
             @click="emit('openDownstreamDocument', doc)"
           >
             {{ doc.billNo }}
-          </button>
+          </AppButton>
           <template v-else>{{ downstreamText(doc, column) }}</template>
         </template>
       </TableCore>

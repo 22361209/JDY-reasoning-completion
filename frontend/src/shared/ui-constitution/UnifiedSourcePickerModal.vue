@@ -85,14 +85,14 @@ function confirm() {
   <PickerDialog class="source-picker" title="选源单" :data-testid="testPrefix+'-source-selector-dialog'" @dismiss="emit('close')">
     <template #tabs>
       <nav class="uc-tabs" aria-label="来源单据">
-        <button v-for="t in types" :key="t.key" type="button" class="uc-link"
-          :aria-pressed="type === t.key" @click="type = t.key">{{ t.label }}</button>
+        <AppButton size="xs" variant="link" v-for="t in types" :key="t.key" type="button"
+          :aria-pressed="type === t.key" @click="type = t.key">{{ t.label }}</AppButton>
       </nav>
     </template>
     <div class="uc-tools">
       <input v-model="text" :disabled="loading" :data-testid="testPrefix+'-source-selector-search'" type="search" autofocus placeholder="单号、物料、往来单位 · 回车查询"
         aria-label="筛选源单" @keydown.enter="if (!$event.isComposing && $event.keyCode!==229) { $event.preventDefault(); search() }" @search="search">
-      <button type="button" class="uc-btn" data-kind="primary" :data-testid="testPrefix+'-source-selector-query'" :disabled="loading" @click="search">查询</button>
+      <AppButton type="button" variant="secondary" :data-testid="testPrefix+'-source-selector-query'" :disabled="loading" @click="search">查询</AppButton>
       <label><input v-model="onlyRemaining" type="checkbox">仅看有可引余量</label>
       <span>{{ single ? '单选' : '限同一往来单位、同币别' }} {{ selected[0]?.partyName }} {{ guard?.currency ?? selected[0]?.currency }}</span>
       <RecordPager v-if="remotePages" :current="remotePages.page" :total="remotePages.page + Number(remotePages.hasNext)" :busy="loading" @change="emit('page',$event)" />
@@ -129,10 +129,10 @@ function confirm() {
       </div>
       <aside class="uc-basket">
         <h3>已选明细 [{{ selected.length }}]
-          <button type="button" class="uc-link uc-end" @click="selected = []; notice = ''">清空</button>
+          <AppButton size="xs" variant="link" type="button" class="uc-end" @click="selected = []; notice = ''">清空</AppButton>
         </h3>
         <article v-for="row in selected" :key="sourceKey(row)">
-          <button type="button" class="uc-link" :aria-label="'移除 ' + row.material" @click="toggle(row)">移除</button>
+          <AppButton size="xs" variant="link" tone="danger" type="button" :aria-label="'移除 ' + row.material" @click="toggle(row)">移除</AppButton>
           {{ row.material }}<br>{{ row.billNo }} · 行号 {{ row.lineNo || '—' }}
           <br>仓库 {{ row.warehouse || '—' }} · 可引 <strong class="uc-remaining">{{ formatNumber(row.remaining) }}</strong>
           <div v-if="row.pending || row.packed">待拣 {{ formatNumber(row.pending) || '—' }} · 已包 {{ formatNumber(row.packed) || '—' }}</div>

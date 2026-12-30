@@ -1,6 +1,7 @@
-export type ActionVariant = "default" | "primary" | "danger" | "create" | "source";
+export type ActionVariant = "secondary" | "default" | "primary" | "danger" | "create" | "source";
 
 export function actionVariant(key: string, documentMode = false): ActionVariant {
+  if (key === "showList") return "secondary";
   if (key === "create") return documentMode ? "default" : "create";
   if (key === "sourceSelect") return "source";
   if (documentMode) return key === "save" ? "primary" : "default";

@@ -19,7 +19,7 @@
           <td><template v-if="row.adjustable"><input :disabled="pending" aria-label="凑模释放量" inputmode="decimal"
             :value="releaseValue(row)" @input="edit(row.path,$event)" />
             最少 {{ row.minReleaseQty }}
-            <button type="button" :disabled="pending" @click="restore(row.path)">恢复净缺口</button></template>
+            <AppButton size="xs" variant="link" type="button" :disabled="pending" @click="restore(row.path)">恢复净缺口</AppButton></template>
             <span v-else>—</span></td><td>{{ row.projectedSurplus }}</td>
         </tr></tbody>
       </table>

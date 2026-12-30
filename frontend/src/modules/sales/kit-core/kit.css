@@ -24,13 +24,6 @@
   border-radius: 0; padding: 0 4px;
 }
 .kit-surface .kit-field:focus { outline: 1px solid var(--uc-primary); outline-offset: -1px; }
-.kit-surface button.kit-link, .kit-surface .kit-grid td > button.kit-link {
-  display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; max-width: 100%;
-  color: var(--uc-primary); background: transparent; border: none; border-radius: 0;
-  box-shadow: none; font: inherit; padding: 0 3px; min-height: 24px; cursor: pointer;
-}
-.kit-surface button.kit-link:hover:enabled { color: #003676; background: transparent; box-shadow: none; }
-.kit-surface button.kit-link:disabled { color: var(--uc-muted); cursor:not-allowed; }
 .kit-surface .kit-total { background: var(--uc-total); font-weight: 600; }
 .kit-surface .kit-badge { background: var(--uc-source); color: var(--uc-primary); padding: 2px 6px; border-radius: 3px; }
 .kit-surface .kit-photo { width: 26px; height: 26px; object-fit: contain; vertical-align: middle; }
@@ -47,8 +40,7 @@
 }
 /* Keep the collapsed filter inside its column when the action slot is zero-width. */
 .kit-grid .column-header-actions > .column-filter-button { right: 0; }
-.kit-grid td > :is(button.kit-link, input, select) { vertical-align: middle; }
-.kit-grid td > button.kit-link { height: 26px; line-height: 1; }
+.kit-grid td > :is(input, select) { vertical-align: middle; }
 .kit-surface .kit-grid td select.kit-field {
   border: 0; box-shadow: none; padding: 0 16px 0 2px; box-sizing: border-box;
 }

@@ -12,7 +12,7 @@
       <slot name="menu" />
     </div>
   </template>
-  <button v-else class="app-button"
+  <button v-else ref="trigger" class="app-button"
     :class="['app-button--' + variant, 'app-button--' + (size ?? 'md'),
       { 'is-loading': loading, 'is-icon-only': iconOnly, 'is-danger': tone === 'danger' }]"
     :type="type" :disabled="disabled || loading" :aria-busy="loading || undefined"
@@ -29,6 +29,10 @@ defineOptions({ inheritAttrs: false });
 const id = useId();
 const trigger = ref<HTMLButtonElement>();
 const panel = ref<HTMLElement>();
+defineExpose({
+  focus: (options?: FocusOptions) => trigger.value?.focus(options),
+  getBoundingClientRect: () => trigger.value?.getBoundingClientRect()
+});
 
 // Native popovers stay in the top layer even inside sticky, scrolling cells.
 function position() {
@@ -138,7 +142,9 @@ withDefaults(defineProps<{
 }
 .app-button--danger-outline:enabled:hover { background: var(--erp-danger-soft); }
 .app-button:is(.app-button--link,.app-button--ghost) { border: 0; background: transparent; }
-.app-button--link:enabled { color: var(--erp-color-primary); padding-inline: 4px; }
+.app-button--link { padding-inline: 4px; max-width: 100%; vertical-align: middle; }
+.app-button--link:enabled { color: var(--erp-color-primary); }
+.app-button--xs.app-button--link { height: var(--button-size); }
 .app-button--link:enabled:hover { text-decoration: underline; }
 .app-button--ghost:enabled:hover { background: var(--erp-color-surface-subtle); }
 .app-button:is(.app-button--link,.app-button--ghost).is-danger:enabled { color: var(--erp-color-danger); }
@@ -180,6 +186,8 @@ withDefaults(defineProps<{
 button.app-button:is(.app-button--link,.app-button--ghost):disabled {
   border: 0; background: transparent; color: #64748b;
 }
+/* Keep disabled row actions readable on overdue and selected rows. */
+button.app-button.app-button--xs.app-button--link:disabled { color: #576778; }
 button.app-button.is-loading:disabled { cursor: progress; }
 
 .app-button__label {

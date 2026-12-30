@@ -94,13 +94,19 @@ test("raw-button-tag 限定原语和明确工具例外，现有文件也不能�
   assert.deepEqual(rules(rotate,"modules/quality/DrawingBalloonCanvas.vue"),[])
   assert.deepEqual(rules(rotate+rotate,"modules/quality/DrawingBalloonCanvas.vue"),["raw-button-tag"])
   const file="components/ActionBar.vue"
+  assert.deepEqual(readdirSync(source,{recursive:true}).filter(name=>name.endsWith("/ActionBar.vue")),[file])
+  assert.doesNotMatch(read(file),/<button\b/)
+  assert.doesNotMatch(read("styles/workspace.css"),/:where\(button, select\)/)
   assert.deepEqual(rules(read(file)+"<button/>","frontend/src/"+file),["raw-button-tag"])
   assert.deepEqual(rules("<!-- <button> --> <AppButton/>"),[])
 })
 
 test("legacy-button-class 与 hardcoded-button-color 检查样式、动态类和行内色",()=>{
-  for (const name of ["uc-btn","erp-settings-button","primary-action","danger-action","qw-primary","mw-primary","sp-danger","kit-link","doc-link","grid-link"])
+  assert.deepEqual(rules('<AppButton class="link danger"/>',"components/ActionBar.vue"),["legacy-button-class"])
+  for (const name of ["link","uc-btn","erp-settings-button","primary-action","danger-action","qw-primary","mw-primary","sp-danger","kit-link","doc-link","grid-link","uc-link","sp-link","list-cell-link"])
     assert.deepEqual(rules('<AppButton :class="{\''+name+'\': enabled}"/>'),["legacy-button-class"])
+  for (const name of ["link","erp-settings-button","kit-link","doc-link","grid-link","uc-link","sp-link","list-cell-link"])
+    assert.deepEqual(rules(".panel ."+name+" {color:inherit}", "components/ActionBar.vue"),["legacy-button-class"])
   for (const color of ["#095dbd","#f00","#ba202b","#2563ebff"])
     assert.deepEqual(rules(".dialog button:hover {color:"+color+"}"),["hardcoded-button-color"])
   assert.deepEqual(rules('<AppButton style="background:#00f"/>'),["hardcoded-button-color"])

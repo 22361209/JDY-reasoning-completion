@@ -5,12 +5,6 @@
 .master-tabs > button:not([aria-pressed]) { color:var(--uc-primary) }
 .master-tabs > button:disabled { color:var(--uc-muted); opacity:1 }
 .master-grid td .grid-actions { display:flex; align-items:center; justify-content:center; gap:4px }
-.master-grid td .grid-actions > button, .table-core-frame.master-grid td button.grid-link {
-  color:#084f9e; background:transparent; border:0; border-radius:0; font:inherit;
-  padding:0 4px; min-height:26px; white-space:nowrap; box-shadow:none; cursor:pointer
-}
-.master-grid td .grid-actions > button:disabled, .table-core-frame.master-grid td button.grid-link:disabled { opacity:1; color:#49596b; cursor:not-allowed }
-.master-grid td .grid-actions > button:enabled:hover, .table-core-frame.master-grid td button.grid-link:enabled:hover { text-decoration:underline; color:#064483 }
 .master-grid .table-core-body-wrapper tr td { padding-block:0 }
 .master-grid :is(td,th).col--right { text-align:center }
 .master-panel .entry-row-no .entry-row-no__quick-actions button[data-action] {

@@ -7,5 +7,5 @@ const href=computed(()=>props.code && session.hasPermission("production.welding_
   ? "#welding-sop?code="+encodeURIComponent(props.code) : "")
 </script>
 <template>
-  <a v-if="href" class="uc-link" :href="href" target="_blank" rel="noopener">现行焊接 SOP</a>
+  <a v-if="href" :href="href" target="_blank" rel="noopener">现行焊接 SOP</a>
 </template>

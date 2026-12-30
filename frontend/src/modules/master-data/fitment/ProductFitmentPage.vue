@@ -22,12 +22,12 @@
         :cell-title="(row,col) => col.key==='enabled' ? (row.enabled ? '启用' : '停用') : String(row[col.key]??'')">
         <template #overlay><span v-if="!rows.length" role="status" class="query-empty">{{ error || (busy ? '查询中…' : '暂无结果') }}</span></template>
         <template #cell="{row,column}">
-          <button class="grid-link" v-if="column.key === 'action'" @click="selected = row">{{ manage && row.enabled ? '编辑' : '查看' }}</button>
+          <AppButton size="xs" variant="link" v-if="column.key === 'action'" @click="selected = row">{{ manage && row.enabled ? '编辑' : '查看' }}</AppButton>
           <template v-else-if="column.key === 'enabled'">{{ row.enabled ? '启用' : '停用' }}</template>
-          <button v-else-if="['vehicleSummary','oeSummary','nameEn'].includes(column.key)" class="summary grid-link" type="button"
+          <AppButton size="xs" variant="link" v-else-if="['vehicleSummary','oeSummary','nameEn'].includes(column.key)" class="summary" type="button"
             @mouseenter="show(row.id)" @focus="show(row.id)" @click="pin(row.id)" @mouseleave="leave" @blur="hide" @keydown.esc="hide">
             {{ row[column.key] || '—' }}
-          </button>
+          </AppButton>
           <template v-else>{{ row[column.key] }}</template>
         </template>
       </TableCore>

@@ -18,18 +18,6 @@
 .pt-list .erp-settings-toolbar select { width: 152px; }
 .pt-name, .pt-bar { padding: 7px 10px; border-bottom: 1px solid #dfe6ed; }
 .pt-links { display: flex; gap: 10px; align-items: center; }
-.pt-list .pt-links > button {
-  padding: 0;
-  height: 24px;
-  min-height: 0;
-  border: 0;
-  background: transparent;
-  font: inherit;
-  color: var(--uc-primary);
-  cursor: pointer;
-}
-.pt-list .pt-links > button:disabled { cursor: not-allowed; color: var(--erp-color-text-disabled, #526579); }
-.pt-list .pt-links > button:enabled:hover { text-decoration: underline; }
 .pt-default { color: var(--uc-primary); margin-left: 5px; }
 .pt-published { color: #087458; }
 .pt-draft { color: #9c5a09; }

@@ -1,11 +1,11 @@
 <template>
-  <button class="erp-settings-button" type="button" @click="open">历史采购清理</button>
+  <AppButton variant="secondary" type="button" @click="open">历史采购清理</AppButton>
   <SettingsDialog v-if="panel" class="cleanup" label="历史采购清理" :busy="writing" @close="dispose">
     <header class="erp-settings-toolbar erp-settings-fields">
       <h2>历史采购清理 · {{ account }}</h2>
-      <button type="button" popovertarget="LegacyPurchaseCleanup-help">说明</button>
+      <AppButton variant="secondary" type="button" popovertarget="LegacyPurchaseCleanup-help">说明</AppButton>
       <div popover id="LegacyPurchaseCleanup-help" class="inline-help">先处理没有收货记录的旧订单，再退役无活动订单的计划。作废后保留来源记录。</div>
-      <button type="button" :disabled="busy" @click="load(page)">刷新预览</button>
+      <AppButton variant="secondary" type="button" :disabled="busy" @click="load(page)">刷新预览</AppButton>
     </header>
     <p v-if="message" role="status">{{ message }}</p>
     <template v-if="!target">
@@ -14,17 +14,17 @@
         layout-key="settings:legacy-purchase" fill-width :columns="columns" :rows="rows"
         :row-key="row=>row.kind+row.id" :filter-value="cell" :cell-title="cell">
         <template #cell="{row,column}">
-          <button v-if="column.key==='actions'" type="button" class="list-cell-link"
+          <AppButton size="xs" variant="link" tone="danger" v-if="column.key==='actions'" type="button"
             :disabled="busy || !!row.downstream || !['ORDER','PLAN'].includes(row.kind)" @click="target=row">
             {{ row.kind === "PLAN" ? "预览退役" : row.kind === "ORDER" ? "预览作废" : "未知类型待核对" }}
-          </button>
+          </AppButton>
           <template v-else>{{ cell(row,column) }}</template>
         </template>
       </TableCore>
       <footer class="list-pagination">
-        <button type="button" :disabled="busy || page === 1" @click="load(page-1)">上一页</button>
+        <AppButton variant="secondary" type="button" :disabled="busy || page === 1" @click="load(page-1)">上一页</AppButton>
         第 {{ page }} 页
-        <button type="button" :disabled="busy || rows.length < 30" @click="load(page+1)">下一页</button>
+        <AppButton variant="secondary" type="button" :disabled="busy || rows.length < 30" @click="load(page+1)">下一页</AppButton>
       </footer>
     </template>
     <form class="erp-settings-fields" v-else @submit.prevent="submit">
@@ -32,8 +32,8 @@
       <p>{{ target.issue }}，未结数量 {{ target.remaining }}。{{ target.kind === "PLAN" ? "将退役计划并重算请购占用。" : "将作废此订单，保留原始关联。" }}</p>
       <label>处理原因<input required maxlength="500" v-model.trim="reason"></label>
       <label>当前密码<input required type="password" autocomplete="current-password" v-model="password"></label>
-      <button type="button" :disabled="busy" @click="reset">取消</button>
-      <button class="erp-settings-button" data-kind="danger" :disabled="busy || !reason || !password">确认处理该单</button>
+      <AppButton variant="secondary" type="button" :disabled="busy" @click="reset">取消</AppButton>
+      <AppButton variant="danger" type="submit" :disabled="busy || !reason || !password">确认处理该单</AppButton>
     </form>
   </SettingsDialog>
 </template>

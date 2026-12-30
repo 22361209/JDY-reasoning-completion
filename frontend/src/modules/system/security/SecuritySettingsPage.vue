@@ -3,7 +3,7 @@
     <DocumentCommandHeader class="settings-command" title="安全设置">
       <template #actions>
         <span class="settings-caption">登录与密码策略</span>
-        <button class="erp-settings-button" type="button" popovertarget="SecuritySettingsPage-help">说明</button>
+        <AppButton variant="secondary" type="button" popovertarget="SecuritySettingsPage-help">说明</AppButton>
         <div popover id="SecuritySettingsPage-help" class="inline-help">后登录踢下线只保留一个活动会话。允许多端时，改密仍会使旧会话全部失效。</div>
         <ActionBar size="compact" :actions="securityActions" @action="handleAction" />
       </template>

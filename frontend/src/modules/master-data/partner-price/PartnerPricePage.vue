@@ -274,23 +274,23 @@ void load(1);
       <button class="uc-btn" :disabled="saving || loading" @click="enabled=query=search='';findOwners();choose('')">重置</button>
       <button class="uc-btn" v-if="manage" :disabled="saving || !!mode" @click="emit('import')">批量导入</button>
       <button class="uc-btn" v-if="manage && selected.length" :disabled="saving || loading" @click="adjusting=true">批量调价（{{ selected.length }}）</button>
-      <button class="uc-link" v-if="batch" @click="audit()">批次审计</button>
+      <AppButton size="xs" variant="link" v-if="batch" @click="audit()">批次审计</AppButton>
     </header></template>
     <FeedbackToast v-if="!mode" :message="error" />
     <PartnerPriceGrid :supplier="side==='supplier'" v-model="selected" :rows="rows" :manage="manage" :loading="loading || saving" v-slot="{ row }">
       <template v-if="manage">
-        <button :disabled="saving" @click="edit(row)">编辑</button>
-        <button :disabled="saving || !row.enabled" @click="price(row)">调价</button>
-        <AppButton>
+        <AppButton size="xs" variant="link" :disabled="saving" @click="edit(row)">编辑</AppButton>
+        <AppButton size="xs" variant="link" :disabled="saving || !row.enabled" @click="price(row)">调价</AppButton>
+        <AppButton size="xs" variant="link">
           <template #menu>
-            <button :disabled="saving || !row.enabled || row.is_default" @click="patch(row, { isDefault: true })">设默认</button>
-            <button :disabled="saving" @click="audit(row)">审计</button>
+            <AppButton size="xs" variant="link" :disabled="saving || !row.enabled || row.is_default" @click="patch(row, { isDefault: true })">设默认</AppButton>
+            <AppButton size="xs" variant="link" :disabled="saving" @click="audit(row)">审计</AppButton>
             <hr>
-            <button :disabled="saving" @click="patch(row, { enabled: !row.enabled })">{{ row.enabled ? "停用" : "启用" }}</button>
+            <AppButton size="xs" variant="link" :disabled="saving" @click="patch(row, { enabled: !row.enabled })">{{ row.enabled ? "停用" : "启用" }}</AppButton>
           </template>
         </AppButton>
       </template>
-      <button v-else :disabled="saving" @click="audit(row)">审计</button>
+      <AppButton size="xs" variant="link" v-else :disabled="saving" @click="audit(row)">审计</AppButton>
     </PartnerPriceGrid>
     </StandardListPage></div>
     <PartnerPriceAdjustmentDialog :active="active" v-if="adjusting && manage" :ids="selected" :account="account" :side="side"

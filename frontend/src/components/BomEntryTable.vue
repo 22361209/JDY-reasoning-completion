@@ -16,25 +16,10 @@
     :row-draggable="false"
   >
     <template #cell="{ row: line, column, rowIndex }">
-      <span v-if="column.key === 'rowNo'" class="entry-row-no">
-        <span class="entry-row-no__value">{{ rowIndex + 1 }}</span>
-        <span class="entry-row-no__quick-actions">
-          <button
-            type="button"
-            :disabled="!isDraft"
-            :data-testid="`bom-line-insert-${rowIndex + 1}`"
-            data-action="add" title="在下方新增子件"
-            @click.stop="insertLineAfter(rowIndex)"
-          >+</button>
-          <button
-            type="button"
-            :disabled="!isDraft || lines.length <= 1"
-            :data-testid="`bom-line-delete-${rowIndex + 1}`"
-            data-action="remove" title="删除本行"
-            @click.stop="emit('removeLine', rowIndex)"
-          >-</button>
-        </span>
-      </span>
+      <EntryRowActions v-if="column.key === 'rowNo'" :index="rowIndex" can-add can-remove
+        add-label="在下方新增子件" :add-disabled="!isDraft" :remove-disabled="!isDraft || lines.length <= 1"
+        :add-test-id="`bom-line-insert-${rowIndex + 1}`" :remove-test-id="`bom-line-delete-${rowIndex + 1}`"
+        @add="insertLineAfter(rowIndex)" @remove="emit('removeLine', rowIndex)" />
       <span v-else-if="column.key === 'materialCode'" class="master-selector in-cell">
         <input
           v-model.trim="line.materialCode"
@@ -83,15 +68,15 @@
       <input v-else-if="column.key === 'unitQty'" :value="formatUnitQty(line.unitQty)" disabled type="text" inputmode="decimal" />
       <template v-else-if="column.key === 'issueMethod'">
         <span>{{ line.issueMethod === 'ISSUE' ? '实领' : line.issueMethod === 'COMMON' ? '历史免领' : '历史领料方式待确认' }}</span>
-        <button v-if="isDraft && line.issueMethod !== 'ISSUE'" type="button" @click="resetToIssue(line)">设为实领</button>
+        <AppButton size="xs" variant="link" v-if="isDraft && line.issueMethod !== 'ISSUE'" type="button" @click="resetToIssue(line)">设为实领</AppButton>
       </template>
       <input v-else-if="column.key === 'issueWarehouseCode'" v-model.trim="line.issueWarehouseCode" :disabled="!isDraft" placeholder="默认取物料仓库" @input="emit('markDirty')" />
       <input v-else-if="column.key === 'fixedLossQty'" v-model.trim="line.fixedLossQty" :disabled="!isDraft" type="text" inputmode="decimal" @input="emit('markDirty')" />
       <input v-else-if="column.key === 'lossRate'" v-model.trim="line.lossRate" :disabled="!isDraft" type="text" inputmode="decimal" @input="emit('markDirty')" />
       <span v-else-if="column.key === 'childBomCode'" class="bom-child-choice">
         <input v-model.trim="line.childBomCode" :disabled="!isDraft || line.issueMethod === 'COMMON'" placeholder="可空" @input="resetChildVersion(line)" />
-        <button v-if="isDraft && line.issueMethod !== 'COMMON' && line.childBomCode" type="button" title="选择当前子件 BOM 版本"
-          @click.stop="emit('chooseChildVersion', line)">{{ line.childBomVersionNo ? 'V' + line.childBomVersionNo : '选版' }}</button>
+        <AppButton size="xs" variant="link" v-if="isDraft && line.issueMethod !== 'COMMON' && line.childBomCode" type="button" title="选择当前子件 BOM 版本"
+          @click.stop="emit('chooseChildVersion', line)">{{ line.childBomVersionNo ? 'V' + line.childBomVersionNo : '选版' }}</AppButton>
       </span>
       <input
         v-else-if="column.key === 'lineRemark'"
@@ -105,6 +90,7 @@
 </template>
 
 <script setup lang="ts">
+import EntryRowActions from "./EntryRowActions.vue";
 import { cancelSearch, masterSearch } from "../modules/entry/useMasterTypeahead";
 import { lossUsage, unitQuantity } from "../modules/production/bom/bomDecimal";
 import { fetchProductCandidates, candidateLimitMessage } from "../services/masterCandidateApi";

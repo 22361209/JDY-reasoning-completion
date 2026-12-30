@@ -4,22 +4,22 @@
     <DocumentCommandHeader class="settings-command" title="Excel 导入">
       <template #actions>
         <span class="settings-caption">{{ importState.statusLabel.value }}</span>
-        <button
+        <AppButton variant="secondary"
           type="button"
           :disabled="!canImport || importState.templateDownloading.value || importState.busy.value"
           data-testid="master-data-import-template-download"
           @click="importState.downloadTemplate"
         >
           {{ importState.templateDownloading.value ? "下载中…" : "下载预置模板" }}
-        </button>
-        <button
+        </AppButton>
+        <AppButton variant="secondary"
           type="button"
           :disabled="importState.busy.value"
           data-testid="master-data-import-reset"
           @click="importState.resetWorkspace()"
         >
           重置
-        </button>
+        </AppButton>
       </template>
     </DocumentCommandHeader>
 
@@ -93,26 +93,25 @@
               <small v-if="importState.selectedFile.value">{{ importState.fileSizeLabel.value }}</small>
               <small v-else>浏览器不读取文件内容，文件将直接上传到服务端预检。</small>
             </div>
-            <button
+            <AppButton variant="secondary"
               type="button"
               :disabled="!importState.selectedFile.value || importState.busy.value"
               data-testid="master-data-import-file-clear"
               @click="importState.clearFile"
             >
               清除
-            </button>
+            </AppButton>
           </div>
 
           <div class="master-data-import-upload-actions">
-            <button
-              class="primary-action"
+            <AppButton :variant="importState.canConfirm.value ? 'secondary' : 'primary'"
               type="button"
               :disabled="!importState.canPreview.value"
               data-testid="master-data-import-dry-run"
               @click="importState.runPreview"
             >
               {{ importState.workflowState.value === "DRY_RUNNING" ? "正在预检…" : "上传并预检" }}
-            </button>
+            </AppButton>
             <span
               class="master-data-import-status"
               :class="`is-${importState.statusTone.value}`"
@@ -176,7 +175,7 @@
           </div>
 
           <div class="master-data-import-summary-actions">
-            <button
+            <AppButton variant="secondary"
               type="button"
               :disabled="!importState.canDownloadErrorReceipt.value"
               data-testid="master-data-import-error-receipt"
@@ -187,16 +186,15 @@
                 : importState.currentJob.value?.errorRows
                   ? "下载错误回执"
                   : partner ? "下载 CSV 回执" : "下载预检回执" }}
-            </button>
-            <button
-              class="primary-action"
+            </AppButton>
+            <AppButton variant="primary"
               type="button"
               :disabled="!importState.canConfirm.value"
               data-testid="master-data-import-confirm"
               @click="importState.openConfirmDialog"
             >
               确认导入
-            </button>
+            </AppButton>
           </div>
 
           <div
@@ -209,14 +207,14 @@
             <span v-else-if="special">适配资料已更新，可在适配总表核对。</span>
             <span v-else-if="partner">对照和价格已更新。</span>
             <span v-else>已新增 {{ importState.currentJob.value.committedRows }} 条{{ importState.selectedDefinition.value.label }}草稿。</span>
-            <button
+            <AppButton variant="secondary"
               type="button"
               :disabled="!canImport || (importState.selectedDefinition.value.type === 'product' && !productRead)"
               data-testid="master-data-import-open-list"
               @click="emit('openList', importState.selectedDefinition.value.listKey)"
             >
               {{ special ? "打开适配总表" : "打开资料列表" }}
-            </button>
+            </AppButton>
           </div>
         </section>
 
@@ -318,22 +316,22 @@
             </TableCore>
           </div>
           <div class="master-data-import-pagination">
-            <button
+            <AppButton variant="secondary"
               type="button"
               :disabled="!importState.canPreviousPreviewPage.value"
               data-testid="master-data-import-preview-previous"
               @click="importState.previousPreviewPage"
             >
               上一页
-            </button>
-            <button
+            </AppButton>
+            <AppButton variant="secondary"
               type="button"
               :disabled="!importState.canNextPreviewPage.value"
               data-testid="master-data-import-preview-next"
               @click="importState.nextPreviewPage"
             >
               下一页
-            </button>
+            </AppButton>
           </div>
         </section>
       </div>
@@ -344,17 +342,17 @@
             <h3>最近任务</h3>
             <p>仅显示当前账套、当前操作人的导入任务。</p>
           </div>
-          <button
+          <AppButton variant="secondary"
             type="button"
             :disabled="!canImport || importState.recentLoading.value"
             data-testid="master-data-import-recent-refresh"
             @click="importState.loadRecentJobs"
           >
             刷新
-          </button>
+          </AppButton>
         </div>
         <div class="master-data-import-recent-list">
-          <button
+          <AppButton variant="secondary"
             v-for="job in importState.recentJobs.value"
             :key="job.id"
             type="button"
@@ -370,7 +368,7 @@
               <em :class="`is-${jobStatusTone(job.status)}`">{{ jobStatusLabel(job.status) }}</em>
               <small>{{ formatDateTime(job.createdAt) }}</small>
             </span>
-          </button>
+          </AppButton>
           <div v-if="!importState.recentLoading.value && !importState.recentJobs.value.length" class="master-data-import-recent-empty">
             暂无导入任务。
           </div>
@@ -406,24 +404,23 @@
         <p v-if="summary">写入 {{ summary.added + summary.changed }} 条价格，修改 {{ summary.metadataChanged }} 条对照资料。</p>
         <p id="master-data-import-confirm-description">{{ bomSummary }} 将处理 {{ importState.currentJob.value?.validRows ?? 0 }} 行，任一失败整批回滚。</p>
         <p>确认时服务端会重新校验编码与引用；预检通过不代表可以绕过实时校验。</p>
-        <div class="settings-actions">
-          <button
+        <DialogFooter class="settings-actions">
+          <template #cancel><AppButton variant="secondary"
             type="button"
             :disabled="importState.workflowState.value === 'COMMITTING'"
             @click="importState.closeConfirmDialog"
           >
             取消
-          </button>
-          <button
-            class="erp-settings-button" data-kind="confirm"
+          </AppButton></template>
+          <template #confirm><AppButton :variant="plan?.mode === 'REPLACE' ? 'danger' : 'primary'"
             type="button"
             :disabled="!importState.canConfirm.value || (summary?.requiresHighImpactConfirm && !importState.highImpactConfirmed.value) || importState.workflowState.value === 'COMMITTING'"
             data-testid="master-data-import-confirm-submit"
             @click="importState.submitConfirm"
           >
             {{ importState.workflowState.value === "COMMITTING" ? "正在导入…" : plan?.mode === "REPLACE" ? "确认替换" : "确认写入" }}
-          </button>
-        </div>
+          </AppButton></template>
+        </DialogFooter>
       </div>
     </SettingsDialog>
 
@@ -438,10 +435,10 @@
       >
         <h3 id="master-data-import-type-change-title">切换资料类型</h3>
         <p id="master-data-import-type-change-description">当前文件或预检结果将被清除，旧任务令牌不再用于本次操作。</p>
-        <div class="settings-actions">
-          <button type="button" @click="importState.cancelTypeChange">取消</button>
-          <button class="danger-action" type="button" data-testid="master-data-import-type-change-confirm" @click="importState.confirmTypeChange">清除并切换</button>
-        </div>
+        <DialogFooter class="settings-actions">
+          <template #cancel><AppButton variant="secondary" type="button" @click="importState.cancelTypeChange">取消</AppButton></template>
+          <template #confirm><AppButton variant="danger" type="button" data-testid="master-data-import-type-change-confirm" @click="importState.confirmTypeChange">清除并切换</AppButton></template>
+        </DialogFooter>
       </div>
     </SettingsDialog>
   </section>

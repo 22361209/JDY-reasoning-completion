@@ -1,6 +1,6 @@
 <template>
   <SettingsDialog class="pt-overlay" :class="{clean}" label="单据打印预览" :busy="printing" @close="close">
-      <button class="erp-settings-button pt-exit" v-if="clean" @click="clean=false">退出全屏</button>
+      <AppButton variant="secondary" class="pt-exit" v-if="clean" @click="clean=false">退出全屏</AppButton>
       <div v-show="!clean" class="pt-bar erp-settings-toolbar">
         <strong>打印预览 · {{ billNo }}</strong>
         <select v-model="code" aria-label="打印模板" :disabled="printing || downloading" @change="load(null)">
@@ -9,10 +9,10 @@
           </option>
         </select>
         <template v-if="openSettings && session.hasPermission('system.print_template.manage') && !initialCode">
-          <button class="erp-settings-button" type="button" :disabled="!data || printing || downloading" @click="manage(true)">
+          <AppButton variant="secondary" type="button" :disabled="!data || printing || downloading" @click="manage(true)">
             {{ currentTemplate?.isBuiltin ? '查看预置模板' : '修改模板' }}
-          </button>
-          <button class="erp-settings-button" type="button" :disabled="!data || printing || downloading" @click="manage(false)">模板管理</button>
+          </AppButton>
+          <AppButton variant="secondary" type="button" :disabled="!data || printing || downloading" @click="manage(false)">模板管理</AppButton>
         </template>
         <label>每张打印分录数
           <input type="number" v-model.number="rowsPerSheet" min="0" max="50" step="1" style="width:66px"
@@ -22,16 +22,16 @@
           <option v-for="(label,key) in printModes(type)" :key="key" :value="key">{{ label }}</option>
         </select>
         <select v-model="zoom" aria-label="缩放"><option :value="0">适应宽度</option><option :value=".75">75%</option><option :value="1">100%</option><option :value="1.25">125%</option></select>
-        <button class="erp-settings-button" @click="clean=true">全屏白底</button>
+        <AppButton variant="secondary" @click="clean=true">全屏白底</AppButton>
         <template v-if="layout?.page.copyMode==='PLAIN_MULTI'">
-          <button class="erp-settings-button" :disabled="printing" @click="selected=layout.page.copyLabels.map((_,i)=>i)">全选连打</button>
+          <AppButton variant="secondary" :disabled="printing" @click="selected=layout.page.copyLabels.map((_,i)=>i)">全选连打</AppButton>
           <label class="pt-chip" v-for="(label,i) in layout.page.copyLabels" :key="i"><input type="checkbox" v-model="selected" :value="i" :disabled="printing" />{{ label }}</label>
         </template>
         <span v-else-if="layout">针式复写 · 仅打印 1 份</span>
         <div class="pt-preview-actions">
-          <button class="erp-settings-button" :disabled="printing" @click="close">关闭</button>
-          <button class="erp-settings-button" v-if="data?.layout.schemaVersion===1" :disabled="printing || downloading" @click="pdf">下载传统 PDF</button>
-          <button class="erp-settings-button" type="button" :disabled="!validRows || !active?.model || printing || downloading" data-kind="confirm" @click="print">确定并打印</button>
+          <AppButton variant="secondary" :disabled="printing" @click="close">关闭</AppButton>
+          <AppButton variant="secondary" v-if="data?.layout.schemaVersion===1" :disabled="printing || downloading" @click="pdf">下载传统 PDF</AppButton>
+          <AppButton variant="secondary" type="button" :disabled="!validRows || !active?.model || printing || downloading" @click="print">确定并打印</AppButton>
         </div>
       </div>
       <FeedbackToast :message="!validRows ? '请输入 0 至 50 的整数' : error" persistent />

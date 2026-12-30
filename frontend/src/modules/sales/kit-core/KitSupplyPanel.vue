@@ -90,11 +90,11 @@ function choose(row: Gap, event: Event) {
         :columns="[['code','物料编码',90],['name','物料名称',99],['0','报价一',122],['1','报价二',122],['2','报价三',122]]">
         <template #cell="{row,field,value}">
           <template v-if="field==='name' || field==='code'">{{ value }}</template>
-          <button v-else-if="row.offers[+field]" class="kit-link" :class="{picked:row.selected?.id===row.offers[+field].id}"
+          <AppButton size="xs" variant="link" v-else-if="row.offers[+field]" :class="{picked:row.selected?.id===row.offers[+field].id}"
             :aria-pressed="row.selected?.id===row.offers[+field].id" :title="row.offers[+field].name"
             :disabled="locked" @click="selectSupplier(row.id,row.offers[+field].id)">
             {{ row.offers[+field].code }} {{ row.offers[+field].price || '待定' }} / {{ row.offers[+field].days ?? '—' }}
-          </button>
+          </AppButton>
           <span v-else>—</span>
         </template>
       </KitGrid>
@@ -102,7 +102,7 @@ function choose(row: Gap, event: Event) {
   </section>
 </template>
 <style scoped>
-.kit-surface .kit-grid td > button.kit-link.picked { color:#084799; background:#e1efff; font-weight:600; }
+.kit-surface .kit-grid td > button.picked:enabled { text-decoration:underline; font-weight:600; }
 .supply { display: grid; grid-template-columns: minmax(0, 38fr) minmax(0, 62fr); gap: 10px; }
 .supply > section { min-width: 0; }
 @container (max-width: 995px) { .supply { grid-template-columns: minmax(0, 1fr); } }

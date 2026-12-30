@@ -12,7 +12,7 @@ const props = defineProps<{
 }>();
 const sequence = inject<ComputedRef<{ current:number; total:number; busy:boolean; go:(page:number)=>void }>>("recordSequence");
 const full = ref(false);
-const toggle = ref<HTMLButtonElement>();
+const toggle = ref<Pick<HTMLButtonElement, "focus">>();
 const tone = computed(() => /作废|红冲|禁用/.test(props.statusLabel) ? "danger"
   : /已审核|已完成|已下达/.test(props.statusLabel) ? "success"
   : /草稿|未审核|待审/.test(props.statusLabel) ? "pending" : "muted");
@@ -48,11 +48,11 @@ onDeactivated(() => { full.value = false; });
           <span v-if="dirty" class="dirty-tip">未保存</span>
         </div>
         <slot name="actions" :audited="isReadOnlyDocument(statusLabel)" />
-        <button ref="toggle" type="button" class="uc-link detail-toggle" :aria-pressed="full"
+        <AppButton size="md" variant="link" ref="toggle" type="button" class="detail-toggle" :aria-pressed="full"
           :aria-label="full ? '退出全屏' : '明细全屏'" :title="full ? '退出全屏' : '明细全屏'"
           data-testid="entry-fullscreen" @click="toggleFull"><ControlIcon name="fullscreen" />
           <span class="doc-wide-label">{{ full ? "退出全屏" : "明细全屏" }}</span>
-        </button>
+        </AppButton>
         <RecordPager v-if="!full" :current="sequence?.current || 0" :total="sequence?.total || 0"
           :busy="!sequence?.current || sequence.busy" @change="turn" />
       </template>

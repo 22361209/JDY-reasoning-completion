@@ -211,6 +211,20 @@ test("solid controls retain AA text on hover and the screen heading is legible",
   for(const file of ["MobileTransferReceiveView","DirectDispatch","TransitDesk","RelayDesk","PlantRelayKanbanView"]){
     const source=read(file+".vue");
     const primary=read("../../../shared/ui-constitution/constitution.css").match(/--uc-primary: (#[a-f0-9]{6})/)[1];
+    if (file==="MobileTransferReceiveView" || file==="TransitDesk") {
+      if (file==="MobileTransferReceiveView") {
+        assert.match(source, /<AppButton size="lg" variant="secondary" type="submit"[^>]*>查找/);
+        assert.match(source, /<AppButton size="lg" variant="primary"[^>]*@click="confirmReceipt"/);
+      } else {
+        assert.match(source,/<ActionBar desk [^]*defineAction\('save'/);
+        assert.match(source,/<AppButton size="xs" variant="link"[^>]*column.key==='tools'[^]*?>选入<\/AppButton>/);
+      }
+      const shared=read("../../../components/ui/AppButton.vue");
+      assert.match(shared,/\.app-button--primary:not\(:disabled\):hover {[^}]*background: var\(--erp-color-primary-hover\)/);
+      const hover=read("../../../styles/tokens.css").match(/--erp-color-primary-hover: #([a-f0-9]{6})/)[1];
+      for (const color of [primary.slice(1),hover]) assert.ok(1.05/(luminance(color)+0.05)>=4.5,file);
+      continue;
+    }
     if(file!=="PlantRelayKanbanView") assert.match(source,/background:\s*var\(--uc-primary\)/);
     const hover=source.replaceAll("var(--uc-primary)",primary).match(/:enabled:hover\s*\{\s*background:\s*#([0-9a-f]{6});\s*color:\s*white/);
     assert.ok(hover,file);

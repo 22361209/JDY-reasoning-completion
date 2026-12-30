@@ -110,14 +110,13 @@
     <template #sourceActions>
       <span v-if="sourcePurchasePlanNos.length" class="purchase-order-plan-trace">
         <span>来源采购计划</span>
-        <button
+        <AppButton size="xs" variant="link"
           v-for="billNo in sourcePurchasePlanNos"
           :key="billNo"
-          class="source-line-link"
           type="button"
           :data-testid="`purchase-order-open-source-plan-${billNo}`"
           @click="historyPlan = billNo"
-        >{{ billNo }}</button>
+        >{{ billNo }}</AppButton>
       </span>
     </template>
     <template #entryActions>
@@ -137,16 +136,16 @@
             :cell-title="(row, column) => String(row[column.key])"
           >
             <template #cell="{ row, column }">
-              <button v-if="column.key === 'lineAction' && row.lineAction" type="button"
+              <AppButton size="xs" variant="link" v-if="column.key === 'lineAction' && row.lineAction" type="button"
                 :data-testid="`purchase-line-action-${row.lineNo}`"
                 @click="document.openLifecycleAction(row.lineAction === '行关闭' ? 'close' : 'unclose', Number(row.lineNo))">
                 {{ row.lineAction }}
-              </button>
-              <button v-else-if="column.key === 'freezeAction' && row.freezeAction" type="button"
+              </AppButton>
+              <AppButton size="xs" variant="link" v-else-if="column.key === 'freezeAction' && row.freezeAction" type="button"
                 :data-testid="`purchase-line-freeze-${row.lineNo}`"
                 @click="document.openLifecycleAction(row.freezeAction === '行冻结' ? 'freeze' : 'unfreeze', Number(row.lineNo))">
                 {{ row.freezeAction }}
-              </button>
+              </AppButton>
               <template v-else>{{ column.key === 'lineNo' ? `#${row.lineNo}` : row[column.key] }}</template>
             </template>
           </TableCore>

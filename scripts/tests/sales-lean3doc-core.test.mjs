@@ -211,10 +211,12 @@ test("禁用文字在普通、弹窗和逾期行背景均满足对比度", () =>
     return linear[0] * 0.2126 + linear[1] * 0.7152 + linear[2] * 0.0722;
   }
   for (const file of ["FulfillmentRows.vue", "PackingReportDialog.vue", "ShortShipForkDialog.vue",
-      "../../../components/report/ReportQueryPage.vue"]) {
+      "../../../components/ui/AppButton.vue"]) {
     assert.match(read(file), /:disabled[^{]*\{[^}]*color: #576778/);
   }
   assert.match(read("../../../styles/workspace.css"),/:disabled[^{]*\{[^}]*color: var\(--uc-disabled-text\)/);
+  assert.match(read("../../../components/report/ReportQueryPage.vue"), /class="tracking-links"[^]*?<AppButton size="xs" variant="link" v-if="canNotify"/);
+  assert.match(read("../../../components/ui/AppButton.vue"), /\.app-button--xs\.app-button--link:disabled { color: #576778/);
   assert.ok((luminance("eff2f6") + 0.05) / (luminance("49576a") + 0.05) >= 5.26);
   for (const bg of ["f5f7f9", "ffffff", "fff5e7"]) {
     assert.ok((luminance(bg) + 0.05) / (luminance("576778") + 0.05) >= 5.26);

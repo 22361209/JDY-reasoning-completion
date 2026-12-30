@@ -19,6 +19,11 @@ import ModalClose from "/src/components/ui/ModalClose.vue"
 import Bell from "/src/modules/collaboration/Bell.vue"
 import { collaborationKey } from "/src/modules/collaboration/collaboration"
 import StandardDocPage from "/src/components/StandardDocPage.vue"
+import ActionBar from "/src/components/ActionBar.vue"
+import { defineAction } from "/src/components/actions/actionRegistry"
+import EntryRowActions from "/src/components/EntryRowActions.vue"
+import TableCore from "/src/components/table/TableCore.vue"
+import ApiTokensPage from "/src/modules/system/api-tokens/ApiTokensPage.vue"
 import ActionConfirm from "/src/components/ActionConfirm.vue"
 import "/src/styles/tokens.css"
 import "/src/styles/base.css"
@@ -57,6 +62,38 @@ app.provide(collaborationKey,{
   pending:ref(false),writing:ref(false),revision:ref(0),scope:ref("fixture")
 })
 for (const [name,component] of Object.entries({AppButton,ControlIcon,DialogFooter,ModalClose,PaginationBar})) app.component(name,component)
+window.mountRows = () => {
+  app.unmount()
+  const key = {id:"demo",version:3,name:"示例",tokenPrefix:"示例",accountName:"测试",accountCode:"demo",
+    roleName:"示例组",status:"ACTIVE",scopes:[],rateLimitPerMin:60}
+  window.calls=[]
+  window.fetch = async (url,options) => {
+    window.calls.push([url,options.method || "GET"])
+    if (url==="/api/system/api-tokens/revoke") {
+      await new Promise(resolve=>window.completeRevoke=resolve)
+      options.signal.throwIfAborted()
+      key.status="REVOKED"
+      return new Response(null,{status:204})
+    }
+    return Response.json({items:[key],accounts:[],roles:[],labels:{}})
+  }
+  const rows = createApp({render:()=>h("div",{style:"width:980px;height:650px"},[
+    h("div",{id:"commands",style:"width:480px"},h(ActionBar,{desk:true,actions:[
+      defineAction("showList"),defineAction("refresh"),defineAction("export",{menuOnly:true})
+    ]})),
+    h("button",{id:"native"},"普通操作"),
+    h(TableCore,{kind:"entry",frameClass:"entry-table",testId:"lines",columns:[
+      {key:"rowNo",title:"序号",width:48},{key:"action",title:"操作",width:140}
+    ],rows:[{lineNo:9}],rowKey:r=>r.lineNo},{
+      cell:({column,row,rowIndex})=>column.key==="rowNo"?
+        h(EntryRowActions,{index:rowIndex,lineNo:row.lineNo,canAdd:true,canRemove:true,removeDisabled:true}):
+        h(AppButton,{size:"xs",variant:"link"},()=>"编辑")
+    }),
+    h(ApiTokensPage,{isPlatformAdmin:true,accountSetId:"demo"})
+  ])})
+  for (const [name,component] of Object.entries({AppButton,ControlIcon,DialogFooter,ModalClose,PaginationBar})) rows.component(name,component)
+  rows.mount("#fixture")
+}
 app.mount("#fixture")
 `
 let browser, page
@@ -155,4 +192,49 @@ test("单据顶栏首末张禁用翻页按钮高 32px、透明无框且保留禁
     assert.deepEqual(actual,labels.map(label=>[label,32,"rgba(0, 0, 0, 0)","0px","rgb(100, 116, 139)","not-allowed"]))
     await pager.getByRole("button",{name:labels[0]==="首张"?"末张":"首张"}).click()
   }
+})
+
+test("动作条返回白底，更多保留键盘焦点，行操作与吊销确认保持行高、对齐和单次写入",async()=>{
+  await page.setViewportSize({width:1440,height:900})
+  await page.evaluate(()=>window.mountRows())
+  const revoke=page.getByRole("button",{name:"吊销",exact:true})
+  await revoke.waitFor()
+  const box=locator=>locator.evaluate(el=>{
+    const css=getComputedStyle(el)
+    return [el.offsetHeight,css.backgroundColor,css.borderWidth,css.color,css.borderColor]
+  })
+  assert.equal((await box(page.locator("#native")))[1],"rgb(255, 255, 255)")
+  assert.equal((await box(page.locator("#native")))[4],"rgb(199, 212, 226)")
+  const back=page.locator('#commands [data-action="showList"]')
+  assert.deepEqual((await box(back)).slice(0,3),[32,"rgb(255, 255, 255)","1px"])
+  const more=page.locator("#commands .command-trigger")
+  assert.equal((await box(more))[0],32)
+  await more.click()
+  await page.locator("#commands .command-panel button").press("Escape")
+  assert.ok(await more.evaluate(el=>el===document.activeElement))
+  for (const id of ["lines","api-token-grid"]) {
+    const grid=page.getByTestId(id)
+    assert.equal(await grid.locator(".canvas-rows :is(button,.entry-row-no__value)").count(),0)
+    assert.equal(await grid.locator("tr[data-grid-index]").count(),1)
+    assert.equal(await grid.locator("tr[data-grid-index]").evaluate(row=>row.offsetHeight),31)
+    const edges=await grid.evaluate(node=>["thead th","tr[data-grid-index] td"].map(selector=>
+      Array.from(node.querySelectorAll(selector),el=>el.getBoundingClientRect().right)))
+    assert.deepEqual(edges[0],edges[1])
+  }
+  assert.equal(await page.locator(".entry-row-no__value").textContent(),"9")
+  assert.ok(await page.locator('.entry-row-actions [data-action="remove"]').isDisabled())
+  assert.deepEqual((await box(page.getByRole("button",{name:"编辑",exact:true}))).slice(0,4),
+    [24,"rgba(0, 0, 0, 0)","0px","rgb(9, 93, 189)"])
+  assert.deepEqual((await box(revoke)).slice(0,4),[24,"rgba(0, 0, 0, 0)","0px","rgb(186, 32, 43)"])
+  assert.deepEqual(await page.locator(".keys .actions button").allTextContents(),["接入文档与 MCP 配置","+ 新建 API 密钥"])
+  await revoke.click()
+  const confirm=page.getByRole("button",{name:"确认吊销"})
+  await confirm.click()
+  await page.keyboard.press("Escape")
+  assert.ok(await confirm.isDisabled())
+  await page.evaluate(()=>window.completeRevoke())
+  await revoke.waitFor({state:"detached"})
+  assert.deepEqual(await page.evaluate(()=>window.calls),[
+    ["/api/system/api-tokens","GET"],["/api/system/api-tokens/revoke","POST"],["/api/system/api-tokens","GET"]
+  ])
 })

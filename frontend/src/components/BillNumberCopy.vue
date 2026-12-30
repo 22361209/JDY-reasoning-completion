@@ -1,5 +1,5 @@
 <template>
-  <AppButton v-if="billNo.trim()" class="bill-number-copy" :class="{'copy-inline': compact, 'grid-link': !!$slots.default}"
+  <AppButton v-if="billNo.trim()" class="bill-number-copy" :class="{'copy-inline': compact}"
     :title="hint || '复制'+(label || '单号')" :aria-label="'复制'+(label || '单号')" size="xs" variant="link"
     :icon="compact && !$slots.default ? 'copy' : undefined" :icon-only="compact && !$slots.default"
     type="button" aria-live="polite" @click.stop.prevent="copy">

@@ -36,8 +36,8 @@
       </template>
       <template #cell="{ row,column,rowIndex }">
         <span v-if="column.key === 'childProductCode' && !reverse" :style="{paddingLeft: (row.level-1)*14+'px'}">
-          <button v-if="row.hasChildBom" type="button" class="toggle list-cell-link" :aria-expanded="!collapsed.has(rowIndex)"
-            :aria-label="'切换子件 '+row.childProductCode" @click="toggle(rowIndex)"><ControlIcon :name="collapsed.has(rowIndex) ? 'right' : 'down'" /></button>
+          <AppButton size="xs" variant="link" v-if="row.hasChildBom" type="button" class="toggle" :aria-expanded="!collapsed.has(rowIndex)"
+            :aria-label="'切换子件 '+row.childProductCode" @click="toggle(rowIndex)"><ControlIcon :name="collapsed.has(rowIndex) ? 'right' : 'down'" /></AppButton>
           <span v-else>· </span>
         </span>
         {{ displayField(column.key, display(column.key,row[column.key])) }}

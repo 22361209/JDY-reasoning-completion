@@ -218,7 +218,7 @@ defineExpose({scanTicket,goBack(){
       <input v-model="code" :disabled="busy || uncertain" aria-label="跟车码" autocomplete="off" autofocus
         autocapitalize="off" enterkeyhint="go" placeholder="扫描或粘贴跟车码" />
       <MobileScanButton compact :active="props.active" :disabled="busy || uncertain || !!switchTarget" @receive="scanTicket" @notice="scanNotice" />
-      <button type="submit" class="primary-action" :disabled="busy || uncertain || !code.trim()">查找</button>
+      <AppButton size="lg" variant="secondary" type="submit" :disabled="busy || uncertain || !code.trim()">查找</AppButton>
     </form>
     <dialog ref="switchDialog" aria-labelledby="switch-title" @cancel.prevent>
       <ModalClose @close="cancelSwitch" />
@@ -248,9 +248,9 @@ defineExpose({scanTicket,goBack(){
           差异 <strong>{{ result.difference }}</strong> {{ selected.unit }}，签收后自动通知发出方核对
         </template>
       </p>
-      <button type="button" class="confirm primary-action" :disabled="busy || uncertain || 'error' in result" @click="confirmReceipt">
+      <AppButton size="lg" variant="primary" type="button" class="confirm" :disabled="busy || uncertain || 'error' in result" @click="confirmReceipt">
         {{ uncertain ? "请先刷新核对" : busy ? "处理中…" : "确认实收" }}
-      </button>
+      </AppButton>
       <button v-if="cancel && !selected.billNo.startsWith('DBCK')" type="button" class="return" :disabled="busy || uncertain" @click="returning=true">撤销发运</button>
       <dialog ref="returnDialog" @cancel.prevent aria-label="核实实物归还">
         <ModalClose :disabled="busy" @close="closeReturn" />
@@ -307,7 +307,7 @@ dialog::backdrop { background: rgb(12 35 53 / 55%); }
 dialog button:not(.modal-close) { width: 100%; margin-top: 8px; }
 .return, .return:enabled:hover { width: 100%; margin-top: 18px; color: var(--uc-danger); border-color: var(--uc-danger); }
 .confirm { width: 100%; margin-top: 12px; font-size: 20px; min-height: 56px; }
-.confirm:enabled, form button.primary-action:enabled, button.primary-action:enabled:hover { background: var(--uc-primary); color: white; border-color: var(--uc-primary); }
+
 .item { margin-top: 10px; width: 100%; text-align: left; border-color: #597380; }
 .item b { display: block; margin: 4px 0; font-size: 19px; }
 .item[aria-pressed=true] { border-color: #0958ad; background: #e6f1ff; }

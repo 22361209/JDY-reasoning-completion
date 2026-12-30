@@ -253,14 +253,14 @@ async function output() {
       :columns="columns" :rows="rows" :row-key="r=>r.productId" :cell-title="(r,c)=>r[c.key] || ''">
       <template #cell="{row,column:{key}}">
         <template v-if="key==='photo'">
-          <button v-if="pictures.has(row.productId)" class="uc-link" @click="open('photo',row)"><img :src="pictures.get(row.productId)" :alt="row.bld"></button>
+          <AppButton size="xs" variant="link" v-if="pictures.has(row.productId)" @click="open('photo',row)"><img :src="pictures.get(row.productId)" :alt="row.bld"></AppButton>
           <span v-else>—</span>
         </template>
         <span v-else-if="key==='actions'">
-          <button v-if="fitmentManage" class="uc-link" @click="openFitment(row)">适配/OE</button>
-          <button v-if="manage" class="uc-link" @click="open('profile',row)">目录</button>
-          <button v-if="packEdit" class="uc-link" @click="open('packaging',row)">包装</button>
-          <button v-if="priceEdit" class="uc-link" @click="open('price',row)">调价</button>
+          <AppButton size="xs" variant="link" v-if="fitmentManage" @click="openFitment(row)">适配/OE</AppButton>
+          <AppButton size="xs" variant="link" v-if="manage" @click="open('profile',row)">目录</AppButton>
+          <AppButton size="xs" variant="link" v-if="packEdit" @click="open('packaging',row)">包装</AppButton>
+          <AppButton size="xs" variant="link" v-if="priceEdit" @click="open('price',row)">调价</AppButton>
         </span>
         <span v-else-if="['netWeightKg','grossWeightKg','unitVolumeCbm','price'].includes(key)" :class="{'sales-result':key==='price'}">{{ decimal(row[key]) || '—' }}</span>
         <span v-else :class="{bad:key==='state' && !row.enabled}">{{ row[key] || '—' }}</span>
