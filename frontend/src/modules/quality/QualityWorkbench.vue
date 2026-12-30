@@ -424,7 +424,7 @@ function confirmRemoval(target:Row|Inspection){
     const reason=target.deleteRequiresReason
     const answer=await deleteConfirm.value?.ask(
       reason?`确认删除 ${name??""} ${status[target.status]}的检验记录？`:`确认删除 ${name??""} 的检验草稿和本机未提交的读数及照片？`,
-      reason?{label:"删除原因",min:2,max:200}:false)
+      reason?{label:"删除原因",min:2,max:200}:false, "danger")
     if(!answer || owner!==scope || owner.signal.aborted || !canRemove(target))return
     if(props.reserve && !props.reserve(target.id))throw Error("该报告正在写入，请稍后删除")
     try{await deleteInspection(target,reason?answer:undefined)}

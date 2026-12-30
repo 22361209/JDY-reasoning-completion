@@ -54,7 +54,7 @@ watch(panel, (element, _, cleanup) => {
       <header><strong>选择{{ field.label }}</strong><ModalClose inline @close="close" /></header>
       <form @submit.prevent="query(1)">
         <input v-model="keyword" aria-label="编码或名称" placeholder="按编码或名称查询" />
-        <button type="submit" class="primary-action">查询</button>
+        <AppButton size="sm" variant="primary" type="submit">查询</AppButton>
       </form>
       <p v-if="read.loading.value" role="status">正在查询…</p>
       <p v-else-if="error" role="alert">{{ error }}</p>
@@ -63,9 +63,9 @@ watch(panel, (element, _, cleanup) => {
         <strong>{{ row.code }}</strong><span>{{ row.name }}</span>
       </button>
       <footer>
-        <button type="button" :disabled="page === 1 || read.loading.value" @click="query(page - 1)">上一页</button>
-        第 {{ page }} 页，共 {{ total }} 条
-        <button type="button" :disabled="page * size >= total || read.loading.value" @click="query(page + 1)">下一页</button>
+        <PaginationBar mode="list" :current="page" :pages="Math.ceil(total / size)" :busy="read.loading.value" @change="query">
+          第 {{ page }} 页，共 {{ total }} 条
+        </PaginationBar>
       </footer>
     </dialog>
   </Teleport>

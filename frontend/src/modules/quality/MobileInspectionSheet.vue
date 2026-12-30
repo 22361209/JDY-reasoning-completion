@@ -231,7 +231,7 @@ async function saveDraft() {
 }
 async function discard() {
   if (!props.canDelete || props.paused || busy.value || blocked.value || !props.repository.discard || conflict.value || props.signal.aborted ||
-      !await actionConfirm.value?.ask("确认删除未提交检验草稿及本机未提交读数和照片？") || busy.value || blocked.value || props.signal.aborted) return
+      !await actionConfirm.value?.ask("确认删除未提交检验草稿及本机未提交读数和照片？", false, "danger") || busy.value || blocked.value || props.signal.aborted) return
   busy.value=true
   try {
     const saved=await store.flush()

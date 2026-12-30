@@ -59,7 +59,7 @@
 .mw .mw-bar button:focus-visible { outline-color:white; }
 .mw .mw-bar button:enabled:hover,.mw #mw-actions button:enabled:hover { background:rgba(255,255,255,0.12); }
 .mw .mw-bar button:enabled:active,.mw #mw-actions button:enabled:active { background:rgba(255,255,255,0.22); }
-.mw #mw-actions button:disabled { color:white; opacity:1; background:transparent; }
+.mw #mw-actions button:disabled { color:rgba(255,255,255,0.48); opacity:1; background:transparent; cursor:not-allowed; }
 .mw #mw-actions .q-more button { color:#a11e35; }
 .mw #mw-actions .q-more button:enabled:hover { background:#fbe9ef; }
 #mw-actions, #mw-actions>div { display:flex; align-items:center; flex:none; }

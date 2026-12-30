@@ -94,6 +94,12 @@ function workbenchPage(document, Node) {
   const module = {exports:{}};
   const imports = {vue,"./model":model,"./useBoardSort":load("workbench/useBoardSort",dependencies),"../shell/ShellIcon.vue":()=>null,"./PinButton.vue":()=>null};
   Function("module","exports","require","document","Node",js)(module,module.exports,key=>imports[key],document,Node);
+  const close = parse(read("frontend/src/components/ui/ModalClose.vue")).descriptor;
+  const code = compileScript(close,{id:"modal-close",inlineTemplate:true}).content;
+  const compiled = {exports:{}};
+  Function("module","exports","require",transformSync(code,{loader:"ts",format:"cjs"}).code)(
+    compiled,compiled.exports,key=>key==="vue" ? vue : {});
+  module.exports.default.components = {ModalClose:compiled.exports.default};
   return module.exports.default;
 }
 
@@ -298,7 +304,7 @@ test("customize closes on button, Escape, outside press and workbench context ch
     settings.open=true;
     handlers.get("pointerdown")({target:button});
     assert.equal(settings.open,true);
-    button.onClick();
+    button.onClick({stopPropagation(){}});
     assert.equal(settings.open,false);
     settings.open=true;
     handlers.get("keydown")({key:"Escape"});

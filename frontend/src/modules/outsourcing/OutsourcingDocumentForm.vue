@@ -873,7 +873,7 @@ const ownerTab=useTabStore().activeTab.value;
 async function removeDraft() {
   const current=accessEpoch, no=form.billNo, expected=version.value;
   if (props.kind!=="workOrder" || !canVoid.value || submitting.value ||
-      !await actionConfirm.value?.ask("确认删除委外加工单草稿 "+no+"？删除后无法恢复。")) return;
+      !await actionConfirm.value?.ask("确认删除委外加工单草稿 "+no+"？删除后无法恢复。", false, "danger")) return;
   if (!accessStillCurrent(current,"delete") || no!==form.billNo || expected!==version.value) return;
   await submitOnce(async () => {
     if (!canVoid.value || version.value==null) return;

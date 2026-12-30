@@ -52,8 +52,8 @@
           </div>
           <form v-if="kitAnalysisMode === 'TASK'" @submit.prevent="applyProductionFilter('all')">
             <label>任务单号 <input v-model.trim="kitInput" maxlength="128" placeholder="留空查看全部" /></label>
-            <button class="uc-btn" type="submit">现货模拟</button>
-            <button class="uc-btn" type="button" @click="kitInput=''; applyProductionFilter('all')">全部任务</button>
+            <AppButton size="sm" variant="secondary" type="submit">现货模拟</AppButton>
+            <AppButton size="sm" variant="secondary" type="button" @click="kitInput=''; applyProductionFilter('all')">全部任务</AppButton>
           </form>
           <details data-testid="kit-analysis-scope"><summary>{{ kitAnalysisMode === "TASK" ? "模拟不锁料" : "分计划估算" }}</summary>
             <template v-if="kitAnalysisMode === 'TASK'"><strong v-if="kitTask">仅按本单当前可用现货模拟，不代表跨批锁料；多批交期排队试算请前往生产计划净缺口试算。</strong>仅包含已审核且未关闭、未冻结的任务及用料行；未下推为任务的计划不计入。不预留或分配库存，不代表各任务已获供料保证。</template>
@@ -123,9 +123,9 @@
             </select>
           </label>
           <div class="filter-actions preset-actions">
-            <button type="button" data-testid="operation-log-preset-save" @click="saveCurrentPreset">保存预设</button>
-            <button type="button" :disabled="!selectedPresetId" data-testid="operation-log-preset-apply" @click="applySelectedPreset">应用预设</button>
-            <button type="button" :disabled="!selectedPresetId || selectedPreset?.readOnly" data-testid="operation-log-preset-delete" @click="deleteSelectedPreset">删除预设</button>
+            <AppButton size="sm" variant="secondary" type="button" data-testid="operation-log-preset-save" @click="saveCurrentPreset">保存预设</AppButton>
+            <AppButton size="sm" variant="secondary" type="button" :disabled="!selectedPresetId" data-testid="operation-log-preset-apply" @click="applySelectedPreset">应用预设</AppButton>
+            <AppButton size="sm" variant="danger-outline" type="button" :disabled="!selectedPresetId || selectedPreset?.readOnly" data-testid="operation-log-preset-delete" @click="deleteSelectedPreset">删除预设</AppButton>
             <FeedbackToast :message="presetMessage" data-testid="operation-log-preset-message" />
           </div>
         </div>
@@ -164,7 +164,7 @@
       <div class="list-toolbar-utilities">
         <span v-if="pageFilterLabels" role="status" data-testid="list-page-filter-note"
           :title="pageFilterLabels + '仅筛选本页。引出按服务端条件包含所有页。'"><span class="list-wide-label">本页筛选不影响引出</span><span class="list-short-label">仅筛本页</span></span>
-        <button v-if="Object.keys(columnFilters).length" type="button" title="清除列筛选" @click="clearListFilters">清除<span class="list-wide-label">列</span>筛选（{{ Object.keys(columnFilters).length }}）</button>
+        <AppButton size="sm" variant="secondary" v-if="Object.keys(columnFilters).length" type="button" title="清除列筛选" @click="clearListFilters">清除<span class="list-wide-label">列</span>筛选（{{ Object.keys(columnFilters).length }}）</AppButton>
       </div>
       <ActionBar v-if="createAction?.visible" bar-class="list-toolbar-actions list-create"
         :actions="[{ ...createAction, enabled: !documentBatchBusy && createAction.enabled }]" @action="handleListAction" />
@@ -372,7 +372,7 @@
           <div v-if="!loading && listState === 'ready' && pageFilterLabels && !displayedRows.length" class="list-state-panel" data-testid="list-page-empty">
             <strong>本页没有匹配的行</strong>
             <span>可翻页继续查找，或清除本页筛选。</span>
-            <button type="button" @click="clearPageFilters">清除本页筛选</button>
+            <AppButton size="sm" variant="secondary" type="button" @click="clearPageFilters">清除本页筛选</AppButton>
           </div>
           <div v-if="!loading && listState === 'empty'" class="list-state-panel" data-testid="list-empty-state">
             <strong>{{ isKitAnalysisList ? kitEmptyState.title : "暂无数据" }}</strong>
@@ -428,9 +428,9 @@
             <option :value="500">500条/页</option>
             <option :value="1000">1000条/页</option>
           </select>
-          <button type="button" :disabled="documentBatchBusy || query.page === 1" @click="goPage(query.page - 1)">上一页</button>
-          <span>第 {{ query.page }} 页</span>
-          <button type="button" :disabled="documentBatchBusy || query.page * query.pageSize >= total" @click="goPage(query.page + 1)">下一页</button>
+          <PaginationBar mode="list" :current="query.page" :pages="Math.ceil(total / query.pageSize)" :busy="documentBatchBusy" @change="goPage">
+            <span>第 {{ query.page }} 页</span>
+          </PaginationBar>
         </footer>
       </div>
     </div>

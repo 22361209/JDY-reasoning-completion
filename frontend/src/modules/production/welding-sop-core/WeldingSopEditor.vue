@@ -145,7 +145,7 @@ function move(key: Parameters<typeof reorder>[1], index: number, target: number 
 }
 async function discardDraft() {
   if (!props.discard || !props.hasDraft?.() || disabled.value || changed.value ||
-      !await actionConfirm.value?.ask("删除未发布的焊接指导书草稿？现行版和历史版将保留。") || disabled.value || changed.value) return
+      !await actionConfirm.value?.ask("删除未发布的焊接指导书草稿？现行版和历史版将保留。", false, "danger") || disabled.value || changed.value) return
   let removed=false
   await run(async signal => { await props.discard!(signal); removed=true })
   if (removed && !session.signal.aborted) emit("back")

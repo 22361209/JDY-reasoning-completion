@@ -1,8 +1,14 @@
+import { buttonContract } from "./button-contract.mjs"
+
+export function cleanSource(source) {
+  return source.replace(/<!--[\s\S]*?-->|\/\*[\s\S]*?\*\/|^\s*\/\/[^\n]*/gm, comment => comment.replace(/[^\n]/g, ' '))
+}
+
 // Pure and incremental: caller supplies a complete file and optionally its changed line numbers.
 // Inspect whole tags so changing one line in a multiline button cannot hide a violation.
 export function checkConstitution(path, source, changedLines) {
   const changes = changedLines && new Set(changedLines)
-  const clean = source.replace(/<!--[\s\S]*?-->|\/\*[\s\S]*?\*\/|^\s*\/\/[^\n]*/gm, comment => comment.replace(/[^\n]/g, ' '))
+  const clean = cleanSource(source)
   const findings = []
   const lineStarts = [0]
   for (const match of clean.matchAll(/\n/g)) lineStarts.push(match.index + 1)
@@ -61,6 +67,7 @@ export function checkConstitution(path, source, changedLines) {
     if (/grid-column\s*:\s*(?!\s*1\s*\/\s*-1\s*[;}])[^;}]+|resize\s*:\s*(?:none|vertical|horizontal)/.test(m[0]))
       report('restricted-document-remark', m)
   }
+  if (!path.endsWith(".test.mjs")) buttonContract(path, clean, report)
   return findings
 }
 

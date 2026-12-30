@@ -4,6 +4,6 @@ const collapsed = defineModel<boolean>({ required: true });
 
 <template>
   <button class="field-collapse" type="button" :aria-expanded="!collapsed" @click="collapsed = !collapsed">
-    {{ collapsed ? '展开' : '收起' }} <span aria-hidden="true">{{ collapsed ? '⌄' : '⌃' }}</span>
+    {{ collapsed ? '展开' : '收起' }} <ControlIcon :name="collapsed ? 'down' : 'up'" />
   </button>
 </template>

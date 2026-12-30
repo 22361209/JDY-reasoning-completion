@@ -149,6 +149,7 @@
     @reset-columns="resetSourceColumns"
   />
 
+  <ActionConfirm ref="reasonDialog" />
   <dialog v-if="document.pendingAction.value" ref="actionDialog" class="dialog risky-action-dialog"
     data-testid="material-scrap-action-dialog" :aria-label="document.pendingActionTitle.value" @cancel.prevent>
       <ModalClose :disabled="document.mutationInFlight.value" @close="document.cancelAction" />
@@ -177,6 +178,7 @@
 </template>
 
 <script setup lang="ts">
+import ActionConfirm from "../../../components/ActionConfirm.vue";
 import DocumentFacts from "../../../components/DocumentFacts.vue";
 import { modalLayer } from "../../workspace/overlayStack";
 import { formatNumber } from "../../../shared/ui-constitution/numberFormat";
@@ -218,7 +220,9 @@ const emit = defineEmits<{
 }>();
 
 const session = useSessionStore();
+const reasonDialog = ref<InstanceType<typeof ActionConfirm>>();
 const document = useMaterialScrapDocument({
+  reasonDialog: () => reasonDialog.value,
   hasPermission: props.hasPermission,
   isLocked: () => props.locked,
   accountSetKey: () => props.accountSetKey

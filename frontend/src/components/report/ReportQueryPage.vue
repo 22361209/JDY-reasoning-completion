@@ -9,13 +9,13 @@
         至
         <BillDate v-model="dateTo" required aria-label="结束日期" data-testid="report-date-to" />
         <input v-model="keyword" class="report-keyword" type="search" aria-label="关键词" placeholder="关键词，空格分隔" data-testid="report-keyword" />
-        <AppButton size="compact" variant="primary" type="submit" :loading="loading" data-testid="report-query">查询</AppButton>
-        <AppButton size="compact" :aria-expanded="filtersExpanded" data-testid="report-filter-toggle"
+        <AppButton size="sm" variant="primary" type="submit" :loading="loading" data-testid="report-query">查询</AppButton>
+        <AppButton size="sm" :aria-expanded="filtersExpanded" data-testid="report-filter-toggle"
           :title="appliedSummary" @click="filtersExpanded = !filtersExpanded">
           {{ filtersExpanded ? "收起" : "展开" }}筛选{{ summaryItems.length ? ' (' + summaryItems.length + ')' : '' }}
         </AppButton>
-        <AppButton size="compact" :disabled="loading" data-testid="report-refresh" @click="refresh">刷新</AppButton>
-        <AppButton size="compact" :disabled="loading || exporting || !hasLoaded" data-testid="report-export" @click="exportCsv">
+        <AppButton size="sm" :disabled="loading" data-testid="report-refresh" @click="refresh">刷新</AppButton>
+        <AppButton size="sm" :disabled="loading || exporting || !hasLoaded" data-testid="report-export" @click="exportCsv">
           {{ exporting ? "正在导出…" : "导出 CSV" }}
         </AppButton>
         <span class="query-meta" data-testid="report-query-summary" :title="appliedSummary">
@@ -39,7 +39,7 @@
               :data-testid="`report-filter-${filter.parameter}`"
             />
           </label>
-          <AppButton size="compact" :disabled="loading" data-testid="report-reset" @click="reportGrid?.clearFilters(); reset()">重置</AppButton>
+          <AppButton size="sm" :disabled="loading" data-testid="report-reset" @click="reportGrid?.clearFilters(); reset()">重置</AppButton>
         </div>
       </form>
     </template>
@@ -77,7 +77,7 @@
         <template #overlay>
           <div v-if="errorMessage" class="query-empty">
             {{ errorTitle }}
-            <AppButton v-if="errorKind !== 'forbidden'" size="compact" data-testid="report-retry" @click="refresh">重试</AppButton>
+            <AppButton v-if="errorKind !== 'forbidden'" size="sm" data-testid="report-retry" @click="refresh">重试</AppButton>
           </div>
           <div v-else-if="loading && !hasLoaded" class="query-empty" data-testid="report-loading">正在查询…</div>
           <div v-else-if="!errorMessage && !rows.length" class="query-empty" data-testid="report-empty">
@@ -136,8 +136,8 @@
         aria-label="服务端合计分页"
       >
         <span aria-live="polite">服务端合计第 {{ totalsPage }} / {{ totalGroupPages }} 页，共 {{ totals.length }} 组</span>
-        <button type="button" :aria-controls="totalFooterId" :disabled="totalsPage <= 1" data-testid="report-total-prev" @click="goToTotalsPage(totalsPage - 1)">上一组</button>
-        <button type="button" :aria-controls="totalFooterId" :disabled="totalsPage >= totalGroupPages" data-testid="report-total-next" @click="goToTotalsPage(totalsPage + 1)">下一组</button>
+        <AppButton size="sm" variant="secondary" type="button" :aria-controls="totalFooterId" :disabled="totalsPage <= 1" data-testid="report-total-prev" @click="goToTotalsPage(totalsPage - 1)">上一组</AppButton>
+        <AppButton size="sm" variant="secondary" type="button" :aria-controls="totalFooterId" :disabled="totalsPage >= totalGroupPages" data-testid="report-total-next" @click="goToTotalsPage(totalsPage + 1)">下一组</AppButton>
       </div>
     </div>
     <dialog ref="closeDialog" class="dialog tracking-close" aria-label="关闭订单行余量" @cancel.prevent>

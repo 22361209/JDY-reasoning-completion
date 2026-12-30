@@ -1,25 +1,31 @@
 <template>
   <template v-if="$slots.menu">
-    <button ref="trigger" class="app-button app-button--compact menu-trigger" type="button" :popovertarget="id" :aria-label="menuLabel" :disabled="disabled || loading"><slot>更多</slot></button>
+    <button ref="trigger" class="app-button menu-trigger"
+      :class="['app-button--' + (size ?? 'compact'), 'app-button--' + variant, { 'is-loading': loading, 'is-icon-only': iconOnly }]"
+      type="button" :popovertarget="id" :aria-label="menuLabel" :disabled="disabled || loading" :aria-busy="loading || undefined" v-bind="$attrs">
+      <span v-if="loading" class="app-button__spinner" aria-hidden="true"></span>
+      <ControlIcon v-else-if="icon" :name="icon" />
+      <slot v-if="!iconOnly">更多</slot>
+    </button>
     <div :id="id" ref="panel" popover="auto" class="more-panel" role="group" :aria-label="menuLabel"
       @toggle="position" @click.capture="choose" @focusout="leave">
       <slot name="menu" />
     </div>
   </template>
-  <button v-else
-    class="app-button"
-    :class="[`app-button--${variant}`, `app-button--${size}`, { 'is-loading': loading }]"
-    :type="type"
-    :disabled="disabled || loading"
-    :aria-busy="loading || undefined"
-  >
+  <button v-else class="app-button"
+    :class="['app-button--' + variant, 'app-button--' + (size ?? 'md'),
+      { 'is-loading': loading, 'is-icon-only': iconOnly, 'is-danger': tone === 'danger' }]"
+    :type="type" :disabled="disabled || loading" :aria-busy="loading || undefined"
+    v-bind="$attrs">
     <span v-if="loading" class="app-button__spinner" aria-hidden="true"></span>
-    <span class="app-button__label"><slot /></span>
+    <ControlIcon v-else-if="icon" :name="icon" />
+    <span v-if="!iconOnly" class="app-button__label"><slot /></span>
   </button>
 </template>
 
 <script setup lang="ts">
 import { ref, useId } from "vue";
+defineOptions({ inheritAttrs: false });
 const id = useId();
 const trigger = ref<HTMLButtonElement>();
 const panel = ref<HTMLElement>();
@@ -48,15 +54,17 @@ function leave(event: FocusEvent) {
 
 withDefaults(defineProps<{
   menuLabel?: string;
-  variant?: "default" | "primary" | "danger" | "create" | "source";
-  size?: "compact" | "regular";
+  variant?: "default" | "primary" | "danger" | "create" | "source" | "secondary" | "tinted" | "danger-outline" | "ghost" | "link";
+  icon?: string;
+  iconOnly?: boolean;
+  tone?: "danger";
+  size?: "xs" | "sm" | "md" | "lg" | "compact" | "regular";
   type?: "button" | "submit" | "reset";
   disabled?: boolean;
   loading?: boolean;
 }>(), {
   menuLabel: "更多操作",
-  variant: "default",
-  size: "regular",
+  variant: "secondary",
   type: "button",
   disabled: false,
   loading: false
@@ -66,6 +74,9 @@ withDefaults(defineProps<{
 <style scoped>
 .app-button {
   display: inline-flex;
+  box-sizing: border-box;
+  cursor: pointer;
+  min-height: var(--button-size);
   align-items: center;
   justify-content: center;
   gap: var(--erp-space-2);
@@ -80,12 +91,20 @@ withDefaults(defineProps<{
   transition: background var(--erp-transition-fast), border-color var(--erp-transition-fast), color var(--erp-transition-fast);
 }
 
+.app-button--xs { --button-size: 24px; padding: 0 6px; font-size: 12px; border-radius: 4px; }
+.app-button--sm { --button-size: 28px; padding: 0 10px; font-size: 12px; border-radius: 4px; }
+.app-button--md { --button-size: 32px; padding: 0 14px; }
+.app-button--lg { --button-size: 44px; padding: 0 16px; font-size: 15px; border-radius: 8px; }
+.app-button.is-icon-only { width: var(--button-size); height: var(--button-size); padding: 0; }
+
 .app-button--regular {
+  --button-size: var(--erp-control-height-regular);
   min-height: var(--erp-control-height-regular);
   padding: 0 var(--erp-space-5);
 }
 
 .app-button--compact {
+  --button-size: var(--erp-control-height-compact);
   min-height: var(--erp-control-height-compact);
   padding: 0 var(--erp-space-3);
 }
@@ -101,10 +120,11 @@ withDefaults(defineProps<{
   border-color: var(--uc-create);
   color: var(--uc-create-text);
 }
+.app-button--tinted:enabled,
 .app-button--source:enabled {
   background: var(--uc-source);
-  border-color: #3881ca;
-  color: #084f9e;
+  border-color: var(--uc-source-border);
+  color: var(--uc-source-text);
 }
 .app-button--danger {
   border-color: var(--erp-color-danger);
@@ -112,6 +132,17 @@ withDefaults(defineProps<{
   color: var(--erp-color-surface);
 }
 
+.app-button--danger-outline:enabled {
+  border-color: var(--erp-danger-border);
+  color: var(--erp-color-danger);
+}
+.app-button--danger-outline:enabled:hover { background: var(--erp-danger-soft); }
+.app-button:is(.app-button--link,.app-button--ghost) { border: 0; background: transparent; }
+.app-button--link:enabled { color: var(--erp-color-primary); padding-inline: 4px; }
+.app-button--link:enabled:hover { text-decoration: underline; }
+.app-button--ghost:enabled:hover { background: var(--erp-color-surface-subtle); }
+.app-button:is(.app-button--link,.app-button--ghost).is-danger:enabled { color: var(--erp-color-danger); }
+.app-button--secondary:enabled:hover,
 .app-button--default:not(:disabled):hover {
   border-color: var(--erp-color-primary);
   background: var(--erp-color-surface-subtle);
@@ -139,11 +170,17 @@ withDefaults(defineProps<{
 }
 
 .app-button:disabled {
+  opacity: 1;
   border-color: var(--uc-disabled-border);
   background: var(--erp-color-disabled);
   color: var(--erp-color-text-disabled);
   cursor: not-allowed;
 }
+
+button.app-button:is(.app-button--link,.app-button--ghost):disabled {
+  border: 0; background: transparent; color: #64748b;
+}
+button.app-button.is-loading:disabled { cursor: progress; }
 
 .app-button__label {
   min-width: 0;

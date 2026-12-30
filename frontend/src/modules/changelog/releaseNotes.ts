@@ -13,6 +13,15 @@ export type ReleaseNote = {
 // 新版本排在最前。同一天多次发布时，末尾序号越大越新。
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    version: "2026.12.30-4",
+    date: "2026-12-30",
+    title: "弹窗、翻页和查询按钮更好认了",
+    items: [
+      { tag: "improve", module: "常用操作", text: "常用弹窗底部左边是取消或关闭，右边是确认。删除、作废和吊销的确认按钮用红色提醒。列表翻页和查询按钮也统一了大小。" },
+      { tag: "fix", module: "单据与车间", text: "暂时不能点的按钮会变灰，文字仍能看清。手机顶栏也能看出哪些操作暂时不可用。" }
+    ]
+  },
+  {
     version: "2026.12.30-3",
     date: "2026-12-30",
     title: "业务工作台的常用按钮放在了前面",

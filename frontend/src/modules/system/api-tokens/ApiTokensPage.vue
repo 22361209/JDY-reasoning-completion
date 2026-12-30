@@ -245,19 +245,25 @@ onBeforeUnmount(invalidate)
               </template>
             </div>
           </fieldset>
-          <footer><button class="erp-settings-button" type="button" :disabled="writing" @click="close">取消</button>
-            <button class="erp-settings-button" data-kind="confirm" :disabled="writing">创建</button></footer>
+          <DialogFooter>
+            <template #cancel><AppButton variant="secondary" :disabled="writing" @click="close">取消</AppButton></template>
+            <template #confirm><AppButton type="submit" variant="primary" :disabled="writing">创建</AppButton></template>
+          </DialogFooter>
         </form>
         <template v-else-if="secret">
           <p class="warning">完整密钥只显示这一次。关闭后无法找回，请妥善保存，不要发到聊天或邮件中。</p>
           <pre>{{ secret }}</pre>
-          <footer><button class="erp-settings-button" data-kind="confirm" @click="copy(secret)">复制密钥</button>
-            <button class="erp-settings-button" :disabled="writing" @click="close">我已保存</button></footer>
+          <DialogFooter>
+            <template #cancel><AppButton variant="secondary" :disabled="writing" @click="close">我已保存</AppButton></template>
+            <template #confirm><AppButton variant="primary" @click="copy(secret)">复制密钥</AppButton></template>
+          </DialogFooter>
         </template>
         <template v-else-if="selected">
           <p>确认吊销「{{ selected.name }}」？所有使用这把密钥的工具会立即失去访问权限，无法恢复。</p>
-          <footer><button class="erp-settings-button" :disabled="writing" @click="close">取消</button>
-            <button class="erp-settings-button danger" data-kind="danger" :disabled="writing" @click="write(revoke)">确认吊销</button></footer>
+          <DialogFooter>
+            <template #cancel><AppButton variant="secondary" :disabled="writing" @click="close">取消</AppButton></template>
+            <template #confirm><AppButton variant="danger" :disabled="writing" @click="write(revoke)">确认吊销</AppButton></template>
+          </DialogFooter>
         </template>
         <template v-else-if="title">
           <p>21 个工具中有 19 个只读。经营晨报按各项读取权限展示，无需审核权限。库存估值和参考毛利另需供应商价格权限。按型号查供需缺口需同时开通库存和销售订单，采购在途和生产在制仅在分别取得读取权限时计入净缺口。</p>

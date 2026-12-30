@@ -4129,7 +4129,9 @@
     "backend/src/main/java/com/bld/erp/open/ProductionAnalytics.java": "infra.security",
     "backend/src/main/java/com/bld/erp/open/PurchaseAnalytics.java": "infra.security",
     "backend/src/main/java/com/bld/erp/open/QualityAnalytics.java": "infra.security",
-    "frontend/src/components/actions/actionBar.test.mjs": "F098"
+    "frontend/src/components/actions/actionBar.test.mjs": "F098",
+    "frontend/src/components/ui/DialogFooter.vue": "F098",
+    "frontend/src/components/ui/PaginationBar.vue": "F098"
   },
   "callers": {
     "backend/src/main/java/com/bld/erp/system/security/CurrentSessionService.java": [
@@ -10261,6 +10263,7 @@
       "frontend/src/components/StandardDocPage.vue",
       "frontend/src/components/list/ListQueryBar.vue",
       "frontend/src/components/report/ReportQueryPage.vue",
+      "frontend/src/main.ts",
       "frontend/src/modules/collaboration/Bell.vue",
       "frontend/src/modules/entry/EntryTools.vue",
       "frontend/src/modules/master-data/import/MasterDataImportPage.vue",
@@ -11439,8 +11442,10 @@
     ],
     "frontend/src/components/ActionConfirm.vue": [
       "frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue",
+      "frontend/src/modules/production/material-scrap/MaterialScrapForm.vue",
       "frontend/src/modules/production/production-plan/ProductionPlanForm.vue",
       "frontend/src/modules/production/production-task/ProductionTaskForm.vue",
+      "frontend/src/modules/production/productionReason.ts",
       "frontend/src/modules/production/welding-sop-core/WeldingSopEditor.vue",
       "frontend/src/modules/purchase/purchase-requisition/PurchaseRequisitionForm.vue",
       "frontend/src/modules/quality/InspectionReport.vue",
@@ -14055,6 +14060,12 @@
     ],
     "backend/src/main/java/com/bld/erp/open/BossBrief.java": [
       "backend/src/main/java/com/bld/erp/open/OpenAnalytics.java"
+    ],
+    "frontend/src/components/ui/DialogFooter.vue": [
+      "frontend/src/main.ts"
+    ],
+    "frontend/src/components/ui/PaginationBar.vue": [
+      "frontend/src/main.ts"
     ]
   },
   "tables": {
@@ -27786,7 +27797,9 @@
         "frontend/src/components/ui/AppButton.vue",
         "frontend/src/components/ui/AppInput.vue",
         "frontend/src/components/ui/ControlIcon.vue",
+        "frontend/src/components/ui/DialogFooter.vue",
         "frontend/src/components/ui/ModalClose.vue",
+        "frontend/src/components/ui/PaginationBar.vue",
         "frontend/src/components/useMaterialCatalog.ts",
         "frontend/src/components/useProductCategoryFacet.ts",
         "frontend/src/components/useProductNameFacet.ts",
@@ -28398,7 +28411,15 @@
           "flow:material-unit-oe-price"
         ],
         [
+          "frontend/src/components/ui/DialogFooter.vue",
+          "flow:material-unit-oe-price"
+        ],
+        [
           "frontend/src/components/ui/ModalClose.vue",
+          "flow:material-unit-oe-price"
+        ],
+        [
+          "frontend/src/components/ui/PaginationBar.vue",
           "flow:material-unit-oe-price"
         ],
         [
@@ -51624,7 +51645,9 @@
         "frontend/src/components/ui/AppButton.vue",
         "frontend/src/components/ui/AppInput.vue",
         "frontend/src/components/ui/ControlIcon.vue",
+        "frontend/src/components/ui/DialogFooter.vue",
         "frontend/src/components/ui/ModalClose.vue",
+        "frontend/src/components/ui/PaginationBar.vue",
         "frontend/src/components/useMaterialCatalog.ts",
         "frontend/src/components/useProductCategoryFacet.ts",
         "frontend/src/components/useProductNameFacet.ts",
@@ -52236,7 +52259,15 @@
           "flow:material-unit-oe-price"
         ],
         [
+          "frontend/src/components/ui/DialogFooter.vue",
+          "flow:material-unit-oe-price"
+        ],
+        [
           "frontend/src/components/ui/ModalClose.vue",
+          "flow:material-unit-oe-price"
+        ],
+        [
+          "frontend/src/components/ui/PaginationBar.vue",
           "flow:material-unit-oe-price"
         ],
         [
@@ -143998,6 +144029,7 @@
         "frontend/src/modules/production/production-plan/ProductionPlanForm.vue",
         "frontend/src/modules/production/production-plan/ProductionPreviewPanel.vue",
         "frontend/src/modules/production/production-task/ProductionTaskForm.vue",
+        "frontend/src/modules/production/productionReason.ts",
         "frontend/src/modules/production/welding-sop-core/WeldingDesk.vue",
         "frontend/src/modules/production/welding-sop-core/WeldingSopEditor.vue",
         "frontend/src/modules/production/welding-sop-core/WeldingSopViewer.vue",
@@ -144440,6 +144472,10 @@
         ],
         [
           "frontend/src/modules/production/material-scrap/MaterialScrapForm.vue",
+          "ts:../../../components/ActionConfirm.vue"
+        ],
+        [
+          "frontend/src/modules/production/material-scrap/MaterialScrapForm.vue",
           "ts:../../../components/BillDate.vue"
         ],
         [
@@ -144721,6 +144757,10 @@
         [
           "frontend/src/modules/production/production-task/ProductionTaskForm.vue",
           "ts:../../workspace/tabState"
+        ],
+        [
+          "frontend/src/modules/production/productionReason.ts",
+          "ts:../../components/ActionConfirm.vue"
         ],
         [
           "frontend/src/modules/production/welding-sop-core/WeldingDesk.vue",
@@ -150700,7 +150740,9 @@
         "frontend/src/components/ui/AppButton.vue",
         "frontend/src/components/ui/AppInput.vue",
         "frontend/src/components/ui/ControlIcon.vue",
+        "frontend/src/components/ui/DialogFooter.vue",
         "frontend/src/components/ui/ModalClose.vue",
+        "frontend/src/components/ui/PaginationBar.vue",
         "frontend/src/components/useMaterialCatalog.ts",
         "frontend/src/components/useProductCategoryFacet.ts",
         "frontend/src/components/useProductNameFacet.ts",
@@ -151312,7 +151354,15 @@
           "flow:tenant-grants-routing-backup"
         ],
         [
+          "frontend/src/components/ui/DialogFooter.vue",
+          "flow:tenant-grants-routing-backup"
+        ],
+        [
           "frontend/src/components/ui/ModalClose.vue",
+          "flow:tenant-grants-routing-backup"
+        ],
+        [
+          "frontend/src/components/ui/PaginationBar.vue",
           "flow:tenant-grants-routing-backup"
         ],
         [
@@ -174253,7 +174303,9 @@
         "frontend/src/components/ui/AppButton.vue",
         "frontend/src/components/ui/AppInput.vue",
         "frontend/src/components/ui/ControlIcon.vue",
+        "frontend/src/components/ui/DialogFooter.vue",
         "frontend/src/components/ui/ModalClose.vue",
+        "frontend/src/components/ui/PaginationBar.vue",
         "frontend/src/components/useMaterialCatalog.ts",
         "frontend/src/components/useProductCategoryFacet.ts",
         "frontend/src/components/useProductNameFacet.ts",
@@ -174865,7 +174917,15 @@
           "flow:session-controller-print-import"
         ],
         [
+          "frontend/src/components/ui/DialogFooter.vue",
+          "flow:session-controller-print-import"
+        ],
+        [
           "frontend/src/components/ui/ModalClose.vue",
+          "flow:session-controller-print-import"
+        ],
+        [
+          "frontend/src/components/ui/PaginationBar.vue",
           "flow:session-controller-print-import"
         ],
         [

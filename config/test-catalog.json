@@ -88011,11 +88011,11 @@
     },
     "scripts/tests/plant-transfer-core.test.mjs": {
       "count": 18,
-      "sha256": "8d82fe9eed6073d292a0216f2a2d299f6e8ee070485023cb9c4c061460c7da7d"
+      "sha256": "d3947c4a159a195a075cd2998f8c3da0db9ba3844874f9f559ea3aaa0b186393"
     },
     "scripts/tests/production-s1.test.mjs": {
       "count": 9,
-      "sha256": "becd9e8108687d329e4a982871f4f5ebae2c861119baf407d4a82c8c31677ff0"
+      "sha256": "f32bc69ca736144771c14b784b1980dc1d2609795079f398691fb933f7ee6caa"
     },
     "scripts/tests/production-s2a.test.mjs": {
       "count": 9,
@@ -88083,7 +88083,7 @@
     },
     "scripts/tests/sales-catalog-core.test.mjs": {
       "count": 21,
-      "sha256": "3edf3acb969e0acf094a004edcf89d422e949a1d1caab603cbcaac582bd58f96"
+      "sha256": "d1e1632312650c209dbef2a144fd6ca6c2c8ec9151341a80fb8bc57149eab365"
     },
     "scripts/tests/sales-lean3doc-core.test.mjs": {
       "count": 13,
@@ -88107,7 +88107,7 @@
     },
     "scripts/tests/ui-constitution-core.test.mjs": {
       "count": 47,
-      "sha256": "5fe17b65d59d2be74d97208d8ea18c4ce1c7fdd7554f742c2ed9827d5c1cf8a3"
+      "sha256": "35a8e5b54cdb1eb66ae931ff2276a7084e8a3d1f8c5017c2b1d0ad2440a7e2a0"
     },
     "scripts/tests/ui-icon-policy.test.mjs": {
       "count": 3,
@@ -88119,7 +88119,7 @@
     },
     "scripts/tests/ui-wave2.test.mjs": {
       "count": 87,
-      "sha256": "06de381b81fecbfe1b42f97cee045f8cc73d7f035a85f47f890c18eb1af3a514"
+      "sha256": "f3df06a2c16776b6bdbbb05bcab1aa1d002a918ca669b1eaa44602fe0768a576"
     },
     "scripts/tests/ui402.test.mjs": {
       "count": 11,
@@ -88131,7 +88131,7 @@
     },
     "scripts/tests/workbench.test.mjs": {
       "count": 15,
-      "sha256": "dd29059ea27161afd7eccb56a0090973b5a06268531e4291906c6d155affb54d"
+      "sha256": "ed3daa293fd3c7a6560ebb2f877006fe3462410e599d7feef05a3bb8cae94e71"
     },
     "scripts/tests/two-step-transfer.test.mjs": {
       "count": 10,
@@ -88156,6 +88156,14 @@
     "scripts/tests/action-bar.test.mjs": {
       "count": 7,
       "sha256": "ede047ebdaa73817a9f19036c5ac25c650243dfec7dc47eb659d46c1ac23a1da"
+    },
+    "scripts/tests/button-components.test.mjs": {
+      "count": 5,
+      "sha256": "26aa25dc00938cf373151e8905cb71bed91390570ce54bdb90bf0cc5f8d8d3a4"
+    },
+    "scripts/tests/global-button.test.mjs": {
+      "count": 7,
+      "sha256": "db9c8f68be2ae5fde1415664c64f206906e2ce0a56b29a809da2eb17507bb086"
     }
   }
 }

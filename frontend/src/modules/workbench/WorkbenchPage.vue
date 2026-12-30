@@ -11,9 +11,7 @@
         <div class="wb-switches">
           <div class="wb-config-head">
             <strong>自定义工作台</strong>
-            <button type="button" aria-label="关闭自定义工作台" @click="close">
-              <ShellIcon name="关闭" :size="16" />
-            </button>
+            <ModalClose inline aria-label="关闭自定义工作台" @close="close" />
           </div>
           <div v-for="group in options" :key="group.id" v-bind="landing('panel','sections',group.id)">
             <div v-for="option in group.items" :key="option.key" class="wb-option" :class="{ sub: option.sub }"

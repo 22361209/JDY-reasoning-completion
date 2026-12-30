@@ -236,7 +236,7 @@ onBeforeUnmount(() => { request++; close() })
         <p v-if="!suggestions.length" class="uc-empty" :data-testid="testId+'-candidate-message'">{{ message || '未找到物料' }}</p>
       </div>
       <footer v-if="!single" class="uc-footer">
-        <button type="button" class="uc-link" :disabled="!canCreate" @click="create">⊕ 新增</button>
+        <AppButton size="sm" variant="link" icon="add" :disabled="!canCreate" @click="create">新增</AppButton>
         <button type="button" class="uc-link uc-end" @click="more">… 更多 (F7)</button>
       </footer>
     </div>

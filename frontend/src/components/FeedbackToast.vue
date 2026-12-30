@@ -15,7 +15,7 @@ watch(() => [props.message, props.attempt, props.persistent], (_, __, cleanup) =
   <Transition name="feedback">
     <div v-if="visible && message" class="doc-toast" :role="persistent ? 'alert' : 'status'">
       {{ message }}
-      <button type="button" aria-label="关闭提示" @click="visible = false">×</button>
+      <ModalClose inline aria-label="关闭提示" @close="visible = false" />
     </div>
   </Transition>
 </template>

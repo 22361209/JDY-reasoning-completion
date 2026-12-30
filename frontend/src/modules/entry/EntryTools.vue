@@ -376,7 +376,7 @@ onBeforeUnmount(()=>{window.removeEventListener("keydown",hotkey,true);off();clo
 header{display:flex;align-items:center;gap:16px}header strong{margin-right:auto}
 .paste button{padding:5px 12px;border-radius:4px;border:1px solid #ced6df}
 .paste button:last-child{background:#135fc8;color:white}
-.paste button:disabled{opacity:.5}
+.paste button:disabled{color:var(--uc-disabled-text);background:var(--uc-disabled-bg);border-color:var(--uc-disabled-border);opacity:1;cursor:not-allowed}
 .preview-scroll{max-height:55vh;overflow:auto}
 table{width:100%;border-collapse:collapse;text-align:left}th,td{padding:6px;border-bottom:1px solid #e6ebf0}
 .good td:last-child{color:#087344}.bad td:last-child{color:#b42318}.choose td:last-child{color:#935700}

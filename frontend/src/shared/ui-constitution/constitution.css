@@ -16,8 +16,10 @@
   --uc-pending: #9c4800;
   --uc-danger: #ba202b;
   --uc-disabled-bg: #eff2f6;
-  --uc-disabled-text: #49576a;
+  --uc-disabled-text: #4b5c70;
   --uc-disabled-border: #dce4ee;
+  --uc-source-border: #3881ca;
+  --uc-source-text: #084f9e;
   --uc-muted: #566479;
 }
 .uc-shell-bar, .uc-bar, .uc-pager, .uc-tools, .uc-footer, .uc-tabs {
@@ -32,7 +34,7 @@
 }
 .uc-btn[data-kind="primary"]:enabled { background: var(--uc-primary); border-color: var(--uc-primary); color: white; }
 .uc-btn[data-kind="create"]:enabled { background: var(--uc-create); border-color: var(--uc-create); color: var(--uc-create-text); }
-.uc-btn[data-kind="source"]:enabled { background: var(--uc-source); border-color: #3881ca; color: #084f9e; }
+.uc-btn[data-kind="source"]:enabled { background: var(--uc-source); border-color: var(--uc-source-border); color: var(--uc-source-text); }
 .uc-batch .uc-btn, .uc-link, .uc-pager button { border: none; background: transparent; padding: 0 6px; }
 .uc-link { color: var(--uc-primary); }
 .erp-shell .uc-bar > button.uc-btn { height: var(--erp-control-height-regular); }

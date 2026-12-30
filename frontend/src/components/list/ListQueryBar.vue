@@ -13,17 +13,17 @@
       />
     </label>
     <div v-if="supportsQuickDateFilter" ref="quickDateButton" class="date-filter-control">
-      <AppButton size="compact" class="list-query-button" data-testid="list-quick-date" @click="toggleQuickDateMenu">常用条件过滤 <ControlIcon name="down" /></AppButton>
+      <AppButton size="sm" class="list-query-button" data-testid="list-quick-date" @click="toggleQuickDateMenu">常用条件过滤 <ControlIcon name="down" /></AppButton>
       <div v-if="quickDateMenuOpen" class="column-filter-popover" :style="quickDatePopoverStyle" data-testid="list-quick-date-menu">
         <div class="filter-operator-list">
-          <button v-for="option in quickDateOptions" :key="option.key" type="button" @click="selectQuickDate(option.key)">
+          <AppButton size="sm" variant="secondary" v-for="option in quickDateOptions" :key="option.key" type="button" @click="selectQuickDate(option.key)">
             {{ option.label }}
-          </button>
+          </AppButton>
         </div>
       </div>
     </div>
     <div v-if="supportsQuickDateFilter" ref="dateRangeButton" class="date-filter-control">
-      <AppButton size="compact" class="list-query-button" data-testid="list-date-range" @click="toggleDateRange">日期范围</AppButton>
+      <AppButton size="sm" class="list-query-button" data-testid="list-date-range" @click="toggleDateRange">日期范围</AppButton>
       <div v-if="dateRangeOpen" class="column-filter-popover" :style="dateRangePopoverStyle" data-testid="list-date-range-popover">
         <label class="column-filter-input-row">
           开始日期
@@ -34,8 +34,8 @@
           <BillDate v-model="draftDateTo" data-testid="list-date-to" />
         </label>
         <div class="column-filter-actions">
-          <AppButton size="compact" @click="clearDateRange">清除</AppButton>
-          <AppButton size="compact" variant="primary" class="primary-action" data-testid="list-date-range-apply" @click="applyDateRange">确定</AppButton>
+          <AppButton size="sm" @click="clearDateRange">清除</AppButton>
+          <AppButton size="sm" variant="primary" data-testid="list-date-range-apply" @click="applyDateRange">确定</AppButton>
         </div>
       </div>
     </div>
@@ -44,9 +44,9 @@
     <slot name="chips" />
     <slot name="expanded-fields" :expanded="expanded" />
     <div class="filter-actions">
-      <AppButton v-show="expanded" size="compact" :variant="hasCreate ? 'default' : 'primary'" data-testid="list-query" @click="emit('query')">查询</AppButton>
-      <AppButton v-show="expanded" size="compact" data-testid="list-reset" @click="emit('reset')">重置</AppButton>
-      <AppButton v-if="hasExpandedFilters" size="compact" data-testid="list-toggle-filter" @click="emit('toggle-expanded')">
+      <AppButton v-show="expanded" size="sm" :variant="hasCreate ? 'secondary' : 'primary'" data-testid="list-query" @click="emit('query')">查询</AppButton>
+      <AppButton v-show="expanded" size="sm" data-testid="list-reset" @click="emit('reset')">重置</AppButton>
+      <AppButton v-if="hasExpandedFilters" size="sm" data-testid="list-toggle-filter" @click="emit('toggle-expanded')">
         {{ expanded ? "收起过滤" : "展开过滤" }}
       </AppButton>
     </div>

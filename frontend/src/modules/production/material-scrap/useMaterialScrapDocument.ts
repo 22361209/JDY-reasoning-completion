@@ -3,7 +3,7 @@ import { rememberForm } from "../../workspace/tabState";
 import { useTabStore } from "../../../stores/tabs";
 import { resetProductionInteraction } from "../productionInteraction";
 import { resetProductionDraft } from "../../../services/productionRetry";
-import { askProductionReason, cleanProductionReason } from "../productionReason";
+import { askProductionReason, cleanProductionReason, type ReasonDialog } from "../productionReason";
 import { readScope } from "../../../services/readScope";
 import { computed, onBeforeUnmount, watch, reactive, ref, type Ref } from "vue";
 import { documentLifecycleStatusLabel } from "../../../app/documentLifecyclePolicy";
@@ -27,6 +27,7 @@ import { useSessionStore } from "../../../stores/session";
 type PendingAction = "reverse" | "delete" | "void" | "stockIn" | "reverseStockIn" | "";
 
 interface RuntimeOptions {
+  reasonDialog: () => ReasonDialog | undefined;
   hasPermission: (permission: string) => boolean;
   isLocked: () => boolean;
   accountSetKey: () => string;
@@ -125,6 +126,7 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
     if (!active.value) return;
     // Returning from the print frame refreshes the session even when access is unchanged.
     if (previous && next.every((value,index) => value === previous[index])) return;
+    runtime.reasonDialog()?.cancel();
     if (previous && canRead.value && next.slice(0,2).every((value,index) => value === previous[index])) {
       if (pendingAction.value && !pendingActionAllowed(pendingAction.value)) {
         cancelAction();
@@ -386,7 +388,7 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
     operationInFlight.value = true;
     try {
       const billNo = state.document.billNo;
-      const reason = ["reverse", "reverseStockIn", "delete"].includes(action) ? await askProductionReason() : "无需原因";
+      const reason = ["reverse", "reverseStockIn", "delete"].includes(action) ? await askProductionReason(runtime.reasonDialog(), action === "delete") : "无需原因";
       if (!reason || reason.length > 1000 || !operationStillCurrent(requestEpoch)) return;
       const result = action === "reverse"
         ? await reverseMaterialScrap(billNo, state.document.version, reason)

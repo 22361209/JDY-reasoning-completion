@@ -123,7 +123,7 @@ import { matrix, selectPermissions } from "../../frontend/src/shared/ui-constitu
 test("S2 follows the blue action and secure context constraints on every surface",()=>{
   for(const file of ["MobileTransferReceiveView.vue","PlantRelayKanbanView.vue","TransitDesk.vue","RelayDesk.vue",
     "ReceiveDesk.vue","DirectDispatch.vue","transferApi.ts","useTransfer.ts"]) {
-    assert.deepEqual(checkConstitution(file,read(file)),[]);
+    assert.deepEqual(checkConstitution("modules/inventory/plant-transfer-core/"+file,read(file)),[]);
   }
   assert.match(read("TransitDesk.vue"),/<TableCore/);
   assert.match(read("TransitDesk.vue"),/<TransitTicket/);

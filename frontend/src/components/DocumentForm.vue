@@ -132,7 +132,7 @@
           <button type="button" :aria-expanded="productExpanded" @click="productExpanded = !productExpanded">
             <span>{{ form.productInfo?.productCode }} {{ form.productInfo?.productName || '未选择产品' }}
               · 任务 {{ form.productInfo?.taskQty ?? '—' }} · 剩余 {{ form.productInfo?.remainingQty ?? '—' }}</span>
-            {{ productExpanded ? '收起 ⌃' : '展开 ⌄' }}
+            {{ productExpanded ? '收起' : '展开' }} <ControlIcon :name="productExpanded ? 'up' : 'down'" />
           </button>
         </h3>
         <div class="form-head-fields ordered-doc-head">

@@ -271,14 +271,14 @@ async function output() {
       <select aria-label="每页条数" :disabled="busy" :value="pageSize" @change="run(()=>load(1,applied,Number(($event.target as HTMLSelectElement).value)))">
         <option v-for="n in [20,50,100]" :key="n" :value="n">每页 {{ n }} 条</option>
       </select>
-      <button type="button" class="uc-btn" :disabled="busy||page<=1" @click="run(()=>load(page-1))">上一页</button>
-      <template v-if="pages[0]>1"><button class="uc-btn" type="button" :disabled="busy" @click="run(()=>load(1))">1</button><span v-if="pages[0]>2">…</span></template>
-      <button type="button" v-for="n in pages" :key="n" class="uc-btn" :aria-pressed="page===n" :disabled="busy" @click="run(()=>load(n))">{{ n }}</button>
-      <template v-if="pages[pages.length-1]<pageCount"><span v-if="pages[pages.length-1]<pageCount-1">…</span>
-        <button class="uc-btn" type="button" :disabled="busy" @click="run(()=>load(pageCount))">{{pageCount}}</button></template>
-      <button type="button" class="uc-btn" :disabled="busy||page>=pageCount" @click="run(()=>load(page+1))">下一页</button>
+      <PaginationBar mode="list" :current="page" :pages="pageCount" :busy="busy" @change="n => run(() => load(n))">
+        <template v-if="pages[0]>1"><AppButton size="sm" type="button" :disabled="busy" @click="run(()=>load(1))">1</AppButton><span v-if="pages[0]>2">…</span></template>
+        <AppButton size="sm" type="button" v-for="n in pages" :key="n" :aria-pressed="page===n" :disabled="busy" @click="run(()=>load(n))">{{ n }}</AppButton>
+        <template v-if="pages[pages.length-1]<pageCount"><span v-if="pages[pages.length-1]<pageCount-1">…</span>
+          <AppButton size="sm" type="button" :disabled="busy" @click="run(()=>load(pageCount))">{{pageCount}}</AppButton></template>
+      </PaginationBar>
       <label>跳至第 <input type="number" required min="1" :max="pageCount" v-model.number="jump"> 页</label>
-      <button class="uc-btn" :disabled="busy">确定</button>
+      <AppButton size="sm" type="submit" :disabled="busy">确定</AppButton>
     </form>
     <MasterDialog v-if="fitment && account && fitmentManage" :active="active" :busy="!!editor?.busy"
       :title="'适配/OE · '+fitment.bld" @close="closeFitment">
@@ -317,5 +317,5 @@ async function output() {
 .tools button:last-child {margin-left:auto}
 .pager {justify-content:flex-end;flex-wrap:wrap}
 .pager input {width:68px}
-.pager .uc-btn {min-width:28px;padding-inline:7px}
+.pager .app-button[aria-pressed="true"]:enabled { color: var(--uc-primary); background: var(--uc-selected); }
 </style>

@@ -272,7 +272,7 @@ const canDeleteDraft=computed(()=>hasAction("delete") && !props.dirty && !saving
 async function deleteDraft() {
   if (!canDeleteDraft.value) return;
   const epoch=accessEpoch, no=form.billNo, version=expectedVersion.value;
-  const reason=await actionConfirm.value?.ask("确认删除草稿 "+no+"？删除后无法恢复。", true);
+  const reason=await actionConfirm.value?.ask("确认删除草稿 "+no+"？删除后无法恢复。", true, "danger");
   if (!reason || !accessStillCurrent(epoch,"delete") || !canDeleteDraft.value || form.billNo!==no || expectedVersion.value!==version) return;
   invalidateDetail();
   saving.value=true;

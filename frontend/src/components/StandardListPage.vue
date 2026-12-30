@@ -37,10 +37,11 @@ defineEmits<{ switchView: []; page: [value: number]; pageSize: [value: number] }
         @change="$emit('pageSize', Number(($event.target as HTMLSelectElement).value))">
         <option v-for="size in pagination.sizes" :key="size" :value="size">{{ size }}条/页</option>
       </select>
-      <button type="button" :disabled="busy || page <= 1" :data-testid="pagination.prefix + '-prev-page'" @click="$emit('page',page - 1)">上一页</button>
-      <span v-if="pagination.total != null">第 {{ page }} / {{ pages }} 页</span>
-      <span v-else>第 {{ page }} 页</span>
-      <button type="button" :disabled="busy || page >= pages" :data-testid="pagination.prefix + '-next-page'" @click="$emit('page',page + 1)">下一页</button>
+      <PaginationBar mode="list" :current="page" :pages="pages" :busy="busy"
+        :previous-id="pagination.prefix + '-prev-page'" :next-id="pagination.prefix + '-next-page'" @change="$emit('page', $event)">
+        <span v-if="pagination.total != null">第 {{ page }} / {{ pages }} 页</span>
+        <span v-else>第 {{ page }} 页</span>
+      </PaginationBar>
       <slot name="page-note" />
     </footer>
   </div>

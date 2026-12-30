@@ -8,8 +8,8 @@
         </div>
         <span class="master-dialog-status">{{ form.status || "启用" }}</span>
         <template v-if="product">
-          <button type="button" :disabled="saving" @click="emit('close')">取消</button>
-          <button class="primary-action" type="button" :disabled="busy" data-testid="master-create-save" @click="requestSave">保存</button>
+          <AppButton variant="secondary" :disabled="saving" @click="emit('close')">取消</AppButton>
+          <AppButton variant="primary" :disabled="busy" data-testid="master-create-save" @click="requestSave">保存</AppButton>
           <slot v-if="embedded" name="close" />
         </template>
       </header>
@@ -62,10 +62,10 @@
       </div>
       <MasterLookupDialog v-if="picker" :field="picker" @select="pickRow" @close="picker = undefined" />
       <p v-if="!product && error" class="form-error" data-testid="master-create-error">{{ error }}</p>
-      <div v-if="!product" class="dialog-actions">
-        <button type="button" @click="emit('close')">取消</button>
-        <button class="primary-action" type="button" data-testid="master-create-save" @click="emit('save')">保存</button>
-      </div>
+      <DialogFooter v-if="!product">
+        <template #cancel><AppButton variant="secondary" @click="emit('close')">取消</AppButton></template>
+        <template #confirm><AppButton variant="primary" data-testid="master-create-save" @click="emit('save')">保存</AppButton></template>
+      </DialogFooter>
     </div>
   </div>
 </template>

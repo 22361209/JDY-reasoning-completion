@@ -5,6 +5,7 @@ import { cleanProductionReason } from "../modules/production/productionReason";
 
 const panel = ref<HTMLDialogElement>();
 const message = ref("");
+const danger = ref(false);
 type ReasonRule = { label: string; min: number; max: number }
 const withReason = ref<boolean | ReasonRule>(false);
 const reason = ref("");
@@ -20,9 +21,10 @@ function finish(answer = "") {
 }
 const dismiss = dialogDismiss(() => finish());
 onBeforeUnmount(() => finish());
-function ask(text: string, requireReason: boolean | ReasonRule = false): Promise<string> {
+function ask(text: string, requireReason: boolean | ReasonRule = false, variant: "primary" | "danger" = "primary"): Promise<string> {
   if (!panel.value || pending) return Promise.resolve("");
   message.value = text;
+  danger.value = variant === "danger";
   reason.value = error.value = "";
   withReason.value = requireReason;
   return new Promise<string>(resolve => {
@@ -69,10 +71,10 @@ defineExpose({ ask, cancel: () => finish() });
       </label>
       <label v-else-if="withReason">操作原因<textarea v-model="reason" rows="4" maxlength="1000" /></label>
       <p v-if="error" role="alert">{{ error }}</p>
-      <footer>
-        <button type="button" autofocus @click="dismiss.close">取消</button>
-        <button type="button" @click="confirm">确认</button>
-      </footer>
+      <DialogFooter>
+        <template #cancel><AppButton variant="secondary" autofocus @click="dismiss.close">取消</AppButton></template>
+        <template #confirm><AppButton :variant="danger ? 'danger' : 'primary'" @click="confirm">确认</AppButton></template>
+      </DialogFooter>
     </dialog>
   </Teleport>
 </template>
@@ -82,7 +84,5 @@ defineExpose({ ask, cancel: () => finish() });
 .action-confirm header,.action-confirm footer { display:flex; align-items:center; justify-content:space-between; gap:10px; }
 .action-confirm footer { justify-content:flex-end; margin-top:14px; }
 .action-confirm textarea { display:block; width:100%; box-sizing:border-box; font:inherit; resize:vertical; }
-.action-confirm footer button { padding:6px 14px; background:white; color:#16477f; border:1px solid #657b94; border-radius:4px; }
-.action-confirm footer button:last-child { background:#174e8b; color:white; }
 .action-confirm [role=alert] { color:#942417; }
 </style>

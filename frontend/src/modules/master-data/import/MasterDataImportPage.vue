@@ -650,7 +650,6 @@ function formatDateTime(value: string) {
 .master-data-import-summary > div { border:0; border-bottom:1px solid #e7edf3; background:white; min-height:36px; }
 .master-data-import-summary strong { font-size:14px; }
 .master-data-import-pagination { justify-content:flex-start; }
-.master-data-import-page button:disabled { opacity:1; color:#465970; background:#f6f8fa; }
 .master-data-import-summary-actions, .master-data-import-pagination { flex-wrap:wrap; }
 .master-data-import-controls { grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr)); }
 

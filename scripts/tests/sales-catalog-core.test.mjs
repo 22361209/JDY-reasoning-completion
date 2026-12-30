@@ -54,9 +54,15 @@ const dependencies = {
 const pool = component("ProspectPoolDrawer.vue",dependencies)
 const catalog = component("CatalogPage.vue",dependencies)
 const workbench = component("InquiryWorkbenchPage.vue",{...dependencies,"./ProspectPoolDrawer.vue":pool})
+const ui = Object.fromEntries(["AppButton","ControlIcon","PaginationBar","ModalClose"].map(name=>
+  [name,component("../../../components/ui/"+name+".vue",{"../../modules/workspace/overlayStack":compile(read("../../workspace/overlayStack.ts"))})]))
 async function render(view,...permissions) {
   rights=permissions
-  try { return await renderToString(createSSRApp(view)) } finally { rights=[] }
+  try {
+    const app=createSSRApp(view)
+    for(const [name,component] of Object.entries(ui)) app.component(name,component)
+    return await renderToString(app)
+  } finally { rights=[] }
 }
 const packaging = { netKg:"1.2", grossKg:"1.5", unitsPerBox:"12", carton:"30×40×50", bag:"10×15", volume:"0.01" }
 test("only material maintainers can submit packaging and every write carries the original version", async () => {
@@ -184,7 +190,7 @@ test("V6 permissions group by sales object and stay individually assignable",asy
 test("production surfaces use TableCore and pass UI constitution including insecure HTTP",async()=>{
   const {checkConstitution}=await import("../ui-constitution-check.mjs")
   for(const file of readdirSync(root).filter(f=>/\.(vue|ts|css)$/.test(f))) {
-    assert.deepEqual(checkConstitution(file,read(file)),[])
+    assert.deepEqual(checkConstitution("modules/sales/catalog-core/"+file,read(file)),[])
     if (/(Page|Drawer)\.vue$/.test(file)) assert.match(read(file),/<TableCore /)
   }
   assert.match(read("ProspectPoolDrawer.vue"),/return emit\("choose","CUSTOMER",result.customerId/)
@@ -343,7 +349,7 @@ test("button color pairs remain AA for enabled, hover, focus and disabled",()=>{
   assert.doesNotMatch(css,/border-style:\s*dashed|:is\([^)]*:disabled\)/)
   const disabled=css.split("button.uc-btn:disabled {")[1].split("}")[0]
   assert.equal(color("disabled-bg"),"#eff2f6")
-  assert.equal(color("disabled-text"),"#49576a")
+  assert.equal(color("disabled-text"),"#4b5c70")
   assert.equal(color("disabled-border"),"#dce4ee")
   for(const rule of ["background:var(--uc-disabled-bg)","color:var(--uc-disabled-text)","border:1px solid var(--uc-disabled-border)","cursor:not-allowed"])
     assert.ok(disabled.includes(rule),rule)

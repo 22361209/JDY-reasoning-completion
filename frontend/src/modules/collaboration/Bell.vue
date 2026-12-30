@@ -342,7 +342,7 @@ async function jump(t:Task,origin:TaskSection=box.value){
   </div>
 </div>
 <div v-if="message" role="status" class="doc-toast co-toast" @click.stop>
-  {{ message }} <button type="button" aria-label="关闭提示" @click.stop="message=''">×</button>
+  {{ message }} <ModalClose inline aria-label="关闭提示" @close="message=''" />
 </div>
 </Teleport>
 </template>

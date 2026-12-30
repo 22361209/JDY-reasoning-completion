@@ -4,7 +4,7 @@
       <slot name="collaboration-banner" :context="tab.collaborationContext">
         <template v-if="co?.banner.value">
           <span><ControlIcon v-if="co.urgent.value?.urgentPriority && co.dismissed.value !== co.urgent.value.id" name="urgent" />{{ co.banner.value }}</span><button type="button" @click="co.drawer.value=true">查看待办</button>
-          <button type="button" aria-label="关闭协同提示" @click="dismissBanner">×</button>
+          <ModalClose inline aria-label="关闭协同提示" @close="dismissBanner" />
         </template>
       </slot>
     </div>

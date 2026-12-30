@@ -56,9 +56,10 @@
               <option :value="50">50条</option>
             </select>
           </label>
-          <button type="button" :disabled="page === 1 || forbidden" data-testid="kit-demand-sources-prev" @click="goPage(page - 1)">上一页</button>
-          <span data-testid="kit-demand-sources-page">第 {{ page }} / {{ Math.max(1, Math.ceil(total / pageSize)) }} 页</span>
-          <button type="button" :disabled="page * pageSize >= total || forbidden" data-testid="kit-demand-sources-next" @click="goPage(page + 1)">下一页</button>
+          <PaginationBar mode="list" :current="page" :pages="Math.ceil(total / pageSize)" :busy="forbidden || loading"
+            previous-id="kit-demand-sources-prev" next-id="kit-demand-sources-next" @change="goPage">
+            <span data-testid="kit-demand-sources-page">第 {{ page }} / {{ Math.max(1, Math.ceil(total / pageSize)) }} 页</span>
+          </PaginationBar>
         </footer>
       </section>
     </div>
@@ -206,7 +207,7 @@ onBeforeUnmount(() => {
 .kit-source-dialog footer > span:first-child { margin-right: auto; }
 .kit-source-dialog footer label { display: inline-flex; align-items: center; gap: 6px; }
 .kit-source-dialog button, .kit-source-dialog select { min-height: 30px; flex-shrink: 0; padding: 5px 10px; border: 1px solid #cbd5e1; border-radius: 4px; background: #fff; color: #334155; font: inherit; cursor: pointer; }
-.kit-source-dialog button:disabled, .kit-source-dialog select:disabled { cursor:not-allowed; color: #94a3b8; background: #f8fafc; }
+.kit-source-dialog button:disabled, .kit-source-dialog select:disabled { cursor:not-allowed; color: var(--uc-disabled-text); background: var(--uc-disabled-bg); border-color: var(--uc-disabled-border); }
 .kit-source-dialog button:focus-visible, .kit-source-dialog select:focus-visible { outline: 2px solid #1767b6; outline-offset: 2px; }
 @media (max-width: 640px) { .kit-source-mask { padding: 12px; } .kit-source-dialog { max-height: calc(100vh - 24px); padding: 14px; } .kit-source-dialog footer { gap: 8px; } }
 </style>

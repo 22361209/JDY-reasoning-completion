@@ -2707,8 +2707,15 @@ tr .entry-row-no > * { grid-area: 1 / 1; }
 
 .entry-row-no__quick-actions button:disabled {
   opacity: 1;
-  outline: 1px dashed white;
-  outline-offset: -2px;
+  cursor: not-allowed;
+}
+.entry-row-no .entry-row-no__quick-actions button[data-action]:disabled {
+  background: var(--uc-disabled-bg);
+  border: 1px solid var(--uc-disabled-border);
+}
+.entry-row-no__quick-actions button:disabled::before,
+.entry-row-no__quick-actions button[data-action="add"]:disabled::after {
+  background: var(--uc-disabled-text);
 }
 
 tr .entry-row-no__quick-actions {
@@ -3205,7 +3212,7 @@ th {
   padding: 0 6px;
 }
 
-.source-selector-pagination button {
+.source-selector-pagination button:not(.app-button) {
   height: 24px;
   border: 1px solid #b8c7d8;
   border-radius: 4px;
@@ -3215,9 +3222,10 @@ th {
 }
 
 .source-selector-pagination button:disabled {
-  color: #91a0ae;
+  color: var(--uc-disabled-text);
   cursor: not-allowed;
-  background: #f5f7fa;
+  border-color: var(--uc-disabled-border);
+  background: var(--uc-disabled-bg);
 }
 
 .downstream-trace-dialog {
@@ -3562,7 +3570,10 @@ th {
 .master-data-import-page button:disabled,
 .master-data-import-page select:disabled {
   cursor: not-allowed;
-  opacity: 0.55;
+  color: var(--uc-disabled-text);
+  border-color: var(--uc-disabled-border);
+  background: var(--uc-disabled-bg);
+  opacity: 1;
 }
 
 .master-data-import-page button.primary-action:enabled {

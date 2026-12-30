@@ -4,7 +4,7 @@
     :data-testid="testId" @keydown.esc.stop="!$event.isComposing && $event.keyCode !== 229 && emit('close')">
     <header>
       <strong>{{ title || "列筛选" }}</strong>
-      <button type="button" aria-label="关闭筛选" @click="emit('close')">×</button>
+      <ModalClose inline aria-label="关闭筛选" @close="emit('close')" />
     </header>
     <select :value="operator" aria-label="筛选条件"
       @change="emit('update:operator', ($event.target as HTMLSelectElement).value)">

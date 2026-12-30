@@ -25,10 +25,10 @@
           <template v-else>{{ zeroWarningText(warning, column) }}</template>
         </template>
       </TableCore>
-      <div class="dialog-actions">
-        <button type="button" :disabled="busy" data-testid="entry-zero-cancel" @click="emit('cancelZeroEntrySave')">取消</button>
-        <button class="primary-action" type="button" :disabled="busy" data-testid="entry-zero-confirm" @click="emit('confirmZeroEntrySave')">确认保存</button>
-      </div>
+      <DialogFooter>
+        <template #cancel><AppButton variant="secondary" :disabled="busy" data-testid="entry-zero-cancel" @click="emit('cancelZeroEntrySave')">取消</AppButton></template>
+        <template #confirm><AppButton variant="primary" :disabled="busy" data-testid="entry-zero-confirm" @click="emit('confirmZeroEntrySave')">确认保存</AppButton></template>
+      </DialogFooter>
     </div>
   </div>
 
@@ -63,9 +63,9 @@
           <template v-else>{{ downstreamText(doc, column) }}</template>
         </template>
       </TableCore>
-      <div class="dialog-actions">
-        <button type="button" data-testid="downstream-trace-close" @click="emit('closeDownstreamTrace')">关闭</button>
-      </div>
+      <DialogFooter>
+        <template #cancel><AppButton variant="secondary" data-testid="downstream-trace-close" @click="emit('closeDownstreamTrace')">关闭</AppButton></template>
+      </DialogFooter>
     </div>
   </div>
 
@@ -97,10 +97,10 @@
           @input="emit('updateLifecycleReason', ($event.target as HTMLInputElement).value)" />
       </label>
       <p v-if="correctionMessage" role="alert">{{ correctionMessage }}</p>
-      <div class="dialog-actions">
-        <button type="button" :disabled="busy" data-testid="risky-action-cancel" @click="emit('cancelRiskyDocumentAction')">取消</button>
-        <button class="primary-action" type="button" data-testid="risky-action-confirm" :disabled="busy || (correctionRequired && !hasReason(lifecycleReason))" @click="emit('confirmRiskyDocumentAction')">确认{{ riskyActionVerb }}</button>
-      </div>
+      <DialogFooter>
+        <template #cancel><AppButton variant="secondary" :disabled="busy" data-testid="risky-action-cancel" @click="emit('cancelRiskyDocumentAction')">取消</AppButton></template>
+        <template #confirm><AppButton variant="primary" data-testid="risky-action-confirm" :disabled="busy || (correctionRequired && !hasReason(lifecycleReason))" @click="emit('confirmRiskyDocumentAction')">确认{{ riskyActionVerb }}</AppButton></template>
+      </DialogFooter>
     </div>
   </div>
 
@@ -128,10 +128,10 @@
         </label>
       </template>
       <p v-if="correctionMessage" role="alert">{{ correctionMessage }}</p>
-      <div class="dialog-actions">
-        <button type="button" data-testid="lifecycle-action-cancel" :disabled="busy" @click="emit('cancelLifecycleAction')">取消</button>
-        <button :class="pendingLifecycleAction === 'void' ? 'danger-action' : 'primary-action'" type="button" data-testid="lifecycle-action-confirm" :disabled="busy || !hasReason(lifecycleReason)" @click="emit('confirmLifecycleAction')">确认{{ lifecycleActionVerb }}</button>
-      </div>
+      <DialogFooter>
+        <template #cancel><AppButton variant="secondary" data-testid="lifecycle-action-cancel" :disabled="busy" @click="emit('cancelLifecycleAction')">取消</AppButton></template>
+        <template #confirm><AppButton :variant="pendingLifecycleAction === 'void' ? 'danger' : 'primary'" data-testid="lifecycle-action-confirm" :disabled="busy || !hasReason(lifecycleReason)" @click="emit('confirmLifecycleAction')">确认{{ lifecycleActionVerb }}</AppButton></template>
+      </DialogFooter>
     </div>
   </div>
 
@@ -149,10 +149,10 @@
           @input="emit('updateLifecycleReason', ($event.target as HTMLInputElement).value)" />
       </label>
       <p v-if="correctionMessage" role="alert">{{ correctionMessage }}</p>
-      <div class="dialog-actions">
-        <button type="button" :disabled="busy" data-testid="delete-document-cancel" @click="emit('cancelDeleteDocument')">取消</button>
-        <button class="danger-action" type="button" data-testid="delete-document-confirm" :disabled="busy || (correctionRequired && !hasReason(lifecycleReason))" @click="emit('confirmDeleteDocument')">确认删除</button>
-      </div>
+      <DialogFooter>
+        <template #cancel><AppButton variant="secondary" :disabled="busy" data-testid="delete-document-cancel" @click="emit('cancelDeleteDocument')">取消</AppButton></template>
+        <template #confirm><AppButton variant="danger" data-testid="delete-document-confirm" :disabled="busy || (correctionRequired && !hasReason(lifecycleReason))" @click="emit('confirmDeleteDocument')">确认删除</AppButton></template>
+      </DialogFooter>
     </div>
   </div>
 
@@ -176,10 +176,10 @@
           <template #cell="{ row, column }">{{ row[column.key] || "—" }}</template>
         </TableCore>
       </div>
-      <div class="dialog-actions">
-        <button type="button" data-testid="entry-paste-cancel" @click="emit('cancelPendingEntryPaste')">取消</button>
-        <button class="primary-action" type="button" data-testid="entry-paste-confirm" :disabled="!entryPasteConflictsResolved" @click="emit('confirmPendingEntryPaste')">确定</button>
-      </div>
+      <DialogFooter>
+        <template #cancel><AppButton variant="secondary" data-testid="entry-paste-cancel" @click="emit('cancelPendingEntryPaste')">取消</AppButton></template>
+        <template #confirm><AppButton variant="primary" data-testid="entry-paste-confirm" :disabled="!entryPasteConflictsResolved" @click="emit('confirmPendingEntryPaste')">确定</AppButton></template>
+      </DialogFooter>
     </div>
   </div>
 

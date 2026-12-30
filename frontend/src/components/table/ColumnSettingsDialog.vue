@@ -15,11 +15,11 @@
         </div>
       </div>
       <span v-if="missingCode(columns)" role="alert">至少保留一个编码列</span>
-      <div class="dialog-actions">
-        <button type="button" @click="emit('reset')">恢复默认</button>
-        <button type="button" @click="emit('cancel')">取消</button>
-        <button :disabled="missingCode(columns) || !columns.some(c => c.configurable !== false && c.visible)" class="primary-action" type="button" :data-testid="okTestId" @click="emit('confirm')">确定</button>
-      </div>
+      <DialogFooter>
+        <template #auxiliary><AppButton variant="secondary" @click="emit('reset')">恢复默认</AppButton></template>
+        <template #cancel><AppButton variant="secondary" @click="emit('cancel')">取消</AppButton></template>
+        <template #confirm><AppButton variant="primary" :disabled="missingCode(columns) || !columns.some(c => c.configurable !== false && c.visible)" :data-testid="okTestId" @click="emit('confirm')">确定</AppButton></template>
+      </DialogFooter>
     </div>
   </div>
 </template>

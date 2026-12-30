@@ -18,8 +18,8 @@
           @compositionend="keywordComposing = false"
           @keydown.enter="handleKeywordEnter"
         />
-        <button type="button" :data-testid="`${testPrefix}-source-selector-query`" @click="applyKeyword">查询</button>
-        <button v-if="Object.keys(columnFilters).length" type="button" @click="resetFilters">清除筛选（{{ Object.keys(columnFilters).length }}）</button>
+        <AppButton size="sm" variant="secondary" type="button" :data-testid="`${testPrefix}-source-selector-query`" @click="applyKeyword">查询</AppButton>
+        <AppButton size="sm" variant="secondary" v-if="Object.keys(columnFilters).length" type="button" @click="resetFilters">清除筛选（{{ Object.keys(columnFilters).length }}）</AppButton>
         <strong :data-testid="`${testPrefix}-source-selector-count`">{{ loading ? "数量加载中..." : countLabel }}</strong>
       </div>
       <div class="source-selector-content" :class="{ 'has-sidebar': Boolean($slots.sidebar) }">
@@ -110,14 +110,14 @@
           >
             <option v-for="option in pageSizeOptions" :key="option" :value="option">{{ option }}条/页</option>
           </select>
-          <button type="button" :disabled="loading || !canPagePrev" @click="goPage(effectivePagination.page - 1)">上一页</button>
-          <span>{{ loading ? "分页加载中..." : `第 ${effectivePagination.page} / ${effectivePageCount} 页` }}</span>
-          <button type="button" :disabled="loading || !canPageNext" @click="goPage(effectivePagination.page + 1)">下一页</button>
+          <PaginationBar mode="list" :current="effectivePagination.page" :pages="effectivePageCount" :busy="loading" @change="goPage">
+            <span>{{ loading ? "分页加载中..." : `第 ${effectivePagination.page} / ${effectivePageCount} 页` }}</span>
+          </PaginationBar>
         </div>
-        <div class="dialog-actions">
-          <button type="button" :data-testid="`${testPrefix}-source-selector-cancel`" @click="emit('close')">取消</button>
-          <button class="primary-action" type="button" :disabled="singleLookup && (loading || !selectedCount)" :data-testid="`${testPrefix}-source-selector-ok`" @click="emit('confirm')">确定</button>
-        </div>
+        <DialogFooter>
+          <template #cancel><AppButton variant="secondary" :data-testid="`${testPrefix}-source-selector-cancel`" @click="emit('close')">取消</AppButton></template>
+          <template #confirm><AppButton variant="primary" :disabled="singleLookup && (loading || !selectedCount)" :data-testid="`${testPrefix}-source-selector-ok`" @click="emit('confirm')">确定</AppButton></template>
+        </DialogFooter>
       </div>
     </div>
   </div>
@@ -341,8 +341,6 @@ const displayedRows = computed(() => {
 const filteredSelectedCount = computed(() => props.rows.filter(row => Boolean(props.selected[props.rowKey(row)])).length);
 const visibleSelectionChecked = computed(() => props.rows.length > 0 && filteredSelectedCount.value === props.rows.length);
 const visibleSelectionIndeterminate = computed(() => filteredSelectedCount.value > 0 && !visibleSelectionChecked.value);
-const canPagePrev = computed(() => effectivePagination.value.page > 1);
-const canPageNext = computed(() => effectivePagination.value.page < effectivePageCount.value);
 const effectiveSummaryItems = computed<SourceSelectorSummaryItem[]>(() => {
   if (props.summaryItems.length > 0) {
     return props.summaryItems;

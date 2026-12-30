@@ -311,7 +311,7 @@ async function act(key:string){
   try{
     if(key==="delete" && current){
       const answer=await confirm.value?.ask(current.deleteRequiresReason?"删除后将无法查看这张报告，确定删除？":"确定删除检验草稿及本机未保存的读数和照片？",
-        current.deleteRequiresReason?{label:"删除原因",min:2,max:200}:false)
+        current.deleteRequiresReason?{label:"删除原因",min:2,max:200}:false, "danger")
       if(!answer || version!==readToken || locked.value || signal.aborted)return
       writing.value=true
       try{
@@ -451,7 +451,10 @@ async function act(key:string){
       <p>作废后只能查看和打印，未保存的修改将丢弃。</p>
       <textarea maxlength="400" v-model="reason" placeholder="作废原因（选填）" aria-label="作废原因"/>
       <span v-if="Array.from(reason.trim()).length>200" role="alert">作废原因最多 200 字</span>
-      <footer><button type="button" class="uc-btn" @click="voiding=false">取消</button><button type="button" class="uc-btn" :disabled="Array.from(reason.trim()).length>200" @click="act('void')">确认作废</button></footer>
+      <DialogFooter>
+        <template #cancel><AppButton variant="secondary" @click="voiding=false">取消</AppButton></template>
+        <template #confirm><AppButton variant="danger" :disabled="Array.from(reason.trim()).length>200" @click="act('void')">确认作废</AppButton></template>
+      </DialogFooter>
     </SettingsDialog>
     <SettingsDialog v-if="photoPreview" label="现场照片" @close="photoPreview=''">
       <img :src="photoPreview" alt="现场照片大图" style="max-width:90vw;max-height:85vh"/>

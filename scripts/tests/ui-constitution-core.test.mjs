@@ -157,27 +157,27 @@ test('incremental static guard catches regressions and honors multiline changes'
     '.gear-anchor {position: absolute;}\nwindow.crypto.randomUUID(); crypto.subtle; navigator.locks.request();'
   const rules = checkConstitution('Page.vue', fixture).map(x => x.rule)
   assert.deepEqual(rules, ['native-table','primary-output','primary-output','floating-gear',
-    'secure-context-api','secure-context-api','secure-context-api'])
+    'secure-context-api','secure-context-api','secure-context-api','raw-button-tag','legacy-button-class'])
   assert.deepEqual(checkConstitution('Page.vue', fixture, [3]).map(x => x.rule), ['primary-output'])
   assert.deepEqual(checkConstitution('frontend/src/components/table/TableCore.vue', '<table>'), [])
   assert.equal(checkConstitution('other/components/table/TableCore.vue', '<table>')[0].rule, 'native-table')
-  assert.deepEqual(checkConstitution('Page.vue', '<!-- <table> --><TableCore/><button class="primary">查询</button>'), [])
+  assert.deepEqual(checkConstitution('Page.vue', '<!-- <table> --><TableCore/><AppButton variant="primary">查询</AppButton>'), [])
   assert.equal(checkConstitution('Page.vue', '<button style="position:fixed">⚙</button>')[0].rule, 'floating-gear')
 })
 test('all isolated components comply with the static guard', () => {
   const dir = new URL('../../frontend/src/shared/ui-constitution/', import.meta.url)
   for (const name of readdirSync(dir)) {
-    assert.deepEqual(checkConstitution(name, readFileSync(new URL(name, dir), 'utf8')), [])
+    assert.deepEqual(checkConstitution('shared/ui-constitution/'+name, readFileSync(new URL(name, dir), 'utf8')), [])
   }
 })
 test('static guard handles optional calls, comments, adjacent and self-closing buttons', () => {
   assert.deepEqual(checkConstitution('util.ts', '// crypto.randomUUID()\n/* navigator.locks */'), [])
   assert.equal(checkConstitution('util.ts', 'crypto?.randomUUID?.(); navigator["locks"]; crypto["subtle"]').length, 3)
-  assert.deepEqual(checkConstitution('Page.vue', '<AppButton variant="primary"/><button>打印</button>'), [])
+  assert.deepEqual(checkConstitution('Page.vue', '<AppButton variant="primary"/><AppButton>打印</AppButton>'), [])
   assert.equal(checkConstitution('Page.vue', '<AppButton variant="primary" aria-label="导出"/>').length, 1)
 })
 test('template save is distinct from printing', () => {
-  assert.deepEqual(checkConstitution('App.vue', '<button class="primary-action" data-testid="print-template-save">保存草稿</button>'), [])
+  assert.deepEqual(checkConstitution('App.vue', '<AppButton variant="primary" data-testid="print-template-save">保存草稿</AppButton>'), [])
 })
 
 // Run the picker's actual setup and cell input handler without a DOM or installed frontend packages.
@@ -595,6 +595,7 @@ test('material lookup renders five catalog fields, single renders three and both
     './PickerDialog.vue': (_, { slots }) => slots.default(),
     './RecordPager.vue': () => null, '../../components/ProductCategorySidebar.vue': () => null
   })
+  dual.components = { AppButton: (_, { slots }) => vue.h("button", slots.default()) }
   const single = compile('SingleMaterialPicker', { './DualTrackMaterialPicker.vue': dual })
   const labels = html => [...html.matchAll(/<span[^>]*>([^<]*)<\/span>/g)].map(m => m[1].trim())
   const headers = ['编码', '名称', '规格', '单位', '物料分类']

@@ -104,7 +104,7 @@ test("mobile balloon hits stay larger than the artwork and qualitative measureme
 test("toast overlays the page, only its dismiss button captures taps", () => {
   const css = read("styles/workspace.css");
   assert.match(css, /\.doc-toast \{[^}]*position:fixed;[^}]*pointer-events: none/);
-  assert.match(css, /\.doc-toast button \{[^}]*pointer-events: auto/);
+  assert.match(css, /\.doc-toast button\.modal-close\.modal-close-inline:enabled \{[^}]*pointer-events: auto/);
   assert.match(read("components/report/ReportQueryPage.vue"), /class="report-source-readonly" :title="sourceTraceNote\(row\)"/);
 });
 
@@ -484,7 +484,7 @@ test("same validation message can reopen without inserting a document banner", (
   assert.doesNotMatch(doc, /document-message/);
   assert.match(toast, /props.message, props.attempt, props.persistent/);
   assert.match(toast, /if \(!visible.value \|\| props.persistent\) return;[^]*?setTimeout[^]*?clearTimeout/);
-  assert.match(toast, /aria-label="关闭提示" @click="visible = false"/);
+  assert.match(toast, /<ModalClose inline aria-label="关闭提示" @close="visible = false"/);
   for (const page of ["components/DataListPage.vue","components/report/ReportQueryPage.vue","modules/quality/QualityWorkbench.vue"])
     assert.match(read(page), /<FeedbackToast/);
 });
@@ -1472,7 +1472,7 @@ test("mobile replies lock the fresh issuer identity and preserve the draft after
   assert.equal(s.remark.value,"请核对");
   const source=read("modules/collaboration/Bell.vue");
   assert.match(source,/\.co-toast\{z-index:5200;pointer-events:auto/);
-  assert.match(source,/aria-label="关闭提示" @click.stop="message=''"/);
+  assert.match(source,/<ModalClose inline aria-label="关闭提示" @close="message=''"/);
 });
 
 test("mobile handles quality links, desktop-only hints, multi-user tasks and folded remarks",async t=>{

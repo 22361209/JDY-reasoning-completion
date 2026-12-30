@@ -124,7 +124,7 @@
         <h3>母件信息
           <button type="button" :aria-expanded="productExpanded" @click="productExpanded = !productExpanded">
             <span>{{ productInfo.productCode }} {{ productInfo.productName }} · 任务 {{ form.qty }} · 剩余 {{ productInfo.remainingQty ?? '—' }}</span>
-            {{ productExpanded ? '收起 ⌃' : '展开 ⌄' }}
+            {{ productExpanded ? '收起' : '展开' }} <ControlIcon :name="productExpanded ? 'up' : 'down'" />
           </button>
         </h3>
         <div class="form-head-fields production-task-product-fields">
@@ -513,7 +513,7 @@ const canDeleteDraft=computed(()=>hasAction("delete") && !props.dirty && !saving
 async function deleteDraft() {
   if (!canDeleteDraft.value) return;
   const epoch=accessEpoch, no=form.billNo, version=expectedVersion.value;
-  const reason=await actionConfirm.value?.ask("确认删除草稿 "+no+"？删除后无法恢复。", true);
+  const reason=await actionConfirm.value?.ask("确认删除草稿 "+no+"？删除后无法恢复。", true, "danger");
   if (!reason || !accessStillCurrent(epoch,"delete") || !canDeleteDraft.value || form.billNo!==no || expectedVersion.value!==version) return;
   saving.value=true;
   try {

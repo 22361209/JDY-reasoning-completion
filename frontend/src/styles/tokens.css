@@ -14,7 +14,9 @@
   --erp-accent-soft: #eff6ff;
   --erp-accent-border: #bfdbfe;
   --erp-color-danger: var(--uc-danger);
-  --erp-color-danger-hover: #9f3928;
+  --erp-color-danger-hover: #9a1922;
+  --erp-danger-soft: #fff2f3;
+  --erp-danger-border: #d98289;
   --erp-color-success: #16734a;
   --erp-color-warning: #765516;
 
@@ -28,7 +30,7 @@
   --erp-color-surface-subtle: #f6f9fb;
   --erp-color-workspace: #f2f5f8;
   --erp-color-disabled: var(--uc-disabled-bg);
-  --erp-color-focus-ring: rgba(37, 99, 235, 0.2);
+  --erp-color-focus-ring: rgba(9, 93, 189, 0.2);
 
   --erp-space-1: 4px;
   --erp-space-2: 6px;
