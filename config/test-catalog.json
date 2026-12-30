@@ -88757,7 +88757,7 @@
     },
     "scripts/tests/cash-transfer-print.test.mjs": {
       "count": 21,
-      "sha256": "df68df6d89de783fdacfc2f7d56b905f567335d06ae7d1af1bde04fbeea6a980"
+      "sha256": "31c558d0189de88dabccd58d72877b1b44707f83fe3fa533173b1aefef1e2343"
     },
     "scripts/tests/control-arm-kit.test.mjs": {
       "count": 26,
@@ -88817,7 +88817,7 @@
     },
     "scripts/tests/material-navigation.test.mjs": {
       "count": 83,
-      "sha256": "17e730ead795e3e5f6812605327fde340728304123660a77d508114348bb1585"
+      "sha256": "5f749b9a52aafffae5436e1336d2f66c7becea23fa846a563ae589b37d9a4f35"
     },
     "scripts/tests/mobile-scan.test.mjs": {
       "count": 20,
@@ -89060,8 +89060,8 @@
       "sha256": "b718add37fe0d91f6dbe81c356deded208a5b1e18818215ef16dbd32b0ea0b5e"
     },
     "scripts/tests/document-stability.test.mjs": {
-      "count": 6,
-      "sha256": "d5e192d63ba6823a0117c3a49935cd67710a6a38b21dac300f3f8c2259299cec"
+      "count": 11,
+      "sha256": "1f2e96246cd4115b3e131223e52af7dfc3fc41280f8c2d0c1af015ed8250c25c"
     }
   }
 }

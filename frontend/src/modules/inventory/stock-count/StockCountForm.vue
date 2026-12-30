@@ -106,7 +106,7 @@
     @line-lifecycle="(lineNo, action) => document.openLifecycleAction(action, lineNo)"
     @add-line="document.addLine"
   >
-    <template #sourceActions>
+    <template #afterEntries>
       <div v-if="countDocument" class="stock-count-baseline-note" data-testid="stock-count-baseline-note">
         <details class="baseline-chip">
           <summary>首次保存锁定账面基准</summary>
@@ -130,8 +130,6 @@
         <strong>来源盘点差异已固定</strong>
         <p>物料、仓库、数量和来源行不能修改；日期、部门、人员、备注及成本可维护。审核时将再次核对本单对应的盘点基准；库存已变化时请保留原单并新增盘点单。</p>
       </div>
-    </template>
-    <template #afterEntries>
       <div v-if="countDocument && (dirty || countDocument.hasBookQuantityErrors.value)" class="stock-count-baseline-note">
         <button v-if="countDocument.hasBookQuantityErrors.value" type="button" data-testid="stock-count-book-quantity-retry" :disabled="locked || document.stockCountBusy.value" @click="countDocument.retryBookQuantities()">重试账面查询</button>
         <span v-if="dirty" class="stock-count-baseline-help">请先保存当前修改，再重新盘点。</span>

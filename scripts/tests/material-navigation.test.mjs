@@ -270,7 +270,7 @@ test("return checks the category before one query, preserving keyword, status, c
     const { loadCurrentList, reload } = drive(
       "let pendingProductRestore, productContext;\n" + section(list, "function refreshNames()", "\n}\n").concat("}\n") +
       section(list, "async function loadCurrentList", "watch(listContext, loadCurrentList)") +
-      section(list, "async function reload()", "  appliedReport.value = null;") +
+      section(list, "async function reload()", "  const silent = quietRefresh;") +
       "calls.push({ ...query, category: selectedProductCategory.value, name: selectedProductName.value }); }",
       { filtersExpanded, isKitAnalysisList: vue.ref(false), isProductMasterList: vue.ref(true), props, query, calls,
         selectedProductCategory: selected, selectedProductName, activeFacet, loadNames: names.loadNames, listContext: vue.ref("tenant:list"), listUnmounted: false,

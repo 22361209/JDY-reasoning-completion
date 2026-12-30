@@ -66,7 +66,7 @@ watchPostEffect(cleanup => {
   }
   // The rail can be mounted after a breakpoint change or replaced by its collapsed strip.
   const commands = ".document-head,.list-toolbar,.action-bar"
-  const anchors = ".co-rail,.compose-trigger,.co-section:first-child .quiet,.co-section:first-child h3," + commands
+  const anchors = ".co-overlay,.co-drawer,.co-rail,.compose-trigger,.co-section:first-child .quiet,.co-section:first-child h3," + commands
   const observed = new Set<Element>()
   const align = () => {
     const shell = target.value === document.body && window.innerWidth > 640
@@ -82,9 +82,9 @@ watchPostEffect(cleanup => {
       const heading = rail?.querySelector(".co-section:first-child .quiet") ?? rail?.querySelector(".co-section h3")
       if (heading) elements.add(heading)
     }
-    // Secondary grids may have their own commands far below the visible work area.
-    const bar = shell && Array.from(shell.querySelectorAll(commands)).find(el => el.getBoundingClientRect().height)
-    if (bar) elements.add(bar)
+    const drawer = shell?.querySelector<HTMLElement>(".co-overlay .co-drawer")
+    if (drawer) elements.add(drawer)
+    for (const bar of shell?.querySelectorAll(commands) ?? []) elements.add(bar)
     for (const el of observed) {
       if (!elements.has(el)) {
         resize.unobserve(el)
@@ -97,11 +97,16 @@ watchPostEffect(cleanup => {
         resize.observe(el)
         observed.add(el)
       }
-      if (el === rail) continue
-      edge = Math.max(edge, el.getBoundingClientRect().bottom)
+      if (el === rail || el === drawer) continue
+      const rect = el.getBoundingClientRect()
+      if (rect.width && rect.height && rect.bottom > 0 && rect.top < window.innerHeight &&
+          rect.right > 0 && rect.left < window.innerWidth && getComputedStyle(el).visibility === "visible")
+        edge = Math.max(edge, rect.bottom)
     }
-    right.style.top = edge ? Math.ceil(edge) + "px" : ""
-    right.style.maxWidth = docked ? width - 8 + "px" : ""
+    const inset = drawer?.offsetWidth ?? 0
+    right.style.marginRight = inset ? inset + 8 + "px" : ""
+    right.style.top = edge ? Math.min(Math.ceil(edge), Math.max(12, window.innerHeight - 120)) + "px" : ""
+    right.style.maxWidth = inset ? window.innerWidth - inset - 16 + "px" : docked ? width - 8 + "px" : ""
     if (!center) return
     const side = right.getBoundingClientRect()
     const box = center.getBoundingClientRect()
@@ -118,7 +123,9 @@ watchPostEffect(cleanup => {
   if (center) resize.observe(center)
   resize.observe(right)
   resize.observe(document.documentElement)
+  window.addEventListener("scroll", align, true)
   cleanup(() => {
+    window.removeEventListener("scroll", align, true)
     resize.disconnect()
     mounts.disconnect()
   })

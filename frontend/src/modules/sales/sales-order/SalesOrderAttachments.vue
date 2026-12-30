@@ -46,7 +46,7 @@ let scope:AbortController;
 let listing:AbortController | undefined;
 const retries=new Map<string,string>();
 const output = useOutputTask();
-watch([()=>props.billNo,()=>props.orderId,()=>props.expectedVersion,editable,session.accountSetId,session.masterDataSessionKey],(_,__,cleanup)=>{
+watch([()=>props.billNo,()=>props.orderId,()=>props.expectedVersion,editable,session.accountSetId,session.masterDataSessionKey],async (_,__,cleanup)=>{
   scope=new AbortController();
   const active=scope;
   cleanup(()=>{ active.abort(); output.cancel(); });
@@ -55,7 +55,10 @@ watch([()=>props.billNo,()=>props.orderId,()=>props.expectedVersion,editable,ses
   message.value="";
   writing.value=false;
   reading.value=false;
-  if (props.billNo && props.orderId) void list();
+  if (!props.billNo || !props.orderId) return;
+  // Invalidate the old scope synchronously, but read only once after Vue patches all order props.
+  await Promise.resolve();
+  if (!active.signal.aborted && !writing.value) void list();
 },{immediate:true,flush:"sync"});
 async function request(path="",init:RequestInit={}) {
   const signal=AbortSignal.any([scope.signal,init.signal ?? AbortSignal.timeout(30000)]);

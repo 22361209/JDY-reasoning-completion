@@ -1060,11 +1060,13 @@ test("附件切单与撤权中止旧读取并释放预览，冲突优先提示�
     document:{createElement:()=>({click(){}})},URL:{createObjectURL:()=>"blob:file",revokeObjectURL:url=>revoked.push(url)}
   }));
   try {
+    await Promise.resolve();
     assert.equal(api.reading.value,true);
     assert.equal(api.writing.value,false);
     assert.match(calls[0].url,/orders\/one\/attachments$/);
     props.orderId="two";
     assert.equal(calls[0].options.signal.aborted,true);
+    await Promise.resolve();
     calls[0].resolve(Response.json([{id:"old"}]));
     calls[1].resolve(Response.json([{id:"new"}]));
     await new Promise(resolve=>setImmediate(resolve));

@@ -1609,6 +1609,13 @@ function closeColumnControls() {
   activeFilterValue.value = "";
 }
 
+let dismissReadError: (() => void) | undefined;
+function setReadError(message?: string) {
+  dismissReadError?.();
+  dismissReadError = message ? appFeedback.error(message) : undefined;
+}
+onBeforeUnmount(() => setReadError());
+
 function invalidateListState() {
   invalidateBatch();
   appliedReport.value = null;
@@ -1639,6 +1646,8 @@ const listContext = computed(() => JSON.stringify([
   session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value,
   props.listKey, activeStockAlertProduct.value?.productCode, activeStockAlertProduct.value?.productName, activePendingTodo.value?.revision
 ]));
+watch([listContext, () => query.page, () => query.scope, isDetailView, canReadCurrentList, () => props.masterContextSwitching],
+  () => setReadError(), { flush: "sync" });
 // Both watchers read displayedRows during registration, including the initial list filters.
 watch([kitAnalysisMode,()=>props.listKey,displayedRows],cancelGroup,{flush:"sync"});
 onBeforeUnmount(cancelGroup);
@@ -1938,10 +1947,10 @@ function openColumnSettings() {
 async function reload() {
   // Coalesce filter changes during preset verification into the final live query.
   if (pendingProductRestore) return;
-  appliedReport.value = null;
   const silent = quietRefresh;
   quietRefresh = false;
   if (documentBatchBusy.value && !silent) return;
+  if (!silent) appliedReport.value = null;
   if (!silent) reviewNo.value = "";
   if (!silent) reportTotals.value = [];
   if (listUnmounted) return;
@@ -1999,6 +2008,7 @@ async function reload() {
       return;
     }
     if (response.ok && response.data) {
+      setReadError();
       if (isStockReport.value) {
         appliedReport.value = request;
         reportTotals.value = response.data.totals ?? [];
@@ -2021,18 +2031,20 @@ async function reload() {
       lastEmptyQuery = response.data.rows.length ? undefined : initial;
       listState.value = response.data.rows.length ? "ready" : "empty";
     } else if (silent && !response.forbidden) {
-      appFeedback.error(response.message || "列表刷新失败，请重试。");
+      setReadError(response.message || "列表刷新失败，请重试。");
     } else {
       selectedRows.value = [];
       rows.value = [];
       total.value = 0;
       listState.value = response.forbidden ? "forbidden" : "error";
       stateMessage.value = response.message;
+      setReadError(response.forbidden ? undefined : response.message || "列表读取失败，请重试。");
     }
   } catch {
-    if (read !== rowsQuery || listUnmounted || context !== masterListContext() || serial !== reloadSerial) return;
-    if (silent) appFeedback.error("列表读取失败或超时，请刷新重试。");
-    else {
+    if (read !== rowsQuery || listUnmounted || !canReadCurrentList.value || context !== masterListContext() ||
+        serial !== reloadSerial || initial !== signature()) return;
+    setReadError("列表读取失败或超时，请刷新重试。");
+    if (!silent) {
       listState.value = "error";
       stateMessage.value = "列表读取失败或超时，请刷新重试。";
     }

@@ -14,6 +14,8 @@ const fixture = `
 import { createApp, ref, h, provide, reactive } from "vue"
 import Host from "/src/components/ui/AppFeedbackHost.vue"
 import { appFeedback } from "/src/components/ui/useAppFeedback.ts"
+import Count from "/src/modules/inventory/stock-count/StockCountForm.vue"
+import Purchase from "/src/modules/purchase/purchase-in/PurchaseInForm.vue"
 import Sales from "/src/modules/sales/sales-order/SalesOrderForm.vue"
 import List from "/src/components/DataListPage.vue"
 import Doc from "/src/components/StandardDocument.vue"
@@ -33,15 +35,19 @@ import "/src/styles/tokens.css"
 import "/src/styles/base.css"
 import "/src/styles/workspace.css"
 
-const session=useSessionStore()
+const session=window.session=useSessionStore()
 session.permissionCodes.value=Object.values(PERMISSIONS)
 session.accountSetId.value="fixture"
 session.authenticatedUsername.value="tester"
-const state=window.state=reactive({view:"list",locked:false,retry:false,code:""})
+const state=window.state=reactive({view:"list",key:"sales-order-form-list",locked:false,retry:false,code:""})
 const sales=ref()
-window.openDraft=(code)=>sales.value.applyDetail({
-  document:{billNo:"SO1",customerCode:"C1",currencyCode:"CNY",status:"DRAFT",billDate:"2026-12-30",version:1},
+window.openDraft=(code,id)=>sales.value.applyDetail({
+  document:{id,billNo:"SO1",customerCode:"C1",currencyCode:"CNY",status:"DRAFT",billDate:"2026-12-30",version:1},
   lines:[{lineNo:1,productCode:code,unit:"件",qty:"1",unitPrice:"10",taxIncluded:false}]
+})
+window.applyWarning=(baselineStatus,sourceFrozen)=>sales.value.applyDetail({
+  document:{id:"id1",billNo:"D1",supplierCode:"S1",status:"DRAFT",billDate:"2026-12-30",version:1,expectedAccountSetId:"fixture",hasDownstream:!!baselineStatus},
+  lines:[{lineNo:1,productCode:"P1",unit:"件",warehouseCode:"W1",qty:"1",unitPrice:"10",baselineStatus,sourceFrozen}]
 })
 window.notify=()=>appFeedback.info("文件已生成，请查看下载记录。",{position:"right",persistent:true})
 const shared={title:"测试",subtitle:"",dirty:false,statusClass:"",canOverrideLock:true}
@@ -58,8 +64,10 @@ const app=createApp({setup(){
   return ()=>[h(Host),h("div",{class:"erp-shell"},[h("aside"),h("main",{class:"workbench"},[
     h("header",{class:"global-bar"},[h("div",{id:"shell-topbar-collab-slot"})]),
     h("section",{class:"content-area"},[
-      state.view==="list"?h(List,{listKey:"sales-order-form-list"}):
-      state.view==="sales"?h(Sales,{...shared,locked:false,userName:"tester",hasPermission:session.hasPermission,ref:sales}):
+      state.view==="list"?h(List,{listKey:state.key}):
+      ["sales","purchase","count"].includes(state.view)?h({sales:Sales,purchase:Purchase,count:Count}[state.view],{
+        ...shared,...(state.view==="count"?{variant:"count"}:{}),locked:state.locked,onOverrideLock:()=>state.locked=false,
+        userName:"tester",hasPermission:session.hasPermission,ref:sales}):
       state.view==="sizes"?["xs","sm","md","lg"].map(size=>h(AppButton,{size},()=>"保存")):h(Stock)
     ])
   ]),h(Bell,{user:"tester",account:"fixture"})])]
@@ -295,6 +303,13 @@ test("右侧反馈跨断点、协同栏折叠与重新挂载时避开操作区",
   }
   await check(1024,768,false)
   assert.equal(await page.locator(".co-rail").count(),0)
+  await page.getByTestId("collab-bell").click()
+  const drawer=page.locator(".co-overlay .co-drawer")
+  await drawer.waitFor()
+  await settle(page)
+  const toast=await right.boundingBox()
+  assert.ok(toast.x>=0 && toast.x+toast.width<=(await drawer.boundingBox()).x)
+  await drawer.locator(".modal-close").click()
   await check(1200,800,true)
   await check(1440,900,true)
   await page.locator(".co-collapse").click()
@@ -303,4 +318,179 @@ test("右侧反馈跨断点、协同栏折叠与重新挂载时避开操作区",
   await check(1440,900,true)
   await page.locator(".co-resizer").press("ArrowLeft")
   await check(1440,900,true)
+})
+
+test("首次打开已保存销售订单只读取一次附件且无取消",async t=>{
+  const {page,start}=await mount(t)
+  const requests=[],failed=[]
+  const url="**/api/sales/orders/saved/attachments"
+  const isList=r=>r.method()==="GET" && r.url().endsWith("/api/sales/orders/saved/attachments")
+  page.on("request",r=>{if(isList(r))requests.push(r)})
+  page.on("requestfailed",r=>{if(isList(r))failed.push(r.failure())})
+  await page.route(url,route=>route.fulfill({json:[]}))
+  await start()
+  await page.evaluate(()=>state.view="sales")
+  const finished=page.waitForEvent("requestfinished",isList)
+  await page.evaluate(()=>openDraft("P1","saved"))
+  await finished
+  await settle(page)
+  assert.equal(requests.length,1)
+  assert.deepEqual(failed,[])
+})
+
+test("销售草稿锁定时附件末行预览、下载命中原按钮，接管保持独立",async t=>{
+  const {page,start}=await mount(t,2)
+  await page.route("**/api/sales/orders/id1/attachments",route=>route.fulfill({json:Array.from({length:6},(_,id)=>({
+    id:String(id),fileName:"订单"+id+".pdf",fileSize:100,contentType:"application/pdf",uploadedByName:"测试",createdAt:"2026-12-30"
+  }))}))
+  await start()
+  await page.evaluate(()=>Object.assign(state,{view:"sales",locked:true}))
+  await page.evaluate(()=>openDraft("P1","id1"))
+  const row=page.locator(".attachment-row").last()
+  await row.waitFor()
+  await page.evaluate(()=>{
+    window.hits=[]
+    document.querySelector(".attachment-list").addEventListener("click",e=>{
+      e.stopPropagation()
+      hits.push(e.target.textContent)
+    },true)
+  })
+  for(const width of [1440,1200,1024]){
+    await page.setViewportSize({width,height:800})
+    await settle(page)
+    await page.getByTestId("override-document-lock").waitFor()
+    for(const name of ["预览","下载"]){
+      const action=row.getByText(name,{exact:true})
+      await action.scrollIntoViewIfNeeded()
+      const {x,y,width:w,height:h}=await action.boundingBox()
+      assert.ok(await action.evaluate((b,[x,y])=>document.elementFromPoint(x,y)===b,[x+w/2,y+h/2]))
+      await page.mouse.click(x+w/2,y+h/2)
+      assert.equal(await page.evaluate(()=>state.locked),true)
+    }
+    assert.deepEqual(await page.evaluate(()=>hits.splice(0)),["预览","下载"])
+  }
+  await page.getByTestId("override-document-lock").click()
+  assert.equal(await page.evaluate(()=>state.locked),false)
+})
+
+test("盘点基准与入库冻结警告、规则重试不移动表头和分录",async t=>{
+  const {page,start}=await mount(t)
+  const policy=Promise.withResolvers()
+  await page.route("**/api/purchase-ins/policy/direct",async route=>{
+    await policy.promise
+    await route.fulfill({status:500,json:{}})
+  })
+  await start()
+  await page.setViewportSize({width:1200,height:800})
+  for(const view of ["count","purchase"]){
+    await page.evaluate(view=>state.view=view,view)
+    await page.evaluate(()=>applyWarning(undefined,false))
+    await settle(page)
+    const before=await positions(page)
+    if(view==="count"){
+      for(const status of ["CHANGED","UNKNOWN"]){
+        await page.evaluate(status=>applyWarning(status,false),status)
+        const warning=page.getByTestId("stock-count-baseline-warnings")
+        await warning.waitFor()
+        assert.match(await warning.innerText(),status==="CHANGED"?/库存已变化/:/缺少历史基准/)
+        await page.getByTestId("stock-count-downstream-note").waitFor()
+        assert.deepEqual(await positions(page),before)
+      }
+    }else{
+      await page.evaluate(()=>applyWarning(undefined,true))
+      await page.getByText(/来源订单或行已冻结/).waitFor()
+      assert.deepEqual(await positions(page),before)
+      policy.resolve()
+      const retry=page.getByText("重新读取入库规则",{exact:true})
+      await retry.waitFor()
+      assert.ok(await retry.evaluate(b=>b.offsetWidth<b.parentElement.clientWidth/2))
+      assert.deepEqual(await positions(page),before)
+    }
+    await page.evaluate(()=>applyWarning(undefined,false))
+    await settle(page)
+    assert.deepEqual(await positions(page),before)
+    t.diagnostic(JSON.stringify({view,before}))
+  }
+})
+
+test("窄屏库存空报表刷新保留已生效查询，成功、切账与离页清错并丢弃迟到失败",async t=>{
+  const {page,start}=await mount(t)
+  await page.setViewportSize({width:1024,height:768})
+  let status=200
+  const pending=Promise.withResolvers(), started=Promise.withResolvers(), done=Promise.withResolvers()
+  await page.route("**/api/lists/inventory-query-list?*",async route=>{
+    const wait=status===0
+    if(wait)started.resolve()
+    const code=wait?await pending.promise:status
+    await route.fulfill({status:code,json:{rows:[],total:0,page:1,pageSize:200}})
+    if(wait)done.resolve()
+  })
+  await start()
+  await page.evaluate(()=>state.key="inventory-query-list")
+  const empty=page.getByTestId("list-empty-state")
+  const error=page.locator(".app-notice[data-tone=error]")
+  const refresh=page.getByTestId("list-refresh")
+  const output=page.getByTestId("list-export")
+  await output.waitFor()
+  await empty.waitFor()
+  assert.ok(await output.isEnabled())
+  status=500
+  await refresh.click()
+  await error.waitFor()
+  assert.ok(await output.isEnabled())
+  assert.ok(await empty.isVisible())
+  status=200
+  await refresh.click()
+  await settle(page)
+  await page.waitForFunction(()=>document.querySelector('[data-testid="list-refresh"]:enabled'))
+  assert.equal(await error.count(),0)
+  status=500
+  await refresh.click()
+  await error.waitFor()
+  status=0
+  await refresh.click()
+  await started.promise
+  status=200
+  await page.evaluate(()=>session.accountSetId.value="B")
+  await empty.waitFor()
+  assert.equal(await error.count(),0)
+  pending.resolve(500)
+  await done.promise
+  await settle(page)
+  assert.equal(await error.count(),0)
+  assert.ok(await output.isEnabled())
+  status=500
+  await page.evaluate(()=>session.accountSetId.value="C")
+  await error.waitFor()
+  status=200
+  await refresh.click()
+  await empty.waitFor()
+  assert.equal(await error.count(),0)
+  status=500
+  await refresh.click()
+  await error.waitFor()
+  await page.evaluate(()=>state.view="stock")
+  await settle(page)
+  assert.equal(await error.count(),0)
+})
+
+test("多排主操作均避让，矮屏保留提示下界",async t=>{
+  const {page,start}=await mount(t)
+  await start()
+  await page.evaluate(()=>{
+    notify()
+    const bar=document.createElement("div")
+    bar.className="action-bar desk-commands"
+    bar.style.cssText="position:fixed;top:260px;right:0;width:300px;height:40px"
+    document.querySelector(".workbench").append(bar)
+  })
+  await settle(page)
+  const host=page.locator(".app-feedback.right")
+  assert.equal((await host.boundingBox()).y,300)
+  await page.setViewportSize({width:1024,height:340})
+  await settle(page)
+  assert.equal((await host.boundingBox()).y,220)
+  await page.evaluate(()=>document.querySelector(".desk-commands").remove())
+  await settle(page)
+  assert.ok((await host.boundingBox()).y<220)
 })
