@@ -157,7 +157,7 @@ test("关闭标签加自绘图标须换 ModalClose，普通图标及文字关闭
     assert.ok(rules('<div role="dialog">'+button+'</div>').includes("handwritten-modal-close"))
   assert.deepEqual(rules('<dialog><ModalClose/><AppButton>关闭</AppButton><AppButton title="搜索"><svg/></AppButton></dialog>'),[])
   assert.deepEqual(rules('<AppButton title="未关闭，点击查看全部">筛选 ×</AppButton>'),[])
-  assert.deepEqual(rules('<nav><AppButton aria-label="关闭页签"><svg/></AppButton></nav>'),[])
+  assert.deepEqual(rules('<nav><AppButton class="tab-close" aria-label="关闭页签"><svg/></AppButton></nav>'),[])
 })
 
 test("底栏按容器跟踪嵌套按钮，独立底栏互不串扰",()=>{
@@ -168,4 +168,36 @@ test("底栏按容器跟踪嵌套按钮，独立底栏互不串扰",()=>{
     assert.deepEqual(rules(footer(primary+'<span>提示</span>'+cancel)),["reversed-dialog-footer"])
     assert.deepEqual(rules(footer(cancel+primary)+footer(cancel)),[])
   }
+})
+
+test("禁用透明度按条件极性判断，固定禁用或无关条件检查两支",()=>{
+  const opacity=(disabled,expr)=>rules('<AppButton '+disabled+' :style="{opacity: '+expr+'}"/>')
+  const bad=["broken-disabled-style"]
+  assert.deepEqual(opacity(':disabled="!ready"',"ready ? 1 : .5"),bad)
+  assert.deepEqual(opacity(':disabled="!ready"',"ready ? .5 : 1"),[])
+  assert.deepEqual(opacity('v-bind:disabled="ready"',"!ready ? .5 : 1"),[])
+  assert.deepEqual(opacity(':disabled="ready"',"!ready ? 1 : .5"),bad)
+  assert.deepEqual(opacity(':disabled="!ready"',"!ready ? 1 : .5"),[])
+  assert.deepEqual(opacity('disabled',"ready ? 1 : .5"),bad)
+  assert.deepEqual(opacity(':disabled="busy"',"ready ? .5 : 1"),bad)
+  assert.deepEqual(opacity(':disabled="busy"',"ready ? .9 : 1"),[])
+})
+
+test("提示、工作台和抽屉图标关闭均复用 ModalClose，仅排除页签关闭",()=>{
+  for (const wrapper of ['role="status"','class="feedback-toast"','class="workbench"','class="drawer"']) {
+    for (const tag of ["button","AppButton"]) {
+      const panel='<div '+wrapper+'><'+tag+' title="关闭面板"><svg><path/></svg></'+tag+'></div>'
+      assert.ok(rules(panel).includes("handwritten-modal-close"))
+    }
+  }
+  assert.ok(rules('<AppButton aria-label="关闭提示"><svg/></AppButton>').includes("handwritten-modal-close"))
+  assert.deepEqual(rules('<AppButton aria-label="关闭提示" class="not-tab-close"><svg/></AppButton>'),["handwritten-modal-close"])
+  assert.deepEqual(rules('<div role="status"><ModalClose aria-label="关闭提示"/></div>'),[])
+  assert.deepEqual(rules('<AppButton class="tab-close" aria-label="关闭页签"><svg/></AppButton>'),[])
+})
+
+test("命名图标实体和同义别名不能绕过字符检查，正文实体不误报",()=>{
+  for (const entity of ["&phone;","&clubsuit;","&hearts;","&CirclePlus;","&oplus;","&vellip;&vellip;","&boxbox;","&nearr;"])
+    assert.deepEqual(rules("<AppButton>"+entity+"</AppButton>"),["button-glyph-icon"],entity)
+  assert.deepEqual(rules("<AppButton>价格&nbsp;&amp;数量 &lt; 5 &amp;phone;</AppButton>"),[])
 })

@@ -59,12 +59,49 @@ function attributes(tag) {
   return attrs
 }
 
+// HTML named references whose decoded characters are in the glyph/close rules.
+// Decode once so escaped literal examples such as &amp;phone; stay text.
+const symbols = {
+  times:"×", phone:"☎", boxbox:"⧉", CirclePlus:"⊕", oplus:"⊕", vellip:"⋮",
+  clubs:"♣", clubsuit:"♣", diamondsuit:"♦", diams:"♦", hearts:"♥", heartsuit:"♥",
+  spades:"♠", spadesuit:"♠", male:"♂", female:"♀", COPY:"©", copy:"©", REG:"®",
+  reg:"®", circledR:"®", TRADE:"™", trade:"™", blacksquare:"▪", squarf:"▪", squf:"▪",
+  EmptySmallSquare:"◻", EmptyVerySmallSquare:"▫", FilledSmallSquare:"◼", FilledVerySmallSquare:"▪",
+  cudarrr:"⤵", harr:"↔", LeftRightArrow:"↔", leftrightarrow:"↔", hookleftarrow:"↩",
+  hookrightarrow:"↪", larrhk:"↩", rarrhk:"↪", UpDownArrow:"↕", updownarrow:"↕", varr:"↕",
+  LowerLeftArrow:"↙", swarr:"↙", swarrow:"↙", LowerRightArrow:"↘", searr:"↘", searrow:"↘",
+  UpperLeftArrow:"↖", nwarr:"↖", nwarrow:"↖", UpperRightArrow:"↗", nearr:"↗", nearrow:"↗"
+}
 function decode(text) {
-  return text.replace(/&times;|&#(x[\da-f]+|\d+);/gi,(_,digits)=>{
-    if (!digits) return "×"
+  return text.replace(/&(?:#(x[\da-f]+|\d+)|([a-z]+));/gi,(entity,digits,name)=>{
+    if (name) return Object.hasOwn(symbols,name) ? symbols[name] : entity
     const n=/^x/i.test(digits) ? parseInt(digits.slice(1),16) : Number(digits)
     return n<=0x10ffff ? String.fromCodePoint(n) : "\ufffd"
   })
+}
+
+// Resolve only direct condition matches and negations, never evaluate Vue code.
+// An unrelated condition can take either branch while the button is disabled.
+function disabledStyles(attrs, value) {
+  const conditions=[]
+  for (const [key,expr] of attrs) {
+    if (!/^(?:(?:v-bind)?:)?(?:disabled|loading)$/.test(key)) continue
+    const condition=key.includes(":") ? expr.trim() : "true"
+    if (!/^(false|null|undefined|0)$/.test(condition)) conditions.push(condition)
+  }
+  const css=value.replace(/['"]/g,"").replace(/borderStyle/g,"border-style").replace(/backgroundColor/g,"background-color")
+  if (!conditions.length) return false
+  if (broken(css)) return true
+  for (const [,test,yes,no] of css.matchAll(/\bopacity\s*:\s*([^,;{}?]+)\?\s*([\d.]+%?)\s*:\s*([\d.]+%?)/gi)) {
+    const normalize=s=>s.trim().replace(/^!\s+/,"!").replace(/^(!?)\(([\w$.]+)\)$/,"$1$2")
+    const branch=normalize(test)
+    const inverse=/^!?[\w$.]+$/.test(branch) ? (branch.startsWith("!") ? branch.slice(1) : "!"+branch) : null
+    for (const condition of conditions.map(normalize)) {
+      if (condition!==inverse && broken("opacity:"+yes)) return true
+      if (condition!==branch && broken("opacity:"+no)) return true
+    }
+  }
+  return false
 }
 
 // Keep the same footer object across intervening wrappers, and discard it when
@@ -85,15 +122,14 @@ function* buttons(text) {
       const start=match.index+tag.length
       const end=tag.endsWith("/>") ? -1 : text.indexOf("</"+raw+">",start)
       const body=end<0 ? "" : text.slice(start,end)
-      yield {tag,body,attrs:attributes(tag),index:match.index,footer:parent?.footer,modal:parent?.modal}
+      yield {tag,body,attrs:attributes(tag),index:match.index,footer:parent?.footer}
       continue
     }
     if (tag.endsWith("/>") || /^(?:input|br|img|hr|source|area|col|link|meta|wbr)$/.test(name)) continue
     const attrs=attributes(tag)
     const classes=attrs.get("class") ?? ""
-    const modal=/dialog|modal/.test(name) || /^(?:alert)?dialog$/i.test(attrs.get("role")) || /modal|dialog/i.test(classes)
     const footer=name==="footer" || /dialog-actions|footer|modal-actions|settings-actions/i.test(classes)
-    stack.push({name,modal:modal || parent?.modal,footer:parent?.footer ?? (footer ? {} : undefined)})
+    stack.push({name,footer:parent?.footer ?? (footer ? {} : undefined)})
   }
 }
 
@@ -154,22 +190,20 @@ export function buttonContract(path, clean, report) {
   }
 
   if (!/<(?:button|app-?button)(?=[\s/>])/i.test(clean)) return counts
-  for (const {tag,body,attrs,index,footer,modal} of buttons(clean)) {
+  for (const {tag,body,attrs,index,footer} of buttons(clean)) {
     const whole={index,0:tag+body}
     const label=decode(body.replace(/<[^>]+>/g,"")).trim()
-    const disabled=[...attrs].some(([key,value])=>/^(?:(?:v-bind)?:)?(?:disabled|loading)$/.test(key)
-      && (!key.includes(":") || !/^(?:false|null|undefined|0)$/.test(value.trim())))
     for (const style of tag.matchAll(/\bstyle\s*=\s*(?:"[^"]*"|'[^']*')/gi))
       colors(style[0],index + style.index)
     for (const [key,value] of attrs) {
-      if (!disabled || !/^(?:(?:v-bind)?:)?style$/.test(key)) continue
-      const css=value.replace(/['"]/g,"").replace(/borderStyle/g,"border-style").replace(/backgroundColor/g,"background-color")
-        .replace(/\bopacity\s*:\s*[^,;{}?]+\?\s*/gi,"opacity:")
-      if (broken(css)) report("broken-disabled-style",whole)
+      if (/^(?:(?:v-bind)?:)?style$/.test(key) && disabledStyles(attrs,value))
+        report("broken-disabled-style",whole)
     }
+    const tabClose=attrs.get("class")?.split(/\s+/).includes("tab-close")
     const close=[...attrs].some(([key,value])=>/^(?:(?:v-bind)?:)?(?:aria-label|title)$/.test(key) && /^\s*['"\x60]?\s*关闭/.test(value))
     const icon=/<(?:svg|img|i|[\w-]*icon)\b/i.test(body) || attrs.has("icon") || attrs.has(":icon") || !label
-    if (/^[×✕]$/.test(label) || close && (/[×✕]/.test(label) || modal && icon))
+    const standardClose=file==="components/ui/ModalClose.vue" && attrs.get("class")==="modal-close"
+    if (!standardClose && !tabClose && (/^[×✕]$/.test(label) || close && (/[×✕]/.test(label) || icon)))
       report("handwritten-modal-close",whole)
     if (!(handles.has(index) && label==="⋮⋮") && /[⌄⌃⧉⊕⚙]|⋮⋮|\p{Extended_Pictographic}|\p{Regional_Indicator}/u.test(label))
       report("button-glyph-icon",whole)

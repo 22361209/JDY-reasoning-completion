@@ -88162,8 +88162,8 @@
       "sha256": "eba39f993783a45935b074298330bb913bf0d8819fea927020a838bce2cf8a3f"
     },
     "scripts/tests/global-button.test.mjs": {
-      "count": 12,
-      "sha256": "adfdd51ef34f2ad5e430060075bfaf4c1c7305c5d5c58078bd2baedc3af5b84d"
+      "count": 15,
+      "sha256": "516556a46048940c7e90325cef0ff8d0c9f746bb995956f278118f15d44286ce"
     }
   }
 }
