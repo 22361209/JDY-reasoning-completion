@@ -107,6 +107,8 @@ export const STATUS_REGISTRY = {
   "order.NOT_SETTLED": status("未核销", "pending"),
   "order.PARTIAL_SETTLED": status("部分核销", "info"),
   "order.SETTLED": status("已核销", "success"),
+  "order.OPEN": status("开放", "info"),
+  "order.NORMAL": status("正常", "success"),
   "order.CLOSED": status("订单关闭", "neutral"),
   "order.LINE_CLOSED": status("行关闭", "neutral"),
   "order.ABNORMAL": status("异常", "warning"),
@@ -190,7 +192,8 @@ export function isRegisteredStatusKey(key: unknown): key is StatusKey {
 const aliases = new Map<string, StatusKey>([
   ["review.未审核", "review.DRAFT"], ["review.草稿", "review.DRAFT"], ["review.PENDING", "review.DRAFT"],
   ["order.已完成", "order.COMPLETED"], ["order.FINISHED", "order.COMPLETED"],
-  ["APPROVED", "doc.AUDITED"], ["VOID", "doc.VOIDED"], ["作废", "doc.VOIDED"], ["冻结", "doc.FROZEN"], ["关闭", "doc.CLOSED"],
+  ["doc.NORMAL", "doc.UNFROZEN"], ["master.INACTIVE", "master.DISABLED"],
+  ["doc.APPROVED", "doc.AUDITED"], ["doc.VOID", "doc.VOIDED"], ["作废", "doc.VOIDED"], ["冻结", "doc.FROZEN"], ["关闭", "doc.CLOSED"],
   ["未审核", "doc.DRAFT"], ["待审", "review.DRAFT"], ["启用", "master.ENABLED"],
   ["已禁用", "master.DISABLED"], ["禁用", "master.DISABLED"], ["停用", "master.DISABLED"],
   ["取消", "collab.CANCELLED"], ["已取消", "collab.CANCELLED"], ["撤销", "collab.CANCELLED"],
@@ -211,13 +214,14 @@ for (const key of Object.keys(STATUS_REGISTRY) as StatusKey[]) {
 }
 
 export function statusKey(value: string, domain: StatusDomain = "doc"): StatusKey | undefined {
-  if (isRegisteredStatusKey(value)) return value
-  const qualified = domain + "." + value.toUpperCase()
+  const dot = value.indexOf(".")
+  const code = value.slice(dot + 1).toUpperCase()
+  const qualified = (dot < 0 ? domain : value.slice(0, dot)).toLowerCase() + "." + code
   if (isRegisteredStatusKey(qualified)) return qualified
-  const mapped = aliases.get(qualified) ?? byLabel.get(qualified) ?? aliases.get(value) ?? byLabel.get(value)
-  if (mapped) return mapped
-  const doc = "doc." + value.toUpperCase()
-  return isRegisteredStatusKey(doc) ? doc : undefined
+  const mapped = aliases.get(qualified) ?? byLabel.get(qualified)
+  if (mapped || dot >= 0) return mapped
+  const doc = "doc." + code
+  return aliases.get(code) ?? byLabel.get(code) ?? aliases.get(doc) ?? (isRegisteredStatusKey(doc) ? doc : undefined)
 }
 
 function single(value: string, domain: StatusDomain): ResolvedStatus {

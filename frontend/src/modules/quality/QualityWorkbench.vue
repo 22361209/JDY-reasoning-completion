@@ -614,10 +614,10 @@ if(!props.target && mode.value==="list")reloadHistory()
     <div v-if="mobile || doc || source" class="qw-top">
       <h2 v-if="mobile && !embedded">现场检验</h2>
       <div v-if="doc && shown" class="qw-summary">
-        <strong>{{ doc.snapshot.product?.code }} {{ doc.snapshot.product?.name }}<StatusBadge v-if="embedded" domain="quality" :status="doc.status" /></strong>
+        <strong>{{ doc.snapshot.product?.code }} {{ doc.snapshot.product?.name }}<b v-if="embedded"><StatusBadge domain="quality" :status="doc.status" /></b></strong>
         <span>规程 V{{ doc.snapshot.specVersion }} · 图版 V{{ doc.snapshot.version }}</span>
         <span v-if="!mobile">{{ formatDate(doc.snapshot.openedAt) }}</span>
-        <StatusBadge v-if="!embedded" domain="quality" :status="doc.status" />
+        <b v-if="!embedded"><StatusBadge domain="quality" :status="doc.status" /></b>
       </div>
       <span v-if="mobile" class="qw-muted">{{ session.tenantName.value }}</span>
       <span v-if="source" class="qw-source">协同待办　/　{{ source }}</span>

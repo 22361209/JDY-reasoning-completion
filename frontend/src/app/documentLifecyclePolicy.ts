@@ -80,6 +80,18 @@ export function isAuditedBillStatus(row: Record<string, unknown>): boolean {
   return rowBillStatus(row) === "AUDITED";
 }
 
+// Read the independent document flags without changing the row used by filters or exports.
+export function documentLifecycleStatusLabelForRow(row: Record<string, unknown>, field: string): string {
+  if (field !== "status") return documentLifecycleStatusLabel(row[field]);
+  // Execution summaries (e.g. production picking progress) are already complete.
+  const main = normalizeBillStatus(row.status);
+  if (!["DRAFT", "AUDITED", "REVERSED", "VOID", "RED_REVERSED"].includes(main))
+    return documentLifecycleStatusLabel(row.status);
+  const close = row.closeStatus ?? (row.closed === true ? "CLOSED" : undefined);
+  const frozen = row.frozenStatus ?? (row.frozen === true ? "FROZEN" : undefined);
+  return resolveDocumentStatus(documentLifecycleStatusLabel(main, close, frozen, row.closeMode)).label;
+}
+
 export function documentLifecycleStatusLabel(status: unknown, closeStatus?: unknown, frozenStatus?: unknown, closeMode?: unknown): string {
   const main = normalizeBillStatus(status);
   const labels = [main ? resolveDocumentStatus(main).label : ""];

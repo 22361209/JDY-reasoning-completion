@@ -35,6 +35,11 @@ export interface Shipment {
 }
 export type TaskStatus = 'PENDING' | 'BLOCKED' | 'RELEASED'
 export const statuses = { PENDING:shipmentLabel('PENDING'), BLOCKED:shipmentLabel('BLOCKED'), RELEASED:shipmentLabel('RELEASED') }
+export function shipmentFilterValue(row: Record<string, unknown>, column: { key: string }) {
+  if (column.key === "status") return shipmentLabel(row.status as TaskStatus)
+  if (column.key === "type") return row.isNewCustomer ? "新客户" : "老客户"
+  return row[column.key]
+}
 export type Action =
   | { kind: 'release' }
   | { kind: 'upload'; slotId: string; file: File }

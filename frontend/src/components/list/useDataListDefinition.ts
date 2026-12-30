@@ -20,6 +20,18 @@ export interface ListColumn extends ColumnWidth {
   visible: boolean;
 }
 
+const combinedStatusLists = new Set(["purchase-order-form-list", "purchase-requisition-list",
+  "sales-order-form-list", "sales-return-form-list", "delivery-notice-form-list"]);
+
+// Prevent saved 100px preferences from clipping the independent close/freeze flags.
+export function listColumnDefaults(listKey: string, column: ListColumn) {
+  const minimum = column.field === "status" && combinedStatusLists.has(listKey) ? 252 :
+    column.field === "closeStatusLabel" ? 132 : 0;
+  const width = Math.max(column.width ?? column.minWidth ?? 120, minimum);
+  return minimum ? { ...column, width, minWidth: Math.max(column.minWidth ?? 0, minimum), defaultWidth: width }
+    : { ...column, defaultWidth: width };
+}
+
 export interface ListDefinition {
   title: string;
   subtitle: string;

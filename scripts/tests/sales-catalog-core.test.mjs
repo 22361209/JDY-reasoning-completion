@@ -548,3 +548,15 @@ test("目录和询价按快照判定编辑，撤销输入恢复未修改，关�
   assert.match(read("CatalogPage.vue"),/:dirty="editDirty"[^]*#actions="\{ close \}"[^]*@click="close"/)
   assert.match(read("InquiryWorkbenchPage.vue"),/:dirty="choiceDirty"[^]*#actions="\{ close: dismiss \}"[^]*@click="dismiss"/)
 })
+
+test("产品目录保留启用物料自由文本，仅停用行用系统标签",t=>{
+  t.mock.method(globalThis,"fetch",async()=>Response.json([]))
+  const page=mountSetup("CatalogPage.vue",dependencies,{active:true,inCatalog:true,account:"tenant"})
+  t.after(()=>page.dispose())
+  const s=page.state
+  const values=["OEM","A/B","DRAFT","2026","自".repeat(80)]
+  s.items.value=[...values.map(productState=>({enabled:true,productState})),{enabled:false,productState:"OEM"}]
+  assert.deepEqual([...s.rows.value.map(r=>r.state)],[...values,"已停用"])
+  assert.match(read("CatalogPage.vue"),/<StatusBadge v-else-if="key==='state' && !english && !row.enabled"[^>]+status="DISABLED"/)
+  assert.match(read("CatalogPage.vue"),/<span v-else>{{ row\[key\] \|\| '—' }}<\/span>/)
+})

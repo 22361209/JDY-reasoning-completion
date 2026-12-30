@@ -88820,8 +88820,8 @@
       "sha256": "6fa0e92308121784fd8142bf57c6aa9792d232d1b1caf96425f02d1f7a6c7854"
     },
     "scripts/tests/sales-catalog-core.test.mjs": {
-      "count": 22,
-      "sha256": "27b915ce36b83947a87de57cac2c41d77405cc6c838b4d53d08fcf2c63b42bf3"
+      "count": 23,
+      "sha256": "06dec7d498f3f8ebbbfee8108eab74401d6d95e524a2dc3f1f92815672e373be"
     },
     "scripts/tests/sales-lean3doc-core.test.mjs": {
       "count": 13,
@@ -88940,12 +88940,12 @@
       "sha256": "e2671a3c855f7d8215c9fa37528fac75015b89330dd07e0208dd6eb94d5f1ad1"
     },
     "scripts/tests/status-browser.test.mjs": {
-      "count": 3,
-      "sha256": "e83287a183ef91f45e8e13f6ef0a6f963e967435c598481b7d5300e04e697e4f"
+      "count": 6,
+      "sha256": "a99cdefca0d58d3d10c75bf32c2cd7f30ef1a45824bee2f03a207cf765c8f88e"
     },
     "scripts/tests/status-display.test.mjs": {
-      "count": 7,
-      "sha256": "f4dcd4b95acc88fa7dd078feeaeba0ea47bd549243f855373d391268874fdd59"
+      "count": 14,
+      "sha256": "dc8c9638af4dd7d19f7ff89d6478d97787cdd54e0d348b8e39150033ec4ec520"
     }
   }
 }

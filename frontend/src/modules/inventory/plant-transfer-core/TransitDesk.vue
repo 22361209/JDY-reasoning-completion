@@ -337,7 +337,7 @@ async function print() {
         <h2>{{ title }}{{ bill ? "" : "列表" }}</h2>
         <div v-if="bill" class="status-group">
           <StatusStamp variant="dot" :status="bill.status" data-testid="document-status" />
-          <StatusBadge v-if="progress(bill)" domain="inventory" :status="progress(bill) || ''" />
+          <StatusBadge v-if="progress(bill)" domain="inventory" :status="progress(bill)!" />
         </div>
         <template v-if="!bill">
           <form @submit.prevent="searchBox?.submit()">
@@ -427,7 +427,7 @@ async function print() {
             <AppButton size="xs" variant="link" v-if="column.key==='billNo'" @click="read(signal=>open(row.id,signal))">{{ row.billNo }}</AppButton>
             <template v-else-if="column.key==='stage'">
               <StatusBadge appearance="text" :status="row.status" />
-              <StatusBadge v-if="progress(row)" appearance="text" domain="inventory" :status="progress(row) || ''" />
+              <StatusBadge v-if="progress(row)" appearance="text" domain="inventory" :status="progress(row)!" />
             </template>
             <template v-else>{{ row[column.key] }}</template>
           </template>

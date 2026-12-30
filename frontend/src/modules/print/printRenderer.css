@@ -1,6 +1,6 @@
 .print-renderer { background: #e5ebf1; padding: 12px; overflow: auto; min-height: 0; text-align: center; }
 .print-stage { margin-bottom: 8px; }
-.erp-paper, .erp-paper * { box-sizing: border-box; margin: 0; padding: 0; }
+.erp-paper, .erp-paper :where(*:not(.erp-status-badge, .erp-status-stamp)) { box-sizing: border-box; margin: 0; padding: 0; }
 .erp-paper { display: block; margin: 0 auto 16px; background: white; box-shadow: 0 2px 10px #20354b26; color: #111827; text-align: left; font: 2.6mm/4mm Arial, "PingFang SC", sans-serif; font-variant-numeric: tabular-nums; overflow-wrap: break-word; white-space: pre-wrap; }
 .erp-sheet { display: flex; flex-direction: column; height: 100%; outline: 1px dashed #cad4dd; }
 .erp-sheet > * { flex-shrink: 0; }
@@ -58,6 +58,7 @@
 .inspection-paper { width:210mm; min-height:297mm; padding:12mm; font:3.3mm/5.2mm Arial,"PingFang SC",sans-serif; overflow-wrap:anywhere; white-space:normal; }
 .inspection-paper .erp-title { font-size:6mm; line-height:11mm; letter-spacing:1mm; }
 .inspection-paper .ip-meta { display:grid; grid-template-columns:1fr 1fr; gap:1mm 6mm; border-top:.4mm solid; padding:3mm 0; }
+:where(.inspection-paper .ip-meta .erp-status-badge) { margin-inline: 2px; }
 .inspection-paper .ip-standard.short:last-child { white-space:nowrap; }
 .inspection-paper .ip-table { display:table; width:100%; border-collapse:collapse; table-layout:fixed; margin-top:2mm; }
 .inspection-paper [role=rowgroup] { display:table-row-group; }

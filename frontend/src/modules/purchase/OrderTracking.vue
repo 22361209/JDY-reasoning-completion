@@ -219,8 +219,8 @@ onMounted(search);
         <AppButton size="xs" variant="link" v-else-if="c.key==='billNo'" @click="emit('order',r)">{{ r.billNo }}</AppButton>
         <AppButton size="xs" variant="link" v-else-if="c.key==='sourceBillNo' && r.sourceBillNo" @click="emit('requisition',r.sourceBillNo)">{{ r.sourceBillNo }}</AppButton>
         <AppButton size="xs" variant="link" v-else-if="c.key==='sourcePlanNo' && r.sourcePlanNo" @click="history=r.sourcePlanNo">{{ r.sourcePlanNo }}</AppButton>
-        <StatusBadge v-else-if="c.key==='status'" appearance="text" :status="documentLifecycleStatusLabel(r.status)" />
-        <StatusBadge v-else-if="['closeStatus','lineCloseStatus','frozenStatus','lineFrozenStatus'].includes(c.key)" appearance="text" :status="cell(r,c.key)" />
+        <StatusBadge v-else-if="c.key==='status'" domain="order" appearance="text" :status="documentLifecycleStatusLabel(r.status)" />
+        <StatusBadge v-else-if="['closeStatus','lineCloseStatus','frozenStatus','lineFrozenStatus'].includes(c.key)" domain="order" appearance="text" :status="cell(r,c.key)" />
         <span v-else :class="{warning: (['overReceivedQty','pendingReviewQty'].includes(c.key) && Number(r[c.key])>0) || ['CLOSED','FROZEN'].includes(r[c.key])}">{{ cell(r,c.key) }}</span>
       </template>
       <template #overlay>

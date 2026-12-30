@@ -145,6 +145,17 @@ export const planSources = { SALES:"销售需求", SELF:"自建计划" };
 export const stockInStatuses = {
   NOT_REQUIRED:"无需入库", PENDING:"待报废入库", STOCKED_IN:"已报废入库", REVERSED:"已撤销入库"
 };
+export const closeStatusLabels = {
+  未关闭: "未关闭", 自动关闭: "已关闭（自动）", 手动关闭: "已关闭（手动）",
+  历史已关闭: "已关闭（历史）", 已关闭: "已关闭", 部分关闭: "部分关闭"
+};
+export const masterStatusLabels = { 启用: "已启用", 禁用: "已停用" };
+
+export function wireFilterValue(labels: Record<string,string>, value: string): string {
+  if (labels === masterStatusLabels && value === "停用") return "禁用";
+  return Object.keys(labels).find(key => labels[key] === value) ?? value;
+}
+
 export function labelFor(labels:Record<string,string>, value:unknown, fallback="未知状态待核对") {
   const key = String(value ?? "");
   return Object.prototype.hasOwnProperty.call(labels,key) ? labels[key] : fallback;

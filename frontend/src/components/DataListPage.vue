@@ -323,7 +323,7 @@
                 #{{ row.parentLineNo }} · {{ row.productCode }}
               </AppButton>
               <StatusBadge v-else-if="column.key === 'stockInStatus'" appearance="text" domain="inventory" :status="String(row[column.key] ?? '')" />
-              <StatusBadge v-else-if="isStatusColumn(column.key)" appearance="text" :status="documentLifecycleStatusLabel(row[column.key])" />
+              <StatusBadge v-else-if="isStatusColumn(column.key)" appearance="text" :status="documentLifecycleStatusLabelForRow(row, column.key)" />
               <AppButton size="xs" variant="link" v-else-if="listKey==='task-track-report' && column.key==='sourceScrapCompletionBillNo'
                   && row.sourceScrapCompletionBillNo && session.hasPermission('production.document.read')"
                   type="button" @click.stop="emit('openDocument',{type:'productIn',row:{billNo:row.sourceScrapCompletionBillNo}})">
@@ -578,7 +578,7 @@ import ControlIcon from "./ui/ControlIcon.vue";
 import { activeAuditChoice, selectAuditChoice, type AuditChoice } from "./list/auditQuickFilter";
 import SortButton from "./table/SortButton.vue";
 import FeedbackToast from "./FeedbackToast.vue";
-import { documentLifecycleStatusLabel } from "../app/documentLifecyclePolicy";
+import { documentLifecycleStatusLabelForRow } from "../app/documentLifecyclePolicy";
 import {inject as injectCo} from "vue";
 import {collaborationKey,flag,type Priority} from "../modules/collaboration/collaboration";
 const co=injectCo(collaborationKey,null);
@@ -631,7 +631,7 @@ import { masterDataImportListKeys } from "../modules/master-data/import/importRe
 import OrderTracking from "../modules/purchase/OrderTracking.vue";
 import { useSessionStore } from "../stores/session";
 import { hasDocumentPermission, type DocumentPermissionAction } from "../app/documentPermissions";
-import { useDataListDefinition, type KitAnalysisMode, type ListColumn, type OpenableDocumentType } from "./list/useDataListDefinition";
+import { listColumnDefaults, useDataListDefinition, type KitAnalysisMode, type ListColumn, type OpenableDocumentType } from "./list/useDataListDefinition";
 import {
   isValidColumnPreference as isValidStoredColumnPreference,
   loadColumnPreferences as loadStoredColumnPreferences,
@@ -642,7 +642,7 @@ import {
 import { useDataListSelection } from "./list/useDataListSelection";
 import { displayField } from "../modules/shell/formatters";
 import { readWithin } from "../services/readWithin";
-import { auditLabels, planSources, stockInStatuses, labelFor } from "./list/displayLabels";
+import { auditLabels, planSources, stockInStatuses, labelFor, closeStatusLabels, masterStatusLabels, wireFilterValue } from "./list/displayLabels";
 import { cellValue, reportTotalValue, useDataListSummary } from "./list/useDataListSummary";
 import StandardListPage from "./StandardListPage.vue";
 import { projectBills, sequenceForOpen } from "./list/recordProjection";
@@ -884,8 +884,9 @@ const setSequence = injectCo<(type:string, bills:string[])=>void>("setRecordSequ
 let projectionRequest: AbortController | undefined;
 onBeforeUnmount(() => projectionRequest?.abort());
 function filterLabels(field:string):Record<string,string> | undefined {
-  if ((isMasterList.value || isBomList.value) && field === "status") return { 启用: "已启用", 禁用: "已停用" };
-  if ((isMasterList.value || isBomList.value || props.listKey === "production-task-form-list") && field === "auditStatus") return { 未审核: "草稿", 已审核: "已审核" };
+  if (field === "closeStatusLabel") return closeStatusLabels;
+  if ((isMasterList.value || isBomList.value) && field === "status") return masterStatusLabels;
+  if ((isMasterList.value || isBomList.value || ["production-task-form-list","sales-order-form-list"].includes(props.listKey)) && field === "auditStatus") return { 未审核: "草稿", 已审核: "已审核" };
   if (isOperationLogList.value && Object.hasOwn(auditLabels,field)) return auditLabels[field as keyof typeof auditLabels];
   if (props.listKey==="production-plan-list" && field==="sourceType") return planSources;
   if (props.listKey==="material-scrap-form-list" && field==="stockInStatus") return stockInStatuses;
@@ -902,12 +903,18 @@ function applyColumnFilter() {
     const original = columnFilters[field]?.value;
     // Keep the original wire value when an unrecognised saved option is left untouched.
     activeFilterValue.value = original && filterText(field, original) === value
-      ? original : Object.keys(labels).find(key => labels[key] === value) ?? value;
+      ? original : wireFilterValue(labels, value);
   }
   commitColumnFilter();
 }
 const listFilters = computed(() => {
   const request = snapshotColumnFilters();
+  // Presets can predate the current labels. Both search and export consume this snapshot.
+  for (const field of ["status", "closeStatusLabel", "auditStatus"]) {
+    if (!request[field]) continue;
+    const labels = filterLabels(field);
+    if (labels) request[field].value = wireFilterValue(labels, request[field].value);
+  }
   const page = Object.entries(request).filter(([field]) => isPageFilterField(field));
   for (const [field] of page) delete request[field];
   const required: Record<string, TableColumnFilter> = {};
@@ -1869,7 +1876,7 @@ function resetColumns() {
 function defaultColumnsForCurrentView() {
   const defaults = (isDetailView.value ? detailColumnsForList() : definition.value.columns).slice();
   if(isProductMasterList.value && weightRights.value.read) defaults.splice(3,0,{field:"costWeight",title:"下料毛重(kg)",width:135,visible:false})
-  return defaults.map(c => ({ ...c, defaultWidth: c.width ?? c.minWidth ?? 120 }));
+  return defaults.map(c => listColumnDefaults(props.listKey,c));
 }
 
 function openColumnSettings() {
@@ -3196,7 +3203,7 @@ function listCellTitle(row: Record<string, unknown>, column: TableCoreColumn) {
   }
   if (isOperationLogList.value && column.key === "status")
     return resolveStatus(row.success === true ? "job.SUCCESS" : row.success === false ? "job.FAILED" : "doc.UNKNOWN").label;
-  if (isStatusColumn(column.key)) return documentLifecycleStatusLabel(row[column.key]);
+  if (isStatusColumn(column.key)) return documentLifecycleStatusLabelForRow(row, column.key);
   return String(cellValue(row, listColumnByKey(column.key)));
 }
 

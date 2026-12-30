@@ -14,7 +14,7 @@ import TableCore from '../../components/table/TableCore.vue'
 import ShipmentPhotoReviewDesk from './ShipmentPhotoReviewDesk.vue'
 import ShipmentPhotoMobileCapture from './ShipmentPhotoMobileCapture.vue'
 import ShipmentCreate from './ShipmentCreate.vue'
-import { readLane, statuses } from './model'
+import { readLane, statuses, shipmentFilterValue } from './model'
 import { shipmentPhotoApi, type Options, type Summary } from './shipmentPhotoApi'
 import './photos.css'
 
@@ -166,7 +166,7 @@ defineExpose({goBack(){
         </button>
       </div>
       <TableCore v-else class="sp-list" test-id="shipment-photo-list" layout-key="sales-shipment-photos" fill-column="customer"
-        :min-width="0" :columns="columns" :rows="visible" :row-key="row => row.id">
+        :min-width="0" :columns="columns" :rows="visible" :filter-value="shipmentFilterValue" :row-key="row => row.id">
         <template #cell="{row,column:{key}}">
           <AppButton size="xs" variant="link" v-if="key==='shipmentNo'" @click="open(row.id)">{{ row.shipmentNo }}</AppButton>
           <span v-else-if="key==='type'">{{ row.isNewCustomer ? '新客户' : '老客户' }}</span>

@@ -9,11 +9,13 @@ const props = withDefaults(defineProps<{
   variant?: "stamp" | "dot"
 }>(), { variant: "stamp" })
 const state = computed(() => resolveStatus(props.status, props.domain))
+// Informational labels may use the compact indicator, never a double-line seal.
+const displayVariant = computed(() => state.value.stampable ? props.variant : "dot")
 </script>
 
 <template>
-  <span role="status" class="erp-status-stamp" :class="{ 'uc-stamp': variant === 'stamp' }"
-    :data-variant="variant" :data-tone="state.tone" :style="statusColors(state.tone)">{{ state.label }}</span>
+  <span role="status" class="erp-status-stamp" :class="{ 'uc-stamp': displayVariant === 'stamp' }"
+    :data-variant="displayVariant" :data-tone="state.tone" :style="statusColors(state.tone)">{{ state.label }}</span>
 </template>
 
 <style>
