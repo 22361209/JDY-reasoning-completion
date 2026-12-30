@@ -4,6 +4,7 @@
 defineProps<{
   title: string;
   detail: boolean;
+  detailHint?: string;
   switchable: boolean;
   busy: boolean;
   page: number;
@@ -20,8 +21,9 @@ defineEmits<{ switchView: []; page: [value: number]; pageSize: [value: number] }
     <slot name="before" />
     <div class="list-command-line">
       <slot name="filters" />
-      <div v-if="switchable" class="view-pair" role="group" aria-label="单据视图">
+      <div v-if="switchable" class="view-pair" :title="detailHint" role="group" aria-label="单据视图">
         <button v-for="item in [false,true]" :key="String(item)" type="button"
+          :title="item || detail ? detailHint : undefined" :aria-description="item || detail ? detailHint : undefined"
           :aria-pressed="detail === item" :disabled="busy || detail === item"
           :data-testid="detail !== item ? 'list-detail-view-toggle' : undefined"
           @click="$emit('switchView')">{{ item ? '明细' : '整单' }}</button>

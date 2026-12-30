@@ -5,7 +5,7 @@
     @requisition="billNo => emit('createListRecord',{listKey:'purchase-requisition-list',row:{billNo}})"
     @receive="(row,notify) => emit('pushDownPurchaseIn',row,notify)" />
   <StandardListPage v-else-if="listKey !== 'purchase-order-tracking'" :title="definition.title"
-    :detail="isDetailView" :switchable="supportsDetailView && !activePendingTodo" :busy="documentBatchBusy || loading"
+    :detail="isDetailView" :detail-hint="deliveryDetailHint(listKey, true)" :switchable="supportsDetailView && !activePendingTodo" :busy="documentBatchBusy || loading"
     :page="query.page" :pages="Math.ceil(total / query.pageSize)" :left-tree="isMasterList"
     @switch-view="toggleDetailView" @page="goPage" :data-testid="`list-page-${listKey}`">
     <template #before>
@@ -323,7 +323,7 @@
                 #{{ row.parentLineNo }} · {{ row.productCode }}
               </AppButton>
               <StatusBadge v-else-if="column.key === 'stockInStatus'" appearance="text" domain="inventory" :status="String(row[column.key] ?? '')" />
-              <StatusBadge v-else-if="isStatusColumn(column.key)" appearance="text" :status="documentLifecycleStatusLabelForRow(row, column.key)" />
+              <StatusBadge v-else-if="isStatusColumn(column.key)" appearance="text" :status="documentLifecycleStatusLabelForRow(row, column.key, documentListType)" />
               <AppButton size="xs" variant="link" v-else-if="listKey==='task-track-report' && column.key==='sourceScrapCompletionBillNo'
                   && row.sourceScrapCompletionBillNo && session.hasPermission('production.document.read')"
                   type="button" @click.stop="emit('openDocument',{type:'productIn',row:{billNo:row.sourceScrapCompletionBillNo}})">
@@ -578,7 +578,7 @@ import ControlIcon from "./ui/ControlIcon.vue";
 import { activeAuditChoice, selectAuditChoice, type AuditChoice } from "./list/auditQuickFilter";
 import SortButton from "./table/SortButton.vue";
 import FeedbackToast from "./FeedbackToast.vue";
-import { documentLifecycleStatusLabelForRow } from "../app/documentLifecyclePolicy";
+import { documentLifecycleStatusLabelForRow, deliveryDetailHint } from "../app/documentLifecyclePolicy";
 import {inject as injectCo} from "vue";
 import {collaborationKey,flag,type Priority} from "../modules/collaboration/collaboration";
 const co=injectCo(collaborationKey,null);
@@ -642,7 +642,7 @@ import {
 import { useDataListSelection } from "./list/useDataListSelection";
 import { displayField } from "../modules/shell/formatters";
 import { readWithin } from "../services/readWithin";
-import { auditLabels, planSources, stockInStatuses, labelFor, closeStatusLabels, masterStatusLabels, wireFilterValue } from "./list/displayLabels";
+import { auditLabels, planSources, stockInStatuses, labelFor, closeStatusLabels, masterStatusLabels, wireFilterValue, wireStatusFilter } from "./list/displayLabels";
 import { cellValue, reportTotalValue, useDataListSummary } from "./list/useDataListSummary";
 import StandardListPage from "./StandardListPage.vue";
 import { projectBills, sequenceForOpen } from "./list/recordProjection";
@@ -913,7 +913,10 @@ const listFilters = computed(() => {
   for (const field of ["status", "closeStatusLabel", "auditStatus"]) {
     if (!request[field]) continue;
     const labels = filterLabels(field);
-    if (labels) request[field].value = wireFilterValue(labels, request[field].value);
+    if (!labels) continue;
+    const mapped = wireStatusFilter(field,request[field],labels,props.listKey === "sales-order-form-list");
+    if (mapped.field !== field) delete request[field];
+    request[mapped.field] = mapped.filter;
   }
   const page = Object.entries(request).filter(([field]) => isPageFilterField(field));
   for (const [field] of page) delete request[field];
@@ -3203,7 +3206,11 @@ function listCellTitle(row: Record<string, unknown>, column: TableCoreColumn) {
   }
   if (isOperationLogList.value && column.key === "status")
     return resolveStatus(row.success === true ? "job.SUCCESS" : row.success === false ? "job.FAILED" : "doc.UNKNOWN").label;
-  if (isStatusColumn(column.key)) return documentLifecycleStatusLabelForRow(row, column.key);
+  if (isStatusColumn(column.key)) {
+    const label = documentLifecycleStatusLabelForRow(row, column.key, documentListType);
+    const hint = column.key === "status" && deliveryDetailHint(props.listKey, isDetailView.value);
+    return hint ? label + " · " + hint : label;
+  }
   return String(cellValue(row, listColumnByKey(column.key)));
 }
 

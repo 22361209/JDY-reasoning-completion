@@ -156,6 +156,29 @@ export function wireFilterValue(labels: Record<string,string>, value: string): s
   return Object.keys(labels).find(key => labels[key] === value) ?? value;
 }
 
+type TextFilter = {operator:string; value:string};
+
+// Both list endpoints support a single comparison per field, not IN. Translate the
+// displayed set before pagination, sharing the same predicate with CSV export.
+export function wireStatusFilter(field:string, filter:TextFilter, labels:Record<string,string>, salesOrder:boolean) {
+  const {operator,value} = filter;
+  const wire = wireFilterValue(labels,value);
+  const negative = operator === "不包含";
+  const salesClose = salesOrder && field === "closeStatusLabel";
+  if ((salesClose || labels === masterStatusLabels) && (operator === "包含" || negative)) {
+    const term = labelFor(labels,value,value);
+    const options = salesClose ? ["未关闭","自动关闭","手动关闭","历史已关闭"] : Object.keys(labels);
+    const matches = options.filter(key=>labels[key].includes(term));
+    const compare = negative ? "不等于" : "等于";
+    if (salesClose && matches.length === 3 && !matches.includes("未关闭"))
+      return {field:"closeStatus", filter:{operator:compare,value:"CLOSED"}};
+    if (matches.length === 1) return {field,filter:{operator:compare,value:matches[0]}};
+    if (!matches.length || matches.length === options.length)
+      return {field,filter:{operator:Boolean(matches.length) !== negative ? "不为空" : "为空",value:""}};
+  }
+  return {field,filter:{operator,value:wire}};
+}
+
 export function labelFor(labels:Record<string,string>, value:unknown, fallback="未知状态待核对") {
   const key = String(value ?? "");
   return Object.prototype.hasOwnProperty.call(labels,key) ? labels[key] : fallback;

@@ -88944,8 +88944,8 @@
       "sha256": "a99cdefca0d58d3d10c75bf32c2cd7f30ef1a45824bee2f03a207cf765c8f88e"
     },
     "scripts/tests/status-display.test.mjs": {
-      "count": 14,
-      "sha256": "dc8c9638af4dd7d19f7ff89d6478d97787cdd54e0d348b8e39150033ec4ec520"
+      "count": 17,
+      "sha256": "b0e45d896f13baae757839a5c529a0f35b90dc757f6e94c2528c242d7b130608"
     }
   }
 }

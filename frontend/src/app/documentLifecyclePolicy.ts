@@ -80,8 +80,13 @@ export function isAuditedBillStatus(row: Record<string, unknown>): boolean {
   return rowBillStatus(row) === "AUDITED";
 }
 
+export function deliveryDetailHint(listKey: string, detail: boolean) {
+  return detail && listKey === "delivery-notice-form-list"
+    ? "明细行仅显示主审核状态，关闭/冻结限制请切换单据视图或打开详情查看" : undefined;
+}
+
 // Read the independent document flags without changing the row used by filters or exports.
-export function documentLifecycleStatusLabelForRow(row: Record<string, unknown>, field: string): string {
+export function documentLifecycleStatusLabelForRow(row: Record<string, unknown>, field: string, documentType?: string): string {
   if (field !== "status") return documentLifecycleStatusLabel(row[field]);
   // Execution summaries (e.g. production picking progress) are already complete.
   const main = normalizeBillStatus(row.status);
@@ -89,10 +94,10 @@ export function documentLifecycleStatusLabelForRow(row: Record<string, unknown>,
     return documentLifecycleStatusLabel(row.status);
   const close = row.closeStatus ?? (row.closed === true ? "CLOSED" : undefined);
   const frozen = row.frozenStatus ?? (row.frozen === true ? "FROZEN" : undefined);
-  return resolveDocumentStatus(documentLifecycleStatusLabel(main, close, frozen, row.closeMode)).label;
+  return resolveDocumentStatus(documentLifecycleStatusLabel(main, close, frozen, row.closeMode, documentType)).label;
 }
 
-export function documentLifecycleStatusLabel(status: unknown, closeStatus?: unknown, frozenStatus?: unknown, closeMode?: unknown): string {
+export function documentLifecycleStatusLabel(status: unknown, closeStatus?: unknown, frozenStatus?: unknown, closeMode?: unknown, documentType?: string): string {
   const main = normalizeBillStatus(status);
   const labels = [main ? resolveDocumentStatus(main).label : ""];
   if (closeStatus === "CLOSED") {
@@ -101,7 +106,7 @@ export function documentLifecycleStatusLabel(status: unknown, closeStatus?: unkn
     } else if (closeMode === "MANUAL") {
       labels.push("手动关闭");
     } else {
-      labels.push("历史已关闭");
+      labels.push(documentType === "salesOrder" ? "历史已关闭" : "已关闭");
     }
   }
   if (frozenStatus === "FROZEN") {

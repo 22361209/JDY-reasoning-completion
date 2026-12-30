@@ -370,7 +370,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   const masterSelectorDialogLabel = computed(() => masterSelectorLabel(masterSelectorDialogType.value));
   const masterSelectorDialogTitle = computed(() => `选择${masterSelectorDialogLabel.value}`);
   const masterSelectorDialogOptions = computed(() => masterOptionsForType(masterSelectorDialogType.value));
-  const statusLabel = computed(() => documentLifecycleStatusLabel(form.status, form.closeStatus, form.frozenStatus, form.closeMode));
+  const statusLabel = computed(() => documentLifecycleStatusLabel(form.status, form.closeStatus, form.frozenStatus, form.closeMode, config.documentType));
   const redReverseBillNo = computed(() => "系统自动生成");
   const riskyActionVerb = computed(() => pendingRiskyDocumentAction.value === "redReverse" ? "红冲" : "反审核");
   const riskyActionTitle = computed(() => `${riskyActionVerb.value}确认`);

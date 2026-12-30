@@ -1,8 +1,8 @@
 import test from "node:test"
 import { execFileSync } from "node:child_process"
 import { createHash } from "node:crypto"
-import { documentLifecycleStatusLabelForRow } from "../../frontend/src/app/documentLifecyclePolicy.ts"
-import { closeStatusLabels, masterStatusLabels, wireFilterValue } from "../../frontend/src/components/list/displayLabels.ts"
+import { deliveryDetailHint, documentLifecycleStatusLabelForRow, documentLifecycleStatusLabel } from "../../frontend/src/app/documentLifecyclePolicy.ts"
+import { closeStatusLabels, masterStatusLabels, wireFilterValue, wireStatusFilter } from "../../frontend/src/components/list/displayLabels.ts"
 import { fetchListRows, exportListRows } from "../../frontend/src/services/listApi.ts"
 import { shipmentFilterValue } from "../../frontend/src/features/shipment-photo/model.ts"
 import assert from "node:assert/strict"
@@ -172,10 +172,10 @@ test("协议别名支持大小写混用，跟踪状态不跨域",()=>{
 
 test("采购单状态、标题共用组合规则，保留审核协议原值",()=>{
   const view=read("../../frontend/src/components/DataListPage.vue")
-  assert.equal(view.match(/documentLifecycleStatusLabelForRow\(row, column.key\)/g).length,2)
+  assert.equal(view.match(/documentLifecycleStatusLabelForRow\(row, column.key, documentListType\)/g).length,2)
   for (const [flags,label,tone] of [
     [{},"已审核","success"],[{frozenStatus:"FROZEN"},"已审核 / 已冻结","warning"],
-    [{closeStatus:"CLOSED"},"已审核 / 已关闭（历史）","neutral"],
+    [{closeStatus:"CLOSED"},"已审核 / 已关闭","neutral"],
     [{closed:true,closeMode:"AUTO"},"已审核 / 已关闭（自动）","neutral"],
     [{closed:true,frozen:true,closeMode:"MANUAL"},"已审核 / 已关闭（手动） / 已冻结","warning"]
   ]) {
@@ -195,7 +195,7 @@ test("销售关闭、主档停用在筛选与 CSV 导出中保持原值，货照
   const view=read("../../frontend/src/components/DataListPage.vue")
   assert.match(view,/field === "closeStatusLabel"\) return closeStatusLabels/)
   assert.match(view,/field === "status"\) return masterStatusLabels/)
-  assert.match(view,/request\[field\].value = wireFilterValue/)
+  assert.match(view,/wireStatusFilter\(field,request\[field\]/)
   for (const [list,field,labels,input,wire] of [
     ...Object.entries(closeStatusLabels).map(([wire,label])=>["sales-order-form-list","closeStatusLabel",closeStatusLabels,label,wire]),
     ...["已停用","停用","禁用"].map(label=>["product-master-list","status",masterStatusLabels,label,"禁用"])
@@ -261,4 +261,73 @@ test("拼接、转义和实体禁词只拦展示值，跳过协议、提示和�
     '<div>{{ status === "未审核" ? "草稿" : "待审核" }}</div>',
     '<!-- <div>未审核</div> --><b>未审核说明</b><p>{{"未"+"审核说明"}}</p>'
   ]) assert.deepEqual(rules(source),[],source)
+})
+
+test("按显示标签集合投影单个服务端谓词，列表与 CSV 命中同一组关闭订单",async t=>{
+  const rows=["未关闭","自动关闭","手动关闭","历史已关闭"].map((closeStatusLabel,i)=>({
+    closeStatusLabel,closeStatus:i?"CLOSED":"OPEN",billNo:"SO"+i
+  }))
+  const calls=[]
+  t.mock.method(globalThis,"fetch",async url=>{
+    const request=new URL(url,"http://localhost")
+    const filters=JSON.parse(request.searchParams.get("columnFilters"))
+    calls.push(filters)
+    const [[field,{operator,value}]]=Object.entries(filters)
+    const found=rows.filter(row=>operator==="等于" ? row[field]===value : operator==="不等于" ? row[field]!==value :
+      operator==="不为空" ? !!row[field] : operator==="为空" ? !row[field] : false)
+    return request.pathname.endsWith("/export.csv") ? new Response(found.map(r=>r.billNo).join(",")) : Response.json({rows:found})
+  })
+  for (const [operator,value,expected] of [
+    ["包含","已关闭","SO1,SO2,SO3"],["不包含","已关闭","SO0"],["包含","已关","SO1,SO2,SO3"],
+    ["包含","手动","SO2"],["包含","关闭","SO0,SO1,SO2,SO3"],["包含","无此状态",""]
+  ]) {
+    const {field,filter}=wireStatusFilter("closeStatusLabel",{operator,value},closeStatusLabels,true)
+    const query={keyword:"",page:1,pageSize:20,columnFilters:{[field]:filter}}
+    const list=await fetchListRows("sales-order-form-list",query)
+    const csv=await exportListRows("sales-order-form-list",query)
+    assert.equal(list.data.rows.map(r=>r.billNo).join(","),expected)
+    assert.equal(await csv.blob.text(),expected)
+    assert.deepEqual(calls.at(-2),calls.at(-1))
+    if (value==="已关闭") assert.deepEqual(calls.at(-1),{closeStatus:{operator:operator==="包含"?"等于":"不等于",value:"CLOSED"}})
+  }
+  for (const value of ["已停用","停用","停"]) for (const operator of ["包含","不包含"])
+    assert.deepEqual(wireStatusFilter("status",{operator,value},masterStatusLabels,false).filter,
+      {operator:operator==="包含"?"等于":"不等于",value:"禁用"})
+  assert.equal(wireStatusFilter("status",{operator:"包含",value:"已"},masterStatusLabels,false).filter.operator,"不为空")
+  assert.equal(wireStatusFilter("closeStatusLabel",{operator:"包含",value:"已关闭"},closeStatusLabels,false).field,"closeStatusLabel")
+})
+
+test("仅销售订单缺关闭方式显示历史，发货明细标题与切换提示同源",()=>{
+  for (const type of ["purchaseOrder","deliveryNotice","salesOrder"]) {
+    const expected="已审核 / "+(type==="salesOrder"?"已关闭（历史）":"已关闭")
+    assert.equal(documentLifecycleStatusLabelForRow({status:"已审核",closeStatus:"CLOSED"},"status",type),expected)
+    assert.equal(resolveDocumentStatus(documentLifecycleStatusLabel("AUDITED","CLOSED","NORMAL",null,type)).label,expected)
+  }
+  assert.match(deliveryDetailHint("delivery-notice-form-list",true),/仅显示主审核状态.*关闭\/冻结.*详情/)
+  assert.equal(deliveryDetailHint("delivery-notice-form-list",false),undefined)
+  assert.equal(deliveryDetailHint("purchase-order-form-list",true),undefined)
+  const source=read("../../frontend/src/components/DataListPage.vue")
+  assert.match(source,/:detail-hint="deliveryDetailHint\(listKey, true\)"/)
+  assert.match(source,/column.key === "status" && deliveryDetailHint\(props.listKey, isDetailView.value\)/)
+  assert.match(read("../../frontend/src/components/StandardListPage.vue"),/class="view-pair" :title="detailHint"/)
+})
+
+test("动态类名前缀、属性选择器、方向边框与内联样式不得绕过标准件",()=>{
+  for (const html of [
+    '<i :class="\x60status-pill-\x24{tone}\x60"/>','<i :class="\'sp-stamp-\' + tone"/>',
+    '<script setup>const prefix="status-";const cls=prefix+"pill"</script><i :class="cls"/>',
+    '<style>.page [data-tone]{color:red}</style>','<style>[data-tone="danger"] {background:red}</style>',
+    '<StatusBadge style="color:red"/>','<StatusStamp :style="{borderTop:stroke}"/>',
+    '<StatusBadge v-bind="{style:{backgroundColor:bg}}"/>',
+    '<div :style="{[\'--erp-\' + \'status-info-fg\']:tone}"/>',
+    '<span :style="\'--erp-status-info-fg: red\'"/>',
+    '<StatusStamp :style="\'co\' + \'lor:red\'"/>',
+    ...["top","right","bottom","left","style","width"].map(side=>"<style>.erp-status-badge{border-"+side+":1px}</style>")
+  ]) assert.ok(rules(html).includes("ad-hoc-status-badge"),html)
+  for (const html of [
+    '<style>.badge{color:red}.page [data-tone]{margin:1px;border-radius:4px}</style>',
+    '<StatusBadge style="margin-left:4px"/><StatusStamp :style="{borderRadius:size}"/>',
+    '<div :style="{color:color}"/><i :class="\x60number-\x24{size}\x60"/>',
+    '<style>span:where(:not([data-tone])) {color:#fff}</style>'
+  ]) assert.deepEqual(rules(html),[],html)
 })

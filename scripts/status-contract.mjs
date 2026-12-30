@@ -10,7 +10,7 @@ const root = new URL("../frontend/src/", import.meta.url)
 const privateName = /^(?:(?:[\w]+-)*(?:status-(?:badge|stamp|pill|chip|tag)|doc-status|sp-stamp|kit-badge|uc-stamp|release-tag)|badge|stamp|ir-result|master-data-import-status|master-data-import-row-state)(?:--?[\w-]+)?$/
 const banned = /^(?:未审核|待审|已禁用)$/
 const needsCode = /resolve(?:Document)?Status|未审核|待审(?!核)|已禁用|\\u|\\x|['"`]\s*\+/
-const marker = /status|badge|stamp|row-state|release-tag|ir-result|\.welding|&#|&[a-z]+;/i
+const marker = /data-tone|status|badge|stamp|row-state|release-tag|ir-result|\.welding|&#|&[a-z]+;/i
 const relevant = source => marker.test(source) || needsCode.test(source)
 const domains = new Set(Object.keys(STATUS_REGISTRY).map(key => key.split(".")[0]))
 const syntax = { sourceType:"module", plugins:["typescript"] }
@@ -57,6 +57,16 @@ function displayLiteral(node, parents, inTemplate) {
 
 export function checkStatus(file, source) {
   const hits = []
+  const constants = new Map()
+  const resolve = node => {
+    if (node?.type === "Identifier") return constants.get(node.name)
+    if (node?.type === "BinaryExpression" && node.operator === "+") {
+      const a=resolve(node.left), b=resolve(node.right)
+      if (a !== undefined && b !== undefined) return a+b
+    }
+    return literal(node)
+  }
+  const protectedProperty = prop => /^(?:color$|background|--status-|border(?!-?radius|(?:-?(?:top|bottom))?-?(?:left|right)-?radius))/i.test(prop)
   const add = (rule, value) => hits.push({rule, file, value})
   const term = text => { if (banned.test(text?.trim())) add("banned-synonym-status",text) }
   const key = (value, domain) => {
@@ -77,11 +87,14 @@ export function checkStatus(file, source) {
   }
   const classes = value => {
     for (const name of value?.split(/\s+/) ?? [])
-      if (privateName.test(name) && !/^badge-(?:count|number|unread)$/.test(name)) add("ad-hoc-status-badge",name)
+      if (privateName.test(name.replace(/-+$/,"")) && !/^badge-(?:count|number|unread)$/.test(name)) add("ad-hoc-status-badge",name)
   }
   function classValue(node) {
     if (!node) return
-    if (node.type === "ArrayExpression") node.elements.forEach(classValue)
+    if (node.type === "BinaryExpression" && node.operator === "+" && resolve(node) === undefined) {
+      classValue(node.left)
+      classValue(node.right)
+    } else if (node.type === "ArrayExpression") node.elements.forEach(classValue)
     else if (["TSAsExpression","TSSatisfiesExpression"].includes(node.type)) classValue(node.expression)
     else if (node.type === "ConditionalExpression") {
       classValue(node.consequent)
@@ -99,19 +112,43 @@ export function checkStatus(file, source) {
       node.quasis.forEach(part=>classes(part.value.cooked))
       node.expressions.forEach(classValue)
     } else if (node.type === "SpreadElement") classValue(node.argument)
-    else classes(literal(node))
+    else classes(resolve(node))
+  }
+  function inlineStyle(node,standard) {
+    if (!node) return
+    if (node.type === "ObjectExpression") {
+      for (const prop of node.properties) {
+        if (prop.type==="SpreadElement") inlineStyle(prop.argument,standard)
+        const name = prop.computed ? resolve(prop.key) : propName(prop)
+        if (name && (name.startsWith("--erp-status-") || standard && protectedProperty(name))) add("ad-hoc-status-badge",name)
+      }
+    } else if (node.type==="ArrayExpression") node.elements.forEach(item=>inlineStyle(item,standard))
+    else if (node.type==="ConditionalExpression") {
+      inlineStyle(node.consequent,standard)
+      inlineStyle(node.alternate,standard)
+    } else if (node.type==="LogicalExpression") {
+      inlineStyle(node.left,standard)
+      inlineStyle(node.right,standard)
+    } else {
+      const css=resolve(node) ?? (node.type==="TemplateLiteral" ? node.quasis.map(q=>q.value.cooked).join("x") : "")
+      if (css) style("x{"+css+"}",false,standard)
+    }
   }
   function inspect(code, expr = false, mode = "", domain) {
-    if (!mode && !needsCode.test(code)) return
+    if (!mode && !needsCode.test(code) && (expr || !marker.test(code) || !/const\s+\w+\s*=\s*["\x27\x60]/.test(code))) return
     const tree = expr ? parseExpression(code,syntax) : parse(code,syntax)
     if (mode === "status") staticKeys(tree,domain)
     if (mode === "class") classValue(tree)
+    if (mode.startsWith("style")) inlineStyle(tree,mode==="style-status")
     visit(tree,(node,parents)=>{
-      if ((mode === "style" || mode.startsWith("bind")) && node.type === "ObjectProperty" && propName(node)?.startsWith("--erp-status-"))
-        add("ad-hoc-status-badge",propName(node))
+      if (!expr && node.type==="VariableDeclarator" && parents.at(-1)?.kind==="const" && node.id.name) {
+        const value=resolve(node.init)
+        if (value!==undefined) constants.set(node.id.name,value)
+      }
       if (mode.startsWith("bind") && node.type === "ObjectExpression") {
         const local = node.properties.find(p=>propName(p)==="domain")
         for (const p of node.properties) {
+          if (propName(p)==="style") inlineStyle(p.value,mode==="bind-status")
           if (propName(p)==="class") classValue(p.value)
           if (mode==="bind-status" && propName(p)==="status") staticKeys(p.value,literal(local?.value) ?? domain)
         }
@@ -125,20 +162,24 @@ export function checkStatus(file, source) {
       if (mode !== "value" && text && banned.test(text.trim()) && displayLiteral(node,parents,expr)) term(text)
     })
   }
-  function style(css, component = false) {
-    if (!marker.test(css)) return
+  function style(css, component = false, inline = false) {
+    if (!inline && !marker.test(css)) return
     const ast = postcss.parse(css)
     if (file !== "styles/tokens.css") ast.walkDecls(/^--erp-status-/,decl=>add("ad-hoc-status-badge",decl.prop))
     if (component) return
     ast.walkRules(rule=>{
       const selector = rule.selector.replace(/\/\*[\s\S]*?\*\//g,"")
+      const target=selector.replace(/:not\([^()]*\)/g,"")
+      // Feedback notices are a separate component, never status badges.
+      if (file==="components/ui/AppFeedbackHost.vue" && /^\.app-notice\[data-tone=(error|warn|success)\]$/.test(target)) return
+      if (inline || /\[data-tone\b|\.erp-status-(?:stamp|badge)\b/.test(target)) {
+        rule.walkDecls(decl=>{ if (protectedProperty(decl.prop)) add("ad-hoc-status-badge",decl.prop) })
+      }
       for (const [,name] of selector.matchAll(/\.([\w-]+)/g)) {
         // Frozen shell layout hook only. No extra declarations or nested rules.
         if (file === "styles/shell.css" && selector.trim() === ".workbench .standard-doc .document-command-actions .uc-stamp"
             && rule.nodes.map(n=>n.toString()).join(";") === "font-size:14px;padding-inline:4px;margin-inline:2px") continue
-        if (name === "erp-status-stamp" || name === "erp-status-badge") {
-          rule.walkDecls(/color|background|^--status-|^border$/i,()=>add("ad-hoc-status-badge",name))
-        } else classes(name)
+        if (!["erp-status-stamp","erp-status-badge","badge"].includes(name)) classes(name)
       }
       if (/\.welding\s+\.tag\b/.test(selector)) add("ad-hoc-status-badge","welding .tag")
     })
@@ -151,7 +192,7 @@ export function checkStatus(file, source) {
       else style(code,component)
       return ""
     })
-    if (component || !relevant(html)) return hits
+    if (component || (!relevant(html) && !constants.size)) return hits
     function scan(node) {
       if (node.type === 2) term(node.content)
       if (node.type === 5) inspect(node.content.content,true)
@@ -165,15 +206,15 @@ export function checkStatus(file, source) {
         for (const p of node.props) {
           if (p.type === 6) {
             const value = p.value?.content
-            if (p.name === "style" && value) style("x{"+value+"}")
+            if (p.name === "style" && value) style("x{"+value+"}",false,standard)
             if (p.name === "class") classes(count ? value?.split(/\s+/).filter(n=>n!=="badge").join(" ") : value)
             if (standard && p.name === "status") key(value,domain)
             if (["label","status","status-label"].includes(p.name)) term(value)
           } else if (p.exp && p.name === "bind") {
             const attr = p.arg?.content
             const mode = !attr ? (standard ? "bind-status" : "bind") :
-              attr === "style" && p.exp.content.includes("--erp-status-") ? "style" :
-              attr === "class" && relevant(p.exp.content) ? "class" :
+              attr === "style" ? (standard ? "style-status" : "style") :
+              attr === "class" ? "class" :
               standard && attr === "status" ? "status" : ""
             if (attr !== "value" || needsCode.test(p.exp.content)) inspect(p.exp.content,true,attr==="value" ? "value" : mode,domain)
           }
