@@ -1,3 +1,5 @@
+import { useOutputTask } from "../../composables/useOutputTask.ts"
+import { downloadBlob } from "../../services/outputPipeline.ts"
 import { computed, onBeforeUnmount, reactive, ref, watch } from "vue";
 import { useSessionStore } from "../../stores/session";
 import { exportReportRows, fetchReportRows } from "../../services/reportApi";
@@ -141,7 +143,9 @@ export function useReportQuery(definition: ReportDefinition) {
     await loadAppliedQuery();
   }
 
+  const output = useOutputTask();
   async function exportCsv() {
+    if (exporting.value) return;
     if (!canRead() || loading.value || !response.value) return;
     exportController?.abort();
     exportController = new AbortController();
@@ -150,26 +154,10 @@ export function useReportQuery(definition: ReportDefinition) {
     exportMessage.value = "";
     const exportQuery = response.value.query;
     try {
-      const result = await exportReportRows(definition.reportKey, exportQuery, exportController.signal);
-      if (!canRead() || serial !== exportSerial) return;
-      if (!result.ok || !result.blob) {
-        exportMessage.value = result.message;
-        return;
-      }
-      const objectUrl = URL.createObjectURL(result.blob);
-      try {
-        const link = document.createElement("a");
-        link.href = objectUrl;
-        link.download = result.fileName;
-        link.click();
-      } finally {
-        URL.revokeObjectURL(objectUrl);
-      }
-      exportMessage.value = "已按生效筛选条件导出 CSV。";
-    } catch (error) {
-      if (canRead() && serial === exportSerial && !isAbort(error)) {
-        exportMessage.value = "网络异常，报表导出失败。请检查连接后重试。";
-      }
+      const result = await output.run("report", signal =>
+        exportReportRows(definition.reportKey, exportQuery, signal, definition.title), exportController.signal);
+      if (canRead() && serial === exportSerial && result?.ok && result.blob)
+        downloadBlob(result.blob, result.fileName);
     } finally {
       if (serial === exportSerial) exporting.value = false;
     }

@@ -1,3 +1,4 @@
+import { outputFixture, signIn } from "./output-fixture.mjs"
 import { overrideFields, overrideValue, serializeCreateOverrides } from "../../frontend/src/modules/master-data/product/overrides.ts";
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -947,7 +948,10 @@ test("unsaved record cost card guards the inner tab, workspace navigation and cl
   assert.match(list,/if \(!silent \|\| filters.conflict\)/);
   assert.match(list,/initial !== signature\(\)/);
   for(const path of readdirSync(new URL("../../frontend/src/",import.meta.url),{recursive:true}).filter(p=>/\.(ts|vue)$/.test(p)))
-    assert.doesNotMatch(read(path),/window\.open\s*\(/,path);
+    if (path === "services/outputPipeline.ts") {
+      assert.deepEqual(read(path).match(/window\.open\([^)]*\)/g),['window.open("about:blank", "_blank")']);
+      assert.match(read(path),/tab\.opener = null/);
+    } else assert.doesNotMatch(read(path),/window\.open\s*\(/,path);
   registry.resetTabsSilently();
   assert.equal(tabSessions.slot(stable).size,0);
   assert.equal(registry.tabs.value.length,1);
@@ -1341,6 +1345,7 @@ test("执行跟踪空页保留分组、旧版操作保留筛选和输入，权�
     ${source}
     export {rows,totals,load,changeLine,filters,reason,message,selected};
   `, {
+    "../../composables/useOutputTask.ts":outputFixture(),
     mock:{transport:async (url,options)=>{
       requests.push([url,options]);
       return requests.length===1 ? Response.json({rows:[],total:4,totals}) : new Response("",{status:requests.length===2?409:403});
@@ -1375,6 +1380,11 @@ test("跟踪下载保留服务端防公式转义、负数、引号和跨行文�
     ${source}
     export {download,outputMode};
   `, {
+    "../../composables/useOutputTask.ts":outputFixture(),
+    "../../services/outputPipeline.ts":outputFixture({account:"a",
+      fetch:async url=>{urls.push(url);return new Response(csv,{headers:{"Content-Type":"text/csv"}});},
+      URL:{createObjectURL:blob=>{saved=blob;return "blob:local";}}
+    }),
     transport:{
       fetch:async url=>{urls.push(url);return new Response(csv,{headers:{"Content-Type":"text/csv"}});},
       document:{createElement:()=>({click(){}})},URL:{createObjectURL:blob=>{saved=blob;return "blob:local";}},setTimeout:()=>{}

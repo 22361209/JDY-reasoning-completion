@@ -42,13 +42,14 @@
 </template>
 
 <script setup lang="ts">
+import { runOutputTransfer, formatOutputFilename } from "../../services/outputPipeline.ts"
+import { useOutputTask } from "../../composables/useOutputTask.ts"
 import FeedbackToast from "../../components/FeedbackToast.vue";
 import SettingsDialog from "../../components/SettingsDialog.vue";
 import { ref, computed, inject, watch, onBeforeUnmount, onDeactivated } from "vue";
 import { useSessionStore } from "../../stores/session";
 import { getPrintCapabilities, getDocumentPrintData, fetchPrintTemplates, type PrintData, type PrintTemplateConfig } from "../../services/documentApi";
 import { printModes, partnerLabels, type DisplayMode } from "../../app/displayMode";
-import { buildPrintExportFilename } from "./printLayout";
 import {modeColumns,widths} from "./printMillimeters";
 import PrintMillimeterRenderer from "./PrintMillimeterRenderer.vue";
 import PrintRenderer from "./PrintRenderer.vue";
@@ -87,12 +88,14 @@ const layout=computed(()=>{
   return {...l,header:{...l.header,fields:l.header.fields.filter(field=>field.key!=="customerPoNo")},codeMode:mode.value,table:{...l.table,fixedRowsPerPage:validRows.value ? rowsPerSheet.value : 0,columns:mode.value===l.codeMode?l.table.columns:modeColumns(l.table.columns,mode.value,widths(l).available,props.type)}};
 });
 const missing = computed(() => mode.value!=="OWN" && data.value?.lines.some(line => line.partnerCode==="未维护"));
+const output = useOutputTask();
 const printing = ref(false);
 const downloading = ref(false);
 let dispose: (() => void) | undefined;
 let request: AbortController | undefined;
 function reset() {
   request?.abort();
+  output.cancel();
   dispose?.();
   data.value = undefined;
   downloading.value = false;
@@ -144,10 +147,11 @@ function print() {
   const width=layout.value?.page.widthMm??box?.width;
   const height=layout.value?.page.heightMm??box?.height;
   if(!width||!height) return;
-  const title=buildPrintExportFilename(d.header.counterparty,d.template.documentTitle,props.billNo);
+  const title=formatOutputFilename({title:d.template.documentTitle,billNo:props.billNo,ext:"pdf"});
   error.value = "";
   printing.value = true;
   const account=session.accountSetId.value, bill=props.billNo, type=props.type, requestId=clientUuid();
+  const owner=request!.signal;
   const onPrint=async()=>{
     try {
       const response=await fetch("/api/documents/"+type+"/"+encodeURIComponent(bill)+"/print-record",{
@@ -155,8 +159,8 @@ function print() {
       });
       if (!response.ok) throw new Error();
       const result=await response.json();
-      if (session.accountSetId.value===account && bill===props.billNo && type===props.type && data.value?.documentId===d.documentId) emit("printed",result.printCount);
-    } catch { error.value="打印次数登记失败，请刷新单据核对。"; }
+      if (!owner.aborted && session.accountSetId.value===account && bill===props.billNo && type===props.type && data.value?.documentId===d.documentId) emit("printed",result.printCount);
+    } catch { if (!owner.aborted) error.value="打印次数登记失败，请刷新单据核对。"; }
   };
   dispose = printSheets(r.host, (failed,reason) => {
     printing.value = false;
@@ -164,24 +168,17 @@ function print() {
   },{width,height,title,onPrint});
 }
 async function pdf() {
-  if (printing.value || downloading.value) return;
+  if (printing.value || downloading.value || !data.value) return;
   const owner = request!.signal;
-  const signal = AbortSignal.any([owner, AbortSignal.timeout(15000)]);
+  const title = data.value.template.documentTitle;
   downloading.value = true;
   try {
-    const result = await fetch("/api/documents/"+props.type+"/"+encodeURIComponent(props.billNo)+"/print.pdf?requestId="+clientUuid()+"&displayMode="+mode.value,
-      {signal,headers:{"X-Account-Set-Id":session.accountSetId.value}});
-    if (!result.ok) throw new Error();
-    const blob = await result.blob();
-    if (signal.aborted) return;
-    if (result.headers.has("X-Print-Count")) emit("printed",Number(result.headers.get("X-Print-Count")));
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(blob);
-    link.download = props.billNo+".pdf";
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(link.href),1000);
-  } catch {
-    if (!owner.aborted) error.value = "传统 PDF 下载失败，请核对单据及权限。";
+    const result = await output.run("pdf", signal => runOutputTransfer({
+      url:"/api/documents/"+props.type+"/"+encodeURIComponent(props.billNo)+"/print.pdf?displayMode="+mode.value,
+      title, billNo:props.billNo, ext:"pdf", requestId:true, systemName:props.type+"-"+props.billNo,
+      signal:AbortSignal.any([signal,AbortSignal.timeout(15000)])
+    }), owner);
+    if (!owner.aborted && result?.ok && result.printCount !== undefined) emit("printed",result.printCount);
   } finally {
     if (!owner.aborted) downloading.value = false;
   }

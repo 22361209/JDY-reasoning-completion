@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { runOutputTransfer } from "../../../services/outputPipeline.ts"
+import { useOutputTask } from "../../../composables/useOutputTask.ts"
 import StatusBadge from "../../../components/ui/StatusBadge.vue"
 import AppSearchTagInput from "../../../components/ui/AppSearchTagInput.vue"
 import AppSearchEmpty from "../../../components/ui/AppSearchEmpty.vue"
@@ -174,17 +176,23 @@ async function persist(lock:boolean) {
   }
   await write<Snapshot>(lock?"/lock":"/save",saved?.version ?? "0",data,restore)
 }
-function download() {
+const output = useOutputTask()
+async function download() {
   const saved = draft.value?.saved
-  if (!saved || !locked.value || !props.canExport) return
-  return read<Blob>("/"+saved.id+"/xlsx",file => {
-    const link = document.createElement("a")
-    const url = URL.createObjectURL(file)
-    link.href = url
-    link.download = saved.number+"-CI-PL.xlsx"
-    try { link.click() }
-    finally { setTimeout(() => URL.revokeObjectURL(url),1000) }
-  })
+  if (busy.value || !saved || !locked.value || !props.canExport || scope.signal.aborted) return
+  const request = new AbortController()
+  reading.value = request
+  error.value = ""
+  try {
+    await output.run("xlsx",signal=>runOutputTransfer({
+      url:"/api/sales/export-docs/"+saved.id+"/xlsx", title:"外贸单证_CI-PL", billNo:saved.number,
+      account:props.account, ext:"xlsx", signal:AbortSignal.any([signal,AbortSignal.timeout(15000)]),
+      current:()=>props.active && props.canExport && !conflict.value && saved===draft.value?.saved,
+      onFailure:(_,changed)=>{ if (changed) failed(new AccountConflict(),false) }
+    }),request.signal)
+  } finally {
+    if (reading.value===request) reading.value=undefined
+  }
 }
 function back() {
   if (writing.value) return

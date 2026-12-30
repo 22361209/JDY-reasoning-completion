@@ -1,3 +1,4 @@
+import { signIn } from "./output-fixture.mjs"
 import test from "node:test"
 import { execFileSync } from "node:child_process"
 import { createHash } from "node:crypto"
@@ -331,3 +332,5 @@ test("动态类名前缀、属性选择器、方向边框与内联样式不得�
     '<style>span:where(:not([data-tone])) {color:#fff}</style>'
   ]) assert.deepEqual(rules(html),[],html)
 })
+
+signIn()

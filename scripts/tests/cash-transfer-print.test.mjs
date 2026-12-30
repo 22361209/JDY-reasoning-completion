@@ -1,3 +1,5 @@
+import { formatOutputFilename, sanitizeOutputFilename } from "../../frontend/src/services/outputPipeline.ts"
+import { outputFixture, signIn } from "./output-fixture.mjs"
 import { assertSharedDialog } from "./dialog-contract.mjs"
 import { formatDecimal } from "../../frontend/src/shared/ui-constitution/numberFormat.ts";
 import { dateAllowed, headerOrder, todayIn } from "../../frontend/src/app/documentHeader.ts";
@@ -253,7 +255,7 @@ test("模板监听在权限声明后同步初始化，切账套或角色清空�
   for (const file of readdirSync(folder,{recursive:true,withFileTypes:true})) if (file.isFile())
     assert.doesNotMatch(readFileSync(file.parentPath+"/"+file.name,"utf8"),
       /v-html|innerHTML|outerHTML|insertAdjacentHTML|document\.write|srcdoc/,file.name);
-  const bridge = read("modules/print/printBridge.ts").replace(/^const stylesheet = .*$/m,'const stylesheet="local";').replace("export function","function");
+  const bridge = read("modules/print/printBridge.ts").replace(/^import .*$/gm,"").replace(/^const stylesheet = .*$/m,'const stylesheet="local";').replace("export function","function");
   for (const scenario of ["afterprint","timeout","pagehide","unmount","fonts","waiting","style","throw"]) {
     const host={querySelectorAll:()=>[]};
     const link=new EventTarget(), target=new EventTarget(), win=new EventTarget();
@@ -269,7 +271,7 @@ test("模板监听在权限声明后同步初始化，切账套或角色清空�
     target.focus=()=>focused++;
     target.print=()=>{printed++;if(scenario==="throw")throw Error();};
     const frame={style:{},contentWindow:target,remove(){removed++;}};
-    const print=execute(bridge+"\nreturn printSheets;",{window:win,document:{body:{append(){}},createElement:()=>frame}});
+    const print=execute(bridge+"\nreturn printSheets;",{...outputFixture({window:win}),window:win,document:{body:{append(){}},createElement:()=>frame}});
     const cancel=print(host,x=>results.push(x));
     print(host,()=>assert.fail("duplicate"));
     link.dispatchEvent(new Event(scenario==="style"?"error":"load"));
@@ -292,7 +294,7 @@ test("模板监听在权限声明后同步初始化，切账套或角色清空�
       querySelectorAll:()=>overflow?[{querySelector:()=>({clientWidth:50,scrollWidth:60})}]:[]};
     const doc={title:"ERP",body:{append(){}},createElement:()=>({style:{},contentWindow:target,remove(){}})};
     const win=Object.assign(new EventTarget(),{setTimeout,clearTimeout});
-    const print=execute(bridge+"\nreturn printSheets;",{window:win,document:doc});
+    const print=execute(bridge+"\nreturn printSheets;",{...outputFixture({window:win,document:doc}),window:win,document:doc});
     let printed=false;
     target.focus=()=>{};
     target.print=()=>{printed=doc.title===target.document.title && doc.title==="订单.pdf";target.dispatchEvent(new Event("afterprint"));};
@@ -408,10 +410,9 @@ test("模板监听在权限声明后同步初始化，切账套或角色清空�
   }
   assert.equal(v2.buildCloudScanQrUrl("https://erp.example.com/"+"a".repeat(520),"A","x","S"),"");
   assert.match(v2.buildCloudScanQrUrl("http://192.168.1.2:8080","A","x","S"),/^http:\/\/192\.168\.1\.2:8080\//);
-  assert.equal(v2.buildPrintExportFilename(null,null,null),"单据.pdf");
-  assert.equal(v2.buildPrintExportFilename(".. con.txt. ",null,""),"_con.txt.pdf");
-  assert.equal(v2.buildPrintExportFilename("../LPT9",undefined,".."),"_LPT9.pdf");
-  const filename=v2.buildPrintExportFilename("😀".repeat(100),null,"X");
+  assert.equal(sanitizeOutputFilename(" con.txt. "),"_con.txt");
+  assert.equal(sanitizeOutputFilename("LPT9"),"_LPT9");
+  const filename=formatOutputFilename({title:"😀".repeat(100),billNo:"X",ext:"pdf"});
   assert.ok(Buffer.byteLength(filename)<=200 && filename.isWellFormed() && filename.endsWith(".pdf"));
   assert.doesNotMatch(app,/isV2PrintTemplate/);
   assert.match(app,/isPrintLayoutV2\(template.editLayout,printCapability.value\)/);
@@ -492,7 +493,7 @@ test("模板监听在权限声明后同步初始化，切账套或角色清空�
     assert.equal(visible.filter(c=>c.key.startsWith("partner")).length,2);
   }
   assert.equal(fullColumns.length,3);
-  assert.match(v2.buildPrintExportFilename("甲".repeat(66),"采购","CG000123"),/_CG000123.pdf$/);
+  assert.match(formatOutputFilename({title:"甲".repeat(66),billNo:"CG000123",ext:"pdf"}),/_CG000123_\d{8}\.pdf$/);
   const {qrMatrix}=await loadModule("printQr");
   for(const [n,side] of [[17,21],[18,25],[230,53],[231,57],[2953,177]]) assert.equal(qrMatrix("a".repeat(n)).length,side);
   assert.throws(()=>qrMatrix("a".repeat(2954)),/过长/);
@@ -525,8 +526,8 @@ test("模板监听在权限声明后同步初始化，切账套或角色清空�
   upgraded.table.columns[0].widthMm+=0.01;
   assert.equal(v2.isPrintLayoutV2(upgraded),false);
   assert.equal(source.table.columns[0].widthPct,33.33);
-  assert.equal(v2.buildPrintExportFilename("甲/乙","销售出库","S:01"),"甲乙_S01.pdf");
-  assert.equal(v2.buildPrintExportFilename(" ","销售出库","S01"),"销售出库_S01.pdf");
+  assert.match(formatOutputFilename({title:"销售出库",billNo:"S:01",ext:"pdf"}),/^销售出库_S_01_\d{8}\.pdf$/);
+  assert.match(formatOutputFilename({title:"销售出库",billNo:"S01",ext:"pdf"}),/^销售出库_S01_\d{8}\.pdf$/);
   const scan=new URL(v2.buildCloudScanQrUrl("https://erp.example.com/erp","账号","sales-out","S&x=1"));
   assert.deepEqual(Object.fromEntries(scan.searchParams),{scan:"1",accountSetId:"账号",docType:"sales-out",billNo:"S&x=1"});
   for (const invalid of ["","javascript:alert(1)","https://a:b@example.com","http://localhost:8080",
@@ -1044,8 +1045,12 @@ test("附件切单与撤权中止旧读取并释放预览，冲突优先提示�
   const session={accountSetId:vue.ref("T"),masterDataSessionKey:vue.ref("s")};
   const props=vue.reactive({billNo:"SO1",orderId:"one",expectedVersion:"0",editable:true});
   const calls=[],revoked=[],scope=vue.effectScope();
+  let release
+  const pipeline=outputFixture({useSessionStore:()=>session,fetch:(url,options)=>new Promise(resolve=>calls.push({url,options,resolve})),
+    URL:{createObjectURL:()=>"blob:file",revokeObjectURL:url=>revoked.push(url)},setTimeout:(fn,ms)=>{assert.equal(ms,60000);release=fn}})
+
   const api=scope.run(()=>execute(source+"\nreturn {open,files,message,editable,reading,writing,request,update};",{
-    ref:vue.ref,computed:vue.computed,watch:vue.watch,useSessionStore:()=>session,defineProps:()=>props,
+    ...pipeline,ref:vue.ref,computed:vue.computed,watch:vue.watch,useSessionStore:()=>session,defineProps:()=>props,
     fetch:(url,options)=>new Promise(resolve=>calls.push({url,options,resolve})),
     document:{createElement:()=>({click(){}})},URL:{createObjectURL:()=>"blob:file",revokeObjectURL:url=>revoked.push(url)}
   }));
@@ -1067,15 +1072,15 @@ test("附件切单与撤权中止旧读取并释放预览，冲突优先提示�
     assert.equal(api.message.value,"附件操作失败，请检查网络后重试");
     props.editable=false;
     assert.equal(api.editable.value,false);
-    assert.deepEqual(revoked,["blob:file"]);
+    assert.deepEqual(revoked,[]);release();assert.deepEqual(revoked,["blob:file"]);
     const conflict=api.open(file,false);
     calls.at(-1).resolve(Response.json({message:"状态错误"},{status:409,headers:{"X-Account-Conflict":"true"}}));
     await conflict;
-    assert.equal(api.message.value,"账套已切换，请刷新后重试");
+    assert.equal(pipeline.notices.at(-1),"当前账套或单据状态已变更，请刷新后重试");
     const missing=api.open(file,false);
     calls.at(-1).resolve(Response.json({message:"附件缺失或损坏，请联系管理员"},{status:409}));
     await missing;
-    assert.equal(api.message.value,"附件缺失或损坏，请联系管理员");
+    assert.equal(pipeline.notices.at(-1),"附件缺失或损坏，请联系管理员");
   } finally { scope.stop(); }
   assert.ok(calls.every(call=>call.options.signal.aborted));
 });

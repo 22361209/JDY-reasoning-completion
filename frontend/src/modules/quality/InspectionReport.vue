@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatOutputFilename } from "../../services/outputPipeline.ts"
 import StatusStamp from "../../components/ui/StatusStamp.vue"
 import StatusBadge from "../../components/ui/StatusBadge.vue"
 import AppEmpty from "../../components/ui/AppEmpty.vue"
@@ -174,7 +175,7 @@ async function verifyPrint(confirming:boolean){
         closePrint()
         message.value=reason || "打印未完成，请重试"
       }
-    },{width:210,height:297,marginMm:12,title:"检验报告 "+fresh.reportNo})
+    },{width:210,height:297,marginMm:12,title:formatOutputFilename({title:"检验报告",billNo:fresh.reportNo,ext:"pdf"})})
   }catch(e){
     if(epoch!==printEpoch || signal.aborted)return
     closePrint()
@@ -208,7 +209,7 @@ watch([spec,page,drawing,()=>props.paused],async ([s,n,allowed,paused],_,cleanup
   cleanup(()=>{controller.abort();if(url)URL.revokeObjectURL(url)})
   try{
     const blob=await api.blob("drawings/"+s.drawingId+"/files/"+file.id,controller.signal)
-    if(!controller.signal.aborted)image.value=url=URL.createObjectURL(blob)
+    if(!controller.signal.aborted)image.value=url=/* image-preview */ URL.createObjectURL(blob)
   }catch(e){failure(e)}
 },{immediate:true})
 watch([doc,view,()=>props.paused],async ([d,allowed,paused],_,cleanup)=>{
@@ -220,7 +221,7 @@ watch([doc,view,()=>props.paused],async ([d,allowed,paused],_,cleanup)=>{
     for(const id of d.photos){
       const blob=await api.blob("inspections/"+d.id+"/photos/"+id,controller.signal)
       if(controller.signal.aborted)return
-      const url=URL.createObjectURL(blob)
+      const url=/* image-preview */ URL.createObjectURL(blob)
       urls.push(url);photoUrls.value[id]=url
     }
   }catch(e){failure(e)}
@@ -232,7 +233,7 @@ async function addPhoto(e:Event){
   writing.value=true
   try{
     const blob=await compressPhoto(file)
-    if(!signal.aborted){uploads.value.push({itemId:photoItem.value,blob,url:URL.createObjectURL(blob)});changed()}
+    if(!signal.aborted){uploads.value.push({itemId:photoItem.value,blob,url:/* image-preview */ URL.createObjectURL(blob)});changed()}
   }catch(e){failure(e)}finally{writing.value=false}
 }
 const fileInput=ref<HTMLInputElement>()

@@ -1,3 +1,4 @@
+import { outputFixture, signIn } from "./output-fixture.mjs"
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -11,7 +12,9 @@ const read = path => readFileSync(new URL("../../frontend/src/components/" + pat
 // Run the actual composable with deterministic API responses and no browser/network.
 function compile(file, api = {}, transport = () => { throw new Error("unexpected fetch"); }) {
   const exports = {};
+  const output = outputFixture({fetch:transport})
   const dependencies = {
+    "../../composables/useOutputTask.ts":output, "../../services/outputPipeline.ts":output, "./outputPipeline.ts":output,
     vue: { ...vue, onBeforeUnmount() {} },
     "../../stores/session": { useSessionStore: () => ({
       masterDataSessionKey: vue.ref("session"), permissionCodes: vue.ref([]),

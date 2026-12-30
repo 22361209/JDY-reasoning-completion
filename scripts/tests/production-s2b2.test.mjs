@@ -1,3 +1,4 @@
+import { signIn } from "./output-fixture.mjs"
 import { clientUuid } from "../../frontend/src/services/clientUuid.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -575,3 +576,5 @@ test("kit conflicts expose only safe JSON messages",async()=>{
     assert.equal(result.status,409);assert.equal(result.message,expected);
   }
 });
+
+signIn()

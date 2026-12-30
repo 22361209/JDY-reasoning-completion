@@ -63,7 +63,7 @@ onBeforeUnmount(() => {
 </script>
 <template>
   <Teleport :to="target">
-    <div v-if="items.length" ref="host" class="app-feedback" popover="manual" role="status" aria-live="polite">
+    <div v-if="items.length" ref="host" class="app-feedback" :class="{right:items.at(-1)?.position==='right'}" popover="manual" role="status" aria-live="polite">
       <div v-for="(item,index) in items" :key="index" class="app-notice" :data-tone="item.tone">
         <span>{{ item.message }}</span>
         <AppButton v-if="item.action" variant="secondary" @click="remove(item); item.action.run()">{{ item.action.label }}</AppButton>
@@ -76,6 +76,7 @@ onBeforeUnmount(() => {
 .app-feedback { position:fixed; inset: max(12px,env(safe-area-inset-top)) 0 auto; margin:0 auto; padding:4px;
   width:fit-content; max-width:94vw; max-height:45dvh; border:0; background:transparent; z-index:var(--z-toast);
   pointer-events:none; overflow:auto; font:14px/1.5 var(--erp-font-family); }
+.app-feedback.right { margin-right:max(8px,env(safe-area-inset-right)); }
 .app-notice { display:flex; align-items:center; gap:10px; padding:6px 10px; margin:4px;
   pointer-events:auto; background:white; color:#123e79; border:1px solid currentColor; border-radius:6px;
   box-shadow:var(--erp-shadow-popover); overflow-wrap:anywhere; white-space:pre-line; text-align:left; }

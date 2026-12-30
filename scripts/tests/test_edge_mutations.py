@@ -89,12 +89,12 @@ class Mutations(unittest.TestCase):
         self.reject("UNKNOWN dynamic site")
 
     def test_changed_dynamic(self):
-        path = self.root / "frontend/src/services/tradeOutput.ts"
+        path = self.root / "frontend/src/services/outputPipeline.ts"
         path.write_text(path.read_text().replace("fetch(url,", "fetch(changedUrl,"))
         self.reject("UNKNOWN dynamic site")
 
     def test_stale_dynamic(self):
-        path = self.root / "frontend/src/services/tradeOutput.ts"
+        path = self.root / "frontend/src/services/outputPipeline.ts"
         path.write_text(path.read_text().replace("fetch(url,", 'fetch("fixed",'))
         self.reject("UNKNOWN dynamic site")
 
@@ -114,9 +114,9 @@ class Mutations(unittest.TestCase):
         self.reject("UNKNOWN dynamic edge orphan")
 
     def test_comments_do_not_change_dynamic_sites(self):
-        path = self.root / "frontend/src/services/tradeOutput.ts"
+        path = self.root / "frontend/src/services/outputPipeline.ts"
         path.write_text("// fetch(unrelatedComment)\n\n" + path.read_text().replace(
-            "const response=await fetch", "/* unrelated */\n\n  const response=await fetch"))
+            "const response = await fetch", "/* unrelated */\n\n  const response = await fetch"))
         result = subprocess.run([sys.executable, "-B", "scripts/test_filter.py"],
                                 cwd=self.root, capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)

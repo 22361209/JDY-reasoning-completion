@@ -73,7 +73,8 @@ test("salesReturn delete version, stock alert delete version, and document CSV U
   const controller = read("backend/src/main/java/com/bld/erp/system/api/ListStubController.java");
   assert.match(controller, /if \(platformLog\) [\w.]+AccountTimeZone\.currentZone\(\);\s*if [^{]+\{\s*seedRowsProvider\.exportPlatform/);
   const docApi = read("frontend/src/services/documentApi.ts");
-  assert.match(docApi, /downloadDocumentCsv[\s\S]*?data\.startsWith\("\\ufeff"\)\s*\?\s*data\s*:\s*`\\ufeff\$\{data\}`/);
+  assert.match(docApi, /csvBom:ext==="csv"/);
+  assert.ok(read("frontend/src/services/outputPipeline.ts").includes('new Blob(["\\ufeff", data.replace(/^\\ufeff/, "")]'));
 });
 
 test("clean tab return auto-refresh covers all source forms without overwriting dirty or locked snapshots", () => {
@@ -145,10 +146,9 @@ test("BOM forward query uses bomParent, old copy is fixed, and item-401 P2 UI fi
   assert.ok(panelZ > toastZ, `command-panel z-index (${panelZ}) must exceed doc-toast (${toastZ})`);
 
   const vendorPool = read("frontend/src/modules/outsourcing/VendorPool.vue");
-  assert.match(vendorPool, /委外商在制物料台账\.csv/);
-  assert.match(vendorPool, /委外毛坯退料单\.csv/);
-  assert.match(vendorPool, /await fetch\(base\+paths\[view\.value\]\+"\/export\.csv\?"\+appliedFilters\.value/);
-  assert.match(vendorPool, /response\.blob\(\)/);
+  assert.match(vendorPool, /summary:"委外商在制物料台账",returns:"委外毛坯退料单"/);
+  assert.match(vendorPool, /runOutputTransfer\(\{[\s\S]*url:base\+paths\[view\.value\]\+"\/export\.csv\?"\+appliedFilters\.value/);
+  assert.match(vendorPool, /titles\[view.value\],supplier.*ext:"csv"/);
 
   const importPage = read("frontend/src/modules/master-data/import/MasterDataImportPage.vue");
   assert.match(importPage, /是否通用/);

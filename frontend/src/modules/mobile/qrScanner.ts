@@ -141,7 +141,7 @@ export function createScanner(signal: AbortSignal) {
       }
     }
     const image = new Image();
-    const url = URL.createObjectURL(file);
+    const url = /* image-preview */ URL.createObjectURL(file);
     try {
       image.src = url;
       await deadline(image.decode(), 10000);

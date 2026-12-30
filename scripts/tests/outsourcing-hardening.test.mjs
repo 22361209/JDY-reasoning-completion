@@ -1,3 +1,4 @@
+import { outputFixture, signIn } from "./output-fixture.mjs"
 import { readScope } from "../../frontend/src/services/readScope.ts";
 import { createCandidateRead } from "../../frontend/src/modules/entry/useMasterTypeahead.ts";
 import { clientUuid } from "../../frontend/src/services/clientUuid.ts";
@@ -382,7 +383,7 @@ function poolWindow(returns=false) {
   const script=source.slice(source.indexOf("const props="),source.indexOf("</script>"));
   const calls=[];
   const state={
-    dialogDismiss:(close,busy)=>({close:()=>{if(!busy())close()}}),validQuantity:api.validQuantity,postJson:api.postJson,defineExpose(){},defineProps:()=>({returns}),dateAllowed,useSessionStore:()=>({accountToday:{value:"2026-12-28"},minimumDate:{},hasPermission:()=>true}),
+    ...outputFixture(), dialogDismiss:(close,busy)=>({close:()=>{if(!busy())close()}}),validQuantity:api.validQuantity,postJson:api.postJson,defineExpose(){},defineProps:()=>({returns}),dateAllowed,useSessionStore:()=>({accountToday:{value:"2026-12-28"},minimumDate:{},hasPermission:()=>true}),
     ref:value=>({value}),computed:fn=>({get value(){return fn();}}),
     watch:(_,fn)=>{state.switchAccount=fn;},onBeforeUnmount(){},
     URLSearchParams,AbortController,setTimeout,clearTimeout,fetch:(url,{signal}={})=>{

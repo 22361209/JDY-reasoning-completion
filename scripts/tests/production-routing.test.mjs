@@ -1,3 +1,4 @@
+import { outputFixture, signIn } from "./output-fixture.mjs"
 import test from "node:test"
 import { resolveDocumentStatus } from "../../frontend/src/shared/standards/status/statusRegistry.ts"
 import assert from "node:assert/strict"
@@ -312,19 +313,20 @@ test("optional guidance failures allow transfer and ticket printing, account con
   const bill=vue.ref({lines,id:"bill",version:2})
   Object.assign(h.env,{transferApi:()=>({read:async()=>bill.value,manifest:async()=>lines}),
     bill,incoming:vue.ref(true),command:async()=>true,kind:vue.ref("IN"),base:"",tickets:vue.ref([]),
-    printing:vue.ref(false),checkPage:signal=>signal.throwIfAborted()})
+    ...outputFixture({window:Object.assign(new EventTarget(),{document:{title:""},print:()=>h.events.push(["print"])})}),
+    title:vue.ref("调拨入库单"),printing:vue.ref(false),checkPage:signal=>signal.throwIfAborted()})
   Object.assign(h.env,h.setup(transitDir+"printGuidance.ts","printGuidance"))
   Object.assign(h.env,h.setup(transitDir+"useTransfer.ts","useTransfer"))
   const transfer=h.transfer()
   Object.assign(h.env,transfer)
   const source=read(transitDir+"TransitDesk.vue")
-  const desk=h.setup("","print,printedSteps",source.slice(source.indexOf("const routing=routingAccess()"),source.indexOf("</script>")))
+  const desk=h.setup("","printBill,printedSteps",source.slice(source.indexOf("const routing=routingAccess()"),source.indexOf("</script>")))
   const ledger=read(transitDir+"TransitLedger.vue")
   const manifest=vue.ref([])
   Object.assign(h.env,{manifest,routing:h.env.routingAccess(),instructions:vue.ref([]),visible:vue.ref(false),
     selected:vue.ref(),action:vue.ref(),returned:vue.ref(),message:vue.ref("")})
   for(const conflict of [false,true]) {
-    const print=desk.print()
+    const print=desk.printBill()
     h.pending.shift().resolve(conflict?accountConflict():new Response("",{status:503}))
     await print
     assert.equal(transfer.blocked.value,conflict)

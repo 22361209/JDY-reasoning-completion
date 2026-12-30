@@ -38,7 +38,7 @@ watch(()=>props.inCatalog,active=>{
     closeDialog()
   }
 })
-const { api, picture, run, can, busy, error, notice, requestsFor }=useSales()
+const { api, picture, run, can, busy, error, notice, requestsFor, outputTask }=useSales()
 const prices=can("sales.catalogPrice.read"), priceEdit=can("sales.catalogPrice.manage")
 const manage=can("sales.catalog.manage"), packEdit=can("master.product.write") && can("sales.catalog.read")
 const path="sales/catalog"
@@ -93,7 +93,7 @@ async function images(list:Item[], current:number) {
       const row=queue.shift()!
       try {
         const blob=await picture(path+"/"+row.productId+"/image")
-        if (current===epoch) pictures.set(row.productId,URL.createObjectURL(blob))
+        if (current===epoch) pictures.set(row.productId,/* image-preview */ URL.createObjectURL(blob))
       } catch { if (current===epoch) notice.value="部分首图不可用，请核对物料附件" }
     }
   }
@@ -246,8 +246,10 @@ async function output() {
   const request=new AbortController()
   exporting=request
   try {
-    await requestsFor(request.signal).download(path+"/export?"+params,(language.value==="en"?"Catalog":"产品目录")+".xlsx")
-    edit.value=undefined
+    const result = await outputTask.run("catalog",signal=>requestsFor(signal).download(
+      path+"/export?"+params,language.value==="en"?"产品目录_Catalog":"产品目录","xlsx"
+    ),request.signal)
+    if (result?.ok) edit.value=undefined
   } catch (cause) {
     if (!request.signal.aborted) throw cause
   } finally { exporting=undefined }

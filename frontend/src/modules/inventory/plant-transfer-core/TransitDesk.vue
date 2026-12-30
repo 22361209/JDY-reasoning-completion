@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { triggerBrowserPrint, formatOutputFilename } from "../../../services/outputPipeline.ts"
 import StatusBadge from "../../../components/ui/StatusBadge.vue"
 import StatusStamp from "../../../components/ui/StatusStamp.vue"
 import { appFeedback } from "../../../components/ui/useAppFeedback.ts";
@@ -297,7 +298,7 @@ function sourceChanged() {
 }
 const routing=routingAccess();
 const printedSteps=ref<Guidance[][]>([]);
-async function print() {
+async function printBill() {
   const b=bill.value!;
   let printable:Shipment[]=[];
   printedSteps.value=[];
@@ -322,7 +323,10 @@ async function print() {
     tickets.value=printable;
     printing.value=true;
     await nextTick();
-    try { if(current() && !signal.aborted && b===bill.value) window.print(); }
+    try { triggerBrowserPrint({
+      current:()=>current() && !signal.aborted && b===bill.value,
+      title:formatOutputFilename({title:title.value,billNo:b.billNo,ext:"pdf"})
+    }); }
     finally { printing.value=false; tickets.value=[]; }
   });
 }
@@ -359,7 +363,7 @@ async function print() {
             defineAction('delete', { visible: !editing && !bill.archived && bill.status==='DRAFT' && permitted('delete'), run: () => mutate('DELETE_DRAFT') }),
             defineAction('reverse', { visible: !editing && !bill.archived && bill.status!=='DRAFT' && permitted('reverse'), run: () => mutate('REVERSE_AUDIT') }),
             defineAction('pushDown', { label: '下推调拨入库单', visible: !editing && !bill.archived && bill.status!=='DRAFT' && !incoming && can('inventory.transfer.receive') && !bill.progress?.endsWith('已关闭') && bill.progress!=='差异待处理', run: () => read(signal=>selectSource(signal,true)) }),
-            defineAction('print', { label: !incoming && permitted('audit') ? '打印 / 跟车联' : '打印', visible: !editing && !bill.archived && bill.status!=='DRAFT', run: () => print() }),
+            defineAction('print', { label: !incoming && permitted('audit') ? '打印 / 跟车联' : '打印', visible: !editing && !bill.archived && bill.status!=='DRAFT', run: () => printBill() }),
             defineAction('refresh', { visible: !editing, order: 130, run: () => read(signal=>open(bill!.id!,signal)) }),
             defineAction('refreshStock', { visible: editing && !incoming, run: () => read(availability) }),
             defineAction('renewLease', { visible: editing && !!lease, run: () => run(()=>command('LOCK')) }),

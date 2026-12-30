@@ -51,6 +51,8 @@
   </StandardListPage>
 </template>
 <script setup lang="ts">
+import { useOutputTask } from "../../../composables/useOutputTask.ts"
+import { downloadBlob } from "../../../services/outputPipeline.ts"
 import StatusBadge from "../../../components/ui/StatusBadge.vue"
 import AppEmpty from "../../../components/ui/AppEmpty.vue"
 import ControlIcon from "../../../components/ui/ControlIcon.vue";
@@ -68,6 +70,7 @@ import { useSessionStore } from "../../../stores/session"
 import { fetchProductCandidates } from "../../../services/masterCandidateApi"
 const session=useSessionStore()
 const props = defineProps<{seed: QuerySeed; manage: boolean}>();
+const output = useOutputTask();
 const views = { nodes:"多层明细", leafSummary:"末级汇总", allSummary:"全部物料汇总" };
 const view = ref<keyof typeof views>("nodes");
 const empty = () => ({nodes:[] as CellRow[], leafSummary:[] as CellRow[], allSummary:[] as CellRow[]});
@@ -159,6 +162,7 @@ watch([code,bomId,demand,reverse,all,() => props.manage], resetQuery, {flush:"sy
 onBeforeUnmount(resetQuery);
 
 async function run(csv:boolean) {
+  if (csv && busy.value) return;
   if (!csv && !code.value) { message.value="请先选择物料"; return }
   const snapshot = csv ? applied.value : criteria();
   if (!snapshot) return;
@@ -168,15 +172,12 @@ async function run(csv:boolean) {
   busy.value = true;
   message.value = "";
   try {
-    const result = await queryBom(...snapshot,csv,signal);
-    if (signal.aborted) return;
     if (csv) {
-      const link = document.createElement("a");
-      link.href = URL.createObjectURL(result);
-      link.download = reverse.value ? "BOM反查.csv" : "BOM展开.csv";
-      link.click();
-      URL.revokeObjectURL(link.href);
+      const result = await output.run("bom", s=>queryBom(...snapshot,true,s),signal);
+      if (result?.ok && !signal.aborted) downloadBlob(result.blob,result.filename);
     } else {
+      const result = await queryBom(...snapshot,false,signal);
+      if (signal.aborted) return;
       data.value = result;
       applied.value = snapshot;
     }

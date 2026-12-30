@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { runOutputTransfer } from "../../services/outputPipeline.ts"
+import { useOutputTask } from "../../composables/useOutputTask.ts"
 import StatusBadge from "../../components/ui/StatusBadge.vue"
 import AppEmpty from "../../components/ui/AppEmpty.vue"
 import SortButton from "../../components/table/SortButton.vue";
@@ -72,15 +74,8 @@ function clear() {
   query.value={columnFilters:"{}",sortField:"billNo",sortOrder:"asc"}; page.value=1;
   for (const key in filters) delete filters[key];
 }
-const downloads = new Map<string, ReturnType<typeof setTimeout>>();
-function releaseDownloads() {
-  for (const [url,timer] of downloads) {
-    clearTimeout(timer);
-    URL.revokeObjectURL(url);
-  }
-  downloads.clear();
-}
-onBeforeUnmount(()=>{controller.abort(); releaseDownloads(); clear();});
+const output = useOutputTask();
+onBeforeUnmount(()=>{controller.abort(); clear();});
 async function conflict(result:Response) {
   const fallback="当前执行条件已变化，请刷新并核对后再操作";
   try {
@@ -97,7 +92,7 @@ async function request(url:string,body?:object) {
   const result=await fetch(url,{signal:controller.signal,method:body?"POST":"GET",
     headers:{"X-Account-Set-Id":account,"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined});
   if (result.status===401 || result.status===403 || (result.status===409 && result.headers?.get?.("X-Account-Conflict")==="true")) {
-    clear(); releaseDownloads(); controller.abort(); message.value=result.status===401?"登录已失效，请重新登录":"账套或权限已变化，请重新打开"; throw Error();
+    clear(); controller.abort(); message.value=result.status===401?"登录已失效，请重新登录":"账套或权限已变化，请重新打开"; throw Error();
   }
   if (result.status===409) message.value=await conflict(result);
   if (!result.ok) throw Error();
@@ -127,17 +122,13 @@ function sort(field:string) {
 }
 function download() {
   return run(async()=>{
-    const result=await request(path+"/export.csv?"+new URLSearchParams({...query.value,displayMode:outputMode()}));
-    const blob=await result.blob();
-    if (controller.signal.aborted || blob.type.split(";")[0] !== "text/csv") throw Error();
-    const link=document.createElement("a");
-    const url=URL.createObjectURL(blob);
-    try {
-      link.href=url; link.download="采购订单执行跟踪.csv"; link.click();
-    } finally {
-      if (controller.signal.aborted) URL.revokeObjectURL(url);
-      else downloads.set(url,setTimeout(()=>{URL.revokeObjectURL(url); downloads.delete(url);},1000));
-    }
+    await output.run("tracking", signal => runOutputTransfer({
+      url:path+"/export.csv?"+new URLSearchParams({...query.value,displayMode:outputMode()}),
+      account, signal, title:"采购订单执行跟踪", ext:"csv", expectedMime:"text/csv",
+      onFailure(status, conflict) {
+        if (status===401 || status===403 || conflict) { clear(); controller.abort(); }
+      }
+    }), controller.signal);
   });
 }
 function changeLine(row:Row) {

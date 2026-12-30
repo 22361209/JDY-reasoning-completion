@@ -1,4 +1,6 @@
-import { computed, inject, onBeforeUnmount, ref, watch } from "vue"
+import { runOutputTransfer } from "../../../services/outputPipeline.ts"
+import { useOutputTask } from "../../../composables/useOutputTask.ts"
+import { computed, inject, onBeforeUnmount, ref } from "vue"
 import { formatNumber } from "../../../shared/ui-constitution/numberFormat"
 import { useSessionStore } from "../../../stores/session"
 import type { TableCoreColumn } from "../../../components/table/TableCore.vue"
@@ -52,24 +54,7 @@ export function requestBody(data:object, file?:File):RequestInit {
   return {headers:{"Content-Type":"application/octet-stream","X-Inquiry-Request":header},body:file}
 }
 
-export function downloadUrls() {
-  const timers=new Map<string,ReturnType<typeof setTimeout>>()
-  function release(url:string) {
-    clearTimeout(timers.get(url))
-    timers.delete(url)
-    URL.revokeObjectURL(url)
-  }
-  return {
-    create(blob:Blob) {
-      const url=URL.createObjectURL(blob)
-      timers.set(url,setTimeout(()=>release(url),30000))
-      return url
-    },
-    clear() { for (const url of timers.keys()) release(url) }
-  }
-}
-
-export function transport(account:string, current:()=>string, signal:AbortSignal, paused:()=>boolean, urls=downloadUrls()) {
+export function transport(account:string, current:()=>string, signal:AbortSignal, paused:()=>boolean) {
   function guard() {
     if (signal.aborted) throw new Error("页面已关闭")
     if (!account || account!==current()) throw new Error("账套已切换，请重新打开")
@@ -114,16 +99,13 @@ export function transport(account:string, current:()=>string, signal:AbortSignal
   async function picture(path:string) {
     return receive((await send(path)).blob())
   }
-  async function download(path:string,name:string,data?:object,file?:File) {
-    const res=await send(path,data,undefined,file)
-    const blob=await receive(res.blob())
+  async function download(path:string,title:string,ext:string,data?:object,file?:File) {
     guard()
-    const url=urls.create(blob)
-    const link=document.createElement("a")
-    link.download=name
-    link.href=url
-    link.click()
-    return res.headers.get("X-Inquiry-Id")
+    return runOutputTransfer({
+      url:"/api/"+path, title, ext, signal, account,
+      init:data ? {...requestBody(data,file),method:"POST"} : undefined,
+      current:()=>account===current() && !paused()
+    })
   }
   return {api,picture,download}
 }
@@ -152,11 +134,10 @@ export function useSales() {
   const pending=ref(false), error=ref(""), notice=ref("")
   const busy=computed(()=>pending.value || switching.value)
   const account=session.accountSetId.value
-  const urls=downloadUrls()
-  const requestsFor=(signal:AbortSignal)=>transport(account,()=>session.accountSetId.value,signal,()=>switching.value,urls)
+  const output = useOutputTask()
+  const requestsFor=(signal:AbortSignal)=>transport(account,()=>session.accountSetId.value,signal,()=>switching.value)
   const requests=requestsFor(controller.signal)
-  watch(session.accountSetId,urls.clear,{flush:"sync"})
-  onBeforeUnmount(()=>{controller.abort(); urls.clear()})
+  onBeforeUnmount(()=>controller.abort())
   async function run(action:()=>Promise<void>) {
     if (busy.value) return
     pending.value=true
@@ -165,5 +146,5 @@ export function useSales() {
     catch(e) { if (!controller.signal.aborted) error.value=e instanceof Error ? e.message : "请求失败，请重试" }
     finally { pending.value=false }
   }
-  return {can:session.hasPermission, busy, error, notice, run, requestsFor, ...requests}
+  return {can:session.hasPermission, busy, error, notice, run, requestsFor, outputTask:output, ...requests}
 }

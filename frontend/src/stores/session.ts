@@ -1,6 +1,6 @@
 import { computed, ref } from "vue";
 
-import { todayIn } from "../app/documentHeader";
+import { todayIn } from "../app/documentHeader.ts";
 const accountTimeZone = ref("Asia/Shanghai");
 const calendarClock = ref(Date.now());
 const tenantName = ref("");

@@ -1,3 +1,4 @@
+import { useOutputTask } from "../../composables/useOutputTask.ts"
 import { formatDecimal } from "../../shared/ui-constitution/numberFormat.ts"
 import { requestPaste, validBatchQuantity } from "../entry/useEntryPaste";
 import { cancelSearch, masterSearch } from "../entry/useMasterTypeahead";
@@ -39,12 +40,10 @@ import { useSessionStore } from "../../stores/session";
 import {
   auditDocument,
   deleteDocument,
-  downloadDocumentCsv,
-  exportDocument,
+  outputDocument,
   fetchDocumentDetail,
   lifecycleDocument,
   lifecycleLine,
-  printDocument,
   redReverseDocument,
   reverseDocument,
   saveDocumentDraft,
@@ -189,6 +188,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   // Purchase return lifecycle reloads must reject stale responses as well as explicit review requests.
   const protectsResponseContext = usesStockCountProtocol || config.documentType === "purchaseReturn";
   const session = useSessionStore();
+  const output = useOutputTask();
   const ownerTab=useTabStore().activeTab.value;
   const documentModuleSnapshots=tabSessions.slot(ownerTab.id) as Map<string,DocumentModuleSnapshot>;
   const stockCountSessionKey = computed(() => JSON.stringify([session.accountSetId.value || session.accountSetCode.value, session.masterDataSessionKey.value]));
@@ -1440,47 +1440,20 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     });
   }
 
-  async function exportCurrent() {
-    if (!config.outputType || !canOutput.value) {
-      message.value = "请先保存单据后再引出。";
-      return;
-    }
+  function transfer(ext:"pdf"|"csv") {
+    const type = config.outputType;
+    if (!type || !canOutput.value || output.isBusy(ext)) return;
     const isCurrent = captureStockCountRequest("read", false);
-    const billNo = form.billNo;
-    const result = await exportDocument(config.outputType, billNo, form.outputMode);
-    if (!isCurrent() || !canOutput.value || form.billNo !== billNo) return;
-    if (!result.ok || result.data === undefined || !result.filename) {
-      message.value = result.message || "单据引出失败，请重试。";
-      return;
-    }
-    try {
-      downloadDocumentCsv(result.data, result.filename);
-      message.value = "引出文件已生成";
-    } catch {
-      message.value = "单据下载失败，请重试。";
-    }
+    const { billNo, documentId, outputMode } = form;
+    const current = () => isCurrent() && canOutput.value && form.billNo === billNo && form.documentId === documentId;
+    return output.run(ext, async signal => {
+      const result = await outputDocument(type, billNo, ext, outputMode, signal, current);
+      if (!signal.aborted && current() && result.ok && result.printCount !== undefined)
+        form.printCount = Math.max(form.printCount ?? 0, result.printCount);
+    });
   }
-
-  async function printCurrent() {
-    if (!config.outputType || !canOutput.value) {
-      message.value = "请先保存单据后再打印。";
-      return;
-    }
-    const isCurrent = captureStockCountRequest("read", false);
-    const result = await printDocument(config.outputType, form.billNo, form.outputMode);
-    if (!isCurrent() || !canOutput.value) {
-      if (result.ok && result.data?.startsWith("blob:")) URL.revokeObjectURL(result.data);
-      return;
-    }
-    if (result.ok && result.data) {
-      const link=document.createElement("a");
-      link.href=result.data;
-      link.download=form.billNo+".pdf";
-      link.click();
-      if (result.data.startsWith("blob:")) URL.revokeObjectURL(result.data);
-    }
-    message.value = result.ok ? "PDF 打印文件已生成" : result.message;
-  }
+  function exportCurrent() { return transfer("csv"); }
+  function printCurrent() { return transfer("pdf"); }
 
   async function openRedReverseBill() {
     const billNo = form.redReverseBillNo?.trim();

@@ -49,7 +49,7 @@ export interface PhotoApi {
   read(id: string, signal: AbortSignal): Promise<Shipment>
   write(id: string, command: Action & { requestId: string; expectedVersion: number }): Promise<{ id: string; version: number }>
   image(path: string, signal: AbortSignal): Promise<Blob>
-  download(id: string, version: number, format: Format, signal: AbortSignal): Promise<void>
+  download(id: string, version: number, format: Format, signal: AbortSignal, shipment: Pick<Shipment,"shipmentNo"|"customer">): Promise<void>
 }
 export interface PhotoProps {
   shipmentId: string

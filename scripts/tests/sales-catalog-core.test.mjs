@@ -1,3 +1,4 @@
+import { outputFixture, signIn } from "./output-fixture.mjs"
 import { assertSharedDialog } from "./dialog-contract.mjs"
 import assert from "node:assert/strict"
 import test from "node:test"
@@ -30,7 +31,11 @@ function component(file, deps = {}) {
 const { h } = frontend("vue")
 const session = {accountSetId:frontend("vue").ref("tenant"),hasPermission:k=>rights.includes(k)}
 let rights = []
+const pipeline=outputFixture({useSessionStore:()=>({...session,masterDataSessionKey:frontend("vue").ref("fixture")}),
+  fetch:(...args)=>fetch(...args),setTimeout:(...args)=>setTimeout(...args),
+  document:{body:{appendChild(){}},createElement:()=>globalThis.document.createElement("a")}})
 const api = compile(read("salesApi.ts"),{
+  "../../../services/outputPipeline.ts":pipeline, "../../../composables/useOutputTask.ts":pipeline,
   "../../../services/clientUuid":compile(read("../../../services/clientUuid.ts")),
   "../../../stores/session":{useSessionStore:()=>session},
   "../../../shared/ui-constitution/numberFormat":await import("../../frontend/src/shared/ui-constitution/numberFormat.ts")
@@ -239,19 +244,20 @@ function mountSetup(file,deps,props={},emit=()=>{}) {
   return {state,switching,dispose:()=>app.unmount()}
 }
 test("transport checks account conflict first and rejects stale bodies, proxy HTML and disconnects",async t=>{
+  const previous=session.accountSetId.value;session.accountSetId.value="T";t.after(()=>session.accountSetId.value=previous)
   let account="T",paused=false
   const abort=new AbortController()
   const x=api.transport("T",()=>account,abort.signal,()=>paused)
   const fetch=t.mock.method(globalThis,"fetch",async()=>new Response("conflict",{status:409,headers:{"X-Account-Conflict":"true"}}))
   await assert.rejects(x.api("sales/prospects"),/账套已切换/)
   fetch.mock.mockImplementation(async()=>Response.json({message:"自定义限流"},{status:429}))
-  await assert.rejects(x.download("sales/catalog/export","catalog.xlsx"),/自定义限流/)
+  assert.match((await x.download("sales/catalog/export","产品目录","xlsx")).message,/导出或打印任务繁忙/)
   for (const body of ["<html>proxy</html>",""]) {
     fetch.mock.mockImplementation(async()=>new Response(body,{status:429}))
-    await assert.rejects(x.download("sales/catalog/export","catalog.xlsx"),/目录导出繁忙，请稍后重试/)
+    assert.match((await x.download("sales/catalog/export","产品目录","xlsx")).message,/导出或打印任务繁忙，请稍后再试/)
   }
   fetch.mock.mockImplementation(async()=>Response.json({message:"限流"},{status:409,headers:{"X-Account-Conflict":"true"}}))
-  await assert.rejects(x.download("sales/catalog/export","catalog.xlsx"),/账套已切换/)
+  assert.match((await x.download("sales/catalog/export","产品目录","xlsx")).message,/当前账套或单据状态已变更/)
   for(const [status,pattern] of [[413,/过大/],[403,/权限/]]) {
     fetch.mock.mockImplementation(async()=>new Response("<html/>",{status}))
     await assert.rejects(x.api("sales/prospects"),pattern)
@@ -265,10 +271,11 @@ test("transport checks account conflict first and rejects stale bodies, proxy HT
   await assert.rejects(x.api("path"),/账套/)
   account="T"
   fetch.mock.mockImplementation(async()=>({ok:true,blob:async()=>{abort.abort();return new Blob()}}))
-  await assert.rejects(x.download("path","file"),/已关闭/)
+  assert.equal((await x.download("path","产品目录","xlsx")).message,"")
 })
 
-test("downloads release every object URL synchronously on tenant switch or unmount",async t=>{
+test("downloads keep URLs for 60 seconds across tenant switch and unmount",async t=>{
+  t.mock.timers.enable({apis:["setTimeout"]})
   const revoked=[]
   t.mock.method(URL,"revokeObjectURL",url=>revoked.push(url))
   t.mock.method(globalThis,"fetch",async()=>new Response("file"))
@@ -277,17 +284,17 @@ test("downloads release every object URL synchronously on tenant switch or unmou
   let sales
   const app=renderer.createApp({setup(){sales=api.useSales(); return ()=>h("div")}})
   const original=globalThis.document
-  globalThis.document={createElement:()=>({click(){links.push(this.href)}})}
+  globalThis.document={createElement:()=>({remove(){},click(){links.push(this.href)}})}
   const tenant=session.accountSetId.value
   try {
     app.mount({})
-    await sales.download("path","test.xlsx")
-    await sales.requestsFor(new AbortController().signal).download("path","test2.xlsx")
+    await sales.download("path","test","xlsx")
+    await sales.requestsFor(new AbortController().signal).download("path","test2","xlsx")
     session.accountSetId.value="other"
     assert.equal(links.length,2)
-    assert.deepEqual(revoked,links)
+    assert.deepEqual(revoked,[])
     session.accountSetId.value=tenant
-    await sales.download("path","test3.xlsx")
+    await sales.download("path","test3","xlsx")
   } finally {
     app.unmount()
     session.accountSetId.value=tenant
@@ -295,6 +302,8 @@ test("downloads release every object URL synchronously on tenant switch or unmou
     else globalThis.document=original
   }
   assert.equal(links.length,3)
+  assert.equal(revoked.length,0)
+  t.mock.timers.tick(60000)
   assert.deepEqual(revoked,links)
 })
 

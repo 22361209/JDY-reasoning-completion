@@ -67,7 +67,7 @@
                   <span class="product-attachment-name" :title="file.name">{{ file.name }} <small>{{ attachmentSize(file.size) }}</small></span>
                   <span class="product-attachment-actions">
                     <button type="button" :data-testid="`attachment-${attachmentGroupFor(field)}-preview-${index}`" @click="previewAttachment(file)">预览</button>
-                    <a :href="file.url" :download="file.name" :data-testid="`attachment-${attachmentGroupFor(field)}-download-${index}`">下载</a>
+                    <AppButton variant="link" @click="downloadAttachment(file)" :data-testid="`attachment-${attachmentGroupFor(field)}-download-${index}`">下载</AppButton>
                     <button type="button" :disabled="attachmentInputDisabled(field) || attachmentReading[attachmentGroupFor(field)] || !attachmentLoaded"
                       :data-testid="`attachment-${attachmentGroupFor(field)}-remove-${index}`" @click="removeProductAttachment(field, index)">移除</button>
                   </span>
@@ -129,7 +129,7 @@
         <header><h3>{{ attachmentPreview.name }}</h3><ModalClose inline data-testid="product-attachment-preview-close" @close="attachmentPreview = null" /></header>
         <ProductPdfPreview v-if="attachmentPreview.type === 'application/pdf'" :file="attachmentPreview" />
         <img v-else :src="attachmentPreview.url" :alt="attachmentPreview.name" />
-        <a :href="attachmentPreview.url" :download="attachmentPreview.name">下载原文件</a>
+        <AppButton variant="link" @click="downloadAttachment(attachmentPreview)">下载原文件</AppButton>
       </div>
     </div>
 
@@ -138,6 +138,7 @@
 </template>
 
 <script setup lang="ts">
+import { downloadBlob, captureOutputSession } from "../../services/outputPipeline.ts"
 import StatusStamp from "../../components/ui/StatusStamp.vue"
 import AppLoading from "../../components/ui/AppLoading.vue"
 import { formatDecimal } from "../../shared/ui-constitution/numberFormat"
@@ -458,10 +459,20 @@ function clearAttachmentViews(group: ProductAttachmentGroup) {
   attachmentFiles[group] = [];
 }
 
+function downloadAttachment(file: AttachmentView) {
+  const session = captureOutputSession();
+  if (!session.current() || props.account !== session.account) {
+    appFeedback.error("当前账套已变更，请刷新后重试");
+    return;
+  }
+  try { downloadBlob(productAttachmentBlob(file), file.name); }
+  catch { appFeedback.error("附件读取失败，请重新打开资料后重试"); }
+}
+
 function setAttachmentViews(group: ProductAttachmentGroup, files: ProductAttachmentFile[]) {
   const next: AttachmentView[] = [];
   try {
-    for (const file of files) next.push({ ...file, url: URL.createObjectURL(productAttachmentBlob(file)) });
+    for (const file of files) next.push({ ...file, url: /* image-preview */ URL.createObjectURL(productAttachmentBlob(file)) });
   } catch (error) {
     for (const file of next) URL.revokeObjectURL(file.url);
     throw error;

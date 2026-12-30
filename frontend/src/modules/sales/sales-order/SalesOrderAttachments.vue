@@ -27,6 +27,8 @@
   </section>
 </template>
 <script setup lang="ts">
+import { runOutputTransfer } from "../../../services/outputPipeline.ts"
+import { useOutputTask } from "../../../composables/useOutputTask.ts"
 import { formatDateTime } from "../../../shared/ui-constitution/dateFormat"
 import { formatDecimal } from "../../../shared/ui-constitution/numberFormat"
 import { appFeedback } from "../../../components/ui/useAppFeedback.ts";
@@ -43,18 +45,11 @@ const previewable=(file:Attachment)=>["application/pdf","image/jpeg","image/png"
 let scope:AbortController;
 let listing:AbortController | undefined;
 const retries=new Map<string,string>();
-const urls=new Set<string>();
-const timers=new Set<ReturnType<typeof setTimeout>>();
-function releasePreviews() {
-  timers.forEach(timer=>clearTimeout(timer));
-  timers.clear();
-  urls.forEach(url=>URL.revokeObjectURL(url));
-  urls.clear();
-}
+const output = useOutputTask();
 watch([()=>props.billNo,()=>props.orderId,()=>props.expectedVersion,editable,session.accountSetId,session.masterDataSessionKey],(_,__,cleanup)=>{
   scope=new AbortController();
   const active=scope;
-  cleanup(()=>{ active.abort(); releasePreviews(); });
+  cleanup(()=>{ active.abort(); output.cancel(); });
   retries.clear();
   files.value=[];
   message.value="";
@@ -143,25 +138,13 @@ async function remove(file:Attachment) {
   });
 }
 async function open(file:Attachment,preview:boolean) {
-  const {signal}=scope;
-  try {
-    const data=await (await request("/"+file.id+(preview?"?inline=1":""))).blob();
-    if (signal.aborted) return;
-    const link=document.createElement("a");
-    const url=URL.createObjectURL(data);
-    urls.add(url);
-    const timer=setTimeout(()=>{
-      timers.delete(timer);
-      if (urls.delete(url)) URL.revokeObjectURL(url);
-    },60000);
-    timers.add(timer);
-    link.href=url;
-    if (preview && previewable(file) && data.type===file.contentType) { link.target="_blank"; link.rel="noopener noreferrer"; }
-    else link.download=file.fileName;
-    link.click();
-  } catch (e) {
-    if (!signal.aborted) message.value=e instanceof Error && e.name==="Error" ? e.message : "读取附件失败，请刷新后重试";
-  }
+  if (!props.orderId || preview && !previewable(file)) return;
+  await output.run(file.id, signal=>runOutputTransfer({
+    url:"/api/sales/orders/"+encodeURIComponent(props.orderId!)+"/attachments/"+file.id+(preview?"?inline=1":""),
+    mode:preview?"openInTab":"download", title:"销售订单附件", ext:"", originalName:file.fileName,
+    expectedMime:preview ? file.contentType : undefined,
+    signal:AbortSignal.any([signal,AbortSignal.timeout(30000)])
+  }),scope.signal);
 }
 </script>
 <style scoped>

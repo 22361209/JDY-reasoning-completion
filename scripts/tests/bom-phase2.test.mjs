@@ -1,3 +1,4 @@
+import { outputFixture, signIn } from "./output-fixture.mjs"
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -49,7 +50,7 @@ test("forward, reverse and CSV use the same filters", async t => {
   });
   for (const reverse of [false,true]) for (const csv of [false,true]) {
     const data = await queryBom({bomId:"id",productCode:"P+"},reverse,"1.0001",true,csv,new AbortController().signal);
-    if (csv) assert.equal(await data.text(),"规格型号");
+    if (csv) assert.equal(await data.blob.text(),"规格型号");
     else assert.deepEqual(data.nodes,[]);
   }
   assert.deepEqual(calls,["explosion?bomId=id&demandQty=1.0001","explosion/export.csv?bomId=id&demandQty=1.0001",
@@ -81,6 +82,7 @@ function page() {
   const pending = [];
   let unmount;
   const state = {
+    ...outputFixture(),
     ref, computed: getter => ({get value(){return getter();}}), watch:()=>{}, AbortController,
     props:{seed:{productCode:"",bomId:""},manage:true}, onBeforeUnmount:fn=>{unmount=fn;},
     queryBom(...args) {
@@ -89,7 +91,7 @@ function page() {
       return call.promise;
     }
   };
-  const code = source.slice(source.indexOf("const views ="),source.indexOf("</script>"));
+  const code = source.slice(source.indexOf("const output ="),source.indexOf("</script>"));
   runInNewContext(stripTypeScriptTypes(code)+"\nObject.assign(globalThis,{run,applied,data,busy,reverse,code});",state);
   return {state,pending,unmount};
 }
@@ -173,3 +175,5 @@ test("late form comparison leaves current diff, dirty and edit sequence intact",
   assert.equal(state.props.dirty,true);
   assert.equal(state.editSeq,7);
 });
+
+signIn()

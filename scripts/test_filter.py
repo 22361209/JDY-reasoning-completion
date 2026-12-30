@@ -235,6 +235,7 @@ EXCEPTIONS = {
     "frontend/src/services/salesReturnApi.ts": "F022",
     "frontend/src/services/systemApi.ts": "infra.security",
     "frontend/src/services/tradeOutput.ts": "F009",
+    "frontend/src/composables/useOutputTask.ts": "F098",
     "frontend/src/stores/session.ts": "infra.security",
 }
 TABLE_OWNER = {
@@ -484,6 +485,8 @@ DATA = TRADE | PRODUCTION | {"F087", "F098", "F093", "F008", "infra.security", "
 def dynamic_inputs(path):
     name = Path(path).stem
     if path.startswith(FRONT):
+        if name == "outputPipeline":
+            return DATA | {"F009", "F029"}
         if name in {"listApi", "documentApi", "tradeOutput"}:
             return DATA | ({"F009", "F029"} if name == "listApi" else {"F009"})
         if name == "systemApi":

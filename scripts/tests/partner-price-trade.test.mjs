@@ -1,3 +1,4 @@
+import { outputFixture, signIn } from "./output-fixture.mjs"
 import assert from "node:assert/strict";
 import test from "node:test";
 import * as displayMode from "../../frontend/src/app/displayMode.ts";
@@ -8,7 +9,7 @@ const read = path => readFileSync(new URL("../../frontend/src/"+path,import.meta
 function load(name,imports={}) {
   const source=stripTypeScriptTypes(read("app/"+name+".ts"));
   const names=Array.from(source.matchAll(/^export (?:async )?(?:function|const) (\w+)/gm),m=>m[1]);
-  const code=source.replace(/^import (\{[^}]*\}) from "([^"]+)";/gm,'const $1 = modules["$2"] ?? {};').replace(/^export /gm,"");
+  const code=source.replace(/^import (\{[^}]*\}) from "([^"]+)";?/gm,'const $1 = modules["$2"] ?? {};').replace(/^export /gm,"");
   return Function("modules",code+"\nreturn {"+names.join(",")+"}")({vue:{toRaw:value=>value},
     "../components/ui/useAppFeedback.ts":{appFeedback:{confirm:async ({message})=>window.confirm(message)}},
     "./displayMode":displayMode,"../../app/displayMode":displayMode,...imports});
@@ -379,7 +380,8 @@ test("output inherits display mode and adjustment preview handles temporary cont
   t.after(()=>{globalThis.fetch=fetch;});
   globalThis.fetch=async(url,options)=>{sent={url,options};return new Response("ok",{headers:{"X-Print-Count":"3"}})};
   const store={useSessionStore:()=>({accountSetId:{value:"A"},masterDataSessionKey:{value:"S"}})};
-  const output=load("../services/tradeOutput",{"../stores/session":store,"./clientUuid":load("../services/clientUuid")});
+  const output=load("../services/tradeOutput",{"../app/documentModel":{printTemplateDocumentTypes:[]},
+    "./outputPipeline":outputFixture(store),"../stores/session":store,"./clientUuid":load("../services/clientUuid")});
   const tokens=new Set();
   const link={click(){}};
   globalThis.document={createElement:()=>link};globalThis.window={alert:assert.fail};
@@ -391,7 +393,7 @@ test("output inherits display mode and adjustment preview handles temporary cont
     assert.equal(query.get("displayMode"),outputMode);
     assert.match(query.get("requestId"),/^[0-9a-f-]{36}$/);
     tokens.add(query.get("requestId"));
-    assert.equal(sent.options.headers["X-Account-Set-Id"],"A");
+    assert.equal(sent.options.headers.get("X-Account-Set-Id"),"A");
   }
   assert.equal(tokens.size,3);
   assert.equal(await output.tradeOutput({tradeType:"purchaseOrder",billNo:"P",printCount:5},"print.pdf",true),5);
@@ -545,7 +547,9 @@ test("导出在切页、撤权和卸载时中止，迟到的 PDF 或 CSV 不触�
   const session={accountSetId:vue.ref("tenant"),masterDataSessionKey:vue.ref("session")};
   const form=vue.reactive({tradeType:"salesOrder",billNo:"SO1",documentId:"id"});
   let unload,signal,finish;
-  const output=load("../services/tradeOutput",{vue:{...vue,onDeactivated(){},onBeforeUnmount(fn){unload=fn;}},
+  const pipeline=outputFixture({useTabStore:()=>({activeTabId}),useSessionStore:()=>session,onBeforeUnmount(fn){unload=fn;}})
+  const output=load("../services/tradeOutput",{"../app/documentModel":{printTemplateDocumentTypes:[]},
+    "./outputPipeline":pipeline,"../composables/useOutputTask":pipeline,vue:{...vue,onDeactivated(){},onBeforeUnmount(fn){unload=fn;}},
     "../stores/tabs":{useTabStore:()=>({activeTabId})},"../stores/session":{useSessionStore:()=>session},
     "./clientUuid":{clientUuid:()=>"key"}});
   const scope=vue.effectScope(), run=scope.run(()=>output.useTradeOutput(()=>form,()=>allowed.value));

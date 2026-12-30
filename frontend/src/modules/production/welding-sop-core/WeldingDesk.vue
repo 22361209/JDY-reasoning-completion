@@ -131,7 +131,7 @@ async function open(signal:AbortSignal,row?:Row,edit=false) {
     signal.throwIfAborted()
   }
   clear()
-  for(const [id,blob] of Object.entries(loaded)) images.value[id]=URL.createObjectURL(blob)
+  for(const [id,blob] of Object.entries(loaded)) images.value[id]=/* image-preview */ URL.createObjectURL(blob)
   parts.value=detail.parts.map(part=>{
     const id=doc.sop.childPhotos?.[part.childProductCode]
     return {...part,thumbnail:id?images.value[id]:undefined}
@@ -175,7 +175,7 @@ async function upload(blob:Blob,signal:AbortSignal) {
   const id=await opened.value!.upload(blob,signal)
   controller.signal.throwIfAborted()
   signal.throwIfAborted()
-  images.value[id]=URL.createObjectURL(blob)
+  images.value[id]=/* image-preview */ URL.createObjectURL(blob)
   return id
 }
 async function commit(...args:Parameters<NonNullable<typeof opened.value>["commit"]>) {

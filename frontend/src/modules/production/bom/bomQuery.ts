@@ -1,3 +1,4 @@
+import { runOutputTransfer } from "../../../services/outputPipeline.ts"
 import { productionResponse } from "../../../services/productionResponse.ts";
 
 export type QuerySeed = { bomId?: string; productCode: string };
@@ -47,8 +48,16 @@ export async function queryBom(seed: QuerySeed, reverse: boolean, demand: string
   else params.set("productCode",seed.productCode.trim());
   if (reverse) params.set("scope",all ? "all" : "current");
   else params.set("demandQty",demand);
-  const response = await fetch(root+(reverse ? "where-used" : "explosion")+(csv ? "/export.csv" : "")+"?"+params, {signal});
+  const url = root+(reverse ? "where-used" : "explosion");
+  if (csv) {
+    const result = await runOutputTransfer({
+      url:url+"/export.csv?"+params, signal, title:(reverse?"BOM反查_":"BOM展开_")+seed.productCode,
+      ext:"csv", mode:"blob"
+    });
+    return result;
+  }
+  const response = await fetch(url+"?"+params, {signal});
   if (!response.ok) throw new Error(response.status === 409 ? "引用循环、版本异常或超过 20 层、500 节点限制。" :
     response.status === 403 ? "没有查询权限。" : "请检查物料编码、可用版本和需求量。");
-  return csv ? response.blob() : response.json();
+  return response.json();
 }

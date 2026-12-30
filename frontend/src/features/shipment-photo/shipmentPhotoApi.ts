@@ -1,3 +1,4 @@
+import { runOutputTransfer } from "../../services/outputPipeline.ts"
 import { searchParams } from "../../components/ui/searchTerms.ts"
 import { compressPhoto } from '../../modules/quality/photoCompressor.ts'
 import type { PhotoApi, Shipment } from './model'
@@ -67,15 +68,13 @@ export function shipmentPhotoApi(account:string, conflict:()=>void) {
       const stage = command.kind === 'switch' ? command.stage : undefined
       return (await request(path+action, undefined, { ...payload, stage, reason:command.reason })).json()
     },
-    async download(id, version, format, signal) {
-      const blob = await (await request(base+'/'+id+'/export/'+format+'?version='+version, signal)).blob()
-      if (signal.aborted) return
-      const link = document.createElement('a')
-      link.href = URL.createObjectURL(blob)
-      try {
-        link.download = '出货货照-'+id.slice(0,8)+'.'+format.toLowerCase()
-        link.click()
-      } finally { URL.revokeObjectURL(link.href) }
+    async download(id, version, format, signal, shipment) {
+      await runOutputTransfer({
+        url:base+'/'+id+'/export/'+format+'?version='+version, signal, account,
+        init:{ mode:"same-origin",redirect:"error" },
+        title:["出货货照",shipment.customer,shipment.shipmentNo].filter(Boolean).join("_"),
+        ext:format.toLowerCase(), onFailure:(_,changed)=>{ if (changed) conflict() }
+      })
     }
   }
   return {

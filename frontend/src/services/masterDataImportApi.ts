@@ -1,5 +1,6 @@
+import { runOutputTransfer } from "./outputPipeline.ts"
 import {
-  isMasterDataImportType,
+  masterDataImportDefinition, isMasterDataImportType,
   masterDataImportDefinitions,
   type MasterDataImportType
 } from "../modules/master-data/import/importRegistry";
@@ -106,12 +107,8 @@ export async function downloadMasterDataImportTemplate(
   type: MasterDataImportType,
   signal?: AbortSignal
 ): Promise<MasterDataImportDownloadResult> {
-  return requestDownload(
-    `/api/master-data/import/templates/${encodeURIComponent(type)}`,
-    { signal },
-    `${type}-master-data-import.xlsx`,
-    "导入模板下载失败。"
-  );
+  return requestDownload("/api/master-data/import/templates/"+encodeURIComponent(type),
+    masterDataImportDefinition(type).label+"导入模板", "xlsx", signal);
 }
 
 export async function previewMasterDataImport(
@@ -174,14 +171,10 @@ export async function confirmMasterDataImport(
 
 export async function downloadMasterDataImportErrorReceipt(
   jobId: string,
-  signal?: AbortSignal
+  signal: AbortSignal, type: MasterDataImportType
 ): Promise<MasterDataImportDownloadResult> {
-  return requestDownload(
-    `/api/master-data/import/jobs/${encodeURIComponent(jobId)}/error-receipt`,
-    { signal },
-    "导入回执.xlsx",
-    "错误回执下载失败。"
-  );
+  return requestDownload("/api/master-data/import/jobs/"+encodeURIComponent(jobId)+"/error-receipt",
+    masterDataImportDefinition(type).label+"导入回执", type.endsWith("MaterialPrice") ? "csv" : "xlsx", signal);
 }
 
 async function requestJson<T>(
@@ -227,40 +220,9 @@ async function requestJson<T>(
   }
 }
 
-async function requestDownload(
-  url: string,
-  init: RequestInit,
-  fallbackFileName: string,
-  fallbackMessage: string
-): Promise<MasterDataImportDownloadResult> {
-  try {
-    const response = await fetch(url, init);
-    if (!response.ok) {
-      const raw = await readJsonBody(response);
-      return {
-        ok: false,
-        status: response.status,
-        accountConflict: response.headers?.get?.("X-Account-Conflict") === "true",
-        message: responseErrorMessage(response.status, raw, fallbackMessage),
-        blob: null,
-        fileName: "",
-        aborted: false
-      };
-    }
-    return {
-      ok: true,
-      status: response.status,
-      message: "",
-      blob: await response.blob(),
-      fileName: responseFileName(response.headers.get("content-disposition"), fallbackFileName),
-      aborted: false
-    };
-  } catch (error) {
-    if (isAbortError(error)) {
-      return { ok: false, status: 0, message: "", blob: null, fileName: "", aborted: true };
-    }
-    return { ok: false, status: 0, message: `网络异常，${fallbackMessage}`, blob: null, fileName: "", aborted: false };
-  }
+async function requestDownload(url:string, title:string, ext:string, signal?:AbortSignal):Promise<MasterDataImportDownloadResult> {
+  const result = await runOutputTransfer({url, title, ext, signal, mode:"blob", importFile:true});
+  return {...result, fileName:result.filename, aborted:!result.ok && !result.message};
 }
 
 async function readJsonBody(response: Response): Promise<unknown> {
@@ -474,19 +436,6 @@ function stringifyCellValue(value: unknown) {
   } catch {
     return "";
   }
-}
-
-function responseFileName(contentDisposition: string | null, fallback: string) {
-  if (!contentDisposition) return fallback;
-  const encoded = contentDisposition.match(/filename\*=UTF-8''([^;]+)/i)?.[1];
-  if (encoded) {
-    try {
-      return decodeURIComponent(encoded.replace(/^"|"$/g, ""));
-    } catch {
-      return encoded.replace(/^"|"$/g, "");
-    }
-  }
-  return contentDisposition.match(/filename="?([^";]+)"?/i)?.[1] ?? fallback;
 }
 
 function isAbortError(error: unknown) {

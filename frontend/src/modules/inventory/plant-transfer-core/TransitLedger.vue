@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { triggerBrowserPrint, formatOutputFilename } from "../../../services/outputPipeline.ts"
 import StatusBadge from "../../../components/ui/StatusBadge.vue"
 import { dialogDismiss } from "../../workspace/overlayStack";
 import ActionBar from "../../../components/ActionBar.vue"
@@ -88,7 +89,9 @@ async function submit() {
     message.value=result; close();
   })) await read(load);
 }
-function printTickets(){if(current() && visible.value) window.print();}
+function printTickets(){triggerBrowserPrint({
+  current:()=>current() && visible.value, title:formatOutputFilename({title:"跨厂调拨跟车小票",ext:"pdf"})
+});}
 function display(row:Record<string,string>,key:string) {
   const value=row[key];
   return ["dispatchQty","receivedQty","shortage","variancePending","lost"].includes(key)?quantity(value):value;

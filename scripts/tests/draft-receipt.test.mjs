@@ -1,3 +1,4 @@
+import { outputFixture, signIn } from "./output-fixture.mjs"
 import { dateAllowed } from "../../frontend/src/app/documentHeader.ts";
 import { overReceiptLabel } from "../../frontend/src/shared/ui-constitution/numberFormat.ts";
 import { clientUuid } from "../../frontend/src/services/clientUuid.ts";
@@ -439,7 +440,7 @@ function mountSalesWindows() {
   const vm = {
     ref, computed, reactive:x=>x, toRaw:x=>x, shallowRef:ref, provide:noop, retryDraftKey:Symbol(),
     readScope, cancelSearch:noop, onMounted:fn=>{mounted=fn;}, onBeforeUnmount:fn=>{unmount=fn;},
-    session:{masterDataSessionKey}, snapshots:new Map(),useTabStore:()=>({activeTab:ref({id:"one"})}),tabSessions:{slot:()=>vm.snapshots,promote:noop},
+    ...outputFixture(), session:{masterDataSessionKey}, snapshots:new Map(),useTabStore:()=>({activeTab:ref({id:"one"})}),tabSessions:{slot:()=>vm.snapshots,promote:noop},
     watch:(source,fn,options)=>{
       if (source===masterDataSessionKey && options.flush==="sync") onLoginChange=fn;
     },
@@ -743,7 +744,7 @@ test("操作日志引出在同账套撤权时中止，重新授权也不能下�
     let signal;
     const state={computed,ref,watch,AbortController,onBeforeUnmount:noop,
       session:{isPlatformAdmin:ref(true),hasPermission:code=>grants.has(code)},
-      props:{listKey:"operation-log-list"},query:reactive({page:1,scope}),listContext:ref("same"),
+      outputTask:outputFixture().useOutputTask(), definition:ref({title:"操作日志"}), props:{listKey:"operation-log-list"},query:reactive({page:1,scope}),listContext:ref("same"),
       listUnmounted:false,isStockReport:ref(false),appliedReport:ref(null),isDetailView:ref(false),
       kitAnalysisMode:ref("TASK"),isKitAnalysisList:ref(false),listFilters:ref({request:{}}),
       masterListContext:()=>"same",pageFilterLabels:ref(""),exportMessage:ref(""),

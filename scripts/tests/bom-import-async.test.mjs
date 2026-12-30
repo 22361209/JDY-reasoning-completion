@@ -1,3 +1,4 @@
+import { outputFixture, signIn } from "./output-fixture.mjs"
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -25,7 +26,7 @@ function workflow(initial = () => undefined, types = []) {
   }
   const ref = value => ({ value });
   const context = {
-    ...registry, AbortController, ref, shallowRef: ref, computed: read => ({ get value() { return read(); } }),
+    ...outputFixture(), downloadBlob:(_,name)=>downloads.push(name), ...registry, AbortController, ref, shallowRef: ref, computed: read => ({ get value() { return read(); } }),
     setTimeout: () => 1, clearTimeout() {}, onBeforeUnmount(fn) { unmount = fn; },
     downloadMasterDataImportTemplate: (id,signal) => deferred("template",id,signal),
     previewMasterDataImport: (id,file,signal) => deferred("preview",id,signal),
@@ -106,7 +107,7 @@ for (const method of ["downloadTemplate", "downloadErrorReceipt"]) {
     const first = state[method]();
     requests.at(-1).resolve({ok:false, status, message:"timeout"});
     await first;
-    assert.match(state.message.value,/重试/);
+    assert.doesNotMatch(state.message.value,/timeout/);
     assert.equal(state.canConfirm.value,true);
     assert.equal(state.canDownloadErrorReceipt.value,true);
     const retry = state[method]();

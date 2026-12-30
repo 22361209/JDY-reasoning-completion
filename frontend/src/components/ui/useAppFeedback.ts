@@ -3,6 +3,7 @@ export interface Notice {
   message: string
   tone: Tone
   persistent?: boolean
+  position?: "right"
   action?: { label: string; run: () => void }
 }
 export interface Confirmation {
@@ -29,7 +30,7 @@ export function connectNotices(handler: NonNullable<typeof notify>) {
   return () => { if (notify === handler) notify = undefined }
 }
 function send(tone: Tone) {
-  return (message: string, options?: Pick<Notice, "persistent" | "action">) =>
+  return (message: string, options?: Pick<Notice, "persistent" | "action" | "position">) =>
     message ? notify?.({ message, tone, ...options }) : undefined
 }
 function request(options: Confirmation & { requireReason: true } | Confirmation & { reasonLabel: string }): Promise<string | null>

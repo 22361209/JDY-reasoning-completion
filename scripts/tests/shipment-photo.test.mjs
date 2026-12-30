@@ -1,3 +1,5 @@
+import { connectNotices } from "../../frontend/src/components/ui/useAppFeedback.ts"
+import { outputFixture, signIn } from "./output-fixture.mjs"
 import { assertSharedDialog } from "./dialog-contract.mjs"
 import '../../frontend/src/features/shipment-photo/model.test.mjs'
 import * as model from '../../frontend/src/features/shipment-photo/model.ts'
@@ -41,9 +43,14 @@ test('权限、跨账套、导出繁忙、私图与网络故障独立提示',asy
     if (!status) throw Error('transport')
     return new Response(null,{status})
   })
-  for (const [code,message] of [[403,/权限/],[404,/未找到/],[413,/上传内容过大/],[429,/繁忙/],[503,/私图读写失败/],[0,/网络异常/]]) {
+  const notices=[]
+  signIn("A")
+  t.after(connectNotices(item=>{notices.push(item);return ()=>{}}))
+  for (const [code,message] of [[403,/无权/],[404,/未找到/],[413,/请求过大/],[429,/繁忙/],[503,/服务暂时不可用/],[0,/网络异常/]]) {
     status = code
-    await assert.rejects(api.download('x',1,'PDF',signal()),message)
+    await api.download('x',1,'PDF',signal(),{shipmentNo:"S1"})
+    assert.match(notices.at(-1).message,message)
+    assert.equal(notices.at(-1).tone,"error")
   }
 })
 
@@ -59,7 +66,7 @@ test('提交审核含版本与幂等号，不绑定页面读请求的 signal', a
 
 test('切页只中止读，原票回执不覆盖切换后的目标', async () => {
   const vue = createRequire(new URL('../../frontend/package.json',import.meta.url))('vue')
-  const deps = { ...model, ...vue, clientUuid:()=>'req', onBeforeUnmount:()=>{} }
+  const deps = { ...outputFixture(), ...model, ...vue, clientUuid:()=>'req', onBeforeUnmount:()=>{} }
   const code = stripTypeScriptTypes(feature('usePhotos.ts')).replace(/^import .*$/gm,'').replace('export function','function')
   const usePhotos = compileFunction(code+'\nreturn usePhotos',Object.keys(deps))(...Object.values(deps))
   const delayed = Promise.withResolvers()
@@ -159,10 +166,18 @@ test('下载完成或点击异常均清理 Blob URL',async t=>{
   t.mock.method(globalThis,'fetch',async()=>new Response('PK'))
   t.mock.method(URL,'createObjectURL',blob=>{assert.equal(blob.size,2);return 'blob:abc'})
   t.mock.method(URL,'revokeObjectURL',url=>{assert.equal(url,'blob:abc');revoked++})
-  globalThis.document={createElement:()=>({click(){if(++count===2)throw Error('closed')}})}
+  signIn("A")
+  t.mock.timers.enable({apis:["setTimeout"]})
+  const notices=[]
+  t.after(connectNotices(item=>{notices.push(item);return ()=>{}}))
+  globalThis.document={body:{appendChild(){}},createElement:()=>({remove(){},click(){if(++count===2)throw Error('closed')}})}
   t.after(()=>{delete globalThis.document})
-  await api.download('x',2,'ZIP',signal())
-  await assert.rejects(api.download('x',2,'PDF',signal()),/closed/)
+  await api.download('x',2,'ZIP',signal(),{shipmentNo:"SH10",customer:"客户"})
+  assert.match(notices.at(-1).message,/出货货照_客户_SH10_/)
+  await api.download('x',2,'PDF',signal(),{shipmentNo:"SH10"})
+  assert.equal(notices.at(-1).tone,"error")
+  assert.equal(revoked,0)
+  t.mock.timers.tick(60000)
   assert.equal(revoked,2)
   assert.doesNotMatch(source,/window.open|crypto\.randomUUID|crypto\.subtle/)
 })
@@ -246,7 +261,7 @@ test('上传精确透传中文压缩提示，英文异常使用中文兜底', as
 })
 
 test('切页中止旧下载后其 finally 不释放新下载的忙态', async ()=>{
-  const deps={ ...vue,...model,onBeforeUnmount:()=>{} }
+  const deps={ ...outputFixture(), ...vue,...model,onBeforeUnmount:()=>{} }
   const code=stripTypeScriptTypes(feature('usePhotos.ts')).replace(/^import .*$/gm,'').replace('export function','function')
   const use=compileFunction(code+'\nreturn usePhotos',Object.keys(deps))(...Object.values(deps))
   const next=Promise.withResolvers()

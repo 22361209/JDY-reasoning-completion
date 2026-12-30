@@ -1,3 +1,4 @@
+import { outputFixture, signIn } from "./output-fixture.mjs"
 import { assertSharedDialog } from "./dialog-contract.mjs"
 import "../../frontend/src/modules/sales/export-doc-core/planning.test.mjs"
 import { matrix } from "../../frontend/src/shared/ui-constitution/permissionMatrixModel.ts"
@@ -143,6 +144,9 @@ function mountPage(t) {
   const props=vue.reactive({account:"T",manage:true,active:false,canExport:true})
   let unload
   compileFunction(outputText,["exports","require"])(exports,id=>{
+    if (id.endsWith("useOutputTask.ts")) return outputFixture()
+    if (id.endsWith("outputPipeline.ts")) return outputFixture({account:"T",document:globalThis.document,
+      fetch:async (url,{signal})=>new Response(await defer(url.replace("/api/sales/export-docs",""),signal)),setTimeout:(fn,ms)=>{assert.equal(ms,60000);fn()}})
     if (id==="vue") return {...vue,onBeforeUnmount:fn=>{unload=fn}}
     if (id==="./exportDocApi") return {exportDocApi:()=>http,AccountConflict}
     if (id.endsWith(".vue") || id.endsWith(".css")) return {}
@@ -214,24 +218,24 @@ test("首存期间切页保留写锁、接收回执，返回不重复创建，�
 })
 
 test("下载返回 Blob，保存后释放临时 URL", async t => {
-  t.mock.method(globalThis,"fetch",async()=>new Response(new Uint8Array([80,75,3,4])))
-  const file=await api().read("/id/xlsx",signal())
-  assert.ok(file instanceof Blob)
-  assert.equal((await file.text()).slice(0,2),"PK")
-  const {page,requests}=mountPage(t)
-  page.restore({id:"D",status:"LOCKED",number:"CI-9",lines:[],branch:{},data:{bank:{}}})
+  const file=new Blob([new Uint8Array([80,75,3,4])])
   const clicked=[],revoked=[]
   const previous=globalThis.document
   t.after(()=>{if (previous) globalThis.document=previous; else delete globalThis.document})
-  globalThis.document={createElement:()=>({click(){clicked.push(this.download)}})}
-  t.mock.method(URL,"createObjectURL",blob=>{assert.equal(blob,file);return "blob:invoice"})
+  globalThis.document={body:{appendChild(){}},createElement:()=>({remove(){},click(){clicked.push(this.download)}})}
+  const {page,requests}=mountPage(t)
+  requests[0].resolve([])
+  await new Promise(resolve=>setImmediate(resolve))
+  page.restore({id:"D",status:"LOCKED",number:"CI-9",lines:[],branch:{},data:{bank:{}}})
+  t.mock.method(URL,"createObjectURL",blob=>{assert.ok(blob instanceof Blob);assert.equal(blob.size,file.size);return "blob:invoice"})
   t.mock.method(URL,"revokeObjectURL",url=>revoked.push(url))
   t.mock.method(globalThis,"setTimeout",fn=>fn())
   const transfer=page.download()
   assert.equal(requests[1].path,"/D/xlsx")
   requests[1].resolve(file)
   await transfer
-  assert.deepEqual(clicked,["CI-9-CI-PL.xlsx"])
+  assert.equal(clicked.length,1)
+  assert.match(clicked[0],/^外贸单证_CI-PL_CI-9_\d{8}\.xlsx$/)
   assert.deepEqual(revoked,["blob:invoice"])
 })
 

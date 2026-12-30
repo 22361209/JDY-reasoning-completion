@@ -1,3 +1,4 @@
+import { runOutputTransfer } from "./outputPipeline.ts"
 import type {
   ReportApiResult,
   ReportErrorKind,
@@ -34,35 +35,10 @@ export async function fetchReportRows(
 export async function exportReportRows(
   reportKey: string,
   query: ReportQueryParameters | ReportQueryResponse["query"],
-  signal?: AbortSignal
+  signal?: AbortSignal, title = "业务报表"
 ): Promise<ReportExportResult> {
-  try {
-    const response = await fetch(reportUrl(reportKey, query, true), { signal });
-    if (!response.ok) {
-      const failed = failure<Blob>(response.status, await responseMessage(response));
-      return { ...failed, blob: null, fileName: "" };
-    }
-    return {
-      ok: true,
-      status: response.status,
-      kind: "",
-      message: "",
-      blob: await response.blob(),
-      fileName: exportFileName(response.headers.get("content-disposition"), `${reportKey}-export.csv`)
-    };
-  } catch (error) {
-    if (isAbort(error)) {
-      throw error;
-    }
-    return {
-      ok: false,
-      status: 0,
-      kind: "network",
-      message: "网络异常，报表导出失败。请检查连接后重试。",
-      blob: null,
-      fileName: ""
-    };
-  }
+  const result = await runOutputTransfer({ url:reportUrl(reportKey, query, true), title, ext:"csv", rowLimit:20000, signal, mode:"blob" });
+  return { ...result, kind:result.ok ? "" : errorKind(result.status), fileName:result.filename };
 }
 
 function reportUrl(
@@ -118,19 +94,6 @@ function defaultMessage(status: number) {
   if (status === 404) return "该报表未登记或尚未开放。";
   if (status === 413) return "导出数据超过 20,000 行，请缩小筛选范围。";
   return "报表服务暂时不可用，请稍后重试。";
-}
-
-function exportFileName(header: string | null, fallback: string) {
-  if (!header) return fallback;
-  const encoded = header.match(/filename\*=UTF-8''([^;]+)/i)?.[1];
-  if (encoded) {
-    try {
-      return decodeURIComponent(encoded);
-    } catch {
-      return fallback;
-    }
-  }
-  return header.match(/filename="?([^";]+)"?/i)?.[1] || fallback;
 }
 
 function isAbort(error: unknown) {

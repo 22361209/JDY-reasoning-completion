@@ -184,7 +184,7 @@ async function takePhoto(event: Event) {
   try {
     const blob = await compressPhoto(file)
     if (blocked.value || props.signal.aborted) return
-    previews.value.push(URL.createObjectURL(blob))
+    previews.value.push(/* image-preview */ URL.createObjectURL(blob))
     files.push(blob)
     draft.value.photos.push({ name: file.name, bytes: blob.size })
     message.value = "照片已压缩，提交前请勿关闭页面"

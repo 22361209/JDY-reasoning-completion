@@ -567,6 +567,8 @@
 </template>
 
 <script setup lang="ts">
+import { useOutputTask } from "../composables/useOutputTask.ts"
+import { downloadBlob } from "../services/outputPipeline.ts"
 import { resolveStatus } from "../shared/standards/status/statusRegistry";
 import StatusBadge from "./ui/StatusBadge.vue"
 import AppLoading from "./ui/AppLoading.vue"
@@ -697,6 +699,7 @@ let documentContextRevision = 0;
 let listUnmounted = false;
 let pendingDocumentContext = "";
 let reloadSerial = 0;
+const outputTask = useOutputTask();
 let exportSerial = 0;
 const exporting = ref(false);
 let exportController: AbortController | undefined;
@@ -2062,7 +2065,7 @@ async function exportCurrentList() {
   exportMessage.value = "";
   const controller = exportController = new AbortController();
   exporting.value = true;
-  const result = await exportListRows(listKey, appliedReport.value ?? { ...query, view, ...listSortParams(listKey, analysisMode), columnFilters: { ...listFilters.value.request, ...productionFilters() } }, controller.signal)
+  const result = await outputTask.run("list", signal => exportListRows(listKey, appliedReport.value ?? { ...query, view, ...listSortParams(listKey, analysisMode), columnFilters: { ...listFilters.value.request, ...productionFilters() } }, signal, definition.value.title), controller.signal)
     .finally(() => {
       if (exportController === controller) {
         exporting.value = false;
@@ -2079,20 +2082,9 @@ async function exportCurrentList() {
   ) {
     return;
   }
-  if (!result.ok || !result.blob) {
-    exportMessage.value = result.message;
-    return;
-  }
-  const url = URL.createObjectURL(result.blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = result.fileName;
-  link.dataset.testid = "list-export-download-link";
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  URL.revokeObjectURL(url);
-  exportMessage.value = localFilters ? "已引出服务端查询结果，未应用本页筛选。" : "引出文件已生成";
+  if (!result?.ok || !result.blob) return;
+  if (downloadBlob(result.blob, result.fileName, {testId:"list-export-download-link"}) && localFilters)
+    appFeedback.info("已引出服务端查询结果，未应用本页筛选。");
 }
 
 function closeStockAlertSettings() {

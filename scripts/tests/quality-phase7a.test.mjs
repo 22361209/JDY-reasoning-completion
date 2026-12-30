@@ -1,3 +1,4 @@
+import { outputFixture, signIn } from "./output-fixture.mjs"
 import { formatDateTime } from "../../frontend/src/shared/ui-constitution/dateFormat.ts"
 import test from "node:test"
 import { readFileSync } from "node:fs"
@@ -656,7 +657,7 @@ async function reportPage(t,initial,transport){
   t.after(()=>{dispose();scope.stop()})
   const env={formatDateTime,computed,ref,watch,nextTick,onBeforeUnmount:fn=>{dispose=fn},sampleRows,collect,judgment,reportActions,verdict,
     clientUuid:()=>crypto.randomUUID(),useSessionStore:()=>session,defineProps:()=>props,qualityApi,
-    defineEmits:()=>((...event)=>events.push(event)),printSheets:(...args)=>{prints.push(args);return ()=>{}}}
+    defineEmits:()=>((...event)=>events.push(event)),formatOutputFilename:outputFixture().formatOutputFilename,printSheets:(...args)=>{prints.push(args);return ()=>{}}}
   const setup=stripTypeScriptTypes(source("modules/quality/InspectionReport.vue").split('<script setup lang="ts">')[1]
     .split("</script>")[0].replace(/^import .*$/gm,""))
   const start=new Function(...Object.keys(env),setup+"\nreturn {rows,act,changed,doc,choose,editable,remark,pendingOpen,retryOpening,preview,verifyPrint,closePrint,checkingPrint,paper,message,dirty,stale,actions}")

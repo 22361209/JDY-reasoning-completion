@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { runOutputTransfer } from "../../../services/outputPipeline.ts"
+import { useOutputTask } from "../../../composables/useOutputTask.ts"
 import StatusBadge from "../../../components/ui/StatusBadge.vue"
 import { formatDateTime, supportsAccountZone } from "../../../shared/ui-constitution/dateFormat"
 import AppNumberInput from "../../../components/ui/AppNumberInput.vue";
@@ -24,6 +26,13 @@ const query = ref<string[]>([]), status=ref(""), error=ref(""), feedback=ref("")
 const rows=computed(()=>matching(data.value.items,query.value,status.value))
 const modal=ref<HTMLDialogElement>(), secret=ref(""), selected=ref<ApiKeyRow>()
 const title=ref(""), docs=instructions(window.location.origin)
+const output = useOutputTask()
+function downloadDocs() {
+  return output.run("openapi",signal=>runOutputTransfer({
+    url:docs.address, title:"接口文档_OpenAPI", ext:"json", signal, account:accountSetId.value,
+    current:()=>!!modal.value?.open && !!title.value
+  }))
+}
 const blank=()=>({name:"",accountSetId:"",roleCode:"",expiresAt:"",rateLimitPerMin:60,allowWriteDraft:false,scopes:[] as string[]})
 const form=ref(blank())
 const columns:TableCoreColumn[]=[
@@ -50,7 +59,7 @@ function cell(row:ApiKeyRow,column:TableCoreColumn) {
 }
 const label=(row:ApiKeyRow,column:TableCoreColumn)=>cell(row,column).join(" ")
 let release:(()=>void)|undefined
-function dismiss() { release?.();release=undefined }
+function dismiss() { output.cancel(); release?.();release=undefined }
 const backdrop=dialogDismiss(close, () => writing.value || !title.value,
   () => !!secret.value || (title.value==="新建 API 密钥" && JSON.stringify(form.value)!==JSON.stringify(blank())))
 const life=new AbortController()
@@ -286,7 +295,7 @@ onBeforeUnmount(invalidate)
             <strong>{{ {address:"OpenAPI 3.1",curl:"curl 示例",config:"MCP 配置"}[key] }}</strong>
             <pre>{{ text }}</pre>
             <AppButton variant="secondary" @click="copy(text)">复制</AppButton>
-            <a v-if="key==='address'" :href="text" download="openapi.json">下载文档</a>
+            <AppButton v-if="key==='address'" variant="secondary" :disabled="output.busy.value" @click="downloadDocs">下载文档</AppButton>
           </div>
         </template>
         <div role="status">{{ feedback }}</div>

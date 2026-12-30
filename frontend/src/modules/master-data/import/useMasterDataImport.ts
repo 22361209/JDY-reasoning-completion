@@ -1,3 +1,5 @@
+import { useOutputTask } from "../../../composables/useOutputTask.ts"
+import { downloadBlob } from "../../../services/outputPipeline.ts"
 import { formatDecimal } from "../../../shared/ui-constitution/numberFormat.ts"
 import { computed, onBeforeUnmount, ref, shallowRef } from "vue";
 import {
@@ -82,6 +84,7 @@ export function useMasterDataImport(options: {
   const confirmDialogOpen = ref(false);
   const typeChangeDialogOpen = ref(false);
   const pendingType = ref<MasterDataImportType | null>(null);
+  const output = useOutputTask();
   const templateDownloading = ref(false);
   const receiptDownloading = ref(false);
   const recentLoading = ref(false);
@@ -330,24 +333,20 @@ export function useMasterDataImport(options: {
     templateDownloadController = new AbortController();
     const serial = ++templateDownloadSerial;
     templateDownloading.value = true;
-    message.value = "正在生成模板下载……";
-    const result = await downloadMasterDataImportTemplate(selectedType.value, templateDownloadController.signal);
+    const result = await output.run("template", signal=>downloadMasterDataImportTemplate(selectedType.value, signal), templateDownloadController.signal);
     if (serial !== templateDownloadSerial) return;
     templateDownloadController = null;
     templateDownloading.value = false;
-    if (result.aborted || lostAccess(result)) return;
+    if (!result || result.aborted || lostAccess(result)) return;
     if (!result.ok || !result.blob) {
       if (result.status === 0 || result.status >= 500) {
-        message.value = "下载失败，请重试。" + (result.message || "");
         return;
       }
       requestFailure.value = requestFailureForStatus(result.status);
-      message.value = result.message;
       return;
     }
     requestFailure.value = "";
-    triggerBlobDownload(result.blob, result.fileName, "master-data-import-template-download-link");
-    message.value = `已下载${selectedDefinition.value.label}导入模板。`;
+    downloadBlob(result.blob, result.fileName, {testId:"master-data-import-template-download-link"});
   }
 
   async function loadTemplates() {
@@ -525,35 +524,30 @@ export function useMasterDataImport(options: {
     receiptController = new AbortController();
     const serial = ++receiptSerial;
     receiptDownloading.value = true;
-    const result = await downloadMasterDataImportErrorReceipt(job.id, receiptController.signal);
+    const result = await output.run("receipt", signal=>downloadMasterDataImportErrorReceipt(job.id, signal, expectedType), receiptController.signal);
     if (serial !== receiptSerial) return;
     receiptController = null;
     receiptDownloading.value = false;
-    if (result.aborted || lostAccess(result)) return;
+    if (!result || result.aborted || lostAccess(result)) return;
     if (!result.ok || !result.blob) {
       if (result.status === 0 || result.status >= 500) {
-        message.value = "下载失败，请重试。" + (result.message || "");
         return;
       }
       requestFailure.value = requestFailureForStatus(result.status);
-      message.value = result.message;
       if ([401, 403, 404, 410].includes(result.status)) {
         clearExpiryTimer();
         confirmStateFresh.value = false;
       }
       if (result.status === 410) {
-        const failureMessage = result.message;
         await loadJob(job.id, 1);
         if (!workspaceContextMatches(contextSerial, job.id, expectedType, expectedFingerprint)) {
           return;
         }
-        message.value = failureMessage;
       }
       return;
     }
     requestFailure.value = "";
-    triggerBlobDownload(result.blob, result.fileName, "master-data-import-error-receipt-download-link");
-    message.value = job.errorRows > 0 ? "错误回执已生成。" : "预检回执已生成。";
+    downloadBlob(result.blob, result.fileName, {testId:"master-data-import-error-receipt-download-link"});
   }
 
   function applyJob(job: MasterDataImportJob, { preserveDirty }: { preserveDirty: boolean }) {
@@ -819,16 +813,4 @@ function formatFileSize(bytes: number) {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${formatDecimal(bytes / 1024, "fileSize", 1)} KB`;
   return `${formatDecimal(bytes / 1024 / 1024, "fileSize", 2)} MB`;
-}
-
-function triggerBlobDownload(blob: Blob, fileName: string, testId: string) {
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = fileName;
-  link.dataset.testid = testId;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  URL.revokeObjectURL(url);
 }

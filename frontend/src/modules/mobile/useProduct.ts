@@ -15,7 +15,7 @@ export function useProduct(row:Product, rights:MobileRights, detail:boolean, con
     else errors.value.push(readMessage(reason))
   }
   const picture=useReadChannel(15000), customer=useReadChannel(15000), models=useReadChannel(15000)
-  if (row.hasImage) void picture.run(s=>api(s).image(row.productId),blob=>photo.value=URL.createObjectURL(blob),fail)
+  if (row.hasImage) void picture.run(s=>api(s).image(row.productId),blob=>photo.value=/* image-preview */ URL.createObjectURL(blob),fail)
   if (rights.customer) void customer.run(s=>api(s).customerCodes(row.productId,detail),list=>codes.value=list,fail)
   if (detail && rights.fitment) void models.run(async s=>api(s).fitment(row.productId),data=>fitment.value=data,fail)
   onBeforeUnmount(()=>{ if (photo.value) URL.revokeObjectURL(photo.value) })

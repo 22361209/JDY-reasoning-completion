@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { appFeedback } from "../../../components/ui/useAppFeedback.ts"
 import StatusBadge from "../../../components/ui/StatusBadge.vue"
 import { formatDateTime } from "../../../shared/ui-constitution/dateFormat"
 import AppNumberInput from "../../../components/ui/AppNumberInput.vue";
@@ -20,7 +21,7 @@ const emit=defineEmits<{dirty:[value:boolean]}>()
 const poolBusy=ref(false)
 let receiptId=""
 
-const {can,busy,error,notice,api,run,download,requestsFor}=useSales()
+const {can,busy,error,notice,api,run,outputTask,requestsFor}=useSales()
 const candidates=useReadChannel(15_000)
 const path="sales/inquiries"
 const party=reactive<Party>({customerType:"TEMP",id:"",name:"",note:""})
@@ -187,14 +188,27 @@ async function receipt() {
   const missing=p.rows.find(r=>r.productId && mode.value!=="UNPRICED" && r.quote?.amount==null)
   if (missing) throw new Error("第 "+missing.input.row+" 行缺少报价，请填写含税单价并重新预览")
   const data={...metadata(),requestId:receiptId,...verification(p,confirmed.value)}
-  await api(path+"/check_preview",data,"POST",upload())
-  record.value=await download(path+"/export-receipt","询价回执.xlsx",data,upload()) || ""
+  const transfer = await outputTask.run("receipt",async signal=>{
+    const requests=requestsFor(signal)
+    try {
+      await requests.api(path+"/check_preview",data,"POST",upload())
+    } catch (e) {
+      if (!signal.aborted) appFeedback.error(e instanceof Error ? e.message : "回执核对失败，请重试")
+      return
+    }
+    return requests.download(path+"/export-receipt",inquiryTitle("询价回执"),"xlsx",data,upload())
+  })
+  if (!transfer?.ok) return
+  record.value=transfer.headers.get("X-Inquiry-Id") || ""
   close()
-  notice.value="已保存回执 · 记录 "+record.value
+}
+function inquiryTitle(title:string) {
+  return title+"_"+(party.name || party.note || "临时客户")
 }
 async function drawings() {
-  await download(path+"/export-drawings","产品图纸.zip",{...metadata(),previewToken:result.value!.previewToken},upload())
-  notice.value="已下载图纸包"
+  await outputTask.run("drawings",signal=>requestsFor(signal).download(
+    path+"/export-drawings",inquiryTitle("产品图纸"),"zip",{...metadata(),previewToken:result.value!.previewToken},upload()
+  ))
 }
 type History={id:string,customerType:Party["customerType"],mode:Mode,createdAt:string,matched:number,rows:number}
 const history=ref<History[]>([])

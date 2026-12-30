@@ -21,7 +21,7 @@ export function usePhotoPreview(key: Ref<string>, source: () => string | undefin
     try {
       const blob = await lane.run(signal => read(url, signal))
       if (!active || !blob) return
-      objectUrl = URL.createObjectURL(blob)
+      objectUrl = /* image-preview */ URL.createObjectURL(blob)
       image.value = objectUrl
     } catch (error) {
       if (active) failed.value = error instanceof Error && error.name === 'PhotoError' ? error.message : '图片读取失败'

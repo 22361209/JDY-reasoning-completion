@@ -18,6 +18,15 @@ export type ReleaseNote = {
 // 新版本排在最前。同一天多次发布时，末尾序号越大越新。
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    version: "2026.12.30-11",
+    date: "2026-12-30",
+    title: "打印和导出的文件更好找了",
+    items: [
+      { tag: "improve", module: "单据、列表、报表与工作台", text: "打印和导出统一走同一条通道。文件名自动带上中文名称和日期，单据带单号，列表和报表带时间，减少重名覆盖。订单附件保留原名。" },
+      { tag: "improve", module: "下载提示", text: "下载开始时，右上角会提示文件名。遇到权限不足、登录失效或网络异常，也能在这里看到原因。" }
+    ]
+  },
+  {
     version: "2026.12.30-10",
     date: "2026-12-30",
     title: "列表状态和单据印章统一颜色与叫法",

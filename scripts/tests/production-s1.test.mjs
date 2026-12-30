@@ -118,7 +118,7 @@ test("six saves, plan task creation, pushes and both red reversals keep their re
   };
   const src=[
     extract(common,"export async function saveDocumentDraft","export async function fetchSalesUnitPriceQuote"),
-    extract(common,"export async function redReverseDocument","export async function exportDocument"),
+    extract(common,"export async function redReverseDocument","export function outputDocument"),
     extract(common,"function toBackendPayload","async function callDocumentLock"),
     extract(dedicated,"async function requestJson","export async function fetchSelectableProductionTasks")
   ].join("\n");

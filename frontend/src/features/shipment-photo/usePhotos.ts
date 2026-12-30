@@ -1,3 +1,4 @@
+import { useOutputTask } from "../../composables/useOutputTask.ts"
 import { computed, onBeforeUnmount, reactive, ref, shallowRef, watch } from 'vue'
 import { clientUuid } from '../../services/clientUuid'
 import { contextKey, gate, groups, nextStatus, readLane, required, writeKey, writeLock } from './model'
@@ -10,6 +11,7 @@ export function usePhotos(props: PhotoProps) {
   const error = ref('')
   const list = readLane()
   const downloads = readLane()
+  const output = useOutputTask()
   const lock = writeLock(reactive(new Set<string>()))
   const writing = computed(() => lock.busy(writeKey(props)))
   const sections = computed(() => doc.value ? groups(doc.value) : [])
@@ -44,6 +46,7 @@ export function usePhotos(props: PhotoProps) {
   }
   function cancelDownload() {
     downloadId++
+    output.cancel()
     downloads.cancel()
     downloading.value = false
   }
@@ -99,7 +102,7 @@ export function usePhotos(props: PhotoProps) {
     downloading.value = true
     error.value = ''
     try {
-      await downloads.run(signal => props.api.download(snapshot.id, snapshot.version, format, signal))
+      await downloads.run(parent => output.run("photos", signal => props.api.download(snapshot.id, snapshot.version, format, signal, snapshot),parent))
     } catch (e) {
       if (ticket === downloadId) showError(e)
     } finally {

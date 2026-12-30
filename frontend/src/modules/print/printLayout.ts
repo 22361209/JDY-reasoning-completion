@@ -90,29 +90,6 @@ export function reviewV1LayoutUpgrade(v1:PrintLayoutV1, docType:string):{layout:
 }
 
 type OptionalText = string|null|undefined;
-export function buildPrintExportFilename(partnerName?:OptionalText,docLabel?:OptionalText,billNo?:OptionalText) {
-  const safe = (s:OptionalText)=>(s??"").replace(/[\\/:*?"<>|\p{Cc}\p{Cf}\p{Cs}]/gu,"")
-    .replace(/\.{2,}/g,"").trim().replace(/^[. ]+|[. ]+$/g,"");
-  const encoder=new TextEncoder();
-  function clip(value:string,budget:number) {
-    let out="";
-    for(const point of value) {
-      budget-=encoder.encode(point).length;
-      if(budget<0) break;
-      out+=point;
-    }
-    return out.replace(/[. ]+$/,"");
-  }
-  const prefix=safe(partnerName)||safe(docLabel)||"单据";
-  const bill=clip(safe(billNo),190);
-  const suffix=bill?"_"+bill:"";
-  const budget=196-encoder.encode(suffix).length;
-  let base=clip(prefix,budget)+suffix;
-  if(/^(?:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9]) *(?:\.|$)/i.test(base))
-    base="_"+clip(prefix,budget-1)+suffix;
-  return base+".pdf";
-}
-
 // Validate the raw authority before URL normalizes shorthand, hex or octal IPv4.
 export function buildCloudScanQrUrl(publicBaseUrl:OptionalText,accountSetId:OptionalText,docType:OptionalText,billNo:OptionalText) {
   try {

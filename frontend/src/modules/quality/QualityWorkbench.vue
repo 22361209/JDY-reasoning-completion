@@ -175,7 +175,7 @@ watch([shown,pageNumber,canRead,()=>props.paused,mediaEpoch],async([drawing,n],_
     const check=readGuard("drawing")
     const blob=await api.blob("drawings/"+drawing.drawingId+"/files/"+file.id,local.signal)
     check()
-    if(!stale)src.value=url=URL.createObjectURL(blob)
+    if(!stale)src.value=url=/* image-preview */ URL.createObjectURL(blob)
   }catch(e){if(!stale)error(e)}
 },{flush:"sync"})
 watch([doc,canView,()=>props.paused,mediaEpoch],async([d],_,cleanup)=>{
@@ -191,7 +191,7 @@ watch([doc,canView,()=>props.paused,mediaEpoch],async([d],_,cleanup)=>{
       const blob=await api.blob("inspections/"+d.id+"/photos/"+id,local.signal)
       check()
       if(stale)return
-      urls.push(URL.createObjectURL(blob))
+      urls.push(/* image-preview */ URL.createObjectURL(blob))
       photos.value=[...urls]
     }
   }catch(e){if(!stale)error(e)}

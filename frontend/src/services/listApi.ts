@@ -1,3 +1,4 @@
+import { runOutputTransfer } from "./outputPipeline.ts"
 import type { ProductAttachmentsResponse } from "../modules/master-data/product/attachments";
 
 export interface ListQuery {
@@ -271,44 +272,13 @@ function snapshotListFailure(): ListFetchResult {
   };
 }
 
-export async function exportListRows(listKey: string, query: ListQuery, signal?: AbortSignal): Promise<ListExportResult> {
+export async function exportListRows(listKey: string, query: ListQuery, signal?: AbortSignal, title = "业务列表"): Promise<ListExportResult> {
   const search = buildListSearch({ ...query, page: 1, pageSize: Math.max(query.pageSize, 1000) });
-  try {
-    const response = await fetch(`/api/lists/${encodeURIComponent(listKey)}/export.csv?${search.toString()}`, {
-      signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(15000)]) : AbortSignal.timeout(15000)
-    });
-    if (!response.ok) {
-      const error = [400, 413].includes(response.status) ? await response.json().catch(() => null) : null;
-      return {
-        ok: false,
-        status: response.status,
-        message: typeof error?.message === "string" && error.message.trim() ? error.message
-          : response.status === 413 ? "报表引出最多允许 20000 行，请缩小筛选范围。"
-          : response.status === 403
-          ? "当前账号无权引出该列表。"
-          : response.status === 404
-            ? "该列表未定义或尚未开放，无法引出。"
-            : "列表引出失败，请稍后重试。",
-        blob: null,
-        fileName: ""
-      };
-    }
-    return {
-      ok: true,
-      status: response.status,
-      message: "",
-      blob: await response.blob(),
-      fileName: exportFileName(response.headers.get("content-disposition"), listKey)
-    };
-  } catch {
-    return {
-      ok: false,
-      status: 0,
-      message: "网络异常，列表引出失败。",
-      blob: null,
-      fileName: ""
-    };
-  }
+  const result = await runOutputTransfer({
+    url:"/api/lists/"+encodeURIComponent(listKey)+"/export.csv?"+search, title, ext:"csv", rowLimit:20000, mode:"blob",
+    signal:signal ? AbortSignal.any([signal, AbortSignal.timeout(15000)]) : AbortSignal.timeout(15000)
+  });
+  return { ...result, fileName:result.filename };
 }
 
 export async function fetchOperationLogDetail(
@@ -475,14 +445,6 @@ function buildListSearch(query: ListQuery) {
     search.set("columnFilters", JSON.stringify(query.columnFilters));
   }
   return search;
-}
-
-function exportFileName(contentDisposition: string | null, listKey: string) {
-  if (!contentDisposition) {
-    return `${listKey}-export.csv`;
-  }
-  const match = contentDisposition.match(/filename="?([^"]+)"?/i);
-  return match?.[1] ?? `${listKey}-export.csv`;
 }
 
 export async function fetchProductAttachments(code: string, version: number, signal?: AbortSignal): Promise<{

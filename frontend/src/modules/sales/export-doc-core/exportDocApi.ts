@@ -57,7 +57,7 @@ export function exportDocApi(account:string) {
       const error=await response.json().catch(()=>null)
       throw Error([400,409].includes(response.status) && error?.message ? error.message : "操作未完成，请核对后重试")
     }
-    return path.endsWith("/xlsx") ? (await response.blob()) as T : response.json()
+    return response.json()
   }
   return {
     read:<T>(path:string,signal:AbortSignal)=>readWithin(s=>send<T>(path,s),signal),

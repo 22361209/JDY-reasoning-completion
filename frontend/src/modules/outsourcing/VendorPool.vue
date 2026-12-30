@@ -107,6 +107,8 @@
 </template>
 
 <script setup lang="ts">
+import { runOutputTransfer } from "../../services/outputPipeline.ts"
+import { useOutputTask } from "../../composables/useOutputTask.ts"
 import StatusBadge from "../../components/ui/StatusBadge.vue"
 import AppEmpty from "../../components/ui/AppEmpty.vue"
 import { formatDateTime } from "../../shared/ui-constitution/dateFormat"
@@ -159,60 +161,17 @@ watch(panel,(element,_,cleanup)=>{
 
 const pages=(count:number)=>Math.max(1,Math.ceil(count/50));
 const pagination=(total:number,key:string)=>({total,size:50,sizes:[50],prefix:"vendor-"+key});
-const downloading = ref(false);
-let downloadRequest: AbortController | undefined;
-function cancelDownload() {
-  downloadRequest?.abort();
-  downloadRequest = undefined;
-  downloading.value = false;
-}
-onBeforeUnmount(cancelDownload);
+const { busy:downloading, cancel:cancelDownload, run:runDownload } = useOutputTask();
 async function download() {
   if(downloading.value || busy.value || !appliedFilters.value || view.value==="scraps") return;
-  const current = downloadRequest = new AbortController();
-  downloading.value = true;
   error.value = "";
-  const exportName = view.value === "summary" ? "委外商在制物料台账.csv" : "委外毛坯退料单.csv";
-  try {
-    const response = await fetch(base+paths[view.value]+"/export.csv?"+appliedFilters.value, {
-      credentials: "same-origin",
-      signal: AbortSignal.any([current.signal, AbortSignal.timeout(15000)])
-    });
-    if (current.signal.aborted) return;
-    if (!response.ok) {
-      let msg = response.status === 403 ? "当前账号无权导出该委外台账。" : "导出失败，请稍后重试。";
-      try {
-        const body = await response.json() as { message?: string };
-        if (body?.message) msg = body.message;
-      } catch { /* non-json error */ }
-      if (current.signal.aborted) return;
-      error.value = msg;
-      attempt.value++;
-      return;
-    }
-    const blob = await response.blob();
-    if (current.signal.aborted) return;
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    try {
-      link.href = url;
-      link.download = exportName;
-      document.body.appendChild(link);
-      link.click();
-    } finally {
-      link.remove();
-      URL.revokeObjectURL(url);
-    }
-  } catch {
-    if (current.signal.aborted) return;
-    error.value = "网络异常或导出超时，请稍后重试。";
-    attempt.value++;
-  } finally {
-    if (current === downloadRequest) {
-      downloading.value = false;
-      downloadRequest = undefined;
-    }
-  }
+  const supplier = new URLSearchParams(appliedFilters.value).get("supplier");
+  await runDownload("vendor", signal => runOutputTransfer({
+    url:base+paths[view.value]+"/export.csv?"+appliedFilters.value,
+    title:[titles[view.value],supplier].filter(Boolean).join("_"), ext:"csv",
+    systemName:view.value==="summary" ? "summary" : "material-returns",
+    signal:AbortSignal.any([signal, AbortSignal.timeout(15000)])
+  }));
 }
 const col=(key:string,title:string,width:number,align:TableCoreColumn["align"]="left"):TableCoreColumn=>
   ({key,title,width,align,headerMinWidth:title.length*12+38});

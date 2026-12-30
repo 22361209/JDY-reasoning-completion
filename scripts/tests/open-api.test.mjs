@@ -1,3 +1,4 @@
+import { outputFixture } from "./output-fixture.mjs"
 import test from "node:test";
 import { readFileSync } from "node:fs";
 import { createRequire,stripTypeScriptTypes } from "node:module";
@@ -295,7 +296,7 @@ function setup(fetch, zone="Asia/Shanghai") {
   const block={textContent:token};
   let dispose;
   const env={
-    ...vue,matching,instructions,scopesFor,states,fetch,
+    ...outputFixture(),...vue,matching,instructions,scopesFor,states,fetch,
     useSessionStore:()=>({accountTimeZone:vue.ref(zone)}),supportsAccountZone,accountInstant,AppDateInput:{},AppNumberInput:{},_defineComponent:vue.defineComponent,SettingsShell:{},StatusBadge:{},TableCore:{},AppSearchTagInput:{},AppSearchEmpty:{},
     onMounted(){},onBeforeUnmount(fn){dispose=fn},
     window:{location:{origin:"http://erp.test"},dispatchEvent:e=>events.push(e.type),
@@ -304,7 +305,7 @@ function setup(fetch, zone="Asia/Shanghai") {
     copyNumber:async()=>false, dialogDismiss:(close,busy)=>({close(){if (!busy()) close()}}),
     showLayer:dialog=>{dialog.open=true;return ()=>{dialog.open=false}}
   };
-  const keys=["useSessionStore","supportsAccountZone","accountInstant","AppDateInput","AppNumberInput","ref","toRefs","computed","watch","nextTick","matching","instructions","scopesFor","states","fetch","_defineComponent",
+  const keys=["useOutputTask","runOutputTransfer","useSessionStore","supportsAccountZone","accountInstant","AppDateInput","AppNumberInput","ref","toRefs","computed","watch","nextTick","matching","instructions","scopesFor","states","fetch","_defineComponent",
     "SettingsShell","StatusBadge","TableCore","AppSearchTagInput","AppSearchEmpty","onMounted","onBeforeUnmount","window","document","copyNumber","dialogDismiss","showLayer"];
   const compiled=Function(...keys,stripTypeScriptTypes(component)+"\nreturn pageComponent")(...keys.map(k=>env[k]));
   const vm=compiled.setup(props,{expose(){},emit:(kind,value)=>writes.push([kind,value])});

@@ -1,3 +1,4 @@
+import { outputFixture, signIn } from "./output-fixture.mjs"
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -15,17 +16,22 @@ const row = {billNo:"PO",lineNo:5,orderId:"order",orderLineId:"line",version:"8"
 function tracking(reply) {
   const calls=[],revoked=[],timers=new Map();
   let unmount;
+  const pipeline=outputFixture({
+    fetch:async(url,init)=>{calls.push({url:new URL(url,"https://local.invalid"),init});return reply(calls.length);},
+    URL:{createObjectURL:()=>"blob:tracking",revokeObjectURL:u=>revoked.push(u)},
+    setTimeout:(fn,ms)=>{assert.equal(ms,60000);timers.set(1,()=>{timers.delete(1);fn()})}
+  });
   const state=instantiate(source+`
     return {search,sort,load,download,changeLine,filters,rows,totals,selected,reason,message,outputMode,controller,receiveReason,pageSize}
   `,{
-    ref,computed:fn=>({get value(){return fn();}}),reactive:x=>x,defineProps:()=>({columns:[]}),defineEmits:()=>()=>{},
+    ...pipeline,ref,computed:fn=>({get value(){return fn();}}),reactive:x=>x,defineProps:()=>({columns:[]}),defineEmits:()=>()=>{},
     onMounted:()=>{},onBeforeUnmount:fn=>{unmount=fn;},preferenceKey:()=>"",readMode:()=>"OWN",
     useSessionStore:()=>({accountSetId:ref("tenant"),authenticatedUsername:ref("who")}),
     fetch:async(url,init)=>{calls.push({url:new URL(url,"https://local.invalid"),init});return reply(calls.length);},
     document:{createElement:()=>({click(){}})},URL:{createObjectURL:()=>"blob:tracking",revokeObjectURL:u=>revoked.push(u)},
     setTimeout:fn=>{timers.set(1,fn);return 1;},clearTimeout:id=>timers.delete(id)
   });
-  return {...state,calls,revoked,timers,unmount};
+  return {...state,calls,revoked,timers,unmount,notices:pipeline.notices};
 }
 const page=()=>Response.json({total:1,rows:[row],totals:[{unit:"箱"}]});
 const csv=()=>new Response("CSV",{headers:{"Content-Type":"text/csv;charset=UTF-8"}});
@@ -39,7 +45,7 @@ test("跟踪查询、排序与导出使用相同筛选，下载完成及卸载�
   assert.equal(t.selected.value,undefined);assert.equal(t.reason.value,"");
   await t.download();
   for(const {url,init} of t.calls){
-    assert.equal(init.headers["X-Account-Set-Id"],"tenant");
+    assert.equal(new Headers(init.headers).get("X-Account-Set-Id"),"tenant");
     assert.deepEqual(JSON.parse(url.searchParams.get("columnFilters")),{...t.filters,currency:"USD"});
   }
   const q=t.calls.at(-1).url.searchParams;
@@ -47,7 +53,7 @@ test("跟踪查询、排序与导出使用相同筛选，下载完成及卸载�
   assert.equal(q.has("page"),false);
   assert.equal(q.get("displayMode"),"OWN");
   t.timers.get(1)();assert.equal(t.revoked.length,1);
-  await t.download();t.unmount();assert.equal(t.revoked.length,2);assert.equal(t.timers.size,0);
+  await t.download();t.unmount();assert.equal(t.revoked.length,1);t.timers.get(1)();assert.equal(t.revoked.length,2);assert.equal(t.timers.size,0);
 });
 for (const [status,headers] of [[401,{}],[403,{}],[409,{"X-Account-Conflict":"true"}]]) {
   test("认证和账套错误清零并终止 "+status,async()=>{
@@ -55,7 +61,7 @@ for (const [status,headers] of [[401,{}],[403,{}],[409,{"X-Account-Conflict":"tr
     t.filters.material="A";t.rows.value=[row];t.reason.value="原因";
     await t.download();assert.equal(t.controller.signal.aborted,true);
     assert.equal(t.rows.value.length,0);assert.deepEqual(t.filters,{});assert.equal(t.reason.value,"");
-    assert.match(t.message.value,status===401?/登录已失效，请重新登录/:/账套或权限/);
+    assert.match(t.notices.at(-1),status===401?/登录已失效，请重新登录/:/账套|无权/);
     await t.search();assert.equal(t.calls.length,1);
   });
 }
@@ -77,7 +83,7 @@ test("非 CSV 和中止无下载，操作成功后断网不清屏，禁用原因
   assert.equal(t.totals.value[0].unit,"箱");assert.match(t.message.value,/未完成/);
   for(const status of ["作废","草稿","行关闭","订单关闭","冻结"])
     assert.ok(t.receiveReason({status,warning:"缺汇率"}).startsWith(status));
-  const bad=tracking(()=>Response.json({}));await bad.download();assert.equal(bad.timers.size,0);assert.match(bad.message.value,/未完成/);
+  const bad=tracking(()=>Response.json({}));await bad.download();assert.equal(bad.timers.size,0);assert.match(bad.notices.at(-1),/类型不一致/);
   const late=tracking(csv);const pending=late.download();late.unmount();await pending;
   assert.equal(late.calls[0].init.signal.aborted,true);assert.equal(late.timers.size,0);
 });
