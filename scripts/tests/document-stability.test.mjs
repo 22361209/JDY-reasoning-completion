@@ -413,6 +413,55 @@ test("盘点基准与入库冻结警告、规则重试不移动表头和分录",
   }
 })
 
+test("空报表静默刷新收到 403 时撤销查询快照、合计和刷新期间发起的引出",async t=>{
+  const {page,start}=await mount(t)
+  const pending=Promise.withResolvers()
+  let status=200
+  await page.route("**/api/lists/purchase-summary-report?*",async route=>{
+    if(status===403)await pending.promise
+    await route.fulfill({status,json:status===200
+      ?{rows:[],total:0,page:1,pageSize:200,totals:[{currency:"CNY",filteredMissingFxCount:0,filteredKnownBaseOrderAmount:12}]}
+      :{}})
+  })
+  await start()
+  await page.evaluate(()=>state.key="purchase-summary-report")
+  const snapshot=page.getByTestId("purchase-summary-filters")
+  const totals=page.getByText("全量合计按币种和单位分列")
+  const refresh=page.getByTestId("list-refresh")
+  const output=page.getByTestId("list-export")
+  await page.getByTestId("list-empty-state").waitFor()
+  await snapshot.waitFor()
+  await totals.waitFor()
+  status=500
+  await refresh.click()
+  await page.locator(".app-notice[data-tone=error]").waitFor()
+  assert.ok(await snapshot.isVisible() && await totals.isVisible() && await output.isEnabled())
+
+  // Keep the export pending and observe the real AbortSignal passed by the output pipeline.
+  await page.evaluate(()=>{
+    const fetch=window.fetch
+    window.fetch=(url,init)=>{
+      if(!String(url).includes("/purchase-summary-report/export.csv?"))return fetch(url,init)
+      const signal=window.exportSignal=init.signal
+      return new Promise((_,reject)=>signal.addEventListener("abort",()=>reject(signal.reason),{once:true}))
+    }
+  })
+  status=403
+  await refresh.click()
+  assert.ok(await refresh.isDisabled() && await output.isEnabled())
+  await output.click()
+  await page.waitForFunction(()=>window.exportSignal && !window.exportSignal.aborted)
+  pending.resolve()
+  await page.getByTestId("list-forbidden-state").waitFor()
+  await settle(page)
+  assert.equal(await snapshot.count(),0)
+  assert.equal(await totals.count(),0)
+  assert.equal(await page.locator(".list-total-row").count(),0)
+  assert.equal(await page.getByText(/筛选后本位币/).count(),0)
+  assert.ok(await page.evaluate(()=>exportSignal.aborted))
+  assert.ok(await output.isDisabled())
+})
+
 test("窄屏库存空报表刷新保留已生效查询，成功、切账与离页清错并丢弃迟到失败",async t=>{
   const {page,start}=await mount(t)
   await page.setViewportSize({width:1024,height:768})

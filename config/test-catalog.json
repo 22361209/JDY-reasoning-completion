@@ -89060,8 +89060,8 @@
       "sha256": "b718add37fe0d91f6dbe81c356deded208a5b1e18818215ef16dbd32b0ea0b5e"
     },
     "scripts/tests/document-stability.test.mjs": {
-      "count": 11,
-      "sha256": "1f2e96246cd4115b3e131223e52af7dfc3fc41280f8c2d0c1af015ed8250c25c"
+      "count": 12,
+      "sha256": "ff48b8b3fe6c0e0bb26bfd7b7afaa0dc97131501bea466dd8ee16541b29fd119"
     }
   }
 }

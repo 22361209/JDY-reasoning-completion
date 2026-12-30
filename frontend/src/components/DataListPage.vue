@@ -2033,6 +2033,13 @@ async function reload() {
     } else if (silent && !response.forbidden) {
       setReadError(response.message || "列表刷新失败，请重试。");
     } else {
+      if (response.forbidden) {
+        // The previous snapshot can still start an export while a silent read is pending.
+        appliedReport.value = null;
+        reportTotals.value = [];
+        outputTask.cancel();
+        cancelExport();
+      }
       selectedRows.value = [];
       rows.value = [];
       total.value = 0;
