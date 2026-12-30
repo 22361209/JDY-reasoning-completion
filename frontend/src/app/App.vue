@@ -1041,6 +1041,7 @@ import { fetchSalesOrderDetail } from "../services/salesOrderApi";
 import { pushDownMaterialIssueScrap } from "../services/productionApi";
 import { switchCurrentAccountSet, type SystemAccountSet } from "../services/systemApi";
 import { usePreferenceStore } from "../stores/preferences";
+import { usePermission } from "../shared/standards/permissions/usePermission";
 import { useSessionStore } from "../stores/session";
 import { type LeaveApproval, type WorkTabKind, useTabStore } from "../stores/tabs";
 interface ShellEntry {
@@ -1131,6 +1132,7 @@ const PrintSettingsView = asyncPage(() => import("../modules/print/PrintSettings
 const PrintTemplateDesigner = asyncPage(() => import("../modules/print/PrintTemplateDesigner.vue"));
 
 const session = useSessionStore();
+const { canPlatform } = usePermission();
 watch([session.accountSetId,session.masterDataSessionKey], ([account],_,cleanup) => {
   session.accountTimeZone.value="Asia/Shanghai";
   if (!account) return;
@@ -1851,10 +1853,10 @@ watch(() => [activeEntryId.value, canManagePrintTemplates.value, accountSetSwitc
     window.removeEventListener("focus", refreshRoles);
   });
 }, { immediate: true, flush: "sync" });
-const canManageRolePermissions = computed(() => session.hasPermission(PERMISSIONS.SYSTEM_ROLE_PERMISSION_MANAGE));
+const canManageRolePermissions = canPlatform(PERMISSIONS.SYSTEM_ROLE_PERMISSION_MANAGE);
 const canSetOverrides = computed(() => maySetOverrides(session));
-const canManageSecuritySettings = computed(() => session.hasPermission(PERMISSIONS.SYSTEM_SECURITY_MANAGE));
-const canManageNotificationProviderSettings = computed(() => session.hasPermission(PERMISSIONS.SYSTEM_NOTIFICATION_PROVIDER_MANAGE));
+const canManageSecuritySettings = canPlatform(PERMISSIONS.SYSTEM_SECURITY_MANAGE);
+const canManageNotificationProviderSettings = canPlatform(PERMISSIONS.SYSTEM_NOTIFICATION_PROVIDER_MANAGE);
 const canManageNumberingRules = computed(() => session.hasPermission(PERMISSIONS.SYSTEM_NUMBERING_RULE_MANAGE));
 const isAdminUser = computed(() => session.hasPermission(PERMISSIONS.SYSTEM_ACCOUNT_SET_MANAGE));
 const currentAccountSet = computed(() => accountSets.value.find((accountSet) => accountSet.code === session.accountSetCode.value) ?? null);
@@ -2954,6 +2956,9 @@ function canOpenEntry(entry: ShellEntry) {
   const canonical = typedModuleCatalog.flatMap((module) => module.groups.flatMap((group) => group.entries)).find((candidate) => candidate.id === deliveryCatalogEntryId(entry.id));
   if (!canonical || !isImplementedHomeEntry(entry) || !isDeliveryEntryAccessible(entry.id)) return false;
   if (entry.id === "product-fitment") return fitmentAllowed.value;
+  if (canonical.id === "security-settings") return canManageSecuritySettings.value;
+  if (canonical.id === "notification-provider-settings") return canManageNotificationProviderSettings.value;
+  if (canonical.id === "user-role-list" || canonical.id === "role-permission-settings") return canManageRolePermissions.value;
   if (canonical.id === "account-set-settings") return isAdminUser.value;
   return hasEntryPermission(canonical, permission => session.hasPermission(permission));
 }

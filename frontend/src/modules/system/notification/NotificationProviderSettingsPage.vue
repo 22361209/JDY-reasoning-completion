@@ -92,7 +92,7 @@ const props = defineProps<{
   canManage: boolean;
 }>();
 
-const granted = usePermission().can(PERMISSIONS.SYSTEM_NOTIFICATION_PROVIDER_MANAGE);
+const granted = usePermission().canPlatform(PERMISSIONS.SYSTEM_NOTIFICATION_PROVIDER_MANAGE);
 const canManage = computed(() => props.canManage && granted.value);
 const page = useNotificationProviderSettingsPage({
   canManage: () => canManage.value

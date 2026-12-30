@@ -32,6 +32,13 @@ test("装箱网络异常重试保留同一请求号，同版本改参隔离，�
   assert.equal(calls.length,3)
 })
 
+test("套装保存拒绝时先读完 403 响应，不泄露原始内容",async t=>{
+  const controller=new AbortController()
+  const denied=new Response("internal error",{status:403})
+  t.mock.method(globalThis,"fetch",async()=>denied)
+  await assert.rejects(kitApi("a",controller.signal).write("/save",1,{}),{message:"权限已变更，请重新打开套装"})
+  assert.equal(denied.bodyUsed,true)
+})
 test("套装入口、装箱、快建与弹窗均独立受控",()=>{
   const read=file=>readFileSync(new URL("../../frontend/src/modules/"+file,import.meta.url),"utf8")
   assert.match(read("catalog.ts"),/sales-kits.*销售管理.*PERMISSIONS\.SALES_KIT_VIEW/)

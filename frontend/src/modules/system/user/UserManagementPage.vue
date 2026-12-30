@@ -14,7 +14,7 @@ import { useUserManagementPage } from "./useUserManagementPage";
 import PermissionMatrixPage from "../permission/PermissionMatrixPage.vue";
 const searchBox = ref<InstanceType<typeof AppSearchTagInput>>()
 const props=defineProps<{canManage:boolean;currentAccountSetCode:string;initialGroups:boolean}>();
-const granted = usePermission().can(PERMISSIONS.SYSTEM_ROLE_PERMISSION_MANAGE)
+const granted = usePermission().canPlatform(PERMISSIONS.SYSTEM_ROLE_PERMISSION_MANAGE)
 const canManage = computed(() => props.canManage && granted.value)
 
 const emit=defineEmits<{signOut:[username:string];"dirty-change":[value:boolean]}>();

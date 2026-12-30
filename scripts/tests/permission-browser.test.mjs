@@ -11,6 +11,7 @@ const { build } = await import(frontend.resolve("vite"))
 const { default:vue } = await import(frontend.resolve("@vitejs/plugin-vue"))
 const fixture = `
 import {createApp,h,ref} from "vue"
+import {kitApi} from "/src/modules/sales/kit-core/kitApi"
 import {runOutputTransfer} from "/src/services/outputPipeline.ts"
 import {useSessionStore} from "/src/stores/session"
 import {createCollaboration} from "/src/modules/collaboration/collaboration"
@@ -45,6 +46,12 @@ connectNotices(n=>window.notes.push(n))
 createApp({setup(){
   const shell=useShellSession({loginPageRef:ref(null),passwordChangeDialogRef:ref(null)})
   window.session=useSessionStore()
+  window.deniedSave=async()=>{
+    const scope=new AbortController()
+    try {await kitApi("a",scope.signal).write("/save",1,{})}
+    catch(error){return error.message}
+    finally {scope.abort()}
+  }
   window.collab=createCollaboration(()=>true,()=>window.session.workspaceSwitching.value)
   window.dual=ref(false)
   window.revision=ref(0)
@@ -62,7 +69,8 @@ createApp({setup(){
 }}).component("AppButton",AppButton).mount("#fixture")
 `
 const viewer=[P.SALES_KIT_VIEW,P.PRODUCTION_WELDING_SOP_VIEW,P.SALES_CATALOG_READ,P.SALES_SHIPMENT_PHOTO_CAPTURE]
-let grants=[...viewer,P.SALES_KIT_MANAGE,P.SALES_KIT_PACK,P.PRODUCTION_WELDING_SOP_MANAGE,P.SALES_CATALOG_MANAGE]
+const platformCodes=[P.SYSTEM_SECURITY_MANAGE,P.SYSTEM_ROLE_PERMISSION_MANAGE,P.SYSTEM_NOTIFICATION_PROVIDER_MANAGE]
+let grants=[...viewer,...platformCodes,P.SALES_KIT_MANAGE,P.SALES_KIT_PACK,P.PRODUCTION_WELDING_SOP_MANAGE,P.SALES_CATALOG_MANAGE]
 const shipment={id:"1",shipmentNo:"SP1",customer:"工厂",orderNo:"O",createdAt:"2026-12-30",status:"PENDING",isNewCustomer:true}
 const requests=[],errors=[]
 let browser,page,upload,holdAccountSets
@@ -84,13 +92,14 @@ before(async()=>{
       case "/":return route.fulfill({contentType:"text/html",body:'<div id="fixture"></div>'})
       case "/api/system/session":
         if(grants===viewer) await new Promise(resolve=>setTimeout(resolve,80))
-        return respond({authenticated:true,user:{username:"x",role:"r",roleCode:grants===viewer?"VIEWER":"EDITOR",name:"x",permissionCodes:grants},tenant:{id:"a",code:"A",name:"工厂"}})
+        return respond({authenticated:true,platformRoleCode:"MEMBER",user:{username:"x",role:"r",roleCode:grants===viewer?"VIEWER":"EDITOR",name:"x",permissionCodes:grants},tenant:{id:"a",code:"A",name:"工厂"}})
       case "/api/system/account-sets": {
         const pending=holdAccountSets
         await pending
         return respond({accountSets:[{id:"a",code:"A",name:pending?"已刷新":"工厂",status:"READY"}]})
       }
       case "/api/collaboration/test-deny":
+      case "/api/sales/kits/save":
       case "/api/deny":return route.fulfill({status:403,json:{message:"无权保存该套装"}})
       case "/api/sales/kits":return respond([{id:"k",name:"套装",code:"K",published:true,piecesWithoutPackaging:"1"}])
       case "/api/production/welding-sops/editor":return respond([{productId:"p",productCode:"P",productName:"物料",status:"PUBLISHED",hasCurrent:true}])
@@ -122,6 +131,12 @@ test("六个业务页和六个设置页直达不能仅凭外层授权，拒绝�
   assert.deepEqual(requests.filter(path=>/^\/api\/(system|master-data|inventory)\//.test(path)),
     ["/api/system/session","/api/system/account-sets"])
   assert.ok(!requests.some(path=>path.includes("/templates")))
+})
+test("平台 MEMBER 即使具备三项账套权限也不得读取平台设置",async()=>{
+  assert.deepEqual(await page.evaluate(codes=>codes.map(c=>window.session.hasPermission(c)),platformCodes),[true,true,true])
+  assert.equal(await page.evaluate(()=>window.session.platformRoleCode.value),"MEMBER")
+  assert.deepEqual(await page.locator("#denied .erp-no-permission span:not(.app-button__label)").allTextContents().then(text=>text.slice(-3)),platformCodes.map(reason))
+  assert.deepEqual(requests.filter(p=>/^\/api\/system\/(security-settings|managed-users|departments|role-permissions|notification-provider-settings)/.test(p)),[])
 })
 test("移动端可返回工作台，按钮尺寸、对比度和无障碍说明合规",async()=>{
   const denied=page.locator(".erp-no-permission").first()
@@ -251,4 +266,15 @@ test("输出 403 在工作台只派发一次刷新，同时保留输出错误和
   assert.equal(sessions(),initial+1)
   const notices=await page.evaluate(n=>window.notes.slice(n).map(item=>item.message),before.notes)
   assert.deepEqual(notices,[result.message,"权限已变更或无权执行该操作，已同步最新权限"])
+})
+
+test("套装保存 403 读完后释放作用域，浏览器不再中止响应",async()=>{
+  const url="**/api/sales/kits/save"
+  const response=page.waitForResponse(url)
+  const message=await page.evaluate(()=>window.deniedSave())
+  assert.equal(message,"权限已变更，请重新打开套装")
+  const denied=await response
+  assert.equal(denied.status(),403)
+  assert.equal(await denied.finished(),null)
+  assert.equal(denied.request().failure(),null)
 })

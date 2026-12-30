@@ -35,7 +35,11 @@ export function kitApi(account:string,scope:AbortSignal) {
     if(!response.ok) {
       if(response.status===409 && response.headers.get("X-Account-Conflict")==="true") throw new AccountConflict()
       if(response.status===404) throw new Error("套装不存在或已移除，请刷新列表")
-      if(response.status===403) throw new Error("权限已变更，请重新打开套装")
+      if(response.status===403) {
+        // Finish the denied response before a permission refresh unmounts this desk.
+        await response.text().catch(()=>{})
+        throw new Error("权限已变更，请重新打开套装")
+      }
       if(response.status===409) throw new Error("版本、主档或库存已变化，请刷新核对")
       if(response.status===400) throw new Error(body?"请检查必填项、报价、主档审核状态及可用库存":"请检查查询条件")
       throw new Error("请求未完成，请核对后重试")

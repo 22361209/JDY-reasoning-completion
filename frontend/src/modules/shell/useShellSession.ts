@@ -414,6 +414,11 @@ export function useShellSession(handles: {
       } finally {
         if (owner?.documentType) owner.pendingWrites=Math.max(0,(owner.pendingWrites ?? 1)-1);
       }
+      // Refresh can remount KitDesk and abort its scope before a slow 403 body finishes.
+      // Drain a copy first, preserving the original response and rechecking ownership below.
+      if (privateApi && response.status === 403 && url.pathname.startsWith("/api/sales/kits/") && response.body) {
+        await response.clone().arrayBuffer().catch(() => {});
+      }
       if (privateApi && response.status === 403 && context && context === runtimeWindow.__bldSessionRequestContext
           && Boolean(account) && !switching && !session.workspaceSwitching.value
           && account === session.accountSetId.value && !init?.signal?.aborted) {

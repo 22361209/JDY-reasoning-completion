@@ -88760,12 +88760,12 @@
       "sha256": "df68df6d89de783fdacfc2f7d56b905f567335d06ae7d1af1bde04fbeea6a980"
     },
     "scripts/tests/control-arm-kit.test.mjs": {
-      "count": 25,
-      "sha256": "ef36521bd819728e831e71178d7604baa30dccb47cf67edcad9ec23e1bee10d4"
+      "count": 26,
+      "sha256": "352bcfbe3e8d33e055a6be92f1ee8a7b39e38f93242ce6b20ae38206d681e2cd"
     },
     "scripts/tests/dbpt-session.test.mjs": {
-      "count": 14,
-      "sha256": "742986a23a7e5e1b0e4c9e5055290a8fb48f2281ab68be858a6abe9c32efd8d4"
+      "count": 15,
+      "sha256": "d22b1446d862823c8a153f46b038052d0d9ff29e47815ec38fc31d3092bc1c83"
     },
     "scripts/tests/development-container.test.mjs": {
       "count": 6,
@@ -89052,12 +89052,12 @@
       "sha256": "4593613e26907af108cc2737efb3a3bbae2d2d643736771717a75ae9eb929b1c"
     },
     "scripts/tests/permission-browser.test.mjs": {
-      "count": 8,
-      "sha256": "6fc10be81c0b67240d2061d9226edf18e6619111688fb5d6b31285012b20c31a"
+      "count": 10,
+      "sha256": "179a1dffebc951b4c6c94dc1a45916554bd164ceb5f1d76ffd349e215d54e112"
     },
     "scripts/tests/permission-ux.test.mjs": {
-      "count": 13,
-      "sha256": "b17714111ec5d1c1eb51a2e1886383b51a2a34869e6bf4ccdb6a61255e51d682"
+      "count": 14,
+      "sha256": "b718add37fe0d91f6dbe81c356deded208a5b1e18818215ef16dbd32b0ea0b5e"
     }
   }
 }

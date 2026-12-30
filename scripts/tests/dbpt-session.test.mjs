@@ -43,22 +43,29 @@ test("login purges legacy passwords and persists only account details", async ()
   assert.equal(env.useLoginPage().loginForm.rememberCredentials, false);
 });
 
-for (const event of ["storage", "focus", "conflict", "expired", "restore", "logout", "rename", "workbench", "role"]) {
+for (const event of ["storage", "focus", "conflict", "expired", "restore", "logout", "rename", "workbench", "role", "kit403"]) {
   test("tenant header and silent tab reset on " + event, async () => {
     const listeners = {};
     let mount, headers, reloads = 0, closes = 0, removed, broadcast;
     const remote = { authenticated: true, user: { username: "u" }, tenant: { id: "A" } };
+    let finishBody;
     const window = {
       location: { origin: "https://erp.example", reload: () => reloads++ },
       alert() {}, addEventListener: (name, fn) => { listeners[name] = fn; },
       dispatchEvent: e => listeners[e.type](e),
       async fetch(_, init) {
         headers = new Headers(init?.headers);
+        if (event === "kit403" && _ === "/api/sales/kits/save") {
+          return new Response(new ReadableStream({start(controller){
+            controller.enqueue(new TextEncoder().encode("denied"));
+            finishBody=()=>controller.close();
+          }}), {status:403});
+        }
         if (event === "conflict") return new Response(null, { status: 409, headers: { "X-Account-Conflict": "true" } });
         return new Response(null, { status: ["expired","restore"].includes(event) ? 401 : 200 });
       }
     };
-    const env = { ...vue, appFeedback:{error(){}}, window, Headers, URL, Request, Response, CustomEvent,
+    const env = { ...vue, appFeedback:{error(){}}, window, Headers, URL, Request, Response, CustomEvent, Event,
       onMounted: fn => { mount = fn; }, onBeforeUnmount() {},
       localStorage: { setItem: (_, value) => { broadcast = JSON.parse(value).reason; } },
       sessionStorage: { removeItem: key => { removed = key; } },
@@ -75,6 +82,17 @@ for (const event of ["storage", "focus", "conflict", "expired", "restore", "logo
     for (const url of ["/api/system/session","https://other.example/api/private"]) {
       await window.fetch(url);
       assert.equal(headers.has("X-Account-Set-Id"),false);
+    }
+    if (event === "kit403") {
+      let refreshes=0;
+      listeners["partner-permission-refresh"]=()=>refreshes++;
+      const pending=window.fetch("/api/sales/kits/save",{method:"POST"});
+      await new Promise(resolve=>setImmediate(resolve));
+      assert.equal(refreshes,0);
+      finishBody();
+      assert.equal(await (await pending).text(),"denied");
+      assert.equal(refreshes,1);
+      return;
     }
     if (event === "expired") remote.authenticated = false;
     if (event === "restore") {

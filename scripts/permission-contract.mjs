@@ -8,9 +8,9 @@ const frontend = createRequire(new URL("../frontend/package.json", import.meta.u
 const { parse, parseExpression } = frontend("@babel/parser")
 const { parse: parseVue } = frontend("@vue/compiler-dom")
 const syntax = {sourceType:"module", plugins:["typescript"]}
-const callPattern = /\b(?:usePermission|useSessionStore|hasPermission|can|canAny|canAll|guardAction|canDoc|defineAction)\b/
+const callPattern = /\b(?:usePermission|useSessionStore|hasPermission|can|canPlatform|canAny|canAll|guardAction|canDoc|defineAction)\b/
 const permissionProp = /^(?:can(?:Read|Manage|Write|Edit|Create|Audit|Reverse|Delete|Export|Record|Close|RedReverse|Maintain\w*)|manage|writable|permitted|allowedMasterAction|hasListDocumentAction|hasDocumentPermission|rights|permissions?|.*Permission|.*Guard|PERMISSIONS)$/
-const permissionMethods = new Set(["hasPermission","can","canAny","canAll","guardAction","canDoc"])
+const permissionMethods = new Set(["hasPermission","can","canPlatform","canAny","canAll","guardAction","canDoc"])
 const name = node => node?.name ?? node?.value
 const called = node => name(node?.callee?.property ?? node?.callee)
 const call = node => node?.type==="CallExpression" || node?.type==="OptionalCallExpression"

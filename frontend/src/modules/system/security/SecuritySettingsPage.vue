@@ -117,7 +117,7 @@ import { passwordPolicySummary, securityPolicyLabel, useSecuritySettingsPage } f
 const props = defineProps<{
   canManage: boolean;
 }>();
-const granted = usePermission().can(PERMISSIONS.SYSTEM_SECURITY_MANAGE)
+const granted = usePermission().canPlatform(PERMISSIONS.SYSTEM_SECURITY_MANAGE)
 const canManage = computed(() => props.canManage && granted.value)
 
 const emit = defineEmits<{

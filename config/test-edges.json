@@ -11972,7 +11972,8 @@
       "frontend/src/modules/sales/kit-core/KitOrderRows.vue"
     ],
     "backend/src/main/java/com/bld/erp/sales/api/ControlArmKitController.java": [
-      "frontend/src/modules/sales/kit-core/kitApi.ts"
+      "frontend/src/modules/sales/kit-core/kitApi.ts",
+      "frontend/src/modules/shell/useShellSession.ts"
     ],
     "backend/src/main/java/com/bld/erp/sales/api/SalesOrderAttachmentController.java": [
       "frontend/src/modules/sales/sales-order/SalesOrderAttachments.vue"
@@ -14782,6 +14783,7 @@
       "frontend/src/modules/system/user/UserManagementPage.vue"
     ],
     "frontend/src/shared/standards/permissions/usePermission.ts": [
+      "frontend/src/app/App.vue",
       "frontend/src/modules/finance/CashTransferForm.vue",
       "frontend/src/modules/inventory/opening-stock/OpeningStockPage.vue",
       "frontend/src/modules/master-data/fitment/ProductFitmentPage.vue",
@@ -67755,6 +67757,7 @@
         "frontend/src/modules/mobile/MobileWorkspace.vue",
         "frontend/src/modules/mobile/catalogRead.ts",
         "frontend/src/modules/shell/CatalogWorkspace.vue",
+        "frontend/src/modules/shell/useShellSession.ts",
         "frontend/src/services/documentApi.ts",
         "frontend/src/services/listApi.ts",
         "frontend/src/services/outputPipeline.ts"
@@ -68711,6 +68714,10 @@
         [
           "frontend/src/modules/shell/CatalogWorkspace.vue",
           "ts:../sales/catalog-core/CatalogPage.vue"
+        ],
+        [
+          "frontend/src/modules/shell/useShellSession.ts",
+          "api:/api/sales/kits/"
         ],
         [
           "frontend/src/services/documentApi.ts",
@@ -190490,6 +190497,10 @@
         [
           "frontend/src/app/App.vue",
           "ts:../shared/standards/permissions/permissionReason.ts"
+        ],
+        [
+          "frontend/src/app/App.vue",
+          "ts:../shared/standards/permissions/usePermission"
         ],
         [
           "frontend/src/app/App.vue",

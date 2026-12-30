@@ -239,6 +239,25 @@ test("目录、策略和唯一适配器逐字节同步，单据动作使用后�
   }
   assert.equal(hasDocumentPermission(()=>true,"constructor","audit"),false)
 })
+test("平台设置必须具备对应权限，普通成员不能借用账套角色，保留同角色授权",()=>{
+  const {ref}=createRequire(new URL("../../frontend/package.json",import.meta.url))("vue")
+  const codes=[PERMISSIONS.SYSTEM_ROLE_PERMISSION_MANAGE,PERMISSIONS.SYSTEM_SECURITY_MANAGE,PERMISSIONS.SYSTEM_NOTIFICATION_PROVIDER_MANAGE]
+  const grants=ref([...codes]), platformRoleCode=ref("MEMBER"), userRoleCode=ref("GROUP"), isPlatformAdmin=ref(false)
+  const session={platformRoleCode,userRoleCode,isPlatformAdmin,hasPermission:code=>grants.value.includes(code)}
+  const {usePermission}=permissionModules(()=>session)["../../../shared/standards/permissions/usePermission"]
+  const access=codes.map(usePermission().canPlatform)
+  const states=()=>access.map(item=>item.value)
+  assert.deepEqual(states(),[false,false,false])
+  platformRoleCode.value="GROUP"
+  assert.deepEqual(states(),[true,true,true])
+  platformRoleCode.value="ADMIN"
+  isPlatformAdmin.value=true
+  grants.value=[codes[0]]
+  assert.deepEqual(states(),[true,false,false])
+  platformRoleCode.value=""
+  assert.deepEqual(states(),[false,false,false])
+  assert.deepEqual(rules(setup("const {canPlatform:check}=usePermission();const ok=check('raw')")),["raw-permission-string"])
+})
 test("撤权即时改变 Hook，业务原因和权限原因分别反馈",()=>{
   const {ref,isReadonly}=createRequire(new URL("../../frontend/package.json",import.meta.url))("vue")
   const code=PERMISSIONS.FINANCE_CASH_TRANSFER_AUDIT
