@@ -152,6 +152,57 @@ function checkVue(file, source, fail) {
 const ts = { plugins:["typescript"], sourceType:"module" }
 // Resolve only the expression feeding :actions. Each binding carries its own
 // lexical environment, so renaming a variable or a map parameter changes nothing.
+function resolveAlias(node, scope) {
+  const seen=new Set()
+  while (node?.type==="Identifier" && !seen.has(node)) {
+    seen.add(node)
+    node=scope.get(node.name)
+  }
+  return node
+}
+
+// Record writes against the original binding, including writes through aliases.
+// Unknown mutations and escapes are rejected only for collections reaching a bar.
+function collectWrites(statements, scope, inherited) {
+  const writes=new Map(inherited)
+  // A closure mutating an outer array cannot borrow the declaration's scope
+  // for its parameters. Require that it return a separately checked array.
+  let nested=0
+  function record(receiver, items) {
+    while (receiver?.type==="MemberExpression") receiver=receiver.object
+    if (receiver?.type!=="Identifier") return
+    const target=resolveAlias(receiver,scope)
+    if (!target) return
+    writes.set(target,[...(writes.get(target) ?? []),...(nested ? [null] : items)])
+  }
+  function walk(node) {
+    if (!node?.type) return
+    const closure=/Function|Method/.test(node.type)
+    if (closure) nested++
+    if (node.type==="AssignmentExpression") record(node.left,[node])
+    if (node.type==="CallExpression" || node.type==="OptionalCallExpression") {
+      const {callee,arguments:args}=node
+      if (callee.object) {
+        const method=callee.computed ? callee.property.value : callee.property.name
+        if (method==="push" || method==="unshift") record(callee.object,args)
+        else if (method==="splice") {
+          const dynamicOffset=args.slice(0,2).some(a=>a.type==="SpreadElement")
+          record(callee.object,dynamicOffset ? [null] : args.slice(2))
+        } else if (!["map","flatMap","filter","find","concat","some","every","includes","slice","at","length"].includes(method))
+          record(callee.object,[null])
+      }
+      for (const arg of args) if (arg.type==="Identifier") record(arg,[null])
+    }
+    for (const child of Object.values(node)) {
+      if (Array.isArray(child)) child.forEach(walk)
+      else if (child?.type) walk(child)
+    }
+    if (closure) nested--
+  }
+  statements.forEach(walk)
+  return writes
+}
+
 function bindings(statements, outer=new Map(), dir='') {
   const scope=new Map(outer)
   for (const statement of statements) {
@@ -164,6 +215,7 @@ function bindings(statements, outer=new Map(), dir='') {
       })
     }
   }
+  scope.writes=collectWrites(statements,scope,outer.writes)
   return scope
 }
 
@@ -178,11 +230,22 @@ function checkItems(file, source, expr, fail) {
   function trace(node, scope, kind="list") {
     if (!node || active.has(node)) return problem()
     active.add(node)
-    try { inspect(node,scope,kind) } finally { active.delete(node) }
+    try {
+      const writes=scope.writes?.get(node) ?? []
+      if (writes.some(w=>w?.type==="AssignmentExpression")) return problem()
+      if (kind==="list" || kind==="ids") {
+        for (const item of writes) {
+          if (item?.type==="SpreadElement") trace(item.argument,scope,kind)
+          else trace(item,scope,kind==="ids"?"id":"action")
+        }
+      }
+      inspect(node,scope,kind)
+    } finally { active.delete(node) }
   }
   function returns(fn, scope, kind, args=[]) {
     if (!fn?.params) return problem()
     const inner=new Map(scope)
+    inner.writes=scope.writes
     fn.params.forEach((p,i)=>inner.set(p.name,args[i]))
     if (fn.body.type!=="BlockStatement") return trace(fn.body,inner,kind)
     let count=0
@@ -235,7 +298,8 @@ function checkItems(file, source, expr, fail) {
     }
     if (node.type!=="CallExpression") return problem()
     const {callee,arguments:args}=node
-    const fn=scope.get(callee.name)
+    const fn=resolveAlias(callee,scope)
+    if (scope.writes?.get(fn)?.some(w=>w?.type==="AssignmentExpression")) return problem()
     if (fn?.type==="Import" && fn.name==="defineAction" && pathOf(fn)===registry) {
       if (kind!=="action") return problem()
       check(args[0],"id")
@@ -244,6 +308,16 @@ function checkItems(file, source, expr, fail) {
     }
     if (callee.name==="computed") return returns(args[0],scope,kind)
     const method=callee.property?.name
+    if (method==="concat") {
+      check(callee.object)
+      for (const arg of args) {
+        const value=resolveAlias(arg,scope)
+        if (arg.type==="SpreadElement") check(arg.argument)
+        else if (value?.type==="ArrayExpression" || value?.callee?.property?.name==="concat") check(arg)
+        else check(arg,kind==="ids"?"id":"action")
+      }
+      return
+    }
     if (method==="filter" || method==="find") return check(callee.object,"list")
     if (method==="map" || method==="flatMap") {
       let used=false
@@ -279,6 +353,7 @@ const auxiliaryHeights = {
     ".cost .cost-switch button.uc-btn,.cost .cost-bar button.uc-btn,.cost .cost-row button.uc-btn":"28px"
   }
 }
+const actionSelectors=new Set(registeredActionKeys.map(key=>key.toLowerCase()))
 function checkCss(file, css, fail) {
   const relevant = /toolbar|action-?bar|header-actions|desk-commands|primary-action|command-(trigger|panel)|uc-btn|app-button|qw-actions|data-action|\bbar\b|page-header|top-actions|page-actions/i
   if (!relevant.test(css)) return
@@ -292,7 +367,8 @@ function checkCss(file, css, fail) {
       if (parent.selector) path=parent.selector.toLowerCase()+" "+path
     }
     if (!relevant.test(path)) return
-    const command = /(?:\.(?:primary-action|app-button--primary)\b|\[data-action=["']?(?:save|create|publish|audit|export|print)\b)/.test(path) ||
+    const registered=[...path.matchAll(/\[\s*data-action\s*=\s*["']?([\w-]+)/g)].some(([,id])=>actionSelectors.has(id))
+    const command = registered || /\.(?:primary-action|app-button--primary)\b/.test(path) ||
       /\.(?:(?:[\w-]+-)?bar|desk-commands|doc-toolbar|list-toolbar|page-header(?:-actions)?|top-actions|page-actions|qw-actions|command-(?:trigger|panel))\b/.test(path)
     const desktop = command && /button|btn|primary-action|command-trigger|data-action|ghost/.test(path)
     const disabled = /:disabled|\[disabled\]/.test(path.replaceAll(":not(:disabled)",""))
@@ -310,7 +386,7 @@ function checkCss(file, css, fail) {
         if (ghost && disabled && !/^(transparent|none)$/.test(value)) reject()
         if (disabled && /primary|blue|success/.test(value)) reject()
         if (desktop && !/:hover|:active/.test(selector) && /^(?:#(?!fff\b|ffffff\b)|rgb|hsl|blue|green)/.test(value)) reject()
-        if ((/primary|create|data-action=.save/.test(path) || command && disabled) &&
+        if ((registered || /primary|create/.test(path) || command && disabled) &&
             /^(#(?!fff\b|ffffff\b)|rgb|hsl|blue|green|var\(--(?:erp-color-|uc-)success)/.test(value)) reject()
       }
     }
@@ -385,6 +461,8 @@ test("错误示例应报错，表格行按钮、普通输入和注册动作应�
     '<form class="kit-bar"><input/><ActionBar :actions="[defineAction(\'query\')]" /></form>'
   ]) assert.deepEqual(scan("modules/mock/New.vue",page(html)),[])
   for (const css of [
+    ...["green","#16a34a","var(--uc-success)"].map(color=>'.sales-pane button[data-action="matchPreview"] { background:'+color+' !important }'),
+    ...["height","min-height"].map(prop=>'.sales-pane button[data-action = "matchPreview"] { '+prop+':28px !important }'),
     ".desk-commands button:disabled { border: 1px dashed blue }",
     ".kit-surface .kit-bar button { height:28px }",
     ".route form.bar button { background:blue }",
@@ -406,11 +484,23 @@ test("动作来源可追溯到注册表，变量换名、辅助函数和 map 不
     'import {defineAction as make} from "../../components/actions/actionRegistry"; '+declarations+
     '</script><template><ActionBar :actions="renamed"/></template>')
   for (const good of [
+    'const alias=make;function build(id){const a=[alias("save")];a.push(alias(id));return a}const renamed=build("print")',
+    'const a=[];a.unshift(make("save"));a.splice(1,0,...[make("query")]);const renamed=a.concat([make("print")])',
     'const base=[make("save")]; const renamed=computed(()=>base.map(row=>({...row,enabled:false})))',
     'function build(id){const entry=make(id);return [entry]} const renamed=build("save")',
     'const ids=["save","print"]; const renamed=computed(()=>ids.map(other=>make(other)))'
   ]) assert.deepEqual(check(good),[],good)
   for (const bad of [
+    'function build(id){const a=[make("save")]; a.push(make(id)); return a} const renamed=build("rogue")',
+    'const alias=make;const renamed=[alias("save")]; const other=renamed;other.unshift(alias("rogue"))',
+    'const renamed=[make("save")];if(ok) renamed.splice(0,1,make("rogue"))',
+    'const items=[make("save")]; const renamed=items.concat([make("rogue")])',
+    'const items=[];items.push(...unknown);const renamed=[...items]',
+    'const renamed=[];renamed[0]=make(dynamicId)',
+    'function build(id){id="rogue";return [make(id)]}const renamed=build("save")',
+    'const first=make("save");first.key="rogue";const renamed=[first]',
+    'const renamed=[];unknownHelper(renamed)',
+    'const renamed=[];function append(id){renamed.push(make(id))}append("rogue")',
     // Regression: stripping the map call validated only the source array.
     'const renamed=computed(()=>[make("save")].map(other=>({...other,key:"rogue"})))',
     'const base=[make("save")]; const renamed=computed(()=>base.map(row=>({...row,key:"rogue"})))',
