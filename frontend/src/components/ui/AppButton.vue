@@ -100,6 +100,9 @@ withDefaults(defineProps<{
 .app-button--sm { --button-size: 28px; padding: 0 10px; font-size: 12px; border-radius: 4px; }
 .app-button--md { --button-size: 32px; padding: 0 14px; }
 .app-button--lg { --button-size: 44px; padding: 0 16px; font-size: 15px; border-radius: 8px; }
+@media (min-width: 769px) and (pointer: fine) {
+  .app-button--lg:not(.is-icon-only) { --button-size: 36px; }
+}
 .app-button.is-icon-only { width: var(--button-size); height: var(--button-size); padding: 0; }
 
 .app-button--regular {
@@ -192,6 +195,7 @@ button.app-button.app-button--xs.app-button--link:disabled { color: #576778; }
 button.app-button.is-loading:disabled { cursor: progress; }
 
 .app-button__label {
+  line-height: 1.5;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;

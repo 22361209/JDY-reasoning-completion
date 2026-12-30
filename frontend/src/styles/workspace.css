@@ -35,11 +35,15 @@
 .document-command-actions, .action-bar, .list-toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .document-command-actions > .action-bar, .list-head .action-bar { background: transparent; padding: 0; border: 0; }
 .dirty-tip { margin-left:0; font-size: 12px; color: #906017; margin-inline-end: 5px; }
-.lock-banner {
-  position:sticky; top:0; align-self:center; z-index:var(--z-dropdown);
-  max-width:min(90vw,640px); pointer-events:none;
+:where(.standard-doc:has(> .doc-notices)) { position:relative; }
+:where(.standard-doc > .doc-notices) {
+  position:absolute; inset:auto 12px 12px auto; z-index:var(--z-dropdown);
+  display:grid; justify-items:end; gap:6px; max-width:min(640px,94%);
+  overflow-wrap:anywhere; pointer-events:none;
 }
-.lock-banner button { pointer-events:auto; }
+:where(.doc-notices > *) { box-shadow:var(--erp-shadow-popover); }
+:where(.doc-notices button) { pointer-events:auto; }
+:where(.doc-notices .doc-retry:empty) { display:none; }
 .lock-banner, .capability-boundary {
   flex: none;
   font-size: 13px;
@@ -505,9 +509,9 @@ body button:is(.primary-action, .app-button--primary):enabled:active {
 .standard-doc > .doc-toast {
   position:sticky; top:0; left:auto; align-self:center; transform:none; flex:none; max-width:min(600px,95%);
 }
-body:has(dialog[open],.modal-mask:not([style*="display: none"]),.kit-source-mask) :is(.doc-toast,.lock-banner,.doc-retry):not(dialog *,.modal-mask *,.kit-source-mask *) { visibility:hidden; }
+body:has(dialog[open],.modal-mask:not([style*="display: none"]),.kit-source-mask) :is(.doc-toast,.doc-notices,.doc-retry):not(dialog *,.modal-mask *,.kit-source-mask *) { visibility:hidden; }
 .doc-toast ~ .doc-toast { margin-top:38px; }
-.doc-retry { position:sticky; top:0; align-self:center; z-index:var(--z-dropdown); }
+.doc-retry:where(:not(.doc-notices *)) { position:sticky; top:0; align-self:center; z-index:var(--z-dropdown); }
 body .doc-toast button.modal-close.modal-close-inline:enabled { pointer-events: auto; margin-left: 12px; color: inherit; }
 .feedback-leave-active { transition: opacity .25s; }
 .feedback-leave-to { opacity: 0; }

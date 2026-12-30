@@ -105,7 +105,7 @@
     @line-lifecycle="(lineNo, action) => document.openLifecycleAction(action, lineNo)"
     @add-line="document.addLine"
   >
-    <template #sourceActions>
+    <template #afterEntries>
       <section v-if="document.form.billNo || document.replenishmentError.value" class="purchase-return-replenishment-note" data-testid="purchase-return-replenishment-note">
         <strong data-testid="purchase-return-replenishment-status">{{ document.replenishmentStatusLabel.value }}</strong>
         <p v-if="document.replenishment.value?.message" data-testid="purchase-return-replenishment-message">{{ document.replenishment.value.message }}</p>

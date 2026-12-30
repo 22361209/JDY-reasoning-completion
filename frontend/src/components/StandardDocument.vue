@@ -24,14 +24,15 @@
       </template>
 
 
-    <div v-if="stocks?.notice.value" role="status" class="line-stock-notice">{{ stocks.notice.value }}</div>
     <FeedbackToast :message="message" :attempt="validationAttempt" :persistent="persistent" data-testid="form-message" />
-    <div v-if="locked" class="lock-banner" data-testid="lock-banner">
-      {{ lockMessage || "单据已被他人打开，只读" }}
-      <button v-if="canOverrideLock" type="button" data-testid="override-document-lock" @click="$emit('overrideLock')">踢走并编辑</button>
+    <div class="doc-notices">
+      <div v-if="stocks?.notice.value" role="status" class="line-stock-notice">{{ stocks.notice.value }}</div>
+      <div v-if="locked" class="lock-banner" aria-live="polite" data-testid="lock-banner">
+        {{ lockMessage || "单据已被他人打开，只读" }}
+        <button v-if="canOverrideLock" type="button" data-testid="override-document-lock" @click="$emit('overrideLock')">踢走并编辑</button>
+      </div>
+      <div v-if="$slots.retry" class="doc-retry"><slot name="retry" /></div>
     </div>
-
-    <div v-if="$slots.retry" class="doc-retry"><slot name="retry" /></div>
     <slot />
 
   </StandardDocPage>

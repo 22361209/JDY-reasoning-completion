@@ -123,7 +123,7 @@
     @add-line="document.addLine"
     @refresh-stock="document.refreshStock"
   >
-    <template #productionFields>
+    <template #afterEntries>
       <FulfillmentRows v-if="document.form.status === 'AUDITED' || differences.some(v => v !== undefined)" :form="document.form">
         <template #default="{ line, index }">
           <span v-if="differences[index] !== undefined">最近成交价 − 目标核价（同单位同税口径，仅供参考） {{ differences[index] }}</span>
@@ -133,8 +133,6 @@
           </button>
         </template>
       </FulfillmentRows>
-    </template>
-    <template #afterEntries>
       <SalesOrderAttachments v-if="document.canRead.value" :bill-no="document.form.billNo"
         :order-id="document.form.documentId" :expected-version="document.form.version"
         :editable="document.isDraft.value && document.canEdit.value && !locked && document.form.closeStatus!=='CLOSED'" />

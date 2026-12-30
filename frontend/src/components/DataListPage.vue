@@ -699,6 +699,8 @@ const emit = defineEmits<{
 const activePendingTodo = computed(() => ["purchase-order-form-list", "sales-order-form-list", "production-task-list", "production-task-form-list"].includes(props.listKey) ? props.pendingTodo ?? null : null);
 
 const loading = ref(true);
+const refreshingEmpty = ref(false);
+let lastEmptyQuery: string | undefined;
 const listState = ref<"ready" | "empty" | "error" | "forbidden">("ready");
 const stateMessage = ref("");
 let documentContextRevision = 0;
@@ -1415,7 +1417,8 @@ const listToolbarActions = computed<ActionBarItem[]>(() => [
     testId: "batch-void"
   }),
   defineAction("refresh", {
-    enabled: true,
+    enabled: !refreshingEmpty.value,
+    label: refreshingEmpty.value ? "刷新中…" : undefined,
     testId: "list-refresh"
   })
 ].map((action) => ({
@@ -1732,6 +1735,24 @@ if (cache && canReadCurrentList.value && documentListType) {
     restoredList = true;
   }
 }
+function signature() {
+  return JSON.stringify([masterListContext(), isDetailView.value, query, listFilters.value, reportSort.value,
+    productionFilters(), kitAnalysisMode.value, committedKeyword]);
+}
+
+async function refreshFromToolbar() {
+  if (refreshingEmpty.value) return;
+  if (loading.value || rows.value.length || listState.value !== "empty" || lastEmptyQuery !== signature()) {
+    return reload();
+  }
+  refreshingEmpty.value = true;
+  try {
+    await refreshInPlace();
+  } finally {
+    refreshingEmpty.value = false;
+  }
+}
+
 function refreshInPlace() {
   quietRefresh = true;
   return reload();
@@ -1967,7 +1988,6 @@ async function reload() {
     ...query, view, ...listSortParams(listKey, analysisMode), columnFilters: { ...filters.request, ...productionFilters() },
     ...(isStockReport.value ? { keyword: committedKeyword, ...reportSort.value } : {})
   };
-  const signature = () => JSON.stringify([query,listFilters.value.request,reportSort.value]);
   const initial = signature();
   const read = rowsQuery = new AbortController();
   try {
@@ -1998,9 +2018,10 @@ async function reload() {
         void projectBills(response.data, request, next => fetchListRows(listKey, next, {signal:AbortSignal.any([controller.signal, AbortSignal.timeout(15000)])}), current, listKey === "bom-list")
           .then(numbers => { if (current()) projectedBills.value = numbers; });
       }
+      lastEmptyQuery = response.data.rows.length ? undefined : initial;
       listState.value = response.data.rows.length ? "ready" : "empty";
     } else if (silent && !response.forbidden) {
-      exportMessage.value = response.message;
+      appFeedback.error(response.message || "列表刷新失败，请重试。");
     } else {
       selectedRows.value = [];
       rows.value = [];
@@ -2010,7 +2031,7 @@ async function reload() {
     }
   } catch {
     if (read !== rowsQuery || listUnmounted || context !== masterListContext() || serial !== reloadSerial) return;
-    if (silent) exportMessage.value = "列表读取失败或超时，请刷新重试。";
+    if (silent) appFeedback.error("列表读取失败或超时，请刷新重试。");
     else {
       listState.value = "error";
       stateMessage.value = "列表读取失败或超时，请刷新重试。";
@@ -2710,7 +2731,7 @@ function handleListAction(actionKey: string) {
     return;
   }
   if (actionKey === "refresh") {
-    void reload();
+    void refreshFromToolbar();
     return;
   }
   if (actionKey === "importData") {

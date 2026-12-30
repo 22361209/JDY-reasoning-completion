@@ -682,7 +682,7 @@ function listActionFixture() {
   const bar = frontendSource("components/ActionBar.vue");
   const disabled = {value:false};
   const state = {
-    available:Infinity, isSavedMasterDraft, defineAction, normalizeActions, hasDocumentPermission, isDraftBillStatus, isAuditedBillStatus, lifecyclePolicyFor,
+    refreshingEmpty:disabled, available:Infinity, isSavedMasterDraft, defineAction, normalizeActions, hasDocumentPermission, isDraftBillStatus, isAuditedBillStatus, lifecyclePolicyFor,
     computed: fn => ({get value(){return fn();}}),
     PERMISSIONS,documentRights,permissionReason,props:{}, session:{}, selectedRows:{value:[]}, query:{}, exporting:{value:false},listFilters:{value:{}},
     masterMaintenance:{busy:disabled,editLabel:{},canEditSelected:disabled,canToggleSelectedStatus:disabled},

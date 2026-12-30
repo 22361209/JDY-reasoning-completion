@@ -125,12 +125,16 @@
           </ul>
         </details>
         <button type="button" data-testid="stock-count-recount-open" :disabled="locked || document.stockCountBusy.value || !countDocument.canRecount.value" @click="countDocument.openRecount()">重新盘点</button>
-        <button v-if="countDocument.hasBookQuantityErrors.value" type="button" data-testid="stock-count-book-quantity-retry" :disabled="locked || document.stockCountBusy.value" @click="countDocument.retryBookQuantities()">重试账面查询</button>
-        <span v-if="dirty" class="stock-count-baseline-help">请先保存当前修改，再重新盘点。</span>
       </div>
       <div v-else-if="sourceAdjustment" class="stock-count-baseline-note" data-testid="stock-count-source-adjustment-note">
         <strong>来源盘点差异已固定</strong>
         <p>物料、仓库、数量和来源行不能修改；日期、部门、人员、备注及成本可维护。审核时将再次核对本单对应的盘点基准；库存已变化时请保留原单并新增盘点单。</p>
+      </div>
+    </template>
+    <template #afterEntries>
+      <div v-if="countDocument && (dirty || countDocument.hasBookQuantityErrors.value)" class="stock-count-baseline-note">
+        <button v-if="countDocument.hasBookQuantityErrors.value" type="button" data-testid="stock-count-book-quantity-retry" :disabled="locked || document.stockCountBusy.value" @click="countDocument.retryBookQuantities()">重试账面查询</button>
+        <span v-if="dirty" class="stock-count-baseline-help">请先保存当前修改，再重新盘点。</span>
       </div>
     </template>
   </DocumentForm>

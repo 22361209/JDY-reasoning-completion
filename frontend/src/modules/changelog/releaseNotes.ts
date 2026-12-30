@@ -18,6 +18,17 @@ export type ReleaseNote = {
 // 新版本排在最前。同一天多次发布时，末尾序号越大越新。
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    version: "2026.12.30-13",
+    date: "2026-12-30",
+    title: "单据提示不再挤动明细",
+    items: [
+      { tag: "improve", module: "单据", text: "锁定、重试和库存提示不再挤动分录表。销售订单的执行明细和价差放在分录表下方，查看时更稳定。" },
+      { tag: "fix", module: "按钮", text: "修复「速览 / 连审」等按钮文字底部被切边的问题。" },
+      { tag: "fix", module: "列表", text: "空列表按原条件刷新时保留空白提示，不再闪过空白网格。" },
+      { tag: "improve", module: "操作提示", text: "平板或收起协同栏时，右侧提示会避开操作按钮。" }
+    ]
+  },
+  {
     version: "2026.12.30-12",
     date: "2026-12-30",
     title: "统一权限提示和按钮状态",

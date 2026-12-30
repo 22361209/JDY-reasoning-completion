@@ -88837,7 +88837,7 @@
     },
     "scripts/tests/outsourcing-hardening.test.mjs": {
       "count": 40,
-      "sha256": "090e5f2f508025b5d74b60204b8cab918ad4d60f290d76b3af56253255abbeb2"
+      "sha256": "b6353a0b9b904476bec80f20b4060769f03658510e081084aa65c4999038ab8b"
     },
     "scripts/tests/partner-price-trade.test.mjs": {
       "count": 18,
@@ -89058,6 +89058,10 @@
     "scripts/tests/permission-ux.test.mjs": {
       "count": 14,
       "sha256": "b718add37fe0d91f6dbe81c356deded208a5b1e18818215ef16dbd32b0ea0b5e"
+    },
+    "scripts/tests/document-stability.test.mjs": {
+      "count": 6,
+      "sha256": "d5e192d63ba6823a0117c3a49935cd67710a6a38b21dac300f3f8c2259299cec"
     }
   }
 }

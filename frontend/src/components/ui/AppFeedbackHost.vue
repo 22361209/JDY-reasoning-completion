@@ -64,15 +64,43 @@ watchPostEffect(cleanup => {
     if (center) center.style.marginTop = ""
     return
   }
-  // Use the open collaboration rail below its actions, leaving the workbench untouched.
+  // The rail can be mounted after a breakpoint change or replaced by its collapsed strip.
+  const commands = ".document-head,.list-toolbar,.action-bar"
+  const anchors = ".co-rail,.compose-trigger,.co-section:first-child .quiet,.co-section:first-child h3," + commands
+  const observed = new Set<Element>()
   const align = () => {
-    const rail = document.querySelector(".erp-shell > .co-rail")
-    const action = rail?.querySelector(".compose-trigger")
+    const shell = target.value === document.body && window.innerWidth > 640
+      ? document.querySelector(".erp-shell") : null
+    const rail = shell?.querySelector(":scope > .co-rail")
     const width = rail?.clientWidth ?? 0
-    const anchor = rail?.querySelector(".co-section:first-child .quiet") ??
-      rail?.querySelector(".co-section h3") ?? action
-    const docked = action && width && target.value === document.body
-    right.style.top = docked && anchor ? Math.ceil(anchor.getBoundingClientRect().bottom) + "px" : ""
+    const compose = rail?.querySelector(".compose-trigger")
+    const docked = width >= 160 && compose
+    const elements = new Set<Element>()
+    if (rail) elements.add(rail)
+    if (docked) {
+      elements.add(compose)
+      const heading = rail?.querySelector(".co-section:first-child .quiet") ?? rail?.querySelector(".co-section h3")
+      if (heading) elements.add(heading)
+    }
+    // Secondary grids may have their own commands far below the visible work area.
+    const bar = shell && Array.from(shell.querySelectorAll(commands)).find(el => el.getBoundingClientRect().height)
+    if (bar) elements.add(bar)
+    for (const el of observed) {
+      if (!elements.has(el)) {
+        resize.unobserve(el)
+        observed.delete(el)
+      }
+    }
+    let edge = 0
+    for (const el of elements) {
+      if (!observed.has(el)) {
+        resize.observe(el)
+        observed.add(el)
+      }
+      if (el === rail) continue
+      edge = Math.max(edge, el.getBoundingClientRect().bottom)
+    }
+    right.style.top = edge ? Math.ceil(edge) + "px" : ""
     right.style.maxWidth = docked ? width - 8 + "px" : ""
     if (!center) return
     const side = right.getBoundingClientRect()
@@ -82,12 +110,18 @@ watchPostEffect(cleanup => {
       ? Math.ceil(side.bottom - (bottom - box.height)) + "px" : ""
   }
   const resize = new ResizeObserver(align)
-  const rail = document.querySelector(".erp-shell > .co-rail")
-  if (rail) resize.observe(rail)
+  const mounts = new MutationObserver(records => {
+    if (records.some(record => [...record.addedNodes, ...record.removedNodes].some(node =>
+      node instanceof Element && (node.matches(anchors) || node.querySelector(anchors))))) align()
+  })
+  mounts.observe(document.body, { childList:true, subtree:true })
   if (center) resize.observe(center)
   resize.observe(right)
   resize.observe(document.documentElement)
-  cleanup(() => resize.disconnect())
+  cleanup(() => {
+    resize.disconnect()
+    mounts.disconnect()
+  })
   align()
 })
 onBeforeUnmount(() => {
