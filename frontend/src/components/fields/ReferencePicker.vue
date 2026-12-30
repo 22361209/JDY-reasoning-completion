@@ -115,11 +115,14 @@ function choose(row?:ReferenceChoice) {
   if (row && !choices.value.includes(row)) return
   if ((!row && !canClear.value) || readonly.value || !open.value || props.disabled || input.value?.matches(":disabled")) return
   const value=row?snapshot(row):""
-  const changed=value!==props.modelValue
+  const previous=props.modelValue
   selected.value=row
   props.onChoice?.(row)
   emit("update:modelValue",value,row?.code??"")
-  if (changed) input.value?.dispatchEvent?.(new Event("entry-reference-change",{bubbles:true}))
+  // Parent validation can reject a choice. Async multi-field writers notify the grid on commit.
+  if (previous!==value) void nextTick(()=>{
+    if (props.modelValue===value) input.value?.dispatchEvent?.(new Event("entry-reference-change",{bubbles:true}))
+  })
   close()
   input.value?.blur()
 }

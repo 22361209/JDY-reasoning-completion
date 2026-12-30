@@ -53,7 +53,7 @@ import {verticalTarget,nativeArrow,gridMove,shortcut,canSubmit,fieldError,type E
 import {verifyPasteCodes,pasteRowsVisible,oneStep,exceptional,previewRow,type PasteOptions,type GridScope} from "./useEntryPaste";
 const props=defineProps<{tab:WorkTab}>();
 const tabs=useTabStore(), session=useSessionStore();
-const grid=shallowReactive<GridScope>({capture});
+const grid=shallowReactive<GridScope>({capture,clear});
 provide("entry-grid",grid);
 const root=ref<HTMLElement>(),dialog=ref<HTMLDialogElement>();
 const active=()=>tabs.activeTab.value.id===props.tab.id && !props.tab.externalConflict && !props.tab.loadingDetail && !props.tab.loadFailed && !props.tab.lockReadOnly;

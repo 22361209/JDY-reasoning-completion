@@ -60,11 +60,13 @@ test("模板结构区分可写引用、只读快照、动态日期和客户料�
     '<input :value="row.supplierCode" @input.stop="update">',
     '<input v-bind:value="row.defaultWorkshop" v-on:change="update">',
     '<input v-model="form.lines[index][field.name]">','<input v-model="draft[dynamicKey]">',
-    '<input v-model="row[field.name]">', '<input v-model="row[key]">',
+    '<input v-model="row[field.name]">', '<input v-model="row[key]" placeholder="物料编码">',
+    '<input v-model="form.lines[i][key]">','<input :value="form.lines[i][key]" @input="write">',
     '<input v-model="row[\'supplierId\']">','<input :readonly="false" v-model="x.productCode">',
     '<input :value="display" @input="row.sourceBillNo = $event.target.value">'
   ]) assert.ok(hits(source).includes(rule),source)
-  for(const source of ['<input :value="row.productCode">','<input disabled v-model="row.customerCode">',
+  for(const source of ['<input v-model="row[key]">','<input :value="row[key]" @input="editText">',
+    '<input v-model="form.lines[i].remark">','<input :value="row.productCode">','<input disabled v-model="row.customerCode">',
     '<input :value="row.productCode" :readonly="true" @input="edit">',
     '<input :value="!row.productCode ? \'\' : row.qty" @input="changeQty">'])
     assert.ok(!hits(source).includes(rule),source)

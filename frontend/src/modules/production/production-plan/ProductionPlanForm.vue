@@ -152,6 +152,8 @@ function invalidateDetail() {
   ++editRevision;
   planDetailRead.cancel();
 }
+import { useEntryGrid, useEntryChange } from "../../entry/useEntryPaste";
+const referenceChanged = useEntryChange();
 const planGrid = ref<InstanceType<typeof ProductionPlanEntryTable>>();
 const versionConflict = ref(false);
 const pushing = ref(false);
@@ -606,6 +608,13 @@ async function applyProductOption(option: MasterOption, index: number) {
     message.value = bomResult.message || `物料 ${String(option.code ?? "")} 的当前 BOM 加载失败，请稍后重试`;
     return false;
   }
+  // Re-selecting the same code can still reset a manually chosen warehouse or workshop.
+  const before = JSON.stringify(targetLine);
+  const finishWrite = () => {
+    if (before === JSON.stringify(targetLine)) return;
+    referenceChanged();
+    markDirty();
+  };
   const bom = bomResult.bom;
   if (!bom) {
     targetLine.productCode = String(option.code ?? "");
@@ -619,7 +628,7 @@ async function applyProductOption(option: MasterOption, index: number) {
     targetLine.bomRevision = "";
     targetLine.warehouseCode = "";
     targetLine.departmentCode = "";
-    markDirty();
+    finishWrite();
     hasError.value = true;
     message.value = `物料 ${String(option.code ?? "")} 没有已审核、启用的当前 BOM，不能用于生产计划`;
     return false;
@@ -635,7 +644,7 @@ async function applyProductOption(option: MasterOption, index: number) {
   targetLine.bomRevision = String(bom.revision ?? "");
   targetLine.warehouseCode = String(option.defaultWarehouseCode ?? targetLine.warehouseCode ?? "");
   targetLine.departmentCode = String(option.defaultWorkshopCode ?? "");
-  markDirty();
+  finishWrite();
   return true;
 }
 
@@ -953,7 +962,6 @@ async function fromSalesOrder(billNo: string, lineId: string, backlog: string) {
 
 defineExpose({ startNew, loadPlan, fromSalesOrder });
 
-import { useEntryGrid } from "../../entry/useEntryPaste";
 useEntryGrid({rows:()=>entryLines.value,editable:()=>canEdit.value,dirty:markDirty,add:appendLine,
   paste:index=>({documentType:"productionPlan",async apply(items,signal){
     if(form.sourceType==="SALES") return "销售来源行请通过选单调整";

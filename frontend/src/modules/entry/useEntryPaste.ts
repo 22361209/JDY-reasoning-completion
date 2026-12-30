@@ -24,7 +24,11 @@ export type Grid={
   paste?:(index:number)=>PasteOptions|undefined;
   add?:()=>void;
 };
-export type GridScope={grid?:Grid; capture?:()=>undefined|(()=>void)};
+export type GridScope={grid?:Grid; clear?:()=>void; capture?:()=>undefined|(()=>void)};
+export function useEntryChange() {
+  const scope=inject<GridScope>("entry-grid",{});
+  return () => scope.clear?.();
+}
 export function useUndoCapture(){
   const scope=inject<GridScope>("entry-grid",{});
   return ()=>scope.capture?.();

@@ -2,8 +2,8 @@
   <span class="app-input-wrap" :class="{ decorated: prefix || suffix || clearable }">
     <span v-if="prefix">{{ prefix }}</span>
     <input v-bind="{...state, ...$attrs}" class="app-input" :class="`app-input--${size}`"
-      :value="modelValue" :type="type" :placeholder="placeholder"
-      @input="emit('update:modelValue', ($event.target as HTMLInputElement).value)" />
+      v-model="text" :type="type" :placeholder="placeholder"
+      @change="normalize" @blur="normalize" />
     <AppButton v-if="clearable && modelValue !== '' && !state.disabled && !state.readonly" type="button"
       size="xs" variant="link" @mousedown.prevent @click="emit('update:modelValue','')">清空</AppButton>
     <span v-if="suffix">{{ suffix }}</span>
@@ -11,15 +11,17 @@
 </template>
 <script setup lang="ts">
 import AppButton from "./AppButton.vue"
-import { useField } from "./fieldState"
+import { useField, useTextModel } from "./fieldState"
 defineOptions({inheritAttrs:false})
 const props=withDefaults(defineProps<{
+  modelModifiers?: { trim?: boolean }
   modelValue?: string | number; type?:string; size?: "compact" | "regular" | "cell"
   placeholder?:string; disabled?:boolean; readonly?:boolean; required?:boolean; invalid?:boolean
   prefix?:string; suffix?:string; clearable?:boolean
 }>(), {type:"text",size:"regular"})
 const state=useField(props)
 const emit=defineEmits<{"update:modelValue":[value:string]}>()
+const { text, normalize } = useTextModel(props, value => emit("update:modelValue", value))
 </script>
 
 <style scoped>

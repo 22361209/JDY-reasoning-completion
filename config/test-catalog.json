@@ -88881,7 +88881,7 @@
     },
     "scripts/tests/reference-fields.test.mjs": {
       "count": 15,
-      "sha256": "39972a0a5aa3df5e80e6e602ca0b2c1690b4519d8210da89ee68fed7faa8f3d0"
+      "sha256": "e2d07c5208e90209c8cd3446c3422b48173df3bceaa4b68734a48ee03cf513ac"
     },
     "scripts/tests/line-stock-preview.test.mjs": {
       "count": 12,
@@ -88904,8 +88904,8 @@
       "sha256": "8159fd04c7f6623daca1a2479ac31d60fde00dcead142165b4e05aaea185a3d1"
     },
     "scripts/tests/search-input.test.mjs": {
-      "count": 21,
-      "sha256": "2be23576681c359e4a0c7e0071490972a205f86f9c535564d75121cd3f77eb19"
+      "count": 22,
+      "sha256": "d521596fcff29526a299c17a28d16366019f90633b2adbcefedd0cf64083d486"
     },
     "scripts/tests/search-tags.test.mjs": {
       "count": 7,
@@ -88913,7 +88913,7 @@
     },
     "scripts/tests/form-controls.test.mjs": {
       "count": 7,
-      "sha256": "79d375b18a9aadbbaf26509a967acabd79b6879bd7dff1bcbbbbba34e3560e70"
+      "sha256": "96312009b2f3413e69358178296d06597a290fd9ab06b8474cc8db9200bd7d74"
     }
   }
 }

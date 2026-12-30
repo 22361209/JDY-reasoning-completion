@@ -335,9 +335,10 @@ test("物料批改只有主动选择清空才能写 null，分类使用编码", 
 
 test("生产计划多次换母件锁保存，旧响应不得修改、解锁或清掉新行",async()=>{
   const src=read("modules/production/production-plan/ProductionPlanForm.vue")
+  let changes=0
   const line={localId:"id",productCode:"A"},pending=new Map(),requests=[],dirty=[]
   const env={canEdit:{value:true},sourceIndex:{value:null},form:{sourceType:"SELF"},entryLines:{value:[line]},
-    productApplyRequestSeq:pending,isTruthy:Boolean,markDirty:()=>dirty.push(line.productCode),
+    referenceChanged:()=>changes++,productApplyRequestSeq:pending,isTruthy:Boolean,markDirty:()=>dirty.push(line.productCode),
     hasError:{},message:{},computed:vue.computed,accessEpoch:1,resolveCurrentBom:()=>{
       const p=Promise.withResolvers()
       requests.push(p)
@@ -370,6 +371,17 @@ test("生产计划多次换母件锁保存，旧响应不得修改、解锁或�
   assert.equal(await failure,false)
   assert.equal(canSave.value,true)
   assert.equal(line.productCode,"E")
+  assert.equal(changes,2)
+  line.departmentCode="车间二"
+  const same=select("E")
+  requests[5].resolve(ok("E"))
+  await same
+  assert.equal(changes,3)
+  assert.equal(line.departmentCode,"")
+  const identical=select("E")
+  requests[6].resolve(ok("E"))
+  await identical
+  assert.equal(changes,3)
 })
 
 test("客户料号与 BOM 分类保留自由文本，托宽允许八位小数",()=>{
@@ -406,8 +418,10 @@ test("已选分录变更才清撤销和报错，收起后残留选项不阻止�
   assert.equal(menu(el),false)
   await picker.suggest("")
   picker.choose(picker.choices.value[1])
+  await vue.nextTick()
   assert.deepEqual(changes,["aria-invalid","clear"])
   await picker.suggest("")
   picker.choose()
+  await vue.nextTick()
   assert.deepEqual(changes,["aria-invalid","clear","clear"])
 })

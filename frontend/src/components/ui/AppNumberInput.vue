@@ -8,10 +8,9 @@ const props=withDefaults(defineProps<{
   modelValue?:string|number|null; decimals?:number; min?:number|string; max?:number|string
   disabled?:boolean; readonly?:boolean; invalid?:boolean; required?:boolean; size?:"compact"|"regular"|"cell"
 }>(),{size:"regular"})
-const field=useField(props)
+const state=useField(props)
 const draft=ref<string>()
 const modelValue=computed(()=>draft.value ?? String(props.modelValue??""))
-const state=computed(()=>({...field.value,onBlur:()=>{draft.value=undefined}}))
 watch(()=>props.modelValue,value=>{
   if (draft.value!==undefined && !(props.modelModifiers?.number && draft.value!=="" &&
       Number(draft.value)===value)) draft.value=undefined
@@ -48,7 +47,7 @@ function input(event:Event) {
 <template>
   <input ref="control" v-bind="{...state,...$attrs}" class="app-number" :class="'app-'+size" type="text" inputmode="decimal"
     :aria-invalid="state['aria-invalid'] || !valid(String(modelValue??'')) || undefined"
-    :value="modelValue" @input="input" />
+    :value="modelValue" @input="input" @blur="draft = undefined" />
 </template>
 <style scoped>
 .app-number { text-align:right; font-variant-numeric:tabular-nums; }

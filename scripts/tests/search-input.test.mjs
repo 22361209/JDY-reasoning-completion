@@ -180,11 +180,15 @@ before(async()=>{
     import AppNumberInput from "/src/components/ui/AppNumberInput.vue"
     import AppTextarea from "/src/components/ui/AppTextarea.vue"
     import AppSelect from "/src/components/ui/AppSelect.vue"
-    const n=ref(1),note=ref("")
+    import AppInput from "/src/components/ui/AppInput.vue"
+    const n=ref(1),note=ref(""),part=ref("")
+    window.partValue=()=>part.value
+    const blur=()=>window.didBlur=true
     window.numberState=()=>[typeof n.value,n.value,n.value===""?"":n.value.toFixed(2),note.value]
   </script>
   <template>
-    <AppNumberInput v-model.number="n" :decimals="8" placeholder="托宽"/>
+    <AppInput v-model.trim="part" placeholder="客户料号"/>
+    <AppNumberInput @blur="blur" v-model.number="n" :decimals="8" placeholder="托宽"/>
     <AppTextarea v-model.trim="note"/>
     <AppSelect/>
   </template>`
@@ -522,6 +526,30 @@ test("真实 v-model.number 保留小数输入草稿、清空和零值，标准�
     ["rgb(113, 130, 153)","1"])
 })
 
+test("标准文本框和文本域聚焦保留尾空白，失焦归一化，数字外部 blur 不覆盖草稿清理",async()=>{
+  await page.evaluate(()=>window.display("number"))
+  const input=page.getByPlaceholder("客户料号")
+  const note=page.locator(".app-textarea")
+  assert.equal(await page.locator("[modelmodifiers]").count(),0)
+  await input.fill("  零件   ")
+  assert.equal(await page.evaluate(()=>window.partValue()),"零件")
+  assert.equal(await input.inputValue(),"  零件   ")
+  await note.fill("甲 乙")
+  assert.equal(await input.inputValue(),"零件")
+  await note.press("End")
+  await note.press("Backspace")
+  assert.equal(await page.evaluate(()=>window.numberState()[3]),"甲")
+  assert.equal(await note.inputValue(),"甲 ")
+  assert.equal(await note.evaluate(el=>el.selectionStart),2)
+  const number=page.locator(".app-number")
+  await number.fill("100.")
+  assert.equal(await note.inputValue(),"甲")
+  await page.evaluate(()=>window.didBlur=false)
+  await number.blur()
+  assert.equal(await page.evaluate(()=>window.didBlur),true)
+  assert.equal(await number.inputValue(),"100")
+})
+
 test("组合控件表头单底线、普通框单层边界、表格透明红框、员工无权限只读",async()=>{
   await page.evaluate(()=>window.display("lookups"))
   const boxes=page.locator(".master-selector")
@@ -530,6 +558,7 @@ test("组合控件表头单底线、普通框单层边界、表格透明红框�
     return [el.offsetHeight,input.offsetHeight,el.clientWidth,input.offsetWidth,css.borderTopWidth,
       css.borderBottomWidth,getComputedStyle(input).borderBottomWidth]
   })),[[28,26,186,186,"1px","1px","0px"],[26,25,188,188,"0px","1px","0px"]])
+  assert.equal(await boxes.first().evaluate(el=>getComputedStyle(el).borderColor),"rgb(113, 130, 153)")
   await page.getByRole("combobox",{name:"单据仓库"}).focus()
   assert.equal(await boxes.last().evaluate(el=>getComputedStyle(el).borderBottomWidth),"2px")
   assert.equal(await page.getByRole("combobox",{name:"无权限员工"}).isEditable(),false)
