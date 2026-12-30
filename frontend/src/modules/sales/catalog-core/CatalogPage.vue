@@ -247,7 +247,7 @@ async function output() {
   exporting=request
   try {
     const result = await outputTask.run("catalog",signal=>requestsFor(signal).download(
-      path+"/export?"+params,language.value==="en"?"产品目录_Catalog":"产品目录","xlsx"
+      path+"/export?"+params,language.value==="en"?"Catalog":"产品目录","xlsx"
     ),request.signal)
     if (result?.ok) edit.value=undefined
   } catch (cause) {

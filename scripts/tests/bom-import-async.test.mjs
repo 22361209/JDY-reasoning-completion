@@ -25,16 +25,29 @@ function workflow(initial = () => undefined, types = []) {
     return promise;
   }
   const ref = value => ({ value });
+  const fixture=outputFixture({fetch:async(url,{signal})=>{
+    const [method,id]=url.split("/")
+    const result=await deferred(method,id,signal)
+    if (result.status===0) throw new TypeError("timeout")
+    const headers=new Headers()
+    if (result.accountConflict) headers.set("X-Account-Conflict","true")
+    if (result.fileName) headers.set("Content-Disposition","attachment; filename="+result.fileName)
+    return new Response(result.message,{status:result.status ?? 200,headers})
+  }})
+  async function download(method,id,signal) {
+    const result=await fixture.runOutputTransfer({url:method+"/"+id,mode:"blob",title:"导入",ext:"xlsx",signal})
+    return {...result,fileName:result.filename,aborted:!result.ok && !result.message}
+  }
   const context = {
-    ...outputFixture(), downloadBlob:(_,name)=>downloads.push(name), ...registry, AbortController, ref, shallowRef: ref, computed: read => ({ get value() { return read(); } }),
+    ...fixture, downloadBlob:(_,name)=>downloads.push(name), ...registry, AbortController, ref, shallowRef: ref, computed: read => ({ get value() { return read(); } }),
     setTimeout: () => 1, clearTimeout() {}, onBeforeUnmount(fn) { unmount = fn; },
-    downloadMasterDataImportTemplate: (id,signal) => deferred("template",id,signal),
+    downloadMasterDataImportTemplate: (id,signal) => download("template",id,signal),
     previewMasterDataImport: (id,file,signal) => deferred("preview",id,signal),
     fetchMasterDataImportTemplates: async () => ({ok: true, data: []}),
     fetchMasterDataImportJobs: async (page, size, signal, type) => { types.push(type); return {ok: true, data: {jobs: []}}; },
     fetchMasterDataImportJob: (id, page, size, signal) => deferred("detail",id,signal),
     confirmMasterDataImport: (id, signal, confirmation) => deferred("confirm",id,signal,confirmation),
-    downloadMasterDataImportErrorReceipt: (id, signal) => deferred("receipt",id,signal),
+    downloadMasterDataImportErrorReceipt: (id, signal) => download("receipt",id,signal),
     URL: {createObjectURL: () => "blob:test", revokeObjectURL() {}},
     document: { body: {appendChild() {}}, createElement: () => ({
       dataset: {}, remove() {}, click() { downloads.push(this.download); }
@@ -48,7 +61,7 @@ function workflow(initial = () => undefined, types = []) {
     await pending;
     assert.equal(state.currentJob.value.id,id);
   }
-  return { state, open, requests, downloads, unmount };
+  return { state, open, requests, downloads, unmount, notices:fixture.notices };
 }
 
 test("late receipt from A cannot download or change B after batch switch", async () => {
@@ -102,12 +115,13 @@ test("double submit while confirmation is pending sends exactly one confirmation
 
 for (const method of ["downloadTemplate", "downloadErrorReceipt"]) {
   for (const status of [0, 503]) test(method + " retries after " + status, async () => {
-    const { state, open, requests, downloads } = workflow();
+    const { state, open, requests, downloads, notices } = workflow();
     await open("A");
     const first = state[method]();
     requests.at(-1).resolve({ok:false, status, message:"timeout"});
     await first;
     assert.doesNotMatch(state.message.value,/timeout/);
+    assert.match(notices[0],status===0?/网络异常.*重试/:/服务暂时不可用.*重试/);
     assert.equal(state.canConfirm.value,true);
     assert.equal(state.canDownloadErrorReceipt.value,true);
     const retry = state[method]();

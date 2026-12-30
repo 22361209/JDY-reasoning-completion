@@ -5,6 +5,7 @@ const accountTimeZone = ref("Asia/Shanghai");
 const calendarClock = ref(Date.now());
 const tenantName = ref("");
 const accountSetCode = ref("");
+const workspaceSwitching = ref(false);
 const accountSetId = ref("");
 const accountSetEnvironment = ref("");
 const accountSetInitialized = ref(false);
@@ -29,7 +30,7 @@ export function useSessionStore() {
   return {
     tenantName, accountTimeZone, calendarClock, accountToday, minimumDate,
     accountSetCode,
-    accountSetId,
+    accountSetId, workspaceSwitching,
     accountSetEnvironment,
     accountSetInitialized,
     userName, userDepartment,

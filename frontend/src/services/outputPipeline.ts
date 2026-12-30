@@ -1,3 +1,4 @@
+import { watch } from "vue"
 import { useAppFeedback } from "../components/ui/useAppFeedback.ts"
 import { formatDateTime } from "../shared/ui-constitution/dateFormat.ts"
 import { useSessionStore } from "../stores/session.ts"
@@ -6,17 +7,40 @@ import { clientUuid } from "./clientUuid.ts"
 const feedback = useAppFeedback()
 const outputError = (message:string) => feedback.error(message, {position:"right"})
 
-export function sanitizeOutputFilename(name: string) {
-  let safe = name.replace(/[\\/:*?"<>|\p{Cc}\p{Cf}\p{Cs}]/gu, "_")
-    .replace(/\.{2,}/g, "_").replace(/^[.\s]+|[.\s]+$/g, "")
-  if (/^(con|prn|aux|nul|com[1-9]|lpt[1-9])\s*(\.|$)/i.test(safe)) safe = "_" + safe
-  // Bound UTF-8 bytes while retaining the extension and business/date suffix.
-  const encoder = new TextEncoder()
-  if (encoder.encode(safe).length > 200) {
-    const chars = Array.from(safe)
-    safe = chars.slice(0, 25).join("") + "_" + chars.slice(-23).join("")
+const SAFE_PREVIEW_MIMES = new Set(["application/pdf", "image/png", "image/jpeg", "image/webp"])
+const encoder = new TextEncoder()
+function clipUtf8(text:string, bytes:number) {
+  if (encoder.encode(text).length <= bytes) return text
+  let result = ""
+  for (const char of text) {
+    bytes -= encoder.encode(char).length
+    if (bytes < 0) break
+    result += char
   }
-  return safe
+  return result
+}
+
+function clean(text:string) {
+  return text.replace(/[\\/:*?"<>|\p{Cc}\p{Cf}\p{Cs}]/gu, "_")
+    .replace(/\.{2,}/g, ".").replace(/^[.\s]+|[.\s]+$/g, "")
+}
+
+function fitFilename(base:string, suffix:string) {
+  if (/^(con|prn|aux|nul|com[1-9]|lpt[1-9])\s*(\.|$)/i.test(base)) base = "_" + base
+  return clipUtf8(base, 200 - encoder.encode(suffix).length).replace(/[.\s]+$/g, "") + suffix
+}
+
+export function sanitizeOutputFilename(name: string) {
+  const safe = clean(name)
+  const dot = safe.lastIndexOf(".")
+  if (dot <= 0) return fitFilename(safe, "")
+  const ext = safe.slice(dot)
+  if (encoder.encode(ext).length >= 200) return fitFilename(safe, "")
+  const base = clean(safe.slice(0,dot))
+  const tail = base.match(/(?:_[^_]+)?_\d{8}(?:-\d{4})?$/)?.[0]
+  if (tail && encoder.encode(tail + ext).length < 200)
+    return fitFilename(base.slice(0,-tail.length), tail + ext)
+  return fitFilename(base, ext)
 }
 
 export function parseContentDispositionFilename(header: string | null) {
@@ -59,7 +83,9 @@ export function formatOutputFilename(options: OutputName) {
       !mechanical.test(stem) && stem !== sanitizeOutputFilename(systemName ?? "")) return server
   const [date, time] = formatDateTime(options.now ?? new Date(), { seconds:false }).split(" ")
   const day = date.replaceAll("-", "")
-  return sanitizeOutputFilename(title + "_" + (billNo ? billNo + "_" + day : day + "-" + time.replace(":", "")) + suffix)
+  const stamp = "_" + (billNo ? day : day + "-" + time.replace(":", "")) + "." + clipUtf8(clean(ext.toLowerCase()), 180)
+  const number = billNo ? "_" + clipUtf8(clean(billNo), 199 - encoder.encode(stamp).length) : ""
+  return fitFilename(clean(title), number + stamp)
 }
 
 type Cleanup = { schedule?: (fn: () => void, ms: number) => void, revoke?: (url: string) => void }
@@ -70,6 +96,7 @@ function releaseLater(url: string, options: Cleanup = {}) {
 }
 
 export function downloadBlob(blob: Blob, filename: string, options: Cleanup & { silent?: boolean, testId?: string } = {}) {
+  if (useSessionStore().workspaceSwitching.value) return false
   const name = sanitizeOutputFilename(filename) || "下载文件"
   try {
     const link = document.createElement("a")
@@ -96,8 +123,10 @@ export function captureOutputSession() {
   const session = useSessionStore()
   const account = session.accountSetId.value
   const identity = session.masterDataSessionKey.value
-  const current = () => !!account && !!identity && account === session.accountSetId.value && identity === session.masterDataSessionKey.value
-  return { account, identity, current }
+  const switching = session.workspaceSwitching
+  const current = () => !switching.value && !!account && !!identity && account === session.accountSetId.value && identity === session.masterDataSessionKey.value
+  const onSwitch = (cancel:()=>void) => watch(switching, cancel, { flush:"sync" })
+  return { account, identity, current, switching, onSwitch }
 }
 
 const expired = "登录已失效，请重新登录后重试"
@@ -106,7 +135,11 @@ async function failureMessage(response: Response, rowLimit?:number) {
   switch (response.status) {
     case 401: return expired
     case 403: return "无权执行此打印或导出操作"
-    case 429: return "导出或打印任务繁忙，请稍后再试"
+    case 429: {
+      const delay = response.headers.get("Retry-After") ?? ""
+      return /^\d+$/.test(delay) && Number.isSafeInteger(+delay) && +delay > 0
+        ? "导出或打印任务繁忙，请在 " + Number(delay) + " 秒后重试" : "导出或打印任务繁忙，请稍后再试"
+    }
   }
   if (response.status >= 500) return "打印或导出服务暂时不可用，请稍后重试"
   if (response.status === 409 && response.headers.get("X-Account-Conflict") === "true") return conflict
@@ -136,9 +169,16 @@ export interface TransferOptions extends OutputName {
   onFailure?: (status: number, accountConflict: boolean) => void
 }
 
+export function refreshOutputPermissions(status:number) {
+  if (status === 403 && typeof window !== "undefined") window.dispatchEvent(new Event("partner-permission-refresh"))
+}
+
 export async function runOutputTransfer(options: TransferOptions) {
   const { mode = "download", current, account, requestId, init } = options
-  const signal = options.signal ?? init?.signal
+  const parent = options.signal ?? init?.signal
+  const scope = new AbortController()
+  const signal = parent ? AbortSignal.any([parent, scope.signal]) : scope.signal
+  let printCount: number | undefined
   const session = captureOutputSession()
   let tab: Window | null = null
   let navigated = false
@@ -146,25 +186,26 @@ export async function runOutputTransfer(options: TransferOptions) {
     if (!navigated && tab && !tab.closed) tab.close()
     tab = null
   }
-  const stale = () => signal?.aborted && signal.reason?.name !== "TimeoutError" || !session.current() || current?.() === false
+  const stale = () => signal.aborted && signal.reason?.name !== "TimeoutError" || !session.current() || current?.() === false
   function fail(message = "", status = 0, accountConflict = false) {
     if (message) {
       outputError(message)
-      if (status === 403 && typeof window !== "undefined") window.dispatchEvent(new Event("partner-permission-refresh"))
+      refreshOutputPermissions(status)
       options.onFailure?.(status, accountConflict)
     }
-    return { ok:false as const, blob:null, filename:"", message, status, accountConflict }
+    return { ok:false as const, printCount: printCount !== undefined && !stale() ? printCount : undefined, blob:null, filename:"", message, status, accountConflict }
   }
-  if (signal?.aborted || current?.() === false) return fail()
+  if (signal.aborted || session.switching.value || current?.() === false) return fail()
   if (!session.identity) return fail(expired, 401)
   if (!session.current() || account !== undefined && account !== session.account) return fail(conflict, 409, true)
+  const stop = session.onSwitch(() => scope.abort())
   try {
     // Reserve the preview during the user gesture, before any network await.
     if (mode === "openInTab") {
       tab = window.open("about:blank", "_blank")
       if (!tab) return fail("预览窗口被浏览器拦截，请允许弹出窗口后重试")
       tab.opener = null
-      signal?.addEventListener("abort", closePreview, {once:true})
+      signal.addEventListener("abort", closePreview, {once:true})
     }
     let url = options.url
     if (requestId) {
@@ -181,19 +222,21 @@ export async function runOutputTransfer(options: TransferOptions) {
       const message = await failureMessage(response,options.rowLimit)
       return stale() ? fail() : fail(message, response.status, response.headers.get("X-Account-Conflict") === "true")
     }
+    // The server may already have recorded the print even if delivery fails.
+    const count = response.headers?.get("X-Print-Count")
+    if (count && /^\d+$/.test(count) && Number.isSafeInteger(Number(count))) printCount = Number(count)
     let blob = await response.blob()
     if (stale()) return fail()
-    if (options.expectedMime && blob.type.split(";")[0] !== options.expectedMime)
+    const mime = mode === "openInTab" ? blob.type : blob.type.split(";")[0].trim()
+    if ((mode === "openInTab" && !SAFE_PREVIEW_MIMES.has(mime)) || (options.expectedMime && mime !== options.expectedMime))
       return fail("下载内容与文件类型不一致，请刷新后重试")
-    if (options.csvBom) {
+    if (mode !== "openInTab" && options.csvBom) {
       const data = await blob.text()
       blob = new Blob(["\ufeff", data.replace(/^\ufeff/, "")], {type:"text/csv;charset=utf-8"})
     }
     if (stale() || tab?.closed) return fail()
-    signal?.throwIfAborted()
+    signal.throwIfAborted()
     const filename = formatOutputFilename({ ...options, disposition:response.headers.get("Content-Disposition") })
-    const count = response.headers.get("X-Print-Count")
-    const printCount = count && /^\d+$/.test(count) && Number.isSafeInteger(Number(count)) ? Number(count) : undefined
     if (mode === "download" && !downloadBlob(blob, filename, {testId:options.testId})) return fail()
     if (tab) {
       const objectUrl = URL.createObjectURL(blob)
@@ -205,43 +248,58 @@ export async function runOutputTransfer(options: TransferOptions) {
     return { ok:true as const, status:response.status, blob, filename, printCount, headers:response.headers, message:"" }
   } catch (error) {
     if (stale() || (error as Error)?.name === "AbortError") return fail()
-    return fail(signal?.reason?.name === "TimeoutError" ? "打印或导出超时，请稍后重试" : "网络异常，打印或导出失败，请检查连接后重试")
+    return fail(signal.reason?.name === "TimeoutError" ? "打印或导出超时，请稍后重试" : "网络异常，打印或导出失败，请检查连接后重试")
   } finally {
-    signal?.removeEventListener("abort", closePreview)
+    stop()
+    signal.removeEventListener("abort", closePreview)
     closePreview()
   }
 }
 
 let printing = false
-export function triggerBrowserPrint(options: { title:string, current:()=>boolean, target?:Window }) {
-  const { target = window, title, current } = options
-  if (printing || !current()) return false
+export async function triggerBrowserPrint(options: { title:string, current:()=>boolean, target?:Window, signal?:AbortSignal }) {
+  const { target = window, title, current, signal } = options
+  if (printing || signal?.aborted || !current()) return false
   const session = captureOutputSession()
   if (!session.current()) {
     outputError(session.identity ? conflict : expired)
     return false
   }
   const previous = document.title
-  // The iframe can be detached by the bridge's own afterprint handler.
   const targetDocument = target.document
   const original = targetDocument.title
   const name = sanitizeOutputFilename(title) || "打印单据"
-  const restore = () => {
-    if (document.title === name) document.title = previous
-    if (targetDocument.title === name) targetDocument.title = original
-    printing = false
-  }
   printing = true
-  try {
-    target.addEventListener("afterprint", restore, { once:true })
-    document.title = targetDocument.title = name
-    target.print()
-    return true
-  } catch {
-    outputError("浏览器打印失败，请检查打印设置后重试")
-    return false
-  } finally {
-    target.removeEventListener("afterprint", restore)
-    restore()
-  }
+  return new Promise<boolean>(resolve => {
+    let settled = false
+    const finish = () => restore(session.current() && current())
+    const cancel = () => restore(false)
+    const stop = session.onSwitch(cancel)
+    const timer = setTimeout(cancel, 120_000)
+    function restore(success:boolean) {
+      if (settled) return
+      settled = true
+      clearTimeout(timer)
+      stop()
+      target.removeEventListener("afterprint", finish)
+      target.removeEventListener("pagehide", cancel)
+      window.removeEventListener("pagehide", cancel)
+      signal?.removeEventListener("abort", cancel)
+      if (document.title === name) document.title = previous
+      if (targetDocument.title === name) targetDocument.title = original
+      printing = false
+      resolve(success)
+    }
+    try {
+      target.addEventListener("afterprint", finish, { once:true })
+      target.addEventListener("pagehide", cancel, { once:true })
+      window.addEventListener("pagehide", cancel, { once:true })
+      signal?.addEventListener("abort", cancel, { once:true })
+      document.title = targetDocument.title = name
+      target.print()
+    } catch {
+      restore(false)
+      outputError("浏览器打印失败，请检查打印设置后重试")
+    }
+  })
 }

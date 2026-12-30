@@ -487,6 +487,8 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     { immediate: true }
   );
 
+  watch([canOutput, () => form.billNo, () => form.documentId, stockCountContextRevision], output.cancel, { flush: "sync" });
+
   // Old push-down payloads can contain only a code. Never resolve it into a later document or account.
   watch([()=>form.partyCode,()=>form.partyId,()=>form.billNo,()=>form.documentId,()=>form.lines,
     documentSessionKey,stockCountSessionKey,canEdit],async (_,__,cleanup)=>{
@@ -1448,7 +1450,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     const current = () => isCurrent() && canOutput.value && form.billNo === billNo && form.documentId === documentId;
     return output.run(ext, async signal => {
       const result = await outputDocument(type, billNo, ext, outputMode, signal, current);
-      if (!signal.aborted && current() && result.ok && result.printCount !== undefined)
+      if (!signal.aborted && current() && result.printCount !== undefined)
         form.printCount = Math.max(form.printCount ?? 0, result.printCount);
     });
   }

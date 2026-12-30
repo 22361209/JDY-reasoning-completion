@@ -10,12 +10,12 @@ export function useOutputTask() {
     for (const controller of requests.values()) controller.abort()
     requests.clear()
   }
-  watch([activeTabId, session.accountSetId, session.masterDataSessionKey], cancel, { flush:"sync" })
+  watch([activeTabId, session.accountSetId, session.masterDataSessionKey, session.workspaceSwitching], cancel, { flush:"sync" })
   onDeactivated(cancel)
   onBeforeUnmount(cancel)
 
   async function run<T>(key:string, action:(signal:AbortSignal) => Promise<T>, parent?:AbortSignal) {
-    if (requests.has(key) || parent?.aborted) return
+    if (session.workspaceSwitching.value || requests.has(key) || parent?.aborted) return
     const controller = new AbortController()
     requests.set(key, controller)
     const signal = parent ? AbortSignal.any([parent, controller.signal]) : controller.signal

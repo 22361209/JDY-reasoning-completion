@@ -323,7 +323,7 @@ async function printBill() {
     tickets.value=printable;
     printing.value=true;
     await nextTick();
-    try { triggerBrowserPrint({
+    try { await triggerBrowserPrint({signal,
       current:()=>current() && !signal.aborted && b===bill.value,
       title:formatOutputFilename({title:title.value,billNo:b.billNo,ext:"pdf"})
     }); }

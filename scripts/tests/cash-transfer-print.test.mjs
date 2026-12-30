@@ -256,7 +256,7 @@ test("模板监听在权限声明后同步初始化，切账套或角色清空�
     assert.doesNotMatch(readFileSync(file.parentPath+"/"+file.name,"utf8"),
       /v-html|innerHTML|outerHTML|insertAdjacentHTML|document\.write|srcdoc/,file.name);
   const bridge = read("modules/print/printBridge.ts").replace(/^import .*$/gm,"").replace(/^const stylesheet = .*$/m,'const stylesheet="local";').replace("export function","function");
-  for (const scenario of ["afterprint","timeout","pagehide","unmount","fonts","waiting","style","throw"]) {
+  for (const scenario of ["afterprint","timeout","pagehide","unmount","switching","fonts","waiting","style","throw"]) {
     const host={querySelectorAll:()=>[]};
     const link=new EventTarget(), target=new EventTarget(), win=new EventTarget();
     let timer,removed=0,focused=0,printed=0;
@@ -271,19 +271,22 @@ test("模板监听在权限声明后同步初始化，切账套或角色清空�
     target.focus=()=>focused++;
     target.print=()=>{printed++;if(scenario==="throw")throw Error();};
     const frame={style:{},contentWindow:target,remove(){removed++;}};
-    const print=execute(bridge+"\nreturn printSheets;",{...outputFixture({window:win}),window:win,document:{body:{append(){}},createElement:()=>frame}});
+    const fixture=outputFixture({window:win});
+    const print=execute(bridge+"\nreturn printSheets;",{...fixture,window:win,document:{body:{append(){}},createElement:()=>frame}});
     const cancel=print(host,x=>results.push(x));
     print(host,()=>assert.fail("duplicate"));
+    if(scenario==="switching") fixture.fixtureSession.workspaceSwitching.value=true;
     link.dispatchEvent(new Event(scenario==="style"?"error":"load"));
     await new Promise(resolve=>setImmediate(resolve));
     if(scenario==="afterprint")target.dispatchEvent(new Event("afterprint"));
     if(scenario==="pagehide")win.dispatchEvent(new Event("pagehide"));
     if(scenario==="unmount")cancel();
     if(["timeout","waiting"].includes(scenario))timer();
+    await new Promise(resolve=>setImmediate(resolve));
     assert.equal(timer,null);
     assert.equal(removed,1);
     assert.deepEqual(results,[scenario!=="afterprint"]);
-    assert.equal(printed,["fonts","waiting","style"].includes(scenario)?0:1);
+    assert.equal(printed,["fonts","waiting","style","switching"].includes(scenario)?0:1);
     assert.equal(focused,printed);
     cancel();
     assert.equal(removed,1);
@@ -1109,3 +1112,22 @@ test("旧下推按编码补齐往来 ID，切账套后迟到的候选不得覆�
     assert.equal(form.partyId,"new");
   } finally { scope.stop(); }
 });
+
+test("打印次数登记 403 刷新权限且仍提示核对",async()=>{
+  const win=new EventTarget()
+  let refresh=0
+  win.addEventListener("partner-permission-refresh",()=>refresh++)
+  const dialog=read("modules/print/DocumentPrintPreviewDialog.vue")
+  const source=dialog.slice(dialog.indexOf("const onPrint=async"),dialog.indexOf("dispose = printSheets"))
+  const error={}
+  const register=execute(source+"\nreturn onPrint;",{
+    ...outputFixture({window:win}),error,owner:new AbortController().signal,account:"A",bill:"B",type:"sales-order",
+    requestId:"R",d:{documentId:"id",template:{templateCode:"T"}},fetch:async(url)=>{
+      assert.match(url,/\/print-record$/)
+      return new Response(null,{status:403})
+    }
+  })
+  await register()
+  assert.equal(refresh,1)
+  assert.match(error.value,/打印次数登记失败，请刷新单据核对/)
+})

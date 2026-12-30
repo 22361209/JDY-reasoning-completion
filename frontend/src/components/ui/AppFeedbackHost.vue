@@ -1,10 +1,13 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref, shallowRef, watchPostEffect } from "vue"
+import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watchPostEffect } from "vue"
 import { appFeedback, connectNotices, type Notice } from "./useAppFeedback"
 
-const host = ref<HTMLElement>()
+const hosts = ref<HTMLElement[]>([])
 const target = shallowRef<HTMLElement>(document.body)
 const items = shallowRef<Notice[]>([])
+const groups = computed(() => [undefined, "right"].map(position => ({
+  position, notices: items.value.filter(item => item.position === position)
+})).filter(group => group.notices.length))
 const timers = new Map<Notice, number>()
 function remove(item: Notice) {
   window.clearTimeout(timers.get(item))
@@ -13,7 +16,7 @@ function remove(item: Notice) {
 }
 const disconnect = connectNotices(item => {
   if (target.value !== document.body && (!target.value.isConnected || !(target.value as HTMLDialogElement).open)) retarget()
-  const previous = items.value.find(entry => entry.tone === item.tone && entry.message === item.message &&
+  const previous = items.value.find(entry => entry.position === item.position && entry.tone === item.tone && entry.message === item.message &&
     entry.action?.label === item.action?.label && !!entry.persistent === !!item.persistent)
   if (previous) remove(previous)
   if (items.value.length >= 5) remove(items.value.find(entry => !entry.persistent) ?? items.value[0])
@@ -48,12 +51,31 @@ onMounted(() => {
   observer.observe(document.body, { childList: true, attributes: true, attributeFilter: ["open"], subtree: true })
   retarget()
 })
-watchPostEffect(() => {
-  const el = host.value
-  if (!el?.showPopover || !el.isConnected) return
-  if (el.parentElement === target.value && items.value.length) {
-    if (!el.matches(":popover-open")) el.showPopover()
-  } else el.hidePopover()
+watchPostEffect(cleanup => {
+  for (const el of hosts.value) {
+    if (!el?.showPopover || !el.isConnected) continue
+    if (el.parentElement === target.value && items.value.length) {
+      if (!el.matches(":popover-open")) el.showPopover()
+    } else el.hidePopover()
+  }
+  const center = hosts.value.find(el => !el.classList.contains("right"))
+  if (!center) return
+  const right = hosts.value.find(el => el.classList.contains("right"))
+  if (!right) {
+    center.style.marginTop = ""
+    return
+  }
+  // Keep the download in place on narrow screens. Stack only when the two groups intersect.
+  const align = () => {
+    const side = right.getBoundingClientRect()
+    center.style.marginTop = center.getBoundingClientRect().right > side.left ? side.height + "px" : ""
+  }
+  const resize = new ResizeObserver(align)
+  resize.observe(center)
+  resize.observe(right)
+  resize.observe(document.documentElement)
+  cleanup(() => resize.disconnect())
+  align()
 })
 onBeforeUnmount(() => {
   disconnect()
@@ -63,8 +85,8 @@ onBeforeUnmount(() => {
 </script>
 <template>
   <Teleport :to="target">
-    <div v-if="items.length" ref="host" class="app-feedback" :class="{right:items.at(-1)?.position==='right'}" popover="manual" role="status" aria-live="polite">
-      <div v-for="(item,index) in items" :key="index" class="app-notice" :data-tone="item.tone">
+    <div v-for="group in groups" :key="group.position ?? 'center'" ref="hosts" class="app-feedback" :class="{right:group.position==='right'}" popover="manual" role="status" aria-live="polite">
+      <div v-for="(item,index) in group.notices" :key="index" class="app-notice" :data-tone="item.tone">
         <span>{{ item.message }}</span>
         <AppButton v-if="item.action" variant="secondary" @click="remove(item); item.action.run()">{{ item.action.label }}</AppButton>
         <ModalClose inline aria-label="关闭提示" @close="remove(item)" />

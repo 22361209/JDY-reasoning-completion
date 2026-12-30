@@ -5,7 +5,12 @@ const active = new WeakSet<HTMLElement>();
 export function printSheets(host: HTMLElement, done: (failed:boolean,reason?:string) => void, paper?:{width:number;height:number;title:string;marginMm?:number;onPrint?:()=>void}) {
   if (active.has(host)) return () => {};
   active.add(host);
-  const {current} = captureOutputSession();
+  const {current,onSwitch} = captureOutputSession();
+  if (!current()) {
+    active.delete(host);
+    done(true);
+    return () => {};
+  }
   const frame = document.createElement("iframe");
   const abort = new AbortController();
   const {signal} = abort;
@@ -13,12 +18,14 @@ export function printSheets(host: HTMLElement, done: (failed:boolean,reason?:str
   function dispose(failed:boolean,reason?:string) {
     if (signal.aborted) return;
     window.clearTimeout(timeout);
+    stop();
     abort.abort();
     active.delete(host);
     frame.remove();
     done(failed,reason);
   }
   const cancel = () => dispose(true);
+  const stop = onSwitch(cancel);
   async function run() {
     try {
       frame.title = "打印单据";
@@ -36,7 +43,6 @@ export function printSheets(host: HTMLElement, done: (failed:boolean,reason?:str
         doc.head.append(rule);
       }
       const link = doc.createElement("link");
-      target.addEventListener("afterprint", () => dispose(false), {signal});
       window.addEventListener("pagehide", cancel, {signal});
       link.rel = "stylesheet";
       link.href = stylesheet;
@@ -58,8 +64,9 @@ export function printSheets(host: HTMLElement, done: (failed:boolean,reason?:str
       }
       target.focus();
       if (!signal.aborted) {
-        if (triggerBrowserPrint({target, title:paper?.title ?? "打印单据", current})) paper?.onPrint?.();
-        else dispose(true);
+        const printed = await triggerBrowserPrint({target, signal, title:paper?.title ?? "打印单据", current});
+        if (printed && !signal.aborted && current()) paper?.onPrint?.();
+        dispose(!printed);
       }
     } catch(e) { dispose(true,e instanceof Error && e.message==="打印版面溢出"?e.message:undefined); }
   }

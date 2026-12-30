@@ -89,9 +89,13 @@ async function submit() {
     message.value=result; close();
   })) await read(load);
 }
-function printTickets(){triggerBrowserPrint({
-  current:()=>current() && visible.value, title:formatOutputFilename({title:"跨厂调拨跟车小票",ext:"pdf"})
-});}
+function printTickets() {
+  return read(async signal=>{
+    await triggerBrowserPrint({
+      signal, current:()=>current() && visible.value, title:formatOutputFilename({title:"跨厂调拨跟车小票",ext:"pdf"})
+    });
+  });
+}
 function display(row:Record<string,string>,key:string) {
   const value=row[key];
   return ["dispatchQty","receivedQty","shortage","variancePending","lost"].includes(key)?quantity(value):value;
@@ -163,7 +167,7 @@ function display(row:Record<string,string>,key:string) {
         </template>
       </fieldset>
       <footer><button :disabled="writing" @click="dismiss.close">关闭</button>
-        <button v-if="action==='跟车小票'" :disabled="!manifest.some(l=>l.ticket)||blocked" @click="printTickets">打印小票</button>
+        <button v-if="action==='跟车小票'" :disabled="!manifest.some(l=>l.ticket)||blocked||busy" @click="printTickets">打印小票</button>
         <button v-else :class="action===actions[1] || action===actions[2] ? 'danger-action' : 'blue primary-action'" :disabled="busy||blocked||(selected?.state==='DRAFT' && !manifest.length)||(action===actions[2]&&!returned)" @click="submit">{{"确认"+action}}</button>
       </footer>
     </dialog>

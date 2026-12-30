@@ -378,7 +378,7 @@ test("output inherits display mode and adjustment preview handles temporary cont
   let sent;
   const fetch=globalThis.fetch;
   t.after(()=>{globalThis.fetch=fetch;});
-  globalThis.fetch=async(url,options)=>{sent={url,options};return new Response("ok",{headers:{"X-Print-Count":"3"}})};
+  globalThis.fetch=async(url,options)=>{sent={url,options};return new Response("ok",{headers:{"X-Print-Count":"3","Content-Type":"application/pdf"}})};
   const store={useSessionStore:()=>({accountSetId:{value:"A"},masterDataSessionKey:{value:"S"}})};
   const output=load("../services/tradeOutput",{"../app/documentModel":{printTemplateDocumentTypes:[]},
     "./outputPipeline":outputFixture(store),"../stores/session":store,"./clientUuid":load("../services/clientUuid")});
@@ -397,6 +397,9 @@ test("output inherits display mode and adjustment preview handles temporary cont
   }
   assert.equal(tokens.size,3);
   assert.equal(await output.tradeOutput({tradeType:"purchaseOrder",billNo:"P",printCount:5},"print.pdf",true),5);
+  const closed=load("../services/tradeOutput",{"../app/documentModel":{printTemplateDocumentTypes:[]},
+    "./outputPipeline":outputFixture({...store,window:{open:()=>({closed:true})}})});
+  assert.equal(await closed.tradeOutput({tradeType:"purchaseOrder",billNo:"P"},"print.pdf",true),3);
   t.mock.timers.tick(60000);
   const dialog=read("modules/master-data/partner-price/PartnerPriceAdjustmentDialog.vue");
   const condition=dialog.match(/if \(\(e as .*?\)\.status (=== 409 .*?)\) \{/)[1];

@@ -462,11 +462,11 @@ function clearAttachmentViews(group: ProductAttachmentGroup) {
 function downloadAttachment(file: AttachmentView) {
   const session = captureOutputSession();
   if (!session.current() || props.account !== session.account) {
-    appFeedback.error("当前账套已变更，请刷新后重试");
+    appFeedback.error(session.identity ? "当前账套已变更，请刷新后重试" : "登录已失效，请重新登录后重试", { position: "right" });
     return;
   }
   try { downloadBlob(productAttachmentBlob(file), file.name); }
-  catch { appFeedback.error("附件读取失败，请重新打开资料后重试"); }
+  catch { appFeedback.error("附件读取失败，请重新打开资料后重试", { position: "right" }); }
 }
 
 function setAttachmentViews(group: ProductAttachmentGroup, files: ProductAttachmentFile[]) {

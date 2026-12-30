@@ -42,7 +42,7 @@
 </template>
 
 <script setup lang="ts">
-import { runOutputTransfer, formatOutputFilename } from "../../services/outputPipeline.ts"
+import { runOutputTransfer, formatOutputFilename, refreshOutputPermissions } from "../../services/outputPipeline.ts"
 import { useOutputTask } from "../../composables/useOutputTask.ts"
 import FeedbackToast from "../../components/FeedbackToast.vue";
 import SettingsDialog from "../../components/SettingsDialog.vue";
@@ -157,6 +157,7 @@ function print() {
       const response=await fetch("/api/documents/"+type+"/"+encodeURIComponent(bill)+"/print-record",{
         method:"POST",headers:{"Content-Type":"application/json","X-Account-Set-Id":account},body:JSON.stringify({requestId,documentId:d.documentId,displayMode:d.displayMode,templateCode:d.template.templateCode})
       });
+      if (!owner.aborted) refreshOutputPermissions(response.status);
       if (!response.ok) throw new Error();
       const result=await response.json();
       if (!owner.aborted && session.accountSetId.value===account && bill===props.billNo && type===props.type && data.value?.documentId===d.documentId) emit("printed",result.printCount);
@@ -178,7 +179,7 @@ async function pdf() {
       title, billNo:props.billNo, ext:"pdf", requestId:true, systemName:props.type+"-"+props.billNo,
       signal:AbortSignal.any([signal,AbortSignal.timeout(15000)])
     }), owner);
-    if (!owner.aborted && result?.ok && result.printCount !== undefined) emit("printed",result.printCount);
+    if (!owner.aborted && result?.printCount !== undefined) emit("printed",result.printCount);
   } finally {
     if (!owner.aborted) downloading.value = false;
   }

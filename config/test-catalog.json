@@ -88645,7 +88645,7 @@
     },
     "scripts/tests/bom-import-async.test.mjs": {
       "count": 33,
-      "sha256": "2c4c687a521f7fd3b5edcbeda2c66ffac3f8f514bfdecf6027201a37b15b390b"
+      "sha256": "9ec8f0a02d2581115212868969f56c29f790fac1b61b244405e3ab4d81e40332"
     },
     "scripts/tests/bom-phase2.test.mjs": {
       "count": 10,
@@ -88660,8 +88660,8 @@
       "sha256": "c02d7792366c2acbb97f04d212bc24e15e3a6361f85c4e2a544608c44e6b10be"
     },
     "scripts/tests/cash-transfer-print.test.mjs": {
-      "count": 20,
-      "sha256": "276c67544df1666dd278bc12d38a5998944952ce45dc53314ff422eec795cf66"
+      "count": 21,
+      "sha256": "db58cd2922127d936cad1997974701ef1f4e4f0d809c9f60cf4840f7aba779cd"
     },
     "scripts/tests/control-arm-kit.test.mjs": {
       "count": 25,
@@ -88745,7 +88745,7 @@
     },
     "scripts/tests/partner-price-trade.test.mjs": {
       "count": 17,
-      "sha256": "7b3f6f78e7f5988b2bc7e7751769e65263ba78ca373d8810ab6a8bab15bb4782"
+      "sha256": "54494ac5fc4a83a6023387d6f1574025890ede319a3e289c389e9116ae5fd285"
     },
     "scripts/tests/plant-transfer-core.test.mjs": {
       "count": 18,
@@ -88821,7 +88821,7 @@
     },
     "scripts/tests/sales-catalog-core.test.mjs": {
       "count": 23,
-      "sha256": "6168c27918a5b4b2622e342b5abc120deba78a67442ac3d70577e3f0003acc12"
+      "sha256": "5917c2e4c3e49174d9b425c1da1199f9d4b8ab1b947aa64c688fc7249beadee9"
     },
     "scripts/tests/sales-lean3doc-core.test.mjs": {
       "count": 13,
@@ -88877,7 +88877,7 @@
     },
     "scripts/tests/production-routing.test.mjs": {
       "count": 16,
-      "sha256": "d148f22086fbc6d8687beb7523f6891a032dfe7499dfdf9006f89a0a28471d27"
+      "sha256": "8597d99f0be9e77872e4974702d0001bae382bd617db06ec4997a36cbcc08542"
     },
     "scripts/tests/reference-fields.test.mjs": {
       "count": 15,
@@ -88949,11 +88949,11 @@
     },
     "scripts/tests/output-browser.test.mjs": {
       "count": 1,
-      "sha256": "bf3d9b5d1e9e379584603faa674f05e8f8c561cdb3cd9ec22a39ba36454e51ac"
+      "sha256": "4a8e57dc48bdfca5296db8894f8ac7153c3fe228df024999edea3ae221d0cf9b"
     },
     "scripts/tests/output-pipeline.test.mjs": {
-      "count": 7,
-      "sha256": "d50e1a0ddb52975b42c71e9d802bdf831d7101237858066709bac11e3b707dc7"
+      "count": 13,
+      "sha256": "dc853b59da45bc300073fe20a9cf537f4e574b357ed879d4cb684a4fe6ad56d8"
     }
   }
 }

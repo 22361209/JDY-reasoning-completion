@@ -1379,7 +1379,7 @@ const pendingTodosByList = reactive<Record<string, PendingTodoContext>>({});
 let pendingTodoRevision = 0;
 const activePendingTodo = computed(() => pendingTodosByList[tabs.activeTabId.value] ?? null);
 const selectedAccountSetCode = ref(session.accountSetCode.value);
-const accountSetSwitching = ref(false);
+const accountSetSwitching = session.workspaceSwitching;
 provide("workspaceSwitching",accountSetSwitching);
 const accountSetSwitchMessage = ref("");
 const activeModuleName = ref("销售管理");

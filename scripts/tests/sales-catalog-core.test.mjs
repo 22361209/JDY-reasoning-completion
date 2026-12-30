@@ -31,7 +31,8 @@ function component(file, deps = {}) {
 const { h } = frontend("vue")
 const session = {accountSetId:frontend("vue").ref("tenant"),hasPermission:k=>rights.includes(k)}
 let rights = []
-const pipeline=outputFixture({useSessionStore:()=>({...session,masterDataSessionKey:frontend("vue").ref("fixture")}),
+const outputWindow=new EventTarget()
+const pipeline=outputFixture({window:outputWindow,useSessionStore:()=>({...session,masterDataSessionKey:frontend("vue").ref("fixture")}),
   fetch:(...args)=>fetch(...args),setTimeout:(...args)=>setTimeout(...args),
   document:{body:{appendChild(){}},createElement:()=>globalThis.document.createElement("a")}})
 const api = compile(read("salesApi.ts"),{
@@ -100,6 +101,7 @@ test("only material maintainers can submit packaging and every write carries the
   assert.match(await render(catalog,"sales.catalog.read","master.product.write"),/维护/)
   assert.match(await render(catalog,"sales.catalog.read","sales.catalogPrice.read"),/目录价/)
   assert.doesNotMatch(await render(catalog,"sales.catalog.read","sales.catalogPrice.manage"),/目录价/)
+  assert.match(read("CatalogPage.vue"),/language\.value==="en"\?"Catalog":"产品目录"/)
   assert.match(read("CatalogPage.vue"),/expectedVersion:row.version/)
   assert.equal(read("CatalogPage.vue").match(/expectedVersion:row.profileVersion/g).length,2)
 })
@@ -262,6 +264,10 @@ test("transport checks account conflict first and rejects stale bodies, proxy HT
     fetch.mock.mockImplementation(async()=>new Response("<html/>",{status}))
     await assert.rejects(x.api("sales/prospects"),pattern)
   }
+  let refreshed=0
+  outputWindow.addEventListener("partner-permission-refresh",()=>refreshed++,{once:true})
+  await assert.rejects(x.api("sales/inquiries/check_preview",{}),/权限/)
+  assert.equal(refreshed,1)
   fetch.mock.mockImplementation(async()=>{throw new TypeError("offline")})
   await assert.rejects(x.api("path"),/网络/)
   paused=true

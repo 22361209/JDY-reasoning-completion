@@ -1,4 +1,5 @@
 import { readFileSync, readdirSync } from "node:fs"
+import { createHash } from "node:crypto"
 import { createRequire } from "node:module"
 import { execFileSync } from "node:child_process"
 import assert from "node:assert/strict"
@@ -9,9 +10,20 @@ const { parse:template } = frontend("@vue/compiler-dom")
 const root = new URL("../frontend/src/",import.meta.url)
 const syntax = { sourceType:"module", plugins:["typescript","jsx"] }
 const relevant = /createObjectURL|download|createElement|print|['"`]\s*\+|saveAs|runOutputTransfer|export|\\[ux]|&#/i
-const outputs = /createObjectURL|download|createElement|print|['"`]\s*\+|saveAs|\\[ux]|&#|\.(csv|xlsx?|pdf|zip|docx?)\b/i
-const filename = /\.(?:csv|xlsx?|pdf|zip|docx?|html?)$/i
-const global = new Set(["window","globalThis","self","document.defaultView"])
+const outputs = /createObjectURL|download|createElement|print|['"`]\s*\+|saveAs|runOutputTransfer|\\[ux]|&#|\.(csv|xlsx?|pdf|zip|docx?|json|html?)\b/i
+const filename = /\.(?:csv|xlsx?|pdf|zip|docx?|json|html?)$/i
+const global = new Set(["window","globalThis","self","document.defaultView","top","parent"])
+const previewQuota = new Map([
+  ["features/shipment-photo/usePhotoPreview.ts",1],
+  ["modules/master-data/MasterDataRecordPage.vue",1],
+  ["modules/mobile/qrScanner.ts",1],
+  ["modules/mobile/useProduct.ts",1],
+  ["modules/production/welding-sop-core/WeldingDesk.vue",2],
+  ["modules/quality/InspectionReport.vue",3],
+  ["modules/quality/MobileInspectionSheet.vue",1],
+  ["modules/quality/QualityWorkbench.vue",2],
+  ["modules/sales/catalog-core/CatalogPage.vue",1]
+])
 function walk(node, visit) {
   if (!node?.type || typeof node.type !== "string") return
   visit(node)
@@ -25,13 +37,15 @@ function walk(node, visit) {
 
 export function checkOutput(file, source) {
   if (file === "services/outputPipeline.ts" || !outputs.test(source)) return []
-  const hits = [], aliases = new Map(), values = new Map()
+  const hits = [], aliases = new Map(), values = new Map(), objects = new Map()
+  let previews = previewQuota.get(file) ?? 0
   const unwrap = n => ["TSNonNullExpression","TSAsExpression","TSSatisfiesExpression","TSTypeAssertion"].includes(n?.type) ? unwrap(n.expression) : n
   function literal(node) {
     const n = unwrap(node)
     if (n?.type==="Identifier") return values.get(n.name)
     if (n?.type==="StringLiteral") return n.value
-    if (n?.type==="TemplateLiteral") return n.quasis.map(x=>x.value.cooked).join("#")
+    if (n?.type==="TemplateLiteral") return n.quasis.map((x,i)=>x.value.cooked +
+      (i<n.expressions.length ? literal(n.expressions[i])??"#" : "")).join("")
     if (n?.type==="BinaryExpression" && n.operator==="+") return (literal(n.left)??"#")+(literal(n.right)??"#")
   }
   const key = (n, computed) => computed ? literal(n) : n?.name ?? literal(n)
@@ -41,7 +55,14 @@ export function checkOutput(file, source) {
     if (n.type==="Identifier") return aliases.get(n.name) ?? n.name
     if (n.type.endsWith("MemberExpression")) return name(n.object)+"."+key(n.property,n.computed)
     if (n.type==="SequenceExpression") return name(n.expressions.at(-1))
-    if (n.type.endsWith("CallExpression") && name(n.callee).endsWith(".bind")) return name(n.callee.object)
+    if (n.type.endsWith("CallExpression")) {
+      const path = name(n.callee)
+      if (path.endsWith(".bind")) return name(n.callee.object)
+      if (/(?:^|\.)createElement(?:NS)?(?:\.call|\.apply)?$/.test(path)) {
+        const {method,args} = invocation(n,path)
+        if (literal(args[method==="createElementNS"?1:0])?.toLowerCase()==="a") return "@anchor"
+      }
+    }
     return ""
   }
   function bind(left, path) {
@@ -50,17 +71,44 @@ export function checkOutput(file, source) {
     if (left.type==="ObjectPattern") for (const p of left.properties)
       if (p.type==="ObjectProperty") bind(p.value,path+"."+key(p.key,p.computed))
   }
-  function inspect(code) {
-    if (!relevant.test(code) && ![...aliases.keys()].some(k=>code.includes(k))) return
+  function invocation(n,path) {
+    const parts = path.replace(/\.(?:call|apply|bind)$/,"").split(".")
+    const args = path.endsWith(".apply") ? unwrap(n.arguments[1])?.elements ?? [] :
+      /\.(call|bind)$/.test(path) ? n.arguments.slice(1) : n.arguments
+    return {method:parts.pop(), owner:parts.join("."), args}
+  }
+  function browserPrint(path) {
+    if (path==="print") return true
+    if (!path.endsWith(".print")) return false
+    const owner = path.slice(0,-6)
+    return global.has(owner) || /(?:^|\.)(?:defaultView|contentWindow|top|parent|frames\.[^.]+)$/.test(owner)
+  }
+  function carriesDownload(node, seen=new Set()) {
+    const n = unwrap(node)
+    if (!n || seen.has(n)) return false
+    seen.add(n)
+    if (n.type==="Identifier") return carriesDownload(objects.get(n.name),seen)
+    return n.type==="ObjectExpression" && n.properties.some(p=>p.type==="SpreadElement"
+      ? carriesDownload(p.argument,seen) : key(p.key,p.computed)==="download")
+  }
+  function inspect(code, directive) {
+    if (!relevant.test(code) && !outputs.test(code) && ![...aliases.keys(),...values.keys(),...objects.keys()].some(k=>code.includes(k))) return
     let ast
     try { ast = parse(code,syntax) }
     catch (error) { throw Error(file+" "+code.slice(0,180)+" "+error.message) }
     const add = (rule,n) => hits.push({rule,file,value:code.slice(n.start,n.end).slice(0,140)})
+    if (directive && ast.program.body.length===1) {
+      const expr = ast.program.body[0].expression
+      if (directive==="on" && browserPrint(name(expr))) add("raw-window-print",expr)
+      if (directive==="spread" && carriesDownload(expr)) add("raw-blob-download",expr)
+    }
     walk(ast,n=>{
+      if (n.type==="FunctionDeclaration" && n.id?.name==="print") aliases.set("print","@local.print")
       if (n.type==="VariableDeclarator" || n.type==="AssignmentExpression") {
         const left = n.id ?? n.left, right = n.init ?? n.right
         if (left.type.endsWith("MemberExpression") && key(left.property,left.computed)==="download") add("raw-blob-download",n)
         if (right) {
+          if (left.type==="Identifier" && unwrap(right).type==="ObjectExpression") objects.set(left.name,unwrap(right))
           const value = literal(right)
           if (left.type==="Identifier" && value!==undefined) values.set(left.name,value)
           bind(left,name(right))
@@ -69,20 +117,28 @@ export function checkOutput(file, source) {
       if (n.type==="ImportSpecifier") bind(n.local,n.imported.name)
       if (n.type==="JSXAttribute" && n.name.name==="download") add("raw-blob-download",n)
       if (!n.type.endsWith("CallExpression")) return
-      const path = name(n.callee).replace(/\.(?:call|apply|bind)$/,"")
-      const parts = path.split("."), method = parts.pop(), owner = parts.join(".")
-      if (method==="print" && (!owner || global.has(owner) || /(?:^|\.)(?:defaultView|contentWindow)$/.test(owner)))
-        add("raw-window-print",n)
-      const args = n.arguments
-      if (method==="createObjectURL" && !/\/\* image-preview \*\/\s*$/.test(code.slice(Math.max(0,n.start-32),n.start)) ||
-          method==="setAttribute" && literal(args[0])?.toLowerCase()==="download" ||
-          method==="createElement" && literal(args[0])?.toLowerCase()==="a") add("raw-blob-download",n)
-      function staticName(node) {
+      const {method,owner,args} = invocation(n,name(n.callee))
+      if (browserPrint(owner ? owner+"."+method : method)) add("raw-window-print",n)
+      if (method==="createObjectURL") {
+        const marked = /\/\* image-preview \*\/\s*$/.test(code.slice(Math.max(0,n.start-32),n.start))
+        if (marked && previews>0) previews--
+        else add("raw-blob-download",n)
+      }
+      if (method==="setAttribute" && literal(args[0])?.toLowerCase()==="download" ||
+          method==="assign" && owner==="Object" && args.slice(1).some(arg=>carriesDownload(arg)) ||
+          method==="click" && (owner==="@anchor" || name(n.arguments[0])==="@anchor"))
+        add("raw-blob-download",n)
+      function staticName(node, seen=new Set()) {
         const item = unwrap(node)
-        if (item?.type==="ConditionalExpression") return staticName(item.consequent) || staticName(item.alternate)
-        if (item?.type==="ObjectExpression") return item.properties.some(p=>/^(fileName|filename|name|originalName)$/.test(key(p.key,p.computed)) && staticName(p.value))
+        if (!item || seen.has(item)) return false
+        seen.add(item)
+        if (item.type==="Identifier" && objects.has(item.name)) return staticName(objects.get(item.name),seen)
+        if (item?.type==="ConditionalExpression") return staticName(item.consequent,seen) || staticName(item.alternate,seen)
+        if (item?.type==="ObjectExpression") return item.properties.some(p=>
+          p.type==="SpreadElement" ? staticName(p.argument,seen) :
+            /^(fileName|filename|name|originalName|title)$/.test(key(p.key,p.computed)) && staticName(p.value,seen))
         const value = literal(item)
-        return filename.test(value??"") && !value.includes("/") && !/^\d{8}/.test(value) && !/\d{8}(?:-\d{4})?\./.test(value)
+        return filename.test(value??"") && !value.includes("/")
       }
       if (/download|export|saveAs|runOutputTransfer/i.test(method) &&
           !/^(formatOutputFilename|parseContentDispositionFilename)$/.test(method) &&
@@ -99,13 +155,14 @@ export function checkOutput(file, source) {
       for (const p of node.props ?? []) {
         if (p.name==="download" || p.arg?.content==="download" && p.name==="bind")
           hits.push({rule:"raw-blob-download",file,value:p.loc.source})
-        if (p.exp && ["on","bind","if","else-if","show"].includes(p.name) &&
-            (outputs.test(p.exp.content) || [...aliases.keys()].some(k=>p.exp.content.includes(k))))
-          inspect(p.name==="on" ? p.exp.content : "("+p.exp.content+")")
+        if (p.exp && ["on","bind","if","else-if","show"].includes(p.name)) {
+          const spread = p.name==="bind" && !p.arg && node.tag==="a"
+          inspect(p.name==="on" ? p.exp.content : "("+p.exp.content+")",spread ? "spread" : p.name)
+        }
       }
       node.children?.forEach(scan)
     }
-    if (outputs.test(html) || aliases.size) scan(template(html))
+    if (outputs.test(html) || aliases.size || values.size || objects.size) scan(template(html))
   }
   return hits
 }
@@ -126,7 +183,7 @@ const git = (...args)=>execFileSync("git",args,{cwd:new URL("../",import.meta.ur
 export function checkHistory(run=git, working=readFileSync(new URL("../"+baseline,import.meta.url),"utf8")) {
   assert.equal(run("rev-parse","--is-shallow-repository").trim(),"false","输出门禁需要完整历史 fetch-depth: 0")
   run("merge-base","--is-ancestor",anchor,"HEAD")
-  const states = new Map([[anchor,zero]])
+  const states = new Map()
   function compare(snapshot, parents) {
     const now = JSON.parse(snapshot)
     for (const parent of parents)
@@ -134,13 +191,21 @@ export function checkHistory(run=git, working=readFileSync(new URL("../"+baselin
     assert.deepEqual(now,zero)
     return now
   }
-  // The first delivery's SHA cannot be embedded in itself. Pin its exact parent.
-  const lines = run("rev-list","--reverse","--topo-order","--parents",anchor+"..HEAD").trim()
+  // Simplified parents connect only revisions affecting this path. A merge
+  // from a branch without the baseline must not invent a missing parent.
+  const lines = run("rev-list","--full-history","--simplify-merges","--reverse","--topo-order","--parents","HEAD","--",baseline).trim()
+  const first = "bbc7d1f089ca9c5e7432ddcd588b47bf127cead7"
   for (const line of lines.split("\n").filter(Boolean)) {
     const [id,...parents] = line.split(" ")
-    assert.ok(parents.length,"历史断链")
-    states.set(id,compare(run("show",id+":"+baseline),parents.map(p=>states.get(p))))
+    const snapshot = run("show",id+":"+baseline)
+    if (!parents.length) {
+      assert.equal(id,first,"基线根提交不符")
+      run("merge-base","--is-ancestor",anchor,id)
+      assert.equal(createHash("sha256").update(snapshot).digest("hex"),
+        "7587ba80efe2dcdffd07cf6f2e05fec3902c0e8b2420a0cea4736fbf0bbd6400","根快照不符")
+    }
+    states.set(id,compare(snapshot,parents.map(p=>states.get(p))))
   }
-  const head = run("rev-parse","HEAD").trim()
-  compare(working,[states.get(head)])
+  assert.ok(states.has(first),"历史断链")
+  compare(working,[compare(run("show","HEAD:"+baseline),[])])
 }

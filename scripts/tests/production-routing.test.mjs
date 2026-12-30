@@ -313,7 +313,7 @@ test("optional guidance failures allow transfer and ticket printing, account con
   const bill=vue.ref({lines,id:"bill",version:2})
   Object.assign(h.env,{transferApi:()=>({read:async()=>bill.value,manifest:async()=>lines}),
     bill,incoming:vue.ref(true),command:async()=>true,kind:vue.ref("IN"),base:"",tickets:vue.ref([]),
-    ...outputFixture({window:Object.assign(new EventTarget(),{document:{title:""},print:()=>h.events.push(["print"])})}),
+    ...outputFixture({window:Object.assign(new EventTarget(),{document:{title:""},print(){h.events.push(["print"]);this.dispatchEvent(new Event("afterprint"))}})}),
     title:vue.ref("调拨入库单"),printing:vue.ref(false),checkPage:signal=>signal.throwIfAborted()})
   Object.assign(h.env,h.setup(transitDir+"printGuidance.ts","printGuidance"))
   Object.assign(h.env,h.setup(transitDir+"useTransfer.ts","useTransfer"))

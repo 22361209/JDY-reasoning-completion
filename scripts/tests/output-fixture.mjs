@@ -16,7 +16,7 @@ export function signIn(account="tenant") {
 }
 export function outputFixture(env={}) {
   const notices = []
-  const session = {accountSetId:vue.ref(env.account ?? "tenant"),masterDataSessionKey:vue.ref("fixture")}
+  const session = {workspaceSwitching:vue.ref(false),accountSetId:vue.ref(env.account ?? "tenant"),masterDataSessionKey:vue.ref("fixture")}
   const feedback = { error:text=>notices.push(text), success:text=>notices.push(text) }
   const bindings = {
     ...vue, onBeforeUnmount(){}, onDeactivated(){}, useTabStore:()=>({activeTabId:vue.ref("one")}),
@@ -25,6 +25,7 @@ export function outputFixture(env={}) {
     document:{body:{appendChild(){}},createElement:()=>({dataset:{},click(){},remove(){}})},
     setTimeout:()=>0, ...env
   }
-  return { notices, ...Function(...Object.keys(bindings),code+
-    "\nreturn {useOutputTask,runOutputTransfer,downloadBlob,formatOutputFilename,captureOutputSession,triggerBrowserPrint}")(...Object.values(bindings)) }
+  if (env.useSessionStore) bindings.useSessionStore=()=>({...session,...env.useSessionStore()})
+  return { notices, fixtureSession:session, ...Function(...Object.keys(bindings),code+
+    "\nreturn {refreshOutputPermissions,useOutputTask,runOutputTransfer,downloadBlob,formatOutputFilename,captureOutputSession,triggerBrowserPrint}")(...Object.values(bindings)) }
 }

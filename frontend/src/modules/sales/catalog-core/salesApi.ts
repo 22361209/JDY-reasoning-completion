@@ -1,4 +1,4 @@
-import { runOutputTransfer } from "../../../services/outputPipeline.ts"
+import { runOutputTransfer, refreshOutputPermissions } from "../../../services/outputPipeline.ts"
 import { useOutputTask } from "../../../composables/useOutputTask.ts"
 import { computed, inject, onBeforeUnmount, ref } from "vue"
 import { formatNumber } from "../../../shared/ui-constitution/numberFormat"
@@ -78,6 +78,7 @@ export function transport(account:string, current:()=>string, signal:AbortSignal
     headers.set("X-Account-Set-Id",account)
     const response=await receive(fetch("/api/"+path,{...init,headers,method,signal,cache:"no-store"}))
     if (!response.ok) {
+      if (path.endsWith("/check_preview")) refreshOutputPermissions(response.status)
       if (response.status===409 && response.headers.get("X-Account-Conflict")==="true")
         throw new Error("账套已切换，请刷新页面后重新打开")
       if (response.status===503) throw new Error("服务繁忙，请稍后重试")
