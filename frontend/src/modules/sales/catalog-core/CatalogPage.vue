@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import StatusBadge from "../../../components/ui/StatusBadge.vue"
 import AppEmpty from "../../../components/ui/AppEmpty.vue"
 import { appFeedback } from "../../../components/ui/useAppFeedback.ts";
 import AppInput from "../../../components/ui/AppInput.vue"
@@ -278,7 +279,8 @@ async function output() {
           <AppButton size="xs" variant="link" v-if="priceEdit" @click="open('price',row)">调价</AppButton>
         </span>
         <span v-else-if="['netWeightKg','grossWeightKg','unitVolumeCbm','price'].includes(key)" :class="{'sales-result':key==='price'}">{{ decimal(row[key]) || '—' }}</span>
-        <span v-else :class="{bad:key==='state' && !row.enabled}">{{ row[key] || '—' }}</span>
+        <StatusBadge v-else-if="key==='state' && !english" domain="master" appearance="text" :status="row.state" />
+        <span v-else>{{ row[key] || '—' }}</span>
       </template>
       <template #empty><AppEmpty v-if="!error || edit" variant="table" class="query-empty"><AppSearchEmpty :terms="keyword" @clear="searchBox?.clear()">未找到符合条件的产品</AppSearchEmpty></AppEmpty></template>
     </TableCore>

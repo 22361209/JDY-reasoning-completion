@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import StatusStamp from "../../components/ui/StatusStamp.vue"
+import StatusBadge from "../../components/ui/StatusBadge.vue"
 import { formatDateTime } from "../../shared/ui-constitution/dateFormat"
 import { computed } from "vue"
 import type { Inspection } from "./qualityApi"
@@ -17,7 +19,7 @@ function date(value?:string){
       <div class="erp-company">{{ company }}</div>
       <h1 class="erp-title">检验报告</h1>
       <div class="ip-meta">
-        <span>报告编号　{{ doc.reportNo }}</span><b>{{ stateLabel(doc.status) }} · {{ verdict(doc) }}</b>
+        <span>报告编号　{{ doc.reportNo }}</span><div><StatusStamp variant="dot" :status="stateLabel(doc.status)" /> <StatusBadge domain="quality" :status="verdict(doc)" /></div>
         <span>物料编码　{{ spec.product?.code }}</span><span>物料名称　{{ spec.product?.name }}</span>
         <span>规格型号　{{ spec.product?.spec || '—' }}</span><span>图版 / 规程　V{{ spec.version }} / V{{ spec.specVersion }}</span>
         <span>检验员　{{ spec.inspector || '未记录' }}</span><span>检验时间　{{ date(spec.openedAt) }}</span>
@@ -33,7 +35,7 @@ function date(value?:string){
         <div role="row" v-for="row in rows" :key="row.key">
           <div role="cell">{{ row.item.bubble }}</div><div role="cell">{{ row.item.name }}</div><div role="cell"><div v-for="line in standard(row.item)" :key="line" class="ip-standard" :class="{ short:line.length<=20 }">{{ line }}</div></div>
           <div role="cell"><div v-for="r in row.rounds" :key="r.round">{{ r.round?'复测 '+r.round+' · ':'' }}{{ row.item.kind==='QUALITATIVE'?(r.value==='PASS'?'合格':'不合格'):r.value }}</div></div>
-          <div role="cell">{{ row.value?(row.passed?'合格':'不合格'):'待测' }}</div>
+          <div role="cell"><StatusBadge appearance="text" domain="quality" :status="row.value ? (row.passed ? 'PASS' : 'FAIL') : 'PENDING'" /></div>
           <div role="cell">{{ row.item.samples>1?'样件 '+row.sample:'' }}</div>
         </div>
       </div>

@@ -25,7 +25,8 @@
 }
 .kit-surface .kit-field:focus { outline: 1px solid var(--uc-primary); outline-offset: -1px; }
 .kit-surface .kit-total { background: var(--uc-total); font-weight: 600; }
-.kit-surface .kit-badge { background: var(--uc-source); color: var(--uc-primary); padding: 2px 6px; border-radius: 3px; }
+.kit-surface .kit-photo-placeholder { color: var(--uc-muted); }
+.kit-surface .kit-piece-count { background: var(--uc-source); color: var(--uc-primary); padding: 2px 6px; border-radius: 3px; }
 .kit-surface .kit-photo { width: 26px; height: 26px; object-fit: contain; vertical-align: middle; }
 .kit-surface .kit-dialog {
   max-height: 85dvh; padding: 0; margin: auto;
@@ -44,7 +45,6 @@
   border: 0; box-shadow: none; padding: 0 16px 0 2px; box-sizing: border-box;
 }
 .kit-surface .kit-grid td select.kit-field:focus { background: #eff6ff; outline: none; }
-.kit-surface .kit-badge.draft { background: #eef1f5; color: #475569; }
 .kit-surface .kit-grid .column-header-actions > button.column-filter-button {
   width: 22px; height: 22px; min-width: 0; min-height: 0; padding: 0;
   display: inline-grid; place-items: center; border: 0; background: transparent; box-shadow: none;

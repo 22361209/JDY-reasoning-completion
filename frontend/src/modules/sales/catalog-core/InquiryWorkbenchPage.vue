@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import StatusBadge from "../../../components/ui/StatusBadge.vue"
 import { formatDateTime } from "../../../shared/ui-constitution/dateFormat"
 import AppNumberInput from "../../../components/ui/AppNumberInput.vue";
 import ActionBar from "../../../components/ActionBar.vue"
@@ -256,10 +257,8 @@ async function records() {
       <template #cell="{row:r,column:{key}}">
         <span v-if="key==='row'">{{ r.input.row }}</span>
         <span v-else-if="key==='number'" :title="r.input.number">{{ r.input.number }}</span>
-        <span v-else-if="key==='status'" :class="{ok:r.status==='MATCHED',bad:r.status==='DISABLED_BLOCKED'}">
-          <mark v-if="r.status==='CONFLICT'">多候选 · {{ r.candidates.length }}</mark>
-          <template v-else>{{ states[r.status as keyof typeof states] }}</template>
-        </span>
+        <StatusBadge v-else-if="key==='status'" domain="inquiry" appearance="text" :status="r.status"
+          :label="r.status==='CONFLICT' ? states.CONFLICT + ' · ' + r.candidates.length : undefined" />
         <template v-else-if="key==='product'">
           <select v-if="r.candidates.length>1 && r.status!=='DISABLED_BLOCKED'" aria-label="指定候选物料" :disabled="busy" :value="r.productId || ''"
             @change="match(r,($event.target as HTMLSelectElement).value)">

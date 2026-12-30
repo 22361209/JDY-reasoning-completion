@@ -41,7 +41,7 @@ function saved(value: Kit, focus?: string) {
   <section aria-label="套装清单" class="kit-surface">
     <header class="kit-bar">
       <b>{{ kit.code }}　{{ kit.name }}</b>
-      <span class="kit-badge">{{ piecesPerKit(kit) }} 只/套</span>
+      <span class="kit-piece-count">{{ piecesPerKit(kit) }} 只/套</span>
       <span>1 套 1 箱</span>
       <ActionBar desk :actions="[
         defineAction('copyKit', { visible: !!(access.canCreateProduct && access.createKit), run: () => mode='kit' }),

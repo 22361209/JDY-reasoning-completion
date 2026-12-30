@@ -1,9 +1,15 @@
+import { STATUS_REGISTRY } from "../../../shared/standards/status/statusRegistry.ts"
+
 export type ApiKeyRow = {
   id:string; name:string; tokenPrefix:string; accountName:string; accountCode:string; roleName:string;
   allowWriteDraft:boolean; scopes:string[]; rateLimitPerMin:number; expiresAt:string|null;
   lastUsedAt:string|null; lastUsedIp:string|null; status:"ACTIVE"|"REVOKED"|"EXPIRED"; version:number;
 }
-export const states = { ACTIVE:"有效", REVOKED:"已吊销", EXPIRED:"已过期" }
+export const states = {
+  ACTIVE: STATUS_REGISTRY["token.ACTIVE"].label,
+  REVOKED: STATUS_REGISTRY["token.REVOKED"].label,
+  EXPIRED: STATUS_REGISTRY["token.EXPIRED"].label
+}
 export function matching(rows:ApiKeyRow[],term:string | string[],status:string) {
   const terms=typeof term==="string" ? [term.trim()] : term
   return rows.filter(row=>(!status || row.status===status) &&

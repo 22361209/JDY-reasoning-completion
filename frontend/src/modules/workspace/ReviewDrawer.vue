@@ -8,7 +8,7 @@
     <h3 data-testid="review-no">{{no}}</h3>
     <p v-if="error" role="alert">{{error}} <button type="button" @click="revision++">刷新最新单据</button></p>
     <template v-if="detail">
-      <p>{{head.billDate || head.createdDate}} · {{status}} <span v-if="version!==undefined"> · 版本 {{version}}</span></p>
+      <p>{{head.billDate || head.createdDate}} · <StatusBadge domain="review" :status="String(head.status ?? '')" /> <span v-if="version!==undefined"> · 版本 {{version}}</span></p>
       <p>{{head.customerName || head.supplierName || head.customer || head.supplier || head.customerCode || head.supplierCode || head.department}} {{head.remark}}</p>
       <div class="details">
         <TableCore test-id="review-lines" table-label="单据速览明细" fill-last
@@ -25,13 +25,14 @@
       </div>
       <footer v-if="eligible" @keydown.enter.prevent.stop>
         <button type="button" :disabled="busy" @click="approve(false)">审核通过</button>
-        <button type="button" data-testid="review-next" :disabled="busy" @click="approve(true)">审核通过并跳下一待审单</button>
+        <button type="button" data-testid="review-next" :disabled="busy" @click="approve(true)">审核通过并跳下一待审核单</button>
       </footer>
     </template>
     <AppLoading v-else-if="!error" variant="table-skeleton" label="正在加载最新单据" />
   </aside>
 </template>
 <script setup lang="ts">
+import StatusBadge from "../../components/ui/StatusBadge.vue"
 import { formatDecimal } from "../../shared/ui-constitution/numberFormat"
 import AppLoading from "../../components/ui/AppLoading.vue"
 import TableCore, { type TableCoreColumn } from "../../components/table/TableCore.vue"
@@ -49,7 +50,6 @@ const emit=defineEmits<{select:[no:string];busy:[value:boolean]}>();
 const drawer=ref<HTMLElement>();
 const detail=ref<Awaited<ReturnType<typeof previewDocument>>>();
 const head=computed(()=>detail.value?.head ?? {});
-const status=computed(()=>({DRAFT:"待审核",AUDITED:"已审核",VOID:"已作废"}[String(head.value.status)] ?? String(head.value.status ?? "")));
 const index=computed(()=>props.numbers.indexOf(props.no));
 const error=ref(""),revision=ref(0),submitting=ref(false);
 const version=computed(()=>{

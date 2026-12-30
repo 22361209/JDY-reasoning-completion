@@ -109,7 +109,7 @@
       <div v-if="kind === 'workOrder' && (form.closed || rawStatus === 'AUDITED')" class="pool-actions">
         <strong v-if="form.closed">已结案</strong>
         <span v-if="rawStatus === 'AUDITED'">计划量 {{ lines[0]?.qty }}　累计已入 {{ form.received }}　未入余量 {{ remainingQty }}</span>
-        <strong v-if="rawStatus === 'AUDITED' && pushState.hint" :title="pushState.hint">已足额入库</strong>
+        <StatusBadge v-if="rawStatus === 'AUDITED' && pushState.hint" :title="pushState.hint" status="order.FULL" />
       </div>
       <strong v-if="form.over" style="background:#fff2bf;color:#865300;padding:6px">超计划补发，请核对实发数量</strong>
 
@@ -129,7 +129,7 @@
         </template>
       </section>
 
-      <span v-if="kind !== 'workOrder' && rawStatus === 'AUDITED' && pushState.hint" role="status" :title="pushState.hint">已全部处置</span>
+      <StatusBadge v-if="kind !== 'workOrder' && rawStatus === 'AUDITED' && pushState.hint" role="status" :title="pushState.hint" status="order.DISPOSED" />
       <TableCore fill-column="productName" kind="entry" fill-last :test-id="`${testPrefix}-lines`" frame-class="entry-table"
         :filter-value="(row, column) => isStockColumn(column.key) ? stocks?.text(row, column.key) : row[column.key]"
         :row-attrs="() => ({'data-entry-kind':kind, 'data-testid':testPrefix+'-entry-row'})" table-class="entry-native-table" :columns="lineColumns" :rows="lines">
@@ -236,6 +236,7 @@
 </template>
 
 <script setup lang="ts">
+import StatusBadge from "../../components/ui/StatusBadge.vue"
 import { appFeedback } from "../../components/ui/useAppFeedback.ts";
 import AppReferenceInput from "../../components/ui/AppReferenceInput.vue";
 import { stockColumns, isStockColumn, stockTarget, useLineStockPreview } from "../documents/useLineStockPreview";

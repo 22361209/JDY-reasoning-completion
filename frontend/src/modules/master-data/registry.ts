@@ -119,7 +119,7 @@ export const masterDataDefinitions: Record<string, MasterDataDefinition> = {
       { field: "defaultSupplierCode", title: "默认供应商", width: 124, visible: true },
       { field: "systemNo", title: "系统编号", width: 122, visible: true },
       { field: "defaultWarehouseCode", title: "默认仓库", width: 130, visible: true },
-      { field: "status", title: "禁用状态", width: 90, visible: true },
+      { field: "status", title: "启停状态", width: 90, visible: true },
       { field: "auditStatus", title: "审核状态", width: 100, visible: true },
       { field: "isProduce", title: "可自制", width: 86, visible: true },
       { field: "unit", title: "库存单位", width: 90, visible: true },

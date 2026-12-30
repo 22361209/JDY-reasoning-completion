@@ -47,7 +47,7 @@ test("both list renderers use the lifecycle label without changing execution sta
     assert.equal(documentLifecycleStatusLabel(key), label);
   }
   for (const file of ["components/DataListPage.vue","modules/purchase/OrderTracking.vue"])
-    assert.match(read(file), /class="status-pill"[^>]*documentLifecycleStatusLabel/);
+    assert.match(read(file), /<StatusBadge[^>]*documentLifecycleStatusLabel/);
 });
 
 test("tablet stock entry includes the whole price column before the settings rail", () => {
@@ -112,7 +112,7 @@ test("toast overlays the page, only its dismiss button captures taps", () => {
 test("shared document commands keep fullscreen beside pager and stamp with Escape available", () => {
   const page = read("components/StandardDocPage.vue");
   assert.doesNotMatch(page, /entry-heading|<strong>\{\{ title/);
-  assert.match(page, /<template #actions>\s*<div class="document-identity">[\s\S]*?<DocStamp v-if="!full && statusLabel"[^>]*\/>\s*<span v-if="dirty" class="dirty-tip">未保存<\/span>\s*<\/div>\s*<slot name="actions" :audited="isReadOnlyDocument\(statusLabel\)" \/>\s*<AppButton[^>]*data-testid="entry-fullscreen"[\s\S]+?<RecordPager v-if="!full"/);
+  assert.match(page, /<template #actions>\s*<div class="document-identity">[\s\S]*?<StatusStamp v-if="!full && statusLabel"[^>]*\/>\s*<span v-if="dirty" class="dirty-tip">未保存<\/span>\s*<\/div>\s*<slot name="actions" :audited="isReadOnlyDocument\(statusLabel\)" \/>\s*<AppButton[^>]*data-testid="entry-fullscreen"[\s\S]+?<RecordPager v-if="!full"/);
   assert.match(page, /@keydown.esc="escape"/);
   assert.match(page, /function escape\([\s\S]*?event.defaultPrevented[\s\S]*?toggleFull\(\)/);
   const styles = read("styles/workspace.css");
@@ -125,7 +125,7 @@ test("shared document commands keep fullscreen beside pager and stamp with Escap
 test("settings share the compact header and lookup buttons have the same borderless hit area", () => {
   const header = read("components/DocumentCommandHeader.vue");
   assert.match(header, /compactTitle: true/);
-  assert.match(header, /<slot name="actions" \/>\s*<div v-if="statusLabel" class="status-stamp"/);
+  assert.match(header, /<slot name="actions" \/>\s*<StatusStamp v-if="statusLabel" :status="statusLabel" variant="dot"/);
   assert.match(read("modules/inventory/opening-stock/OpeningStockPage.vue"), /opening-commands"[\s\S]+?opening-stock-activation[\s\S]+?<ActionBar document-mode[\s\S]*?<\/header>/);
   const printShell = read("modules/print/PrintSettingsView.vue");
   assert.match(printShell, /<DocumentCommandHeader v-if="designing"[^>]*>[\s\S]*?<slot name="actions"/);

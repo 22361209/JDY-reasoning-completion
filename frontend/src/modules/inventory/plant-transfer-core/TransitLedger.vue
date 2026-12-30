@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import StatusBadge from "../../../components/ui/StatusBadge.vue"
 import { dialogDismiss } from "../../workspace/overlayStack";
 import ActionBar from "../../../components/ActionBar.vue"
 import { defineAction } from "../../../components/actions/actionRegistry"
@@ -113,7 +114,7 @@ function display(row:Record<string,string>,key:string) {
                 <AppButton size="xs" variant="link" :tone="i===1 || i===2 ? 'danger' : undefined" v-if="i<2?row.state==='DRAFT':row.state===inFlight && (i===2?!row.billNo.startsWith('DBCK')&&!Number(row.receivedQty):row.expired)" :disabled="busy" @click="open(name,row)">{{name}}</AppButton>
               </template>
             </span>
-            <strong v-else-if="column.key==='stage'" :class="[row.state,{warn:row.expired}]">{{row.stage}}</strong>
+            <StatusBadge v-else-if="column.key==='stage'" appearance="text" domain="inventory" :status="row.stage" />
             <template v-else>{{display(row,column.key)}}</template>
           </template>
         </TableCore>
@@ -153,7 +154,7 @@ function display(row:Record<string,string>,key:string) {
           <article v-for="line in manifest" :key="line.lineId">
             <TransitTicket v-if="line.ticket" :line="line" :status="labels[line.state]"
               :guidance="routing.read.value ? printChain(instructions.find(g=>g[0].productId===line.productId) || [],line.destination) : ''" />
-            <b v-else>{{line.billNo}} · {{line.material}} · {{line.source}} → {{line.destination}} · {{quantity(line.dispatchQty)}} · {{labels[line.state]}}</b>
+            <b v-else>{{line.billNo}} · {{line.material}} · {{line.source}} → {{line.destination}} · {{quantity(line.dispatchQty)}} · <StatusBadge domain="inventory" :status="line.state" appearance="text" /></b>
             <span v-if="!line.ticket && line.state===inFlight">票据已过期，请换票</span>
           </article>
         </template>
@@ -184,10 +185,7 @@ button:not(.app-button):disabled{background:var(--uc-disabled-bg); color:var(--u
 .panel :deep(td){padding:5px 10px;color:#193452;font-size:14px}
 .variance :deep(.table-core-frame){height:191px}
 .panel :deep(.canvas-rows td){padding:0}
-strong.RECEIVED_WITH_VARIANCE{color:#a12412}
 strong{color:#475569}
-strong.DISPATCHED_IN_TRANSIT{color:#0756ab}
-strong.RECEIVED{color:#11603b}
 strong.warn,.warn{color:#a12412}
 dialog{border:none;color:inherit;border-radius:10px;padding:16px 24px;max-width:94vw;max-height:85vh}
 dialog::backdrop{background:#112c4859}

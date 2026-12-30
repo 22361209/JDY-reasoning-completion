@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import StatusBadge from "../../../components/ui/StatusBadge.vue"
 import AppEmpty from "../../../components/ui/AppEmpty.vue"
 import ControlIcon from "../../../components/ui/ControlIcon.vue";
 import TableCore from "../../../components/table/TableCore.vue";
@@ -33,7 +34,7 @@ const columns = computed(() => {
   return fields;
 });
 const display = computed(() => props.rows.map(row => ({
-  ...row, status: row.enabled ? "启用" : "停用",
+  ...row, status: row.enabled ? "已启用" : "已停用",
   currency: row.prices.map(p => p.currency_code),
   amount: row.prices.map(p => formatAmount(p.unit_price)),
   basis: row.prices.map(p => p.tax_included ? "含税" : "未税"),
@@ -58,6 +59,7 @@ watch(eligible, ids => {
     <template #cell="{row,column}">
       <input v-if="column.key==='selection'" type="checkbox" v-model="selected" :value="row.id"
         :disabled="!row.enabled || !row.prices.length || loading" :aria-label="'选择'+row.partner_product_code">
+      <StatusBadge v-else-if="column.key==='status'" appearance="text" :status="row.status" />
       <template v-else-if="column.key==='amount'">
         <div class="price-line" v-for="(p,i) in row.prices" :key="p.currency_code">
           <BillNumberCopy :bill-no="String(p.unit_price)" label="单价" :compact="false">{{ row.amount[i] }}</BillNumberCopy>

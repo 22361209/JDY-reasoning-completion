@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import StatusStamp from "../../components/ui/StatusStamp.vue"
+import StatusBadge from "../../components/ui/StatusBadge.vue"
 import AppEmpty from "../../components/ui/AppEmpty.vue"
 import AppLoading from "../../components/ui/AppLoading.vue"
 import { formatDate, formatDateTime } from "../../shared/ui-constitution/dateFormat"
@@ -9,7 +11,6 @@ import FeedbackToast from "../../components/FeedbackToast.vue"
 import SettingsDialog from "../../components/SettingsDialog.vue"
 import { defineAction } from "../../components/actions/actionRegistry"
 import ActionBar from "../../components/ActionBar.vue"
-import DocStamp from "../../shared/ui-constitution/DocStamp.vue"
 import SingleMaterialPicker from "../../shared/ui-constitution/SingleMaterialPicker.vue"
 import { useSessionStore } from "../../stores/session"
 import { clientUuid } from "../../services/clientUuid"
@@ -49,7 +50,6 @@ let opening:{send:()=>Promise<Inspection>;key:string}|undefined
 const locked=computed(()=>pendingOpen.value || checkingPrint.value || writing.value || reading.value || props.paused || stale.value || !!props.reportId && !doc.value)
 const editable=computed(()=>!locked.value && record.value && (!doc.value || doc.value.status==="DRAFT"))
 const actions=computed(()=>reportActions(doc.value,{record:record.value,view:view.value},locked.value,dirty.value,!!spec.value && !!checked.value.length))
-const labels={PASS:"合格",FAIL:"超差",PENDING:"未录",INVALID:"格式错误",SKIPPED:"未选"}
 const selected=computed(()=>new Set(checked.value))
 const stats=computed(()=>spec.value?.items.filter(i=>selected.value.has(i.id)).map(i=>{
   const results=rows.value.filter(r=>r.item===i).map(judgment)
@@ -365,8 +365,8 @@ async function act(key:string){
     <ActionConfirm ref="confirm"/>
     <header class="ir-bar">
       <h2>检验报告</h2><span class="ir-no" :title="doc?.reportNo">{{ doc?.reportNo || (reportId?'读取中':'自动编号') }}</span>
-      <DocStamp :label="stateLabel(doc?.status)" :tone="doc?.status==='VOIDED'?'danger':!doc || doc.status==='DRAFT'?'pending':'success'"/>
-      <b class="ir-result" :data-state="verdict(doc)">{{ verdict(doc) }}</b>
+      <StatusStamp :status="stateLabel(doc?.status)" />
+      <StatusBadge domain="quality" :status="verdict(doc)" />
       <ActionBar desk :actions="actions" @action="act"/>
     </header>
     <div class="ir-fields">
@@ -434,7 +434,7 @@ async function act(key:string){
                   </select>
                   <input v-else class="ir-value" v-model.trim="row.value" :disabled="!editable || !selected.has(row.item.id)" maxlength="100" inputmode="decimal" :aria-label="row.item.name+' 样件'+row.sample" @input="changed" @keydown.enter="step" @keydown.tab="step"/>
                 </div>
-                <div role="cell"><span class="ir-result" :data-state="labels[judgment(row)]">{{ selected.has(row.item.id)?labels[judgment(row)]:'未选' }}</span></div>
+                <div role="cell"><StatusBadge domain="quality" appearance="text" :status="selected.has(row.item.id) ? judgment(row) : 'UNSELECTED'" /></div>
                 <div role="cell">
                   <button type="button" class="ir-camera" :aria-label="'添加照片 '+row.item.name" :disabled="!editable || !selected.has(row.item.id) || keep.length+uploads.length>=photoLimit" @click="capture(row)">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 7h4l2-3h6l2 3h4v13H3Z"/><circle cx="12" cy="13" r="4"/></svg>

@@ -143,7 +143,7 @@
   "shared/ui-constitution/DualTrackMaterialPicker.vue": {"raw-button-tag":5,"legacy-button-class":4},
   "shared/ui-constitution/UnifiedSourcePickerModal.vue": {"raw-button-tag":2,"legacy-button-class":2},
   "shared/ui-constitution/constitution.css": {"legacy-button-class":8,"hardcoded-button-color":1},
-  "styles/base.css": {"legacy-button-class":8,"hardcoded-button-color":19},
+  "styles/base.css": {"legacy-button-class":8,"hardcoded-button-color":15},
   "styles/shell.css": {"legacy-button-class":5,"hardcoded-button-color":5},
   "styles/workspace.css": {"legacy-button-class":15,"hardcoded-button-color":11}
 }

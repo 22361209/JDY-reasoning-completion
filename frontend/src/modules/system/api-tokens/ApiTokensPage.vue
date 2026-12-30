@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import StatusBadge from "../../../components/ui/StatusBadge.vue"
 import { formatDateTime, supportsAccountZone } from "../../../shared/ui-constitution/dateFormat"
 import AppNumberInput from "../../../components/ui/AppNumberInput.vue";
 import AppDateInput from "../../../components/ui/AppDateInput.vue";
@@ -227,7 +228,7 @@ onBeforeUnmount(invalidate)
           <template v-if="column.key==='action'">
             <AppButton size="xs" variant="link" tone="danger" v-if="row.status!=='REVOKED'" :disabled="writing || loading || needsCheck" @click="show('吊销密钥',row)">吊销</AppButton>
           </template>
-          <span v-else-if="column.key==='status'" class="badge" :class="{live:row.status==='ACTIVE'}">{{ label(row,column) }}</span>
+          <StatusBadge v-else-if="column.key==='status'" domain="token" appearance="text" :status="row.status" />
           <div v-else class="value">{{ cell(row,column)[0] }}<small>{{ cell(row,column)[1] }}</small></div>
         </template>
       </TableCore>
@@ -304,8 +305,6 @@ onBeforeUnmount(invalidate)
 .keys{flex:1;min-width:0}
 .keys :deep(.table-core-body-wrapper td){height:var(--erp-table-row-list);padding:0 5px}
 .keys .value,.keys small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:14px}
-.keys .badge{display:inline-block;background:#edf1f6;color:#46566b;border-radius:3px;padding:2px 5px}
-.keys .live{background:#e9f1ff;color:#164d98}
 .keys small{display:block;color:#46566b;font-size:12px}
 .keys [role=alert]{color:var(--uc-danger)}.keys .warning{color:#804300}
 .keys dialog{width:min(540px,90vw);max-height:85vh;box-sizing:border-box}

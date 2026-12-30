@@ -28,6 +28,7 @@
     >
       <template #cell="{ row, column }">
         <strong v-if="column.key === 'code'">{{ row.code }}</strong>
+        <StatusBadge v-else-if="column.key === 'state'" domain="job" appearance="text" :status="cellText(row, column)" />
         <template v-else>{{ cellText(row, column) }}</template>
       </template>
     </TableCore>
@@ -35,6 +36,7 @@
 </template>
 
 <script setup lang="ts">
+import StatusBadge from "../../components/ui/StatusBadge.vue"
 import { computed } from "vue";
 import TableCore, { type TableCoreColumn } from "../../components/table/TableCore.vue";
 import type { MasterBatchItem, MasterBatchReceipt, MasterBatchState } from "./useMasterDataMaintenance";
@@ -55,7 +57,7 @@ function cellText(item: MasterBatchItem, column: TableCoreColumn) {
 }
 
 function cellAttrs(item: MasterBatchItem, column: TableCoreColumn) {
-  if (column.key === "state") return { "data-testid": "master-batch-state", class: `master-batch-state--${item.state}` };
+  if (column.key === "state") return { "data-testid": "master-batch-state" };
   if (column.key === "attempts" || column.key === "reason") return { "data-testid": `master-batch-${column.key}` };
   return {};
 }

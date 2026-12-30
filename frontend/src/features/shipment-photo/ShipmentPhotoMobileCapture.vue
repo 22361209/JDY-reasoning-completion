@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import StatusBadge from "../../components/ui/StatusBadge.vue"
 import { computed, ref, watch } from 'vue'
 import { canUpload, contextKey, labels, layers, required, type PhotoProps, type Slot } from './model'
 import { usePhotos } from './usePhotos'
@@ -55,10 +56,8 @@ async function upload() {
             <div class="sp-line"><strong>{{ g.title }}</strong><b>{{ g.count('APPROVED') }} / {{ g.slots.length }}</b></div>
             <div class="sp-track"><div :style="{ width: (100 * g.count('APPROVED') / (g.slots.length || 1)) + '%' }" /></div>
             <div class="sp-line">
-              <span v-for="(_, state) in labels" :key="state" :data-state="state"
-                :class="{ 'sp-no-rejections': state === 'REJECTED' && !g.count(state) }">
-                {{ labels[state] }} {{ g.count(state) }}
-              </span>
+              <StatusBadge v-for="(label, state) in labels" :key="state" domain="shipment" appearance="text"
+                :status="state" :label="label + ' ' + g.count(state)" />
             </div>
           </section>
         </div>
@@ -79,7 +78,7 @@ async function upload() {
               :data-kind="slot.status === 'REJECTED' ? 'primary' : undefined" @click="capture(slot)">
               {{ slot.status === 'REJECTED' ? '重拍上传' : '拍照' }}
             </button>
-            <b v-else>{{ labels[slot.status] }}</b>
+            <StatusBadge v-else domain="shipment" :status="slot.status" />
           </article>
         </section>
       </template>

@@ -33,9 +33,10 @@
         <template v-if="column.key==='name'">
           {{ cell(row,column) }} <span v-if="row.isDefault" class="pt-default">默认</span>
         </template>
-        <span v-else-if="column.key==='state'" :class="{ 'pt-published':row.enabled && !row.isBuiltin }">
-          {{ state(row) }} <span v-if="row.hasDraft" class="pt-draft">草稿</span>
-        </span>
+        <template v-else-if="column.key==='state'">
+          <StatusBadge v-if="state(row)" appearance="text" :status="row.enabled && !row.archived && !row.isBuiltin ? 'print.PUBLISHED' : state(row)" :label="state(row)" />
+          <StatusBadge v-if="row.hasDraft" appearance="text" status="doc.DRAFT" />
+        </template>
         <div v-else-if="column.key==='actions'" class="pt-links">
           <AppButton size="xs" variant="link" :disabled="busy" @click="emit('action','design',row)">{{ row.isBuiltin?'查看':'设计' }}</AppButton>
           <AppButton size="xs" variant="link" :disabled="busy || !canCopy(row)" @click="emit('action','clone',row)">复制</AppButton>
@@ -59,6 +60,7 @@
   </StandardListPage>
 </template>
 <script setup lang="ts">
+import StatusBadge from "../../components/ui/StatusBadge.vue"
 import AppEmpty from "../../components/ui/AppEmpty.vue"
 import {computed,ref,nextTick,watch} from "vue";
 import type {PrintTemplateConfig as Template} from "../../services/documentApi";

@@ -6,12 +6,13 @@
     </div>
     <div v-if="$slots.actions || statusLabel" class="document-command-actions">
       <slot name="actions" />
-      <div v-if="statusLabel" class="status-stamp" :class="statusClass" data-testid="document-status">{{ statusLabel }}</div>
+      <StatusStamp v-if="statusLabel" :status="statusLabel" variant="dot" data-testid="document-status" />
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
+import StatusStamp from "./ui/StatusStamp.vue"
 withDefaults(defineProps<{
   compactTitle?: boolean;
   title: string;

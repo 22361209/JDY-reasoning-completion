@@ -31,7 +31,7 @@
     :show-print="false"
     :show-extra-action="true"
     :can-extra-action="!writing && Boolean(form.id) && isAudited"
-    :extra-action-label="form.enabled ? '禁用' : '启用'"
+    :extra-action-label="form.enabled ? '停用' : '启用'"
     extra-action-test-id="bom-toggle-status"
     @create="startNew"
     :save-for-new="save"
@@ -303,7 +303,7 @@ function applyReference(line:BomEntryLine,gross:string){
 const statusClass = computed(() => isAudited.value ? "audited" : "draft");
 const statusText = computed(() => {
   const audit = isAudited.value ? "已审核" : "草稿";
-  const status = form.enabled ? "启用" : "禁用";
+  const status = form.enabled ? "已启用" : "已停用";
   return `${status} / ${audit}`;
 });
 
@@ -663,7 +663,7 @@ async function toggleStatus() {
   await guardedWrite(async current => {
     const result = await setBomEnabled(form.id, form.revision, !form.enabled);
     if (!current(result)) return;
-    handleWriteResult(result, form.enabled ? "BOM 已禁用。" : "BOM 已启用。");
+    handleWriteResult(result, form.enabled ? "BOM 已停用。" : "BOM 已启用。");
   });
 }
 

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import StatusBadge from "../../components/ui/StatusBadge.vue"
 import AppEmpty from "../../components/ui/AppEmpty.vue"
 import AppLoading from "../../components/ui/AppLoading.vue"
 import { formatDateTime } from "../../shared/ui-constitution/dateFormat"
@@ -7,7 +8,7 @@ import ActionBar from "../../components/ActionBar.vue"
 import { defineAction } from "../../components/actions/actionRegistry"
 import { computed, reactive, ref, watch } from 'vue'
 import ShipmentDialog from './ShipmentDialog.vue'
-import { canReview, contextKey, draftKey, labels, layers, stages, type Stage, type PhotoProps } from './model'
+import { canReview, contextKey, draftKey, layers, stages, type Stage, type PhotoProps } from './model'
 import { usePhotoPreview } from './usePhotoPreview'
 import { usePhotos } from './usePhotos'
 import './photos.css'
@@ -78,8 +79,10 @@ async function toggle(enabled: boolean) {
     <header class="sp-bar">
       <strong :title="doc?.shipmentNo">{{ doc?.shipmentNo || '出货单' }}</strong>
       <template v-if="doc && policy">
-        <span class="sp-lock">{{ doc.isNewCustomer ? '新客户 · 必拍锁定' : '老客户' }}</span>
-        <b class="sp-stamp" :data-status="doc.status">{{ released ? '已放行' : policy.allowed ? '待放行' : policy.message }}</b>
+        <StatusBadge v-if="doc.isNewCustomer" status="shipment.REQUIRED" />
+        <span v-else>老客户</span>
+        <StatusBadge domain="shipment" :status="released ? 'RELEASED' : policy.allowed ? 'READY' : 'BLOCKED'"
+          :label="!released && !policy.allowed ? policy.message : undefined" />
       </template>
       <ActionBar desk :actions="[
         defineAction('releasePhotos', { visible: manage && !released, enabled: !writing && !!policy?.allowed, run: () => save({kind:'release'}) }),
@@ -108,7 +111,7 @@ async function toggle(enabled: boolean) {
               :aria-pressed="slot.id === selection" :class="{ selected: slot.id === selection }"
               @click="selection = slot.id">
               <span>{{ i + 1 }}</span><span :title="slot.target">{{ slot.target }}</span>
-              <span :title="slot.label">{{ slot.label }}</span><span :data-state="slot.status">{{ slot.enabled ? labels[slot.status] : '已关闭' }}</span>
+              <span :title="slot.label">{{ slot.label }}</span><span><StatusBadge domain="shipment" appearance="text" :status="slot.enabled ? slot.status : 'doc.CLOSED'" /></span>
             </button>
           </section>
         </div>
@@ -116,7 +119,7 @@ async function toggle(enabled: boolean) {
       <section v-if="current" class="sp-review">
         <div class="sp-line sp-caption">
           <strong>{{ current.label }}</strong><span>{{ current.target }}</span>
-          <b :data-state="current.status">{{ current.enabled ? labels[current.status] : '已关闭' }}</b>
+          <StatusBadge class="sp-caption-result" domain="shipment" :status="current.enabled ? current.status : 'doc.CLOSED'" />
           <button v-if="!doc.isNewCustomer && manage && !released" class="uc-btn" :disabled="writing"
             @click="error = ''; closing = true">{{ current.enabled ? '关闭该环节' : '重启该环节' }}</button>
         </div>

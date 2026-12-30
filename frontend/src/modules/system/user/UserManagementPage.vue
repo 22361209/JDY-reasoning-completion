@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import StatusBadge from "../../../components/ui/StatusBadge.vue"
 import AppSearchTagInput from "../../../components/ui/AppSearchTagInput.vue"
 import AppSearchEmpty from "../../../components/ui/AppSearchEmpty.vue"
 import FeedbackToast from "../../../components/FeedbackToast.vue";
@@ -71,11 +72,11 @@ async function switchTab(next:boolean) {
         <div class="row account-search"><AppButton size="sm" variant="secondary" @click="choose()">+ 新增账户</AppButton><AppSearchTagInput ref="searchBox" :disabled="busy || directoryLoading" v-model="search" aria-label="搜索姓名或登录名" placeholder="姓名或登录名" @query="browse(1)" /><AppButton size="sm" variant="secondary" @click="searchBox?.submit()">搜索</AppButton></div>
         <AppSearchEmpty v-if="!directoryLoading && !filtered.length" :terms="search" @clear="searchBox?.clear()" />
         <div class="row">
-          <select aria-label="账户状态" v-model="status" @change="browse(1)"><option value="">全部状态</option><option value="true">启用</option><option value="false">停用</option></select>
+          <select aria-label="账户状态" v-model="status" @change="browse(1)"><option value="">全部状态</option><option value="true">已启用</option><option value="false">已停用</option></select>
           <select aria-label="权限组筛选" v-model="role" @change="browse(1)"><option value="">当前账套全部组</option><option v-for="g in sortedRoles" :key="g.id" :value="g.id">{{roleOption(g)}}</option></select>
         </div>
         <AppButton size="sm" variant="ghost" class="item" v-for="u in filtered" :key="u.id" :class="{chosen:u.id===draft.id}" @click="choose(u)">
-          <span>{{u.displayName}} <small>{{u.username}}</small></span><small>{{u.departmentName||'未分配'}} · {{u.enabled?'启用':'停用'}}</small>
+          <span>{{u.displayName}} <small>{{u.username}}</small></span><small>{{u.departmentName||'未分配'}} · <StatusBadge :status="u.enabled ? 'master.ENABLED' : 'master.DISABLED'" /></small>
         </AppButton>
         <p v-if="!filtered.length">本页无匹配账户</p>
         <div class="row" v-if="page>1 || directory.users.length===100"><AppButton size="sm" variant="secondary" :disabled="page===1" @click="browse(page-1)">上一页</AppButton>{{page}}<AppButton size="sm" variant="secondary" :disabled="directory.users.length<100" @click="browse(page+1)">下一页</AppButton></div>

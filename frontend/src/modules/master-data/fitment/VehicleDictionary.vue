@@ -35,9 +35,9 @@
   </section>
   <p v-if="error" role="alert">{{ error }}</p>
   </template>
-  <TableCore :loading="busy" class="master-grid" fill-column="aliases" filter-scope="本页" :cell-title="(row,col)=>col.key==='enabled' ? (row.enabled ? '启用' : '停用') : String(row[col.key]??'')" test-id="vehicle-grid" :columns="columns" :rows="filtered.slice((page-1)*size,page*size)">
+  <TableCore :loading="busy" class="master-grid" fill-column="aliases" filter-scope="本页" :cell-title="(row,col)=>col.key==='enabled' ? (row.enabled ? '已启用' : '已停用') : String(row[col.key]??'')" test-id="vehicle-grid" :columns="columns" :rows="filtered.slice((page-1)*size,page*size)">
     <template #cell="{row,column}">
-      <template v-if="column.key === 'enabled'">{{ row.enabled ? '启用' : '停用' }}</template>
+      <StatusBadge v-if="column.key === 'enabled'" appearance="text" :status="row.enabled ? 'master.ENABLED' : 'master.DISABLED'" />
       <div class="grid-actions" v-else-if="column.key === 'action'">
         <AppButton size="xs" variant="link" :disabled="locked" @click="edit(row)">编辑</AppButton>
         <AppButton size="xs" variant="link" :disabled="locked" @click="toggle(row)">{{ row.enabled ? '停用' : '启用' }}</AppButton>
@@ -51,6 +51,7 @@
   </StandardListPage>
 </template>
 <script setup lang="ts">
+import StatusBadge from "../../../components/ui/StatusBadge.vue"
 import AppEmpty from "../../../components/ui/AppEmpty.vue"
 import { appFeedback } from "../../../components/ui/useAppFeedback.ts";
 import AppSearchTagInput from "../../../components/ui/AppSearchTagInput.vue"

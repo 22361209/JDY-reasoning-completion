@@ -17,7 +17,7 @@
 .welding .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-block: 8px; }
 .welding .row > * { min-width: 0; }
 .welding .pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start; gap: 16px; }
-.welding .tag { padding: 4px 10px; border-radius: 6px; background: #e7f3ff; color: #084f9e; }
+.welding .fixture-code { padding: 4px 10px; border-radius: 6px; background: #e7f3ff; color: #084f9e; }
 .welding :is(button,input,select) {
   font: inherit; background: white; color: #24364d; border: 1px solid #788ca3; border-radius: 5px;
   min-height: 32px; padding: 2px 10px; max-width: 100%; min-width: 0;

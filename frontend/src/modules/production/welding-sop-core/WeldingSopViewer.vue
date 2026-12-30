@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import StatusBadge from "../../../components/ui/StatusBadge.vue"
 import ActionBar from "../../../components/ActionBar.vue"
 import { defineAction } from "../../../components/actions/actionRegistry"
 import { computed, onBeforeUnmount, ref, watch } from "vue"
@@ -39,9 +40,9 @@ watch(() => props.sop, () => { child.value = ""; selected.value = -1 })
     <p v-else-if="!available" role="alert">暂无可用的现行作业指导书，请联系工艺人员核对。</p>
     <template v-else>
       <header class="row">
-        <strong v-if="!embedded || expanded" class="tag">现行版 V{{ sop.version }}</strong>
+        <template v-if="!embedded || expanded"><StatusBadge status="welding.ACTIVE" /><strong>V{{ sop.version }}</strong></template>
         <h1><template v-if="!embedded || expanded">{{ sop.productCode }} · </template> {{ sop.productName }}</h1>
-        <strong class="tag">焊具 {{ sop.fixtureCode }}</strong>
+        <strong class="fixture-code">焊具 {{ sop.fixtureCode }}</strong>
         <ModalClose v-if="expanded" aria-label="关闭全屏预览" @close="expanded = false" />
         <Teleport v-else-if="mobile" to="#mw-actions"><button @click="expanded=true">全屏</button></Teleport>
         <ActionBar desk v-else :actions="[

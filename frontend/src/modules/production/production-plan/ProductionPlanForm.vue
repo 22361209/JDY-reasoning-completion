@@ -110,6 +110,7 @@
 </template>
 
 <script setup lang="ts">
+import { resolveDocumentStatus } from "../../../shared/standards/status/statusRegistry";
 import { appFeedback } from "../../../components/ui/useAppFeedback.ts";
 import AppReferenceInput from "../../../components/ui/AppReferenceInput.vue";
 import { useLineStockPreview, stockTarget } from "../../documents/useLineStockPreview";
@@ -899,7 +900,7 @@ function lineFromData(data: Record<string, unknown>): ProductionPlanEntryLine {
 }
 
 function backendStatusLabel(value: string) {
-  return value === "AUDITED" ? "已审核" : "草稿";
+  return resolveDocumentStatus(value).label;
 }
 
 function isTruthy(value: unknown) {

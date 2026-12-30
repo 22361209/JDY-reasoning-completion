@@ -1,4 +1,5 @@
 import test from "node:test";
+import { statuses as shipmentStatuses } from "../../frontend/src/features/shipment-photo/model.ts";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -135,8 +136,7 @@ test("BOM forward query uses bomParent, old copy is fixed, and item-401 P2 UI fi
   assert.doesNotMatch(bomForm, /可自制母件/);
   assert.doesNotMatch(planEntry, /可自制母件/);
 
-  const shipmentModel = read("frontend/src/features/shipment-photo/model.ts");
-  assert.match(shipmentModel, /BLOCKED:\s*'已拦截'/);
+  assert.equal(shipmentStatuses.BLOCKED, "已拦截");
 
   const workspaceCss = read("frontend/src/styles/workspace.css");
   const panelZ = Number(workspaceCss.match(/\.command-panel\s*\{[^}]*z-index:\s*(\d+)/)?.[1]);

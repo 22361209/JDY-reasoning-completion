@@ -37,8 +37,7 @@
               <AppButton size="xs" variant="link" v-if="row.status==='AUDITED' && can('reverse')" :disabled="busy" @click="act(row,'reverse')">反审核</AppButton>
             </template>
           </span>
-          <span v-else-if="column.key==='statusLabel'" class="uc-status"
-            :data-tone="row.status==='DRAFT'?'pending':row.status==='AUDITED'?'success':'danger'">{{ row.statusLabel }}</span>
+          <StatusBadge v-else-if="column.key==='statusLabel'" appearance="text" :status="row.status || row.statusLabel" />
           <strong v-else-if="column.key==='qtyBalance'">{{ display(row,column) }}</strong>
           <template v-else>{{ display(row,column) }}</template>
         </template>
@@ -108,6 +107,7 @@
 </template>
 
 <script setup lang="ts">
+import StatusBadge from "../../components/ui/StatusBadge.vue"
 import AppEmpty from "../../components/ui/AppEmpty.vue"
 import { formatDateTime } from "../../shared/ui-constitution/dateFormat"
 import { appFeedback } from "../../components/ui/useAppFeedback.ts";

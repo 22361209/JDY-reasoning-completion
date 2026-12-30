@@ -1,3 +1,6 @@
+import { resolveStatus } from "../../shared/standards/status/statusRegistry.ts"
+
+const shipmentLabel = (value: TaskStatus | Status) => resolveStatus(value, "shipment").label
 export type Status = 'MISSING' | 'PENDING_REVIEW' | 'REJECTED' | 'APPROVED'
 export type Layer = 'ITEM' | 'LOAD'
 export type Stage = 'ORDER' | 'PICKING' | 'PACKING' | 'BEFORE_SHIPMENT'
@@ -31,7 +34,7 @@ export interface Shipment {
   slots: Slot[]
 }
 export type TaskStatus = 'PENDING' | 'BLOCKED' | 'RELEASED'
-export const statuses = { PENDING:'待拍摄', BLOCKED:'已拦截', RELEASED:'已放行' }
+export const statuses = { PENDING:shipmentLabel('PENDING'), BLOCKED:shipmentLabel('BLOCKED'), RELEASED:shipmentLabel('RELEASED') }
 export type Action =
   | { kind: 'release' }
   | { kind: 'upload'; slotId: string; file: File }
@@ -58,7 +61,8 @@ export function contextKey(props: PhotoProps) {
   return JSON.stringify([props.accountSetId, props.role, props.tab])
 }
 export const labels = {
-  MISSING: '未拍', PENDING_REVIEW: '待审', REJECTED: '驳回重拍', APPROVED: '已通过'
+  MISSING: shipmentLabel('MISSING'), PENDING_REVIEW: shipmentLabel('PENDING_REVIEW'),
+  REJECTED: shipmentLabel('REJECTED'), APPROVED: shipmentLabel('APPROVED')
 }
 export const layers = { ITEM: '单品 / 包装必拍', LOAD: '整批 / 装柜必拍' }
 export const stages = { ORDER: '下单', PICKING: '备货', PACKING: '包装', BEFORE_SHIPMENT: '出货前' }

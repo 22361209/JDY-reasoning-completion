@@ -249,7 +249,7 @@ onBeforeUnmount(() => { request++; close() })
       <AppSearchTagInput ref="searchBox" v-model="query" autofocus aria-label="查找物料" :placeholder="searchHint" />
       <AppButton size="sm" @click="searchBox?.submit()">查询</AppButton>
       <label><input :disabled="canStock===false" v-model="inStock" type="checkbox">仅显示有货</label>
-      <label><input v-model="showDisabled" type="checkbox">显示禁用</label>
+      <label><input v-model="showDisabled" type="checkbox">显示已停用</label>
       <RecordPager :current="page" :total="pages" show-count @change="page = $event" />
     </div>
     <div v-if="message" role="status">{{ message }}</div>
@@ -270,7 +270,7 @@ onBeforeUnmount(() => { request++; close() })
           <span role="cell"><input type="checkbox" :aria-label="item.code + ' ' + item.name" :disabled="item.disabled"
             :checked="ids.includes(item.id)" @change="ids = toggleMaterial(dialogOnly && !ids.includes(item.id) ? [] : ids, item)"></span>
           <span v-for="{ field } in columns" :key="field" role="cell" :title="item[field]">
-            {{ field === 'name' && item.disabled ? '禁用 · ' : '' }}{{ item[field] }}
+            {{ field === 'name' && item.disabled ? '已停用 · ' : '' }}{{ item[field] }}
           </span>
           <span role="cell" class="uc-num" :title="item.stock">{{ formatNumber(item.stock) }}</span>
         </div>
@@ -285,12 +285,12 @@ onBeforeUnmount(() => { request++; close() })
         </h3>
         <article v-for="row in basket" :key="row.id">
           <AppButton size="xs" variant="link" tone="danger" type="button" @click="ids = ids.filter(id => id !== row.id)">移除</AppButton>
-          {{ row.item?.code }} {{ row.item?.name ?? '已失效' }} {{ row.item?.disabled ? '（禁用）' : '' }}
+          {{ row.item?.code }} {{ row.item?.name ?? '已失效' }} {{ row.item?.disabled ? '（已停用）' : '' }}
         </article>
       </aside>
     </div>
     <footer class="uc-footer">
-      <span v-if="!selection" role="alert" class="uc-urgent">物料已变更，请移除失效或禁用项</span>
+      <span v-if="!selection" role="alert" class="uc-urgent">物料已变更，请移除失效或已停用项</span>
       <button type="button" class="uc-btn" @click="cancel">取消</button>
       <button type="button" class="uc-btn" data-kind="primary" :disabled="!selection?.length" @click="choose(selection)">
         确定带回（{{ ids.length }} 行）

@@ -20,10 +20,7 @@
   background: white; color: var(--uc-danger); border-color: var(--uc-danger);
 }
 .sp-photo .uc-btn[data-kind=primary]:enabled { background: var(--uc-primary); color: white; }
-.sp-photo .sp-alert, .sp-switch .sp-alert, .sp-photo [data-state=REJECTED] { color: #ae1927; }
-.sp-photo .sp-ok, .sp-photo [data-state=APPROVED] { color: #08613e; }
-.sp-photo [data-state=PENDING_REVIEW] { color: #874000; }
-.sp-photo [data-state=MISSING] { color: #48596e; }
+.sp-photo .sp-alert, .sp-switch .sp-alert { color: #ae1927; }
 .sp-bar, .sp-line, .sp-actions, .sp-controls, .sp-controls label {
   display: flex; align-items: center; gap: 8px;
 }
@@ -35,7 +32,6 @@
 .sp-actions, .sp-mobile .sp-bar button:not(.search-tags *) { margin-left: auto; }
 .sp-line { justify-content: space-between; }
 .sp-desk { display: flex; flex-direction: column; }
-.sp-lock { background: #e8f2ff; border-radius: 3px; padding: 3px 8px; color: #084e99; }
 .sp-body {
   display: grid; grid-template-columns: clamp(392px, 34%, 580px) minmax(0, 1fr);
   min-height: 0; flex: 1; gap: 8px; padding: 8px;
@@ -65,7 +61,7 @@
 .sp-photo .uc-row > :is(:first-child,:last-child) { text-align: center; }
 .sp-caption { padding: 10px 14px; justify-content: flex-start; }
 .sp-caption strong { font-size: 14px; }
-.sp-caption b { margin-left: auto; flex: none; }
+.sp-caption .sp-caption-result { margin-left: auto; flex: none; }
 .sp-image, .sp-empty {
   display: grid; flex: 1; min-height: 0; place-items: center; position: relative; background: #edf2f7;
   border: 0; padding: 0; border-block: 1px solid var(--uc-border);
@@ -115,13 +111,10 @@
 .sp-mobile article { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
 .sp-mobile article > :last-child { flex: none; }
 .sp-mobile article[data-state=REJECTED] { border: 2px solid #c32b37; }
-.sp-mobile .sp-progress .sp-no-rejections { color: #48596e; }
 .sp-mobile article[data-state=REJECTED] .uc-btn { padding-inline: 5px; }
 .sp-mobile article .sp-alert { text-wrap: balance; }
 .sp-mobile article strong { text-wrap:pretty; display: block; font-size: 15px; color: var(--uc-ink); }
 .sp-mobile small { font-size: 12px; }
-.sp-photo .sp-stamp { display:inline-block; font-size:12px; padding:2px 9px; border-radius:12px; color:#475569; background:#edf1f5; }
-.sp-photo .sp-stamp[data-status=RELEASED] { color:#144996; background:#e3eeff; }
 .sp-photo .sp-list { flex:1; min-height:0; font-size:12px; --table-core-row-height:31px; border-radius:0; }
 .sp-photo .sp-list .table-core-body-wrapper tr > td {
   height:var(--table-core-row-height); padding:0 6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
@@ -136,7 +129,6 @@
 .sp-photo .sp-list .column-header-actions > button.column-filter-button:is(:hover,:focus-visible,.active) { color:#1d4ed8; }
 
 .sp-page { display:flex; flex-direction:column; background:white; }
-.sp-page .sp-stamp[data-status=BLOCKED] { color:#a21a26; background:#ffeded; }
 .sp-page .sp-bar { gap:10px; padding:9px 12px; }
 .sp-page .sp-output:enabled { background:white; border-color:#3973bc; color:#134da5; }
 .sp-page .sp-actions { gap:5px; }
@@ -157,10 +149,8 @@
 .sp-page .sp-desk { container-type:inline-size; }
 @container (max-width:740px) {
   .sp-page .sp-wide { display:none; }
-  .sp-page .sp-desk .sp-lock { padding-inline:3px; }
-  .sp-page .sp-desk .sp-stamp { padding-inline:4px; }
   .sp-page .sp-caption { flex-wrap:wrap; gap:4px; padding:8px; }
-  .sp-page .sp-caption span { order:3; width:100%; }
+  .sp-page .sp-caption span:where(:not([data-tone])) { order:3; width:100%; }
 }
 @container (max-width:880px) {
   .sp-page .sp-desk .sp-bar { gap:4px; padding-inline:5px; }
@@ -177,5 +167,5 @@
 .sp-hand .sp-mobile .sp-bar button:not(.search-tags *) { min-width:54px; }
 .sp-cards { overflow:auto; padding:10px; }
 .sp-cards button { display:block; width:100%; color:#20334f; text-align:left; padding:12px; background:white; border:1px solid #cbd5e1; border-radius:6px; margin-bottom:8px; }
-.sp-cards .sp-stamp { float:right; }
+.sp-cards .sp-card-result { float:right; }
 .sp-cards div { margin-top:5px; color:#475569; }

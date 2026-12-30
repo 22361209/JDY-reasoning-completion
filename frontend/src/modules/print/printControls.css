@@ -19,8 +19,6 @@
 .pt-name, .pt-bar { padding: 7px 10px; border-bottom: 1px solid #dfe6ed; }
 .pt-links { display: flex; gap: 10px; align-items: center; }
 .pt-default { color: var(--uc-primary); margin-left: 5px; }
-.pt-published { color: #087458; }
-.pt-draft { color: #9c5a09; }
 .pt-designer {
   display: grid;
   grid-template-columns: clamp(352px, 33%, 424px) minmax(0, 1fr);

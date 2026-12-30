@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import StatusBadge from "../../../components/ui/StatusBadge.vue"
+import StatusStamp from "../../../components/ui/StatusStamp.vue"
 import { appFeedback } from "../../../components/ui/useAppFeedback.ts";
 import FeedbackToast from "../../../components/FeedbackToast.vue"
 import AppSearchTagInput from "../../../components/ui/AppSearchTagInput.vue"
@@ -334,8 +336,8 @@ async function print() {
       <header>
         <h2>{{ title }}{{ bill ? "" : "列表" }}</h2>
         <div v-if="bill" class="status-group">
-          <span class="status-stamp" :class="bill.status==='AUDITED'?'audited':'draft'" data-testid="document-status">{{ stage(bill) }}</span>
-          <span v-if="progress(bill)" class="progress">{{ progress(bill) }}</span>
+          <StatusStamp variant="dot" :status="bill.status" data-testid="document-status" />
+          <StatusBadge v-if="progress(bill)" domain="inventory" :status="progress(bill) || ''" />
         </div>
         <template v-if="!bill">
           <form @submit.prevent="searchBox?.submit()">
@@ -423,6 +425,10 @@ async function print() {
         <TableCore :test-id="'transfer-bills-'+kind" :columns="listColumns" :rows="listRows" :row-key="row=>row.id" fill-column="remark">
           <template #cell="{row,column}">
             <AppButton size="xs" variant="link" v-if="column.key==='billNo'" @click="read(signal=>open(row.id,signal))">{{ row.billNo }}</AppButton>
+            <template v-else-if="column.key==='stage'">
+              <StatusBadge appearance="text" :status="row.status" />
+              <StatusBadge v-if="progress(row)" appearance="text" domain="inventory" :status="progress(row) || ''" />
+            </template>
             <template v-else>{{ row[column.key] }}</template>
           </template>
         </TableCore>
@@ -480,7 +486,6 @@ header,form {display:flex;align-items:center;gap:9px;flex-wrap:wrap}
 header {padding-bottom:14px;border-bottom:1px solid #dbe4ee}
 h2 {margin:0 10px 0 0;font-size:19px}
 .status-group {display:flex;align-items:center;gap:8px;margin-right:auto}
-.progress {color:#184e8a;background:#e9f2ff;padding:2px 8px;border-radius:4px;font-size:13px}
 button:where(:not(.modal-close,.app-button)),input,select,textarea {font:inherit;border:1px solid #657f9b;color:#153654;background:white;border-radius:4px;min-height:34px;padding:5px 10px}
 button {cursor:pointer;white-space:nowrap}
 button:not(.app-button):enabled:hover {background:#e0efff;color:#114e89;border-color:#51759c}

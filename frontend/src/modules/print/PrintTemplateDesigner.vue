@@ -73,7 +73,7 @@
         <AppButton variant="secondary" :disabled="!current" @click="bill=''; load('')">脱敏样例</AppButton>
         <select v-model="zoom" aria-label="缩放"><option :value="0">适应宽度</option><option :value=".75">75%</option><option :value="1">100%</option><option :value="1.25">125%</option></select>
         <AppButton variant="secondary" v-if="real && data && form.enabled" @click="large=true">大图预览已发布版</AppButton>
-        <span v-if="v2">毫米标尺 · {{ dirty||form.hasDraft?'草稿':'已发布' }}</span>
+        <span v-if="v2">毫米标尺 · <StatusBadge :status="dirty || form.hasDraft ? 'doc.DRAFT' : 'print.PUBLISHED'" /></span>
       </div>
       <p v-if="!canRead">无单据读权，仅可使用脱敏样例。</p>
       <FeedbackToast :message="error || validation" persistent />
@@ -100,6 +100,7 @@
 </template>
 
 <script setup lang="ts">
+import StatusBadge from "../../components/ui/StatusBadge.vue"
 import AppLoading from "../../components/ui/AppLoading.vue"
 import { formatDateTime } from "../../shared/ui-constitution/dateFormat"
 import { formatDecimal } from "../../shared/ui-constitution/numberFormat"

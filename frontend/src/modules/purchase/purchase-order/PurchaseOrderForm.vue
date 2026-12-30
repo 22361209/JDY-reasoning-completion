@@ -121,8 +121,8 @@
     </template>
     <template #entryActions>
       <div v-if="document.form.status === 'AUDITED'" class="purchase-order-quantity-note" data-testid="purchase-order-quantity-note">
-        <strong v-if="document.form.closeStatus === 'CLOSED'">已关闭</strong>
-        <strong v-if="document.form.frozenStatus === 'FROZEN'">已冻结</strong>
+        <StatusBadge v-if="document.form.closeStatus === 'CLOSED'" appearance="text" status="doc.CLOSED" />
+        <StatusBadge v-if="document.form.frozenStatus === 'FROZEN'" appearance="text" status="doc.FROZEN" />
 
         <details v-if="document.form.billNo" data-testid="purchase-order-quantity-details">
           <summary>入库与退货明细</summary>
@@ -191,6 +191,7 @@
 </template>
 
 <script setup lang="ts">
+import StatusBadge from "../../../components/ui/StatusBadge.vue"
 import { appFeedback } from "../../../components/ui/useAppFeedback.ts";
 import { overReceiptLabel } from "../../../shared/ui-constitution/numberFormat";
 import DocumentPrintPreviewDialog from "../../print/DocumentPrintPreviewDialog.vue";

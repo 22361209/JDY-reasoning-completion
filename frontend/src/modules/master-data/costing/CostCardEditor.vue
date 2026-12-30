@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import StatusBadge from "../../../components/ui/StatusBadge.vue"
 import AppEmpty from "../../../components/ui/AppEmpty.vue"
 import { appFeedback } from "../../../components/ui/useAppFeedback.ts";
 import ActionBar from "../../../components/ActionBar.vue"
@@ -144,7 +145,7 @@ defineExpose({busy})
 <template v-if="rights.prices">
 <p v-if="!rights.geometry && version<0" class="muted">待工程维护算重卡后可核价</p>
 <div class="split">
-<div class="cost-box"><div class="cost-bar"><strong>目标核价</strong><small>人民币 · 元/件</small><span :class="{error:q?.status!=='OK'}">{{state(q)}}</span></div>
+<div class="cost-box"><div class="cost-bar"><strong>目标核价</strong><small>人民币 · 元/件</small><StatusBadge :status="state(q)" /></div>
 <div class="fields"><label>计价基准<select v-model="p.basis" :disabled="!canEditPricing"><option value="NOMINAL">标称毛重</option><option value="UPPER">上限毛重</option></select></label>
 <label>税率 %<input v-model.trim="p.targetTax" :disabled="!canEditPricing"></label><label>锁定原料价 元/kg<input v-model.trim="p.lockedPriceKg" placeholder="随行情" :disabled="!canEditPricing"></label>
 <label>回收价 元/kg<input v-model.trim="p.scrapPriceKg" :disabled="!canEditPricing"></label></div>

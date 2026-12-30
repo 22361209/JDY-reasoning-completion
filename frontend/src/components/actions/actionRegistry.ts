@@ -116,7 +116,7 @@ const registeredActions = {
   complete: { key: "complete", label: "完成", order: 165, testId: "complete-document" },
   showList: { key: "showList", label: "列表", order: 166, testId: "show-list" },
   enable: { key: "enable", label: "启用", order: 170, testId: "enable-record" },
-  disable: { key: "disable", label: "禁用", order: 170, testId: "disable-record" },
+  disable: { key: "disable", label: "停用", order: 170, testId: "disable-record" },
   cancel: { key: "cancel", label: "取消", order: 900, testId: "cancel-document" }
 } satisfies Record<string, RegisteredAction>;
 

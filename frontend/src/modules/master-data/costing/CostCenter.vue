@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import StatusBadge from "../../../components/ui/StatusBadge.vue"
 import AppLoading from "../../../components/ui/AppLoading.vue"
 import AppEmpty from "../../../components/ui/AppEmpty.vue"
 import { formatDateTime } from "../../../shared/ui-constitution/dateFormat"
@@ -49,7 +50,7 @@ const ruleColumns = computed(() => {
   return columns
 })
 const ruleRows = computed(() => market.value?.rates.rules.map(r => ({
-  rule:r, shape:shapes[r.shape], state:r.stateCode, price:r.extraKg, status:r.enabled ? "启用" : "停用",
+  rule:r, shape:shapes[r.shape], state:r.stateCode, price:r.extraKg, status:r.enabled ? "已启用" : "已停用",
   range:axes[r.axis] + (r.axis === "STATE" ? "" : " (" + r.lo + ", " + (r.hi ?? "∞") + "]")
 })) ?? [])
 const impactColumns = masterColumns(["code","物料编码",130], ["name","物料名称",170], ["spec","规格",124],
@@ -208,6 +209,7 @@ function savedGrade(g:Grade){gradeDialog.value="";gradeId.value=g.id;run(refresh
   :row-key="row=>row.rule.id" :cell-title="(row,col)=>row[col.key]">
   <template #cell="{row,column}">
     <AppButton size="xs" variant="link" v-if="column.key==='actions'" :disabled="!!rule || busy" @click="edit(row.rule)">调整</AppButton>
+    <StatusBadge v-else-if="column.key==='status'" appearance="text" :status="row.status" />
     <template v-else>{{row[column.key]}}</template>
   </template>
   <template #overlay><AppEmpty variant="table" v-if="!ruleRows.length" class="query-empty">暂无加价规则</AppEmpty></template>
@@ -230,7 +232,8 @@ function savedGrade(g:Grade){gradeDialog.value="";gradeId.value=g.id;run(refresh
 <TableCore :loading="busy" class="master-grid" test-id="bulk-cost" fill-column="name" :columns="bulkColumns" :rows="bulkRows"
   :row-key="row=>row.id" :row-attrs="openCard" row-class="pick" :cell-title="(row,col)=>String(row[col.key]??'')">
   <template #cell="{row,column}">
-    <span :class="{over:column.key==='label' ? row.label!=='正常' : row.over && ['difference','rate'].includes(column.key)}">{{ row[column.key] }}</span>
+    <StatusBadge v-if="column.key==='label'" appearance="text" :status="row.label" />
+    <span v-else :class="{over:row.over && ['difference','rate'].includes(column.key)}">{{ row[column.key] }}</span>
   </template>
   <template #overlay><AppEmpty variant="table" v-if="!bulkRows.length" class="query-empty"><AppSearchEmpty :terms="busy ? [] : keyword" @clear="searchBox?.clear()">暂无匹配的物料卡</AppSearchEmpty></AppEmpty></template>
 </TableCore>

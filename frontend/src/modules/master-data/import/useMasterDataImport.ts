@@ -171,12 +171,14 @@ export function useMasterDataImport(options: {
     && !jobLoading.value
     && !busy.value);
   const fileSizeLabel = computed(() => selectedFile.value ? formatFileSize(selectedFile.value.size) : "");
-  const statusLabel = computed(() => requestFailure.value
-    ? requestFailureLabel(requestFailure.value)
-    : workflowStatusLabel(workflowState.value, currentJob.value));
-  const statusTone = computed(() => requestFailure.value
-    ? "danger"
-    : workflowStatusTone(workflowState.value, currentJob.value));
+  const statusCode = computed(() => {
+    if (requestFailure.value) return requestFailure.value;
+    const state = workflowState.value;
+    if (state === "DRY_RUNNING" || state === "COMMITTING") return state;
+    const job = currentJob.value;
+    if (job?.status === "VALIDATED" && !job.canConfirm) return "UNCONFIRMABLE";
+    return job?.status ?? state;
+  });
 
   void loadTemplates();
   void loadRecentJobs();
@@ -691,8 +693,7 @@ export function useMasterDataImport(options: {
     fileInputKey,
     fileSizeLabel,
     workflowState,
-    statusLabel,
-    statusTone,
+    statusCode,
     currentJob,
     recentJobs,
     previewRows,
@@ -802,42 +803,6 @@ function flattenPreviewRows(rows: MasterDataImportRow[]) {
   });
 }
 
-function workflowStatusLabel(state: MasterDataImportWorkflowState, job: MasterDataImportJob | null) {
-  const statusLabels: Record<string, string> = {
-    VALIDATED: "预检通过",
-    INVALID: "预检不通过",
-    COMMITTED: "已导入",
-    STALE: "资料已变化",
-    FAILED: "导入失败",
-    EXPIRED: "预检已过期"
-  };
-  if (state === "DRY_RUNNING") return "正在上传预检";
-  if (state === "COMMITTING") return "正在原子导入";
-  if (job?.status === "VALIDATED" && !job.canConfirm) return "预检不可确认";
-  if (job) return statusLabels[job.status] ?? job.status;
-  const workflowLabels: Record<MasterDataImportWorkflowState, string> = {
-    EMPTY: "等待选择文件",
-    FILE_REJECTED: "文件不符合基础要求",
-    FILE_READY: "等待服务端预检",
-    DRY_RUNNING: "正在上传预检",
-    PREVIEW_INVALID: "预检不通过",
-    READY_TO_COMMIT: "预检通过",
-    COMMITTING: "正在原子导入",
-    COMMITTED: "已导入"
-  };
-  return workflowLabels[state];
-}
-
-function workflowStatusTone(state: MasterDataImportWorkflowState, job: MasterDataImportJob | null) {
-  if (["DRY_RUNNING", "COMMITTING"].includes(state)) return "working";
-  const status = job?.status;
-  if (status === "COMMITTED") return "audited";
-  if (status === "VALIDATED") return job?.canConfirm ? "ready" : "danger";
-  if (["INVALID", "STALE", "FAILED", "EXPIRED"].includes(status ?? "")) return "danger";
-  if (state === "FILE_REJECTED") return "danger";
-  return "draft";
-}
-
 function requestFailureForStatus(status: number): MasterDataImportRequestFailure {
   if (status === 401) return "AUTH_REQUIRED";
   if (status === 403) return "PERMISSION_DENIED";
@@ -848,22 +813,6 @@ function requestFailureForStatus(status: number): MasterDataImportRequestFailure
   if (status === 410) return "JOB_EXPIRED";
   if (status === 0) return "NETWORK_ERROR";
   return "SERVER_ERROR";
-}
-
-function requestFailureLabel(failure: MasterDataImportRequestFailure) {
-  if (!failure) return "";
-  const labels: Record<Exclude<MasterDataImportRequestFailure, "">, string> = {
-    AUTH_REQUIRED: "登录状态已失效",
-    PERMISSION_DENIED: "无导入权限",
-    NOT_FOUND: "任务或导入类型不存在",
-    FILE_OR_TEMPLATE_INVALID: "文件或模板不符合合同",
-    FILE_TOO_LARGE: "文件超出导入上限",
-    CONFIRM_CONFLICT: "确认时资料已变化",
-    JOB_EXPIRED: "预检任务已过期",
-    NETWORK_ERROR: "网络请求失败",
-    SERVER_ERROR: "服务端处理失败"
-  };
-  return labels[failure];
 }
 
 function formatFileSize(bytes: number) {

@@ -58,7 +58,7 @@
         <strong>{{ group.title }}</strong>
         <button v-for="(hit,index) in group.rows" :key="index" type="button" class="direct-result"
           :data-testid="'direct-'+hit.kind" @click="openHit(hit)">
-          {{ hit.matchedOe }} {{ hit.billNo || hit.code }} · {{ hit.displayName }} {{ statusLabel(hit.status) }}
+          {{ hit.matchedOe }} {{ hit.billNo || hit.code }} · {{ hit.displayName }} <StatusBadge v-if="hit.status" :status="hit.status" appearance="text" />
         </button>
       </section>
       <p v-if="note" role="status">{{ note }}</p>
@@ -67,6 +67,7 @@
 </template>
 
 <script setup lang="ts">
+import StatusBadge from "../../components/ui/StatusBadge.vue"
 import {pushOverlay} from "../workspace/overlayStack";
 import { quickSearchWorkspace, type SearchHit } from "../../services/workspaceApi";
 import { createQuickLookup, searchGroups } from "./quickLookup";
@@ -92,10 +93,6 @@ const input = ref<HTMLInputElement | null>(null);
 const resultsRef = ref<HTMLElement | null>(null);
 
 const session = useSessionStore();
-function statusLabel(status?:string) {
-  const labels: Record<string,string> = { DRAFT:"草稿", AUDITED:"已审核", VOID:"已作废", REVERSED:"已反审核", CLOSED:"已关闭" };
-  return status && Object.hasOwn(labels,status) ? labels[status] : "";
-}
 const ready = computed(()=>!props.switching && !!session.accountSetId.value && !!session.masterDataSessionKey.value);
 const lookup = createQuickLookup();
 const hits = ref<SearchHit[]>([]);

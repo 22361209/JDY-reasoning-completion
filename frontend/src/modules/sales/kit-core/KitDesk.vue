@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import StatusBadge from "../../../components/ui/StatusBadge.vue"
 import AppReferenceInput from "../../../components/ui/AppReferenceInput.vue";
 import AppNumberInput from "../../../components/ui/AppNumberInput.vue";
 import AppSearchTagInput from "../../../components/ui/AppSearchTagInput.vue"
@@ -238,7 +239,7 @@ onBeforeUnmount(()=>{stopRead();scope.abort();emit("writing",false);emit("dirty"
             <AppButton size="xs" variant="link" v-if="manage && row.published" @click="open('supply',row)">比价拆供</AppButton>
             <AppButton size="xs" variant="link" v-if="pack && row.published" @click="open('packing',row)">现配装箱</AppButton>
           </template>
-          <span v-else-if="field==='state'" class="kit-badge" :class="{draft:!row.published}">{{ row.state }}</span>
+          <StatusBadge v-else-if="field==='state'" appearance="text" domain="kit" :status="row.state" />
           <span v-else>{{ row[field] }}</span>
         </template>
       </TableCore>
@@ -246,7 +247,7 @@ onBeforeUnmount(()=>{stopRead();scope.abort();emit("writing",false);emit("dirty"
     <template v-else-if="kit && refs">
       <header class="kit-bar tools">
         <strong>{{ kit.name || '新建套装' }}</strong>
-        <span class="kit-badge" :class="{draft:!kit.published}">{{ kit.published?"已发布":"草稿" }}</span>
+        <StatusBadge :status="kit.published ? 'kit.PUBLISHED' : 'kit.DRAFT'" />
         <ActionBar desk :actions="[
           defineAction('save', { visible: mode==='recipe' && manage, enabled: !locked, run: () => save(false) }),
           defineAction('publish', { visible: mode==='recipe' && manage, enabled: !locked, run: () => save(true) }),

@@ -3,7 +3,7 @@
     <header>
       <h2>采购计划 {{ billNo }}（历史只读）</h2>
       <BillNumberCopy :bill-no="billNo" />
-      <DocStamp label="历史只读" tone="muted" />
+      <StatusStamp status="doc.HISTORY" />
       <ModalClose inline @close="close" />
     </header>
     <AppLoading v-if="historyRead.loading.value" variant="table-skeleton" label="正在读取历史采购计划" />
@@ -25,6 +25,7 @@
 </template>
 
 <script setup lang="ts">
+import StatusStamp from "../../../components/ui/StatusStamp.vue"
 import AppEmpty from "../../../components/ui/AppEmpty.vue"
 import AppLoading from "../../../components/ui/AppLoading.vue"
 import TableCore, { type TableCoreColumn } from "../../../components/table/TableCore.vue"
@@ -32,7 +33,6 @@ import { useReadChannel } from "../../master-data/useReadChannel";
 import { showLayer } from "../../workspace/overlayStack";
 let releaseDialog: (() => void) | undefined;
 import BillNumberCopy from "../../../components/BillNumberCopy.vue";
-import DocStamp from "../../../shared/ui-constitution/DocStamp.vue";
 import { formatNumber } from "../../../shared/ui-constitution/numberFormat";
 import { onMounted, onBeforeUnmount, ref, watch } from "vue";
 import { fetchPurchasePlanDetail, type PurchasePlanDetail } from "../../../services/purchasePlanningApi";

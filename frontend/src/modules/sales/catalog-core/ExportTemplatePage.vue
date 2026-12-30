@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import StatusBadge from "../../../components/ui/StatusBadge.vue"
 import ActionBar from "../../../components/ActionBar.vue"
 import { defineAction } from "../../../components/actions/actionRegistry"
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue"
@@ -131,7 +132,7 @@ function save() {
     <TableCore :columns="columns" :rows="rows" :row-key="row=>row.id" test-id="export-templates" layout-key="catalog-templates">
       <template #cell="{row,column:{key}}">
         <template v-if="key==='language'">{{ row.language==='zh'?'中文':'英文' }}</template>
-        <template v-else-if="key==='status'">{{ row.primary?'默认模板':row.enabled?'已启用':'已停用' }}</template>
+        <StatusBadge v-else-if="key==='status'" appearance="text" domain="master" :status="row.primary ? 'DEFAULT' : row.enabled ? 'ENABLED' : 'DISABLED'" />
         <template v-else-if="key==='includePrice'||key==='includePackaging'">{{ row[key]?'包含':'不含' }}</template>
         <div v-else-if="key==='actions'">
           <AppButton size="xs" variant="link" :disabled="busy" @click="run(async()=>edit(await detail(row)))">编辑</AppButton>

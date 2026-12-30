@@ -298,6 +298,7 @@
 </template>
 
 <script setup lang="ts">
+import { resolveDocumentStatus } from "../../../shared/standards/status/statusRegistry";
 import AppEmpty from "../../../components/ui/AppEmpty.vue"
 import AppReferenceInput from "../../../components/ui/AppReferenceInput.vue";
 import { stockColumns, isStockColumn, stockTarget, useLineStockPreview } from "../../documents/useLineStockPreview";
@@ -987,13 +988,11 @@ function lifecycleSuccessMessage(action: LifecycleDocumentAction) {
 }
 
 function backendStatusLabel(status: string | undefined, closeStatus = "OPEN", frozenStatus = "NORMAL") {
-  if (status === "VOID") return "已作废";
   if (status === "AUDITED") {
     if (closeStatus === "CLOSED") return "已关闭";
     if (frozenStatus === "FROZEN") return "已冻结";
-    return "已审核";
   }
-  return "草稿";
+  return resolveDocumentStatus(status ?? "DRAFT").label;
 }
 
 function normalizeStatus(value: unknown) {

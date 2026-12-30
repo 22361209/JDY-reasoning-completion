@@ -11,7 +11,7 @@
 }
 .ir-bar { padding:5px 12px; border-bottom:1px solid var(--ir-line); white-space:nowrap; }
 .ir-bar h2 { margin:0; font-size:16px; font-weight:600; }
-.ir-bar .uc-stamp { font-size:13px; padding:1px 6px; margin:2px 4px; letter-spacing:1px; align-self:center; }
+.ir-bar .erp-status-stamp { font-size:13px; padding:1px 6px; margin:2px 4px; letter-spacing:1px; align-self:center; }
 .ir-no { color:#435875; overflow:hidden; text-overflow:ellipsis; }
 .ir-fields { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px 20px; padding:5px 14px 8px; }
 .ir-fields label { grid-column:1 / -1; display:grid; grid-template-columns:auto minmax(0,1fr); }
@@ -60,9 +60,6 @@
 .ir-grid .ir-value:disabled { opacity:1; background:transparent; border-color:transparent; }
 .ir-grid .ir-camera { border:0; background:transparent; padding:3px; display:inline-grid; place-items:center; }
 .ir-work button:disabled { color:#56677e; cursor:not-allowed; }
-.ir-result { justify-self:center; color:#465e79; background:#eff3f8; padding:2px 5px; border-radius:3px; font-weight:500; }
-.ir-result[data-state=合格] { color:#075b3b; background:#e0f5ec; }
-.ir-result:is([data-state=超差],[data-state=不合格],[data-state=格式错误]) { color:#992230; background:#ffeaed; }
 .ir-photos { padding:5px 8px; min-height:39px; flex-wrap:wrap; border-top:1px solid var(--ir-line); }
 .ir-photos span { gap:3px; }
 .ir-photos img { width:30px; height:26px; object-fit:cover; vertical-align:middle; }
@@ -88,7 +85,6 @@
   .ir-grid { --uc-columns:7% 12% 38% 20% 14% 9%; }
   .ir-grid .uc-head > * { font-size:11px; padding-inline:1px; }
   .ir-grid [role=cell]:nth-child(3) { padding-inline:3px; }
-  .ir-grid .ir-result { padding-inline:2px; }
   .ir-progress button { padding-inline:4px; }
 }
 @container(max-width:600px) {

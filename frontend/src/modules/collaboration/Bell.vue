@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import StatusBadge from "../../components/ui/StatusBadge.vue"
 import FeedbackToast from "../../components/FeedbackToast.vue"
 import { readWithin } from "../../services/readWithin";
 import ControlIcon from "../../components/ui/ControlIcon.vue";
@@ -286,7 +287,7 @@ async function jump(t:Task,origin:TaskSection=box.value){
           <p v-if="!list.rows.length" class="quiet">{{list.loading?'加载中…':list.failed?'读取失败':list.more||list.page>1?'本页暂无事项':section==='notices'?'暂无关注动态':'暂无任务'}}</p>
           <article v-for="t in list.rows" :key="t.id" :class="{unread:section!=='sent' && t.status==='OPEN' && !t.readAt}">
             <b :class="{hot:['READY','ARRIVAL'].includes(t.intent)}">{{t.summary}}</b>
-            <p>{{section==='sent'?t.assigneeDisplayName:t.issuerDisplayName||'系统提醒'}} · {{t.status==='OPEN'?(t.readAt?'已读':'未读'):t.status==='DONE'?'已完成':'已撤销'}}</p>
+            <p>{{section==='sent'?t.assigneeDisplayName:t.issuerDisplayName||'系统提醒'}} · <StatusBadge domain="collab" :status="t.status === 'OPEN' ? (t.readAt ? 'READ' : 'UNREAD') : t.status" /></p>
             <p v-if="t.dueDate">{{t.dueDate}} 到期</p>
             <small v-if="section==='sent' && t.status==='OPEN' && t.assigneeEnabled===false" class="hot">接收人已停用/权限变更（可撤销）</small>
             <small v-if="(t.intent==='AUDIT' || t.summaryCode==='OPEN_SALES_REVIEW') && t.status==='OPEN'">待审核单据后自动办结</small>

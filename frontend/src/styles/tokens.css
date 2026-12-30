@@ -58,3 +58,24 @@
 
   --erp-transition-fast: 120ms ease;
 }
+
+:root {
+  --erp-status-pending-fg: #805000;
+  --erp-status-pending-bg: #fff5d6;
+  --erp-status-pending-border: #b28218;
+  --erp-status-success-fg: #10663e;
+  --erp-status-success-bg: #e6f7ef;
+  --erp-status-success-border: #39966a;
+  --erp-status-info-fg: #154fa0;
+  --erp-status-info-bg: #eaf2ff;
+  --erp-status-info-border: #5685ca;
+  --erp-status-warning-fg: #993800;
+  --erp-status-warning-bg: #ffede1;
+  --erp-status-warning-border: #cc692b;
+  --erp-status-danger-fg: #aa1c32;
+  --erp-status-danger-bg: #ffecf0;
+  --erp-status-danger-border: #cc5567;
+  --erp-status-neutral-fg: #475569;
+  --erp-status-neutral-bg: #eff3f8;
+  --erp-status-neutral-border: #8291a6;
+}

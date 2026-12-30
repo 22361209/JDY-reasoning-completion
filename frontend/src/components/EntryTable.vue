@@ -203,8 +203,8 @@
             </template>
             <span v-else-if="column.key === 'remainingQty'" class="line-lifecycle-state">
               {{ lineRemainingQty(line) }}
-              <small v-if="displayLineCloseStatus && line.lineCloseStatus === 'CLOSED'">已关闭</small>
-              <small v-if="line.lineFrozenStatus === 'FROZEN'">已冻结</small>
+              <StatusBadge v-if="displayLineCloseStatus && line.lineCloseStatus === 'CLOSED'" appearance="text" status="doc.CLOSED" />
+              <StatusBadge v-if="line.lineFrozenStatus === 'FROZEN'" appearance="text" status="doc.FROZEN" />
             </span>
             <span v-else-if="isStockColumn(column.key)" class="entry-cell-value entry-cell-value--number">{{ entryColumnValue(line, column, lineIndex) }}</span>
             <input
@@ -362,6 +362,7 @@
 </template>
 
 <script setup lang="ts">
+import StatusBadge from "./ui/StatusBadge.vue"
 import AppInput from "./ui/AppInput.vue";
 import AppReferenceInput from "./ui/AppReferenceInput.vue";
 import EntryRowActions from "./EntryRowActions.vue";

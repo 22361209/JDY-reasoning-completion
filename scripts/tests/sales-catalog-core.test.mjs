@@ -42,6 +42,9 @@ const searchDeps = {
   "./searchTerms":await import("../../frontend/src/components/ui/searchTerms.ts")
 }
 const dependencies = {
+  "../../../components/ui/StatusBadge.vue":component("../../../components/ui/StatusBadge.vue", {
+    "../../shared/standards/status/statusRegistry":await import("../../frontend/src/shared/standards/status/statusRegistry.ts")
+  }),
   "../../../components/ui/AppEmpty.vue":component("../../../components/ui/AppEmpty.vue",searchDeps),
   "../../../shared/ui-constitution/dateFormat":await import("../../frontend/src/shared/ui-constitution/dateFormat.ts"),
   "../../../components/ui/AppInput.vue":component("../../../components/ui/AppInput.vue",{

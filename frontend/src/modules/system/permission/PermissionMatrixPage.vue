@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import StatusBadge from "../../../components/ui/StatusBadge.vue"
 import { nextTick, onBeforeUnmount,watch,computed, ref } from "vue";
 import { readWithin } from "../../../services/readWithin";
 import SettingsDialog from "../../../components/SettingsDialog.vue";
@@ -204,7 +205,7 @@ function confirmRoleModal() {
             <code v-if="g.builtIn || g.name !== g.code">{{g.code}}</code>
           </span>
         </span>
-        <small>{{!g.deletable?'系统核心 · ':g.builtIn?'预置 · ':''}}{{g.enabled?g.memberCount+' 人':'已停用'}}</small>
+        <small>{{!g.deletable?'系统核心 · ':g.builtIn?'预置 · ':''}}<template v-if="g.enabled">{{g.memberCount}} 人</template><StatusBadge v-else status="master.DISABLED" /></small>
       </AppButton>
     </aside>
     <main :inert="modalOpen" :aria-hidden="modalOpen || undefined">

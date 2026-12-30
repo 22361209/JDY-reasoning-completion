@@ -1,6 +1,11 @@
 import { computed, ref } from "vue"
+import { STATUS_REGISTRY } from "../../shared/standards/status/statusRegistry.ts"
 
-export const TAG_LABELS = { feature: "新功能", improve: "体验优化", fix: "问题修复" } as const
+export const TAG_LABELS = {
+  feature: STATUS_REGISTRY["release.FEATURE"].label,
+  improve: STATUS_REGISTRY["release.IMPROVE"].label,
+  fix: STATUS_REGISTRY["release.FIX"].label
+} as const
 export type ReleaseTag = keyof typeof TAG_LABELS
 export type ReleaseNote = {
   version: string
@@ -12,6 +17,15 @@ export type ReleaseNote = {
 
 // 新版本排在最前。同一天多次发布时，末尾序号越大越新。
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
+  {
+    version: "2026.12.30-10",
+    date: "2026-12-30",
+    title: "列表状态和单据印章统一颜色与叫法",
+    items: [
+      { tag: "improve", module: "单据与资料", text: "单据保存后显示草稿，在审核队列里显示待审核。资料启停统一显示已启用、已停用。" },
+      { tag: "fix", module: "焊接工艺与单据", text: "焊接工艺的草稿、现行版和已作废分别用琥珀色、绿色和红色。单据冻结、关闭和反审核后，列表与详情的颜色一致。" }
+    ]
+  },
   {
     version: "2026.12.30-9",
     date: "2026-12-30",

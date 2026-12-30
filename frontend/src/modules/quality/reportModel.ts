@@ -1,3 +1,4 @@
+import { resolveStatus } from "../../shared/standards/status/statusRegistry.ts"
 import { defineAction } from "../../components/actions/actionRegistry.ts"
 import { interval, judge, signedDeviation, type Reading } from "./tolerance.ts"
 import type { Inspection, PointItem } from "./qualityApi"
@@ -12,11 +13,11 @@ export function standard(item:PointItem){
   return [item.nominal+" ("+signedDeviation(item.upper)+" / "+signedDeviation(item.lower)+")",range]
 }
 export function stateLabel(status?:Inspection["status"]){
-  return !status || status==="DRAFT"?"草稿":status==="VOIDED"?"已作废":status==="SUBMITTED"?"已提交":"已审核"
+  return resolveStatus(status === "PASSED" || status === "FAILED" ? "doc.AUDITED" : status || "doc.DRAFT").label
 }
 export function verdict(doc?:Inspection){
   const status=doc?.report?.verdict || doc?.status
-  return status==="PASSED"?"合格":status==="FAILED"?"不合格":"待判定"
+  return resolveStatus(status==="PASSED" || status==="FAILED" ? status : "UNDECIDED", "quality").label
 }
 export function reportActions(doc:Inspection|undefined,rights:{record:boolean;view:boolean},busy:boolean,dirty:boolean,ready:boolean){
   const draft=!doc || doc.status==="DRAFT"

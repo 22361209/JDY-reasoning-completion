@@ -276,7 +276,7 @@ void load(1);
     <header class="query-tools" :aria-label="owner + '物料与价格'">
       <button v-if="manage" class="uc-btn" data-kind="create" :disabled="saving" @click="create">+ 新建对照</button>
       <select v-model="enabled" :disabled="saving" aria-label="启用状态" @change="load(1)">
-        <option value="">全部状态</option><option value="true">启用</option><option value="false">停用</option>
+        <option value="">全部状态</option><option value="true">已启用</option><option value="false">已停用</option>
       </select>
       <AppSearchTagInput ref="searchBox" v-model="query" :disabled="saving" aria-label="物料与价格" :placeholder="owner + '、物料、' + owner + '料号'" @query="load(1)" />
       <ActionBar desk :actions="[defineAction('query', { enabled: !saving && !loading, run: () => searchBox?.submit() })]" />

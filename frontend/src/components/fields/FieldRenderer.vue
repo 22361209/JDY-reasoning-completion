@@ -4,7 +4,7 @@
     <div class="preset-switch" role="group" :aria-label="field.label" :data-testid="field.testId">
       <button v-for="option in field.options" :key="fieldOptionValue(option)" type="button"
         :disabled="controlDisabled" :aria-pressed="(value ?? '') === fieldOptionValue(option)"
-        @click="emitValue(fieldOptionValue(option))">{{ fieldOptionLabel(option) }}</button>
+        @click="emitValue(fieldOptionValue(option))">{{ field.name === 'status' ? resolveStatus(fieldOptionLabel(option), 'master').label : fieldOptionLabel(option) }}</button>
     </div>
   </div>
   <label v-else :class="labelClasses">
@@ -18,7 +18,7 @@
       :data-testid="field.testId"
       @change="emitValue(($event.target as HTMLSelectElement).value)"
     >
-      <option v-for="option in field.options" :key="fieldOptionValue(option)" :value="fieldOptionValue(option)">{{ fieldOptionLabel(option) }}</option>
+      <option v-for="option in field.options" :key="fieldOptionValue(option)" :value="fieldOptionValue(option)">{{ field.name === 'status' ? resolveStatus(fieldOptionLabel(option), 'master').label : fieldOptionLabel(option) }}</option>
     </select>
 
     <template v-else-if="usesLookupMenu">
@@ -137,6 +137,7 @@
 import ReferencePicker from "./ReferencePicker.vue";
 import BillDate from "../BillDate.vue";
 import { computed } from "vue";
+import { resolveStatus } from "../../shared/standards/status/statusRegistry";
 import { fieldOptionLabel, fieldOptionValue } from "./fieldOptions";
 import type { FieldDefinition, FieldLookupOption } from "./types";
 

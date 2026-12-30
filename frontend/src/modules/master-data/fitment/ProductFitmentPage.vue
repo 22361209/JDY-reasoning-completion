@@ -7,7 +7,7 @@
       <form class="query-tools" :inert="!!selected" @submit.prevent="searchBox?.submit()">
         <AppSearchTagInput ref="searchBox" v-model="q" class="search" aria-label="搜索车型与 OE" placeholder="物料编码、物料名称、车型、OE" @query="load()" />
         <select v-model="enabled" @change="load()" aria-label="启用状态">
-          <option value="">全部状态</option><option value="true">启用</option><option value="false">停用</option>
+          <option value="">全部状态</option><option value="true">已启用</option><option value="false">已停用</option>
         </select>
         <AppButton size="compact" :disabled="busy" type="submit">查询</AppButton>
         <AppButton size="compact" type="button" @click="reset">重置</AppButton>
@@ -19,11 +19,11 @@
       </template>
       <TableCore :loading="busy" :inert="!!selected" :key="String(grouped)" :layout-key="grouped ? 'fitment-collision' : 'fitment-grid'" test-id="fitment-grid"
         :fill-column="grouped ? 'original' : 'vehicleSummary'" :rows="rows" :columns="columns" class="results master-grid" filter-scope="本页"
-        :cell-title="(row,col) => col.key==='enabled' ? (row.enabled ? '启用' : '停用') : String(row[col.key]??'')">
+        :cell-title="(row,col) => col.key==='enabled' ? (row.enabled ? '已启用' : '已停用') : String(row[col.key]??'')">
         <template #overlay><AppEmpty variant="table" v-if="!rows.length" class="query-empty"><AppSearchEmpty :terms="error || busy ? [] : q" @clear="searchBox?.clear()">{{ error || '暂无结果' }}</AppSearchEmpty></AppEmpty></template>
         <template #cell="{row,column}">
           <AppButton size="xs" variant="link" v-if="column.key === 'action'" @click="selected = row">{{ manage && row.enabled ? '编辑' : '查看' }}</AppButton>
-          <template v-else-if="column.key === 'enabled'">{{ row.enabled ? '启用' : '停用' }}</template>
+          <StatusBadge v-else-if="column.key === 'enabled'" appearance="text" :status="row.enabled ? 'master.ENABLED' : 'master.DISABLED'" />
           <AppButton size="xs" variant="link" v-else-if="['vehicleSummary','oeSummary','nameEn'].includes(column.key)" class="summary" type="button"
             @mouseenter="show(row.id)" @focus="show(row.id)" @click="pin(row.id)" @mouseleave="leave" @blur="hide" @keydown.esc="hide">
             {{ row[column.key] || '—' }}
@@ -39,6 +39,7 @@
   </section>
 </template>
 <script setup lang="ts">
+import StatusBadge from "../../../components/ui/StatusBadge.vue"
 import AppEmpty from "../../../components/ui/AppEmpty.vue"
 import { appFeedback } from "../../../components/ui/useAppFeedback.ts";
 import AppSearchTagInput from "../../../components/ui/AppSearchTagInput.vue"

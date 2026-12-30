@@ -17,6 +17,7 @@ export interface InspectionRepository {
 </script>
 
 <script setup lang="ts">
+import StatusBadge from "../../components/ui/StatusBadge.vue"
 import ActionConfirm from "../../components/ActionConfirm.vue";
 import FeedbackToast from "../../components/FeedbackToast.vue"
 import { computed, onMounted, onBeforeUnmount, watch, ref, nextTick } from "vue"
@@ -61,7 +62,6 @@ const draft = ref<InspectionDraft>({
   selected: props.items.map(i => i.id), readings: [...props.initial], inputs: {}, photos: [], requestId: clientUuid()
 })
 
-const statuses = { PASS: "合格", FAIL: "不合格", INCOMPLETE: "未测完", PENDING: "待测", SKIPPED: "跳过", INVALID: "格式错误" }
 const store = draftStore<InspectionDraft>(accountSetId, inspectionKey, text => {
   warning.value = text
   conflict.value = store.state === "conflict"
@@ -301,22 +301,22 @@ watch([()=>props.paused,()=>props.canDelete],()=>{
         :class="{ active: selected === item.id }" @click="focusMarker(item.id)" @focusin="focusMarker(item.id)">
         <div class="q-line">
           <span><b>{{ item.bubble ?? i+1 }}</b> {{ item.name }}</span>
-          <strong :class="result.results[i].status">{{ statuses[result.results[i].status] }}</strong>
+          <StatusBadge domain="quality" :status="result.results[i].status" />
         </div>
         <div class="q-range">{{ describe(item) }}</div>
         <template v-if="draft.selected.includes(item.id)">
           <div v-for="row in rows[i]" :key="row.k" class="q-sample">
             <small>样件 {{ row.sample }}</small>
-            <p v-for="r in row.history" :key="r.round" :class="judge(item,r.value)">
-              {{ r.round ? '复测 '+r.round : '初测' }} · {{ item.kind === 'QUALITATIVE' ? statuses[r.value as 'PASS'|'FAIL'] : r.value }}
-              {{ item.kind === 'QUANTITATIVE' ? statuses[judge(item,r.value)] : '' }}
+            <p v-for="r in row.history" :key="r.round">
+              {{ r.round ? '复测 '+r.round : '初测' }} · <template v-if="item.kind==='QUANTITATIVE'">{{ r.value }}</template>
+              <StatusBadge appearance="text" domain="quality" :status="judge(item,r.value)" />
             </p>
             <template v-if="row.editing">
               <div v-if="item.kind === 'QUANTITATIVE'" class="q-line">
                 <button type="button" aria-label="切换正负号" @click="toggleSign(row.k)">±</button>
                 <input v-model="draft.inputs[row.k]" maxlength="100" inputmode="decimal" :aria-label="item.name+' 样件'+row.sample"
                   placeholder="实测值" :class="row.preview" />
-                <strong :class="row.preview">{{ statuses[row.preview] }}</strong>
+                <StatusBadge domain="quality" :status="row.preview" />
                 <button type="button" :disabled="!['PASS','FAIL'].includes(row.preview)"
                   @click="record(item,row.sample,row.history.length,draft.inputs[row.k])">确认</button>
               </div>
@@ -349,7 +349,7 @@ watch([()=>props.paused,()=>props.canDelete],()=>{
       </div>
       <Teleport v-if="!embedded || !paused" to="#mw-bottom" :disabled="!embedded">
       <component :is="embedded ? 'div' : 'footer'" class="q-tools">
-        <div class="q-hint"><strong :class="result.status">{{ statuses[result.status] }}</strong><span v-if="openInputs"> · 有未确认输入</span></div>
+        <div class="q-hint"><StatusBadge domain="quality" :status="result.status" /><span v-if="openInputs"> · 有未确认输入</span></div>
         <div :class="embedded ? 'q-actions' : 'q-line'">
         <button type="button" :disabled="busy || conflict || blocked || corrupt" @click="saveDraft">保存草稿</button>
         <button v-if="!embedded && canDelete && repository.discard" type="button" :disabled="busy || blocked || conflict" @click="discard">删除草稿</button>

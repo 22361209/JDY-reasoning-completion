@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import StatusBadge from "../../components/ui/StatusBadge.vue"
 import AppSearchTagInput from "../../components/ui/AppSearchTagInput.vue"
 import AppSearchEmpty from "../../components/ui/AppSearchEmpty.vue"
 import { computed, onMounted, ref } from "vue"
@@ -32,13 +33,13 @@ onMounted(markReleaseSeen)
       :class="{ latest: note.version === LATEST_RELEASE_VERSION }">
       <header>
         <h2><time :datetime="note.date">{{ note.date.replaceAll("-", ".") }}</time> · {{ note.title }}</h2>
-        <span v-if="note.version === LATEST_RELEASE_VERSION" class="release-latest">最新</span>
+        <StatusBadge v-if="note.version === LATEST_RELEASE_VERSION" status="release.LATEST" />
         <span class="release-version">{{ note.version }}</span>
       </header>
       <p v-if="note.summary">{{ note.summary }}</p>
       <ul>
         <li v-for="item in note.items" :key="item.text">
-          <span class="release-tag" :class="item.tag">{{ TAG_LABELS[item.tag] }}</span>
+          <StatusBadge domain="release" :status="item.tag" />
           <strong>{{ item.module }}</strong>
           <span class="release-text">{{ item.text }}</span>
         </li>
@@ -63,7 +64,7 @@ onMounted(markReleaseSeen)
 .release-toolbar { flex-wrap: wrap; margin-bottom: 14px; }
 .release-heading { margin-right: auto; flex-wrap: wrap; }
 .release-heading h1 { font-size: 18px; margin: 0; }
-.release-version, .release-tag, .release-latest {
+.release-version {
   background: var(--erp-color-disabled);
   color: var(--uc-muted);
   padding: 1px 7px;
@@ -71,12 +72,10 @@ onMounted(markReleaseSeen)
   font-size: 12px;
   white-space: nowrap;
 }
-.release-heading .release-version, .feature, .release-filters button[aria-pressed="true"] {
+.release-heading .release-version, .release-filters button[aria-pressed="true"] {
   background: var(--uc-selected);
   color: var(--uc-primary);
 }
-.release-latest { background: var(--uc-primary); color: white; }
-.improve { background: var(--uc-total); color: var(--erp-color-warning); }
 .release-filters {
   gap: 2px;
   padding: 2px;
@@ -146,7 +145,6 @@ onMounted(markReleaseSeen)
   padding: 7px 0;
 }
 .release-card li + li { border-top: 1px solid var(--erp-color-border-subtle); }
-.release-tag { text-align: center; font-weight: 600; }
 .mw .release-notes { padding: 12px; overflow: auto; }
 .mw .release-toolbar input { font-size: 16px; }
 @container (min-width: 661px) and (max-width: 840px) {

@@ -18,7 +18,7 @@
           <div data-testid="operation-log-detail-actor-display-name"><dt>操作时姓名</dt><dd>{{ detail.actorDisplayName || "-" }}</dd></div>
           <div data-testid="operation-log-detail-account-set"><dt>账套</dt><dd>{{ accountSetLabel }}</dd></div>
           <div data-testid="operation-log-detail-target"><dt>对象</dt><dd>{{ targetLabel }}</dd></div>
-          <div><dt>结果</dt><dd :class="detail.success ? 'success' : 'failure'">{{ detail.success===true ? "成功" : detail.success===false ? "失败" : "未知状态待核对" }}</dd></div>
+          <div><dt>结果</dt><dd><StatusBadge :status="detail.success===true ? 'job.SUCCESS' : detail.success===false ? 'job.FAILED' : 'doc.UNKNOWN'" /></dd></div>
           <div class="wide" data-testid="operation-log-detail-reason"><dt>失败原因</dt><dd>{{ detail.reason || "-" }}</dd></div>
         </dl>
         <details class="erp-settings-section" :key="detail.id">
@@ -40,6 +40,7 @@
 </template>
 
 <script setup lang="ts">
+import StatusBadge from "../../../components/ui/StatusBadge.vue"
 import AppLoading from "../../../components/ui/AppLoading.vue"
 import AppDrawer from "../../../components/ui/AppDrawer.vue";
 import { auditLabel, displayTime } from "../../../components/list/displayLabels";
@@ -89,8 +90,7 @@ h3, h4 { margin: 4px 0 0; }
 .detail-grid > div, .state-section { padding: 6px 0; border-bottom: 1px solid #e2e8f0; }
 .detail-grid .wide { grid-column: 1 / -1; }
 dd { margin: 5px 0 0; overflow-wrap: anywhere; }
-.success { color: #15803d; }
-.failure, .error { color: #b91c1c; }
+.error { color: #b91c1c; }
 .state-section { margin-top: 14px; }
 pre { margin: 10px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; }
 .detail-message { padding: 20px 0; }

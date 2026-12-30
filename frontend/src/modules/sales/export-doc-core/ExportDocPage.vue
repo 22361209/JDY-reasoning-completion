@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import StatusBadge from "../../../components/ui/StatusBadge.vue"
 import AppSearchTagInput from "../../../components/ui/AppSearchTagInput.vue"
 import AppSearchEmpty from "../../../components/ui/AppSearchEmpty.vue"
 import { searchParams } from "../../../components/ui/searchTerms.ts"
@@ -214,7 +215,7 @@ function back() {
         :min-width="0" :columns="columns" :rows="visible" :row-key="row=>row.id">
         <template #cell="{row,column:{key}}">
           <AppButton size="xs" variant="link" v-if="key==='number'" :title="row.number" :disabled="busy" @click="open(row.id)">{{ row.number }}</AppButton>
-          <span v-else-if="key==='status'" class="stamp" :class="{locked:row.status==='已锁定'}">{{ row.status }}</span>
+          <StatusBadge v-else-if="key==='status'" appearance="text" domain="export" :status="row.status" />
           <span v-else :title="String(row[key])" :class="{numeric:key==='amount' || key==='quantity'}">{{ row[key] }}</span>
         </template>
       </TableCore>
@@ -232,7 +233,7 @@ function back() {
       @change="changed=true; error=''">
       <template #identity>
         <b>{{ draft.saved?.number || '新建单证' }}</b>
-        <span class="stamp" :class="{locked}">{{ locked?'已锁定':'草稿' }}</span>
+        <StatusBadge :status="locked ? 'export.LOCKED' : 'export.DRAFT'" />
       </template>
       <template #address>
         <b class="doc-owner">{{ owner(draft.bank.owner) }} · {{ draft.saved?'收款已绑定':'待绑定' }}</b>

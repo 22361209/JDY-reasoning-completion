@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import StatusBadge from "../../../components/ui/StatusBadge.vue"
 import { appFeedback } from "../../../components/ui/useAppFeedback.ts";
 import AppSearchTagInput from "../../../components/ui/AppSearchTagInput.vue"
 import AppSearchEmpty from "../../../components/ui/AppSearchEmpty.vue"
@@ -39,7 +40,7 @@ const columns=Object.entries({
   code:["路线编码",86],name:["路线名称",116],kind:["适用范围",84],state:["状态",72],
   stepSummary:["工序流转",176],boundCount:["绑定物料",84],remark:["备注",168],tools:["操作",244]
 } as const).map(([key,[title,width]])=>({key,title,width,visible:key!=="remark",filterable:false}))
-const list=computed(()=>routes.value.slice(0,30).map(row=>({...row,kind:row.isTemplate?"标准模板":"单品专用",state:row.status==="ENABLED"?"启用":"停用"})))
+const list=computed(()=>routes.value.slice(0,30).map(row=>({...row,kind:row.isTemplate?"标准模板":"单品专用",state:row.status==="ENABLED"?"已启用":"已停用"})))
 const step=():Step=>({seq:10,stepName:"",execMode:"IN_HOUSE",workshop:"",vendorId:null,nextDestination:"",workInstruction:"",sopId:null})
 const blank=():Detail=>({id:"",code:"",name:"",isTemplate:true,status:"ENABLED",version:0,boundCount:0,remark:"",steps:[step()]})
 const draft=ref(blank())
@@ -283,7 +284,7 @@ async function bind() {
     <form class="bar" @submit.prevent="searchBox?.submit()">
       <AppSearchTagInput ref="searchBox" :disabled="busy" v-model="keyword" placeholder="路线编码 / 名称" aria-label="搜索路线" @query="search()" />
       <select :disabled="busy" v-model="status" aria-label="路线状态" @change="search()">
-        <option value="">全部状态</option><option value="ENABLED">启用</option><option value="DISABLED">停用</option>
+        <option value="">全部状态</option><option value="ENABLED">已启用</option><option value="DISABLED">已停用</option>
       </select>
       <ActionBar desk :actions="[
         defineAction('create', { label: '+ 新建工艺路线', visible: write, enabled: !busy, run: () => open('edit') }),
@@ -298,6 +299,7 @@ async function bind() {
       <TableCore test-id="production-routing" :columns="columns" :rows="list" :row-key="row=>row.id" fill-column="stepSummary">
         <template #cell="{row,column}">
           <AppButton size="xs" variant="link" v-if="column.key==='code'" :disabled="busy" @click="open('view',row.id)">{{ row.code }}</AppButton>
+          <StatusBadge v-else-if="column.key==='state'" domain="master" appearance="text" :status="row.status" />
           <div v-else-if="column.key==='tools'" class="tools">
             <AppButton size="xs" variant="link" :disabled="busy" @click="open('view',row.id)">查看</AppButton>
             <template v-if="write">
@@ -360,7 +362,7 @@ async function bind() {
             <label>编码<input v-model.trim="draft.code" required maxlength="80" placeholder="GY-001"></label>
             <label>名称<input v-model.trim="draft.name" required maxlength="160"></label>
             <select v-model="draft.isTemplate" aria-label="适用范围"><option :value="true">标准模板</option><option :value="false">单品专用</option></select>
-            <select v-model="draft.status" aria-label="路线状态"><option value="ENABLED">启用</option><option value="DISABLED">停用</option></select>
+            <select v-model="draft.status" aria-label="路线状态"><option value="ENABLED">已启用</option><option value="DISABLED">已停用</option></select>
           </div>
           <section v-for="(s,i) in draft.steps" :key="i" class="step">
             <div class="bar">
@@ -389,7 +391,7 @@ async function bind() {
             <button type="button" class="right" @click="close">取消</button><button class="primary-action">保存</button></footer>
         </form>
         <template v-else>
-          <b>{{ draft.code }}　{{ draft.name }} · {{ draft.isTemplate?'标准模板':'单品专用' }} · {{ draft.status==='ENABLED'?'启用':'停用' }} · 绑定 {{ draft.boundCount }} 个物料</b>
+          <b>{{ draft.code }}　{{ draft.name }} · {{ draft.isTemplate?'标准模板':'单品专用' }} · <StatusBadge domain="master" :status="draft.status" /> · 绑定 {{ draft.boundCount }} 个物料</b>
           <section v-for="s in draft.steps" :key="s.seq" class="step">{{ s.seq }}　{{ s.stepName }} · {{ responsible(s) }} → {{ s.nextDestination }}　{{ s.workInstruction }}</section>
           <p>备注　{{ draft.remark || '无' }}</p>
         </template>

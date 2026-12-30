@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import StatusBadge from "../../components/ui/StatusBadge.vue"
 import AppEmpty from "../../components/ui/AppEmpty.vue"
 import AppLoading from "../../components/ui/AppLoading.vue"
 import { appFeedback } from "../../components/ui/useAppFeedback.ts";
@@ -160,7 +161,7 @@ defineExpose({goBack(){
       <FeedbackToast :message="(error && !creating) ? (error) : ''" tone="error" />
       <div v-if="mobile" class="sp-cards">
         <button v-for="row in visible" :key="row.id" @click="open(row.id)">
-          <strong>{{ row.customer }}</strong><span class="sp-stamp" :data-status="row.status">{{ statuses[row.status as Summary['status']] }}</span>
+          <strong>{{ row.customer }}</strong><StatusBadge class="sp-card-result" domain="shipment" :status="row.status" />
           <div>{{ row.shipmentNo }} · {{ row.orderNo }}</div>
         </button>
       </div>
@@ -169,7 +170,7 @@ defineExpose({goBack(){
         <template #cell="{row,column:{key}}">
           <AppButton size="xs" variant="link" v-if="key==='shipmentNo'" @click="open(row.id)">{{ row.shipmentNo }}</AppButton>
           <span v-else-if="key==='type'">{{ row.isNewCustomer ? '新客户' : '老客户' }}</span>
-          <span v-else-if="key==='status'" class="sp-stamp" :data-status="row.status">{{ statuses[row.status as Summary['status']] }}</span>
+          <StatusBadge v-else-if="key==='status'" domain="shipment" appearance="text" :status="row.status" />
           <span v-else :title="String(row[key])">{{ row[key] }}</span>
         </template>
       </TableCore>

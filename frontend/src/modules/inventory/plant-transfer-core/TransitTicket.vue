@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import StatusBadge from "../../../components/ui/StatusBadge.vue"
 import {computed} from "vue"
 import {ticketQr} from "../../print/printQr"
 import {quantity,type Shipment} from "./transferApi"
@@ -7,7 +8,7 @@ const qr=computed(()=>ticketQr(props.line.ticket))
 </script>
 <template>
   <section class="ticket">
-    <header><b>跨厂发运跟车签收码</b><strong>{{ status }}</strong></header>
+    <header><b>跨厂发运跟车签收码</b><StatusBadge domain="inventory" :status="status" /></header>
     <div class="ticket-content">
       <div>
         <b class="number">调拨单号　{{ line.billNo }}</b>

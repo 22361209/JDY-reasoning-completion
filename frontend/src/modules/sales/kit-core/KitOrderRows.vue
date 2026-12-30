@@ -27,7 +27,7 @@ function fill(kit: Kit) {
       :columns="[['code','物料编码',140],['name','物料名称',180],['pieces','套装构成',132],['boxes','套数',100],['total','产品只数',120]]">
       <template #cell="{ row, field, value }">
         <AppButton size="xs" variant="link" v-if="field === 'pieces'" type="button" @click="selected = row.id; editing = false">
-          <span class="kit-badge">{{ value }} 只/套</span>
+          <span class="kit-piece-count">{{ value }} 只/套</span>
           <svg width="14" height="14" fill="none" stroke="currentColor" aria-hidden="true"><path d="M4 2l5 5-5 5" /></svg>
         </AppButton>
         <span v-else>{{ value }}</span>

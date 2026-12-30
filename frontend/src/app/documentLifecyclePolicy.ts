@@ -1,3 +1,4 @@
+import { resolveDocumentStatus } from "../shared/standards/status/statusRegistry.ts";
 import type { DocumentType } from "../services/documentApi";
 
 export interface DocumentLifecyclePolicy {
@@ -80,14 +81,8 @@ export function isAuditedBillStatus(row: Record<string, unknown>): boolean {
 }
 
 export function documentLifecycleStatusLabel(status: unknown, closeStatus?: unknown, frozenStatus?: unknown, closeMode?: unknown): string {
-  const mainLabels: Record<string, string> = {
-    DRAFT: "草稿",
-    AUDITED: "已审核",
-    REVERSED: "已反审核",
-    VOID: "已作废",
-    RED_REVERSED: "已红冲"
-  };
-  const labels = [mainLabels[normalizeBillStatus(status)] ?? String(status ?? "")];
+  const main = normalizeBillStatus(status);
+  const labels = [main ? resolveDocumentStatus(main).label : ""];
   if (closeStatus === "CLOSED") {
     if (closeMode === "AUTO") {
       labels.push("自动关闭");

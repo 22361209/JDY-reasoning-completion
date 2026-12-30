@@ -3,7 +3,7 @@
     <AppButton size="xs" variant="link" type="button" data-testid="product-category-all" :aria-pressed="!selectedCategory" @click="emit('select','')">全部物料</AppButton>
     <AppButton size="xs" variant="link" v-for="node in nodes" :key="node.id" type="button"
       :style="{ paddingLeft: 8 + node.ancestors.length * 14 + 'px' }"
-      :aria-pressed="selectedCategory === node.id" @click="emit('select',node.id)">{{ node.name }}{{ node.disabled ? '（禁用）' : '' }}</AppButton>
+      :aria-pressed="selectedCategory === node.id" @click="emit('select',node.id)">{{ node.name }}{{ node.disabled ? '（已停用）' : '' }}</AppButton>
   </nav>
   <div v-else class="product-category-sidebar" data-testid="product-category-sidebar">
     <div v-if="controls?.collapsible" class="category-sidebar-actions">

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import StatusBadge from "../../components/ui/StatusBadge.vue"
 import AppEmpty from "../../components/ui/AppEmpty.vue"
 import SortButton from "../../components/table/SortButton.vue";
 import FeedbackToast from "../../components/FeedbackToast.vue";
@@ -48,7 +49,7 @@ const expanded = ref(false), applied = ref(0);
 const basic = new Set(["supplier","material","billNo","status"]);
 const textFields = {supplier:"供应商",material:"物料或供应商料号",billNo:"订单号",sourceBillNo:"请购号",warehouse:"仓库",currency:"币种"};
 const dates = {billDateFrom:"下单从",billDateTo:"至",planDeliveryDateFrom:"交期从",planDeliveryDateTo:"至"};
-const labels:Row = {OPEN:"开放",CLOSED:"关闭",NORMAL:"正常",FROZEN:"冻结"};
+const labels:Row = {OPEN:"开放",CLOSED:"已关闭",NORMAL:"正常",FROZEN:"已冻结",作废:"已作废",冻结:"已冻结"};
 const choices = {
   status:["执行态","作废","草稿","订单关闭","行关闭","冻结","异常","未收","部分收","已收齐"],
   overdue:["逾期","是","否"], closeStatus:["订单关闭","OPEN","CLOSED"], lineCloseStatus:["行关闭","OPEN","CLOSED"],
@@ -218,8 +219,8 @@ onMounted(search);
         <AppButton size="xs" variant="link" v-else-if="c.key==='billNo'" @click="emit('order',r)">{{ r.billNo }}</AppButton>
         <AppButton size="xs" variant="link" v-else-if="c.key==='sourceBillNo' && r.sourceBillNo" @click="emit('requisition',r.sourceBillNo)">{{ r.sourceBillNo }}</AppButton>
         <AppButton size="xs" variant="link" v-else-if="c.key==='sourcePlanNo' && r.sourcePlanNo" @click="history=r.sourcePlanNo">{{ r.sourcePlanNo }}</AppButton>
-        <span v-else-if="c.key==='status'" class="status-pill"
-          :class="{audited: documentLifecycleStatusLabel(r.status)==='已审核', draft: documentLifecycleStatusLabel(r.status)==='草稿'}">{{ cell(r,c.key) }}</span>
+        <StatusBadge v-else-if="c.key==='status'" appearance="text" :status="documentLifecycleStatusLabel(r.status)" />
+        <StatusBadge v-else-if="['closeStatus','lineCloseStatus','frozenStatus','lineFrozenStatus'].includes(c.key)" appearance="text" :status="cell(r,c.key)" />
         <span v-else :class="{warning: (['overReceivedQty','pendingReviewQty'].includes(c.key) && Number(r[c.key])>0) || ['CLOSED','FROZEN'].includes(r[c.key])}">{{ cell(r,c.key) }}</span>
       </template>
       <template #overlay>

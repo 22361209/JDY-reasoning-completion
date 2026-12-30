@@ -6,7 +6,7 @@
         <div>
           <h3>{{ editing ? "编辑" : "新增" }}{{ title }}</h3>
         </div>
-        <span class="master-dialog-status">{{ form.status || "启用" }}</span>
+        <StatusBadge class="master-dialog-availability" domain="master" :status="form.status || 'ENABLED'" />
         <template v-if="product">
           <AppButton variant="secondary" :disabled="saving" @click="emit('close')">取消</AppButton>
           <AppButton variant="primary" :disabled="busy" data-testid="master-create-save" @click="requestSave">保存</AppButton>
@@ -71,6 +71,7 @@
 </template>
 
 <script setup lang="ts">
+import StatusBadge from "../../components/ui/StatusBadge.vue"
 import FeedbackToast from "../../components/FeedbackToast.vue"
 import { computed, watch } from "vue";
 import { dialogDismiss } from "../workspace/overlayStack";

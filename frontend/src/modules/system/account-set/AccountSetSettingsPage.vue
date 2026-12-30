@@ -37,6 +37,7 @@
               </template>
             </AppButton>
           </div>
+          <StatusBadge v-else-if="column.key==='status' || column.key==='opening'" domain="account" appearance="text" :status="cell(row,column)" />
           <template v-else>{{ cell(row,column) }}</template>
         </template>
       </TableCore>
@@ -151,6 +152,7 @@
 </template>
 
 <script setup lang="ts">
+import StatusBadge from "../../../components/ui/StatusBadge.vue"
 import { formatDateTime } from "../../../shared/ui-constitution/dateFormat"
 import { formatDecimal } from "../../../shared/ui-constitution/numberFormat"
 import { readWithin } from "../../../services/readWithin";

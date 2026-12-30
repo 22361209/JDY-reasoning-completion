@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import StatusBadge from "../../../components/ui/StatusBadge.vue"
 import AppSearchTagInput from "../../../components/ui/AppSearchTagInput.vue"
 import AppSearchEmpty from "../../../components/ui/AppSearchEmpty.vue"
 import { searchParams } from "../../../components/ui/searchTerms.ts"
@@ -15,8 +16,7 @@ watch(busy,value=>emit("busy",value),{flush:"sync"})
 onBeforeUnmount(()=>emit("busy",false))
 const manage=can("sales.prospect.manage")
 const path="sales/prospects"
-const states={ACTIVE:"启用",DISABLED:"停用",PROMOTED:"已转正"}
-type Row={id:string,code:string,shortName:string,countryRegion:string,contactInfo?:string,ownerUserId?:string,status:keyof typeof states,version:number}
+type Row={id:string,code:string,shortName:string,countryRegion:string,contactInfo?:string,ownerUserId?:string,status:"ACTIVE"|"DISABLED"|"PROMOTED",version:number}
 const rows=ref<Row[]>([]), q=ref<string[]>([]),page=ref(1)
 const owners=ref<{userId:string,displayName:string}[]>([])
 const columns=[col("code","潜客编码",125),col("shortName","客户简称",195),col("countryRegion","国家 / 地区",128),
@@ -97,7 +97,7 @@ async function toggle(row:Row) {
             <AppButton size="xs" variant="link" v-if="row.status==='ACTIVE'" :disabled="busy" @click="open(row,true)">一键转正</AppButton>
           </template>
         </span>
-        <span v-else-if="key==='state'" :class="{ok:row.status==='ACTIVE',bad:row.status==='DISABLED'}">{{ states[row.status as keyof typeof states] }}</span>
+        <StatusBadge v-else-if="key==='state'" domain="master" appearance="text" :status="row.status" />
         <span v-else-if="key==='owner'">{{ owners.find(u=>u.userId===row.ownerUserId)?.displayName || '—' }}</span>
         <span v-else>{{ row[key] }}</span>
       </template>

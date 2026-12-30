@@ -17,7 +17,7 @@
           <span v-if="bomId">所选版本</span>
           <label>需求量 <input class="demand" v-model="demand" required inputmode="decimal" pattern="[0-9]+([.][0-9]{1,4})?" /></label>
         </template>
-        <label v-else-if="manage"><input type="checkbox" v-model="all" /> 包含草稿、禁用和历史版本</label>
+        <label v-else-if="manage"><input type="checkbox" v-model="all" /> 包含草稿、停用和历史版本</label>
         <AppButton size="compact" variant="primary" type="submit" :loading="busy">查询</AppButton>
         <AppButton size="compact" title="查询后可导出完整明细，筛选和折叠不影响汇总与导出"
           :disabled="busy || !applied || !data.nodes.length" @click="run(true)">导出{{ reverse ? '反查路径' : '展开明细' }} CSV</AppButton>
@@ -41,7 +41,9 @@
             :aria-label="'切换子件 '+row.childProductCode" @click="toggle(rowIndex)"><ControlIcon :name="collapsed.has(rowIndex) ? 'right' : 'down'" /></AppButton>
           <span v-else>· </span>
         </span>
-        {{ displayField(column.key, display(column.key,row[column.key])) }}
+        <StatusBadge v-if="column.key === 'status'" :status="row.status" appearance="text" />
+        <StatusBadge v-else-if="column.key === 'enabled'" :status="row.enabled ? 'master.ENABLED' : 'master.DISABLED'" appearance="text" />
+        <template v-else>{{ displayField(column.key, display(column.key,row[column.key])) }}</template>
         <span v-if="['productName','childProductName','name'].includes(column.key)"
           :title="fitment(row,column.key).details">{{ fitment(row,column.key).label }}</span>
       </template>
@@ -49,6 +51,7 @@
   </StandardListPage>
 </template>
 <script setup lang="ts">
+import StatusBadge from "../../../components/ui/StatusBadge.vue"
 import AppEmpty from "../../../components/ui/AppEmpty.vue"
 import ControlIcon from "../../../components/ui/ControlIcon.vue";
 import StandardListPage from "../../../components/StandardListPage.vue";
@@ -130,6 +133,7 @@ function fitment(row: CellRow,key: string) {
   };
 }
 function display(key:string, value:CellRow[string]) {
+  if (key === "enabled") return value ? "已启用" : "已停用";
   if (typeof value === "boolean") return value ? "是" : "否";
   if (key === "status") return value === "AUDITED" ? "已审核" : "草稿";
   if (key === "linkType") return value === "EXPLICIT" ? "指定版本" : value === "IMPLICIT" ? "默认版本" : "末级";

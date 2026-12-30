@@ -4072,7 +4072,6 @@
     "frontend/src/services/tradeJson.ts": "F098",
     "frontend/src/services/tradeOutput.ts": "F009",
     "frontend/src/services/workspaceApi.ts": "F098",
-    "frontend/src/shared/ui-constitution/DocStamp.vue": "F098",
     "frontend/src/shared/ui-constitution/DualTrackMaterialPicker.vue": "F098",
     "frontend/src/shared/ui-constitution/PermissionMatrixTable.vue": "F098",
     "frontend/src/shared/ui-constitution/PickerDialog.vue": "F098",
@@ -4195,7 +4194,10 @@
     "frontend/src/components/table/columnValue.ts": "F098",
     "frontend/src/components/ui/AppEmpty.vue": "F098",
     "frontend/src/components/ui/AppLoading.vue": "F098",
-    "frontend/src/shared/ui-constitution/dateFormat.ts": "F098"
+    "frontend/src/shared/ui-constitution/dateFormat.ts": "F098",
+    "frontend/src/components/ui/StatusBadge.vue": "F098",
+    "frontend/src/components/ui/StatusStamp.vue": "F098",
+    "frontend/src/shared/standards/status/statusRegistry.ts": "F098"
   },
   "callers": {
     "backend/src/main/java/com/bld/erp/system/security/CurrentSessionService.java": [
@@ -11005,12 +11007,6 @@
       "frontend/src/modules/system/numbering/NumberingRuleSettingsPage.vue",
       "frontend/src/modules/system/security/SecuritySettingsPage.vue"
     ],
-    "frontend/src/shared/ui-constitution/DocStamp.vue": [
-      "frontend/src/components/StandardDocPage.vue",
-      "frontend/src/modules/master-data/MasterDataRecordPage.vue",
-      "frontend/src/modules/purchase/purchase-plan/PurchasePlanForm.vue",
-      "frontend/src/modules/quality/InspectionReport.vue"
-    ],
     "frontend/src/shared/ui-constitution/RecordPager.vue": [
       "frontend/src/components/StandardDocPage.vue",
       "frontend/src/shared/ui-constitution/DualTrackMaterialPicker.vue",
@@ -11426,7 +11422,6 @@
       "frontend/src/modules/system/user/UserManagementPage.vue"
     ],
     "frontend/src/services/masterDataImportApi.ts": [
-      "frontend/src/modules/master-data/import/MasterDataImportPage.vue",
       "frontend/src/modules/master-data/import/useMasterDataImport.ts"
     ],
     "frontend/src/modules/master-data/import/useMasterDataImport.ts": [
@@ -12200,7 +12195,6 @@
       "frontend/src/services/workspaceApi.ts"
     ],
     "frontend/src/shared/ui-constitution/constitution.css": [
-      "frontend/src/shared/ui-constitution/DocStamp.vue",
       "frontend/src/shared/ui-constitution/PermissionMatrixTable.vue",
       "frontend/src/shared/ui-constitution/PickerDialog.vue",
       "frontend/src/shared/ui-constitution/RecordPager.vue"
@@ -14457,6 +14451,7 @@
       "frontend/src/features/shipment-photo/ShipmentPhotoPage.vue",
       "frontend/src/features/shipment-photo/ShipmentPhotoReviewDesk.vue",
       "frontend/src/modules/finance/CashTransferForm.vue",
+      "frontend/src/modules/inventory/opening-stock/OpeningStockPage.vue",
       "frontend/src/modules/master-data/MasterDataRecordPage.vue",
       "frontend/src/modules/master-data/costing/CostCenter.vue",
       "frontend/src/modules/master-data/import/MasterDataImportPage.vue",
@@ -14509,6 +14504,81 @@
     "frontend/src/components/table/ConflictLines.vue": [
       "frontend/src/modules/production/ProductionConflict.vue",
       "frontend/src/modules/purchase/PurchaseConflict.vue"
+    ],
+    "frontend/src/shared/standards/status/statusRegistry.ts": [
+      "frontend/src/app/documentLifecyclePolicy.ts",
+      "frontend/src/components/DataListPage.vue",
+      "frontend/src/components/fields/FieldRenderer.vue",
+      "frontend/src/components/ui/StatusBadge.vue",
+      "frontend/src/components/ui/StatusStamp.vue",
+      "frontend/src/features/shipment-photo/model.ts",
+      "frontend/src/modules/changelog/releaseNotes.ts",
+      "frontend/src/modules/production/production-plan/ProductionPlanForm.vue",
+      "frontend/src/modules/production/production-task/ProductionTaskForm.vue",
+      "frontend/src/modules/production/welding-sop-core/WeldingDesk.vue",
+      "frontend/src/modules/quality/reportModel.ts",
+      "frontend/src/modules/system/api-tokens/tokenModel.ts"
+    ],
+    "frontend/src/components/ui/StatusBadge.vue": [
+      "frontend/src/components/DataListPage.vue",
+      "frontend/src/components/EntryTable.vue",
+      "frontend/src/features/shipment-photo/ShipmentPhotoMobileCapture.vue",
+      "frontend/src/features/shipment-photo/ShipmentPhotoPage.vue",
+      "frontend/src/features/shipment-photo/ShipmentPhotoReviewDesk.vue",
+      "frontend/src/modules/changelog/ReleaseNotesPage.vue",
+      "frontend/src/modules/collaboration/Bell.vue",
+      "frontend/src/modules/inventory/opening-stock/OpeningStockPage.vue",
+      "frontend/src/modules/inventory/plant-transfer-core/TransitDesk.vue",
+      "frontend/src/modules/inventory/plant-transfer-core/TransitLedger.vue",
+      "frontend/src/modules/inventory/plant-transfer-core/TransitTicket.vue",
+      "frontend/src/modules/master-data/MasterDataBatchResult.vue",
+      "frontend/src/modules/master-data/MasterDataFormDialog.vue",
+      "frontend/src/modules/master-data/costing/CostCardEditor.vue",
+      "frontend/src/modules/master-data/costing/CostCenter.vue",
+      "frontend/src/modules/master-data/fitment/ProductFitmentPage.vue",
+      "frontend/src/modules/master-data/fitment/VehicleDictionary.vue",
+      "frontend/src/modules/master-data/import/MasterDataImportPage.vue",
+      "frontend/src/modules/master-data/partner-price/PartnerPriceGrid.vue",
+      "frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue",
+      "frontend/src/modules/outsourcing/VendorPool.vue",
+      "frontend/src/modules/print/PrintRenderer.vue",
+      "frontend/src/modules/print/PrintTemplateDesigner.vue",
+      "frontend/src/modules/print/PrintTemplateList.vue",
+      "frontend/src/modules/production/bom/BomQueryPage.vue",
+      "frontend/src/modules/production/routing/RoutingDesk.vue",
+      "frontend/src/modules/production/welding-sop-core/WeldingDesk.vue",
+      "frontend/src/modules/production/welding-sop-core/WeldingSopEditor.vue",
+      "frontend/src/modules/production/welding-sop-core/WeldingSopViewer.vue",
+      "frontend/src/modules/purchase/OrderTracking.vue",
+      "frontend/src/modules/purchase/purchase-order/PurchaseOrderForm.vue",
+      "frontend/src/modules/quality/InspectionPaper.vue",
+      "frontend/src/modules/quality/InspectionReport.vue",
+      "frontend/src/modules/quality/MobileInspectionSheet.vue",
+      "frontend/src/modules/quality/QualityWorkbench.vue",
+      "frontend/src/modules/sales/catalog-core/CatalogPage.vue",
+      "frontend/src/modules/sales/catalog-core/ExportTemplatePage.vue",
+      "frontend/src/modules/sales/catalog-core/InquiryWorkbenchPage.vue",
+      "frontend/src/modules/sales/catalog-core/ProspectPoolDrawer.vue",
+      "frontend/src/modules/sales/export-doc-core/ExportDocPage.vue",
+      "frontend/src/modules/sales/kit-core/KitDesk.vue",
+      "frontend/src/modules/shell/HomeFeatureSearch.vue",
+      "frontend/src/modules/system/account-set/AccountSetSettingsPage.vue",
+      "frontend/src/modules/system/api-tokens/ApiTokensPage.vue",
+      "frontend/src/modules/system/numbering/NumberingRuleSettingsPage.vue",
+      "frontend/src/modules/system/operation-log/OperationLogDetailDrawer.vue",
+      "frontend/src/modules/system/permission/PermissionMatrixPage.vue",
+      "frontend/src/modules/system/user/UserManagementPage.vue",
+      "frontend/src/modules/workspace/LinePanel.vue",
+      "frontend/src/modules/workspace/ReviewDrawer.vue"
+    ],
+    "frontend/src/components/ui/StatusStamp.vue": [
+      "frontend/src/components/DocumentCommandHeader.vue",
+      "frontend/src/components/StandardDocPage.vue",
+      "frontend/src/modules/inventory/plant-transfer-core/TransitDesk.vue",
+      "frontend/src/modules/master-data/MasterDataRecordPage.vue",
+      "frontend/src/modules/purchase/purchase-plan/PurchasePlanForm.vue",
+      "frontend/src/modules/quality/InspectionPaper.vue",
+      "frontend/src/modules/quality/InspectionReport.vue"
     ]
   },
   "tables": {
@@ -28291,6 +28361,8 @@
         "frontend/src/components/ui/DialogFooter.vue",
         "frontend/src/components/ui/ModalClose.vue",
         "frontend/src/components/ui/PaginationBar.vue",
+        "frontend/src/components/ui/StatusBadge.vue",
+        "frontend/src/components/ui/StatusStamp.vue",
         "frontend/src/components/ui/accountDateTime.ts",
         "frontend/src/components/ui/fieldState.ts",
         "frontend/src/components/ui/referenceSearch.ts",
@@ -28361,7 +28433,7 @@
         "frontend/src/services/sourceSelectorListApi.ts",
         "frontend/src/services/tradeJson.ts",
         "frontend/src/services/workspaceApi.ts",
-        "frontend/src/shared/ui-constitution/DocStamp.vue",
+        "frontend/src/shared/standards/status/statusRegistry.ts",
         "frontend/src/shared/ui-constitution/DualTrackMaterialPicker.vue",
         "frontend/src/shared/ui-constitution/PermissionMatrixTable.vue",
         "frontend/src/shared/ui-constitution/PickerDialog.vue",
@@ -28992,6 +29064,14 @@
           "flow:material-unit-oe-price"
         ],
         [
+          "frontend/src/components/ui/StatusBadge.vue",
+          "flow:material-unit-oe-price"
+        ],
+        [
+          "frontend/src/components/ui/StatusStamp.vue",
+          "flow:material-unit-oe-price"
+        ],
+        [
           "frontend/src/components/ui/accountDateTime.ts",
           "flow:material-unit-oe-price"
         ],
@@ -29272,7 +29352,7 @@
           "flow:material-unit-oe-price"
         ],
         [
-          "frontend/src/shared/ui-constitution/DocStamp.vue",
+          "frontend/src/shared/standards/status/statusRegistry.ts",
           "flow:material-unit-oe-price"
         ],
         [
@@ -52351,6 +52431,8 @@
         "frontend/src/components/ui/DialogFooter.vue",
         "frontend/src/components/ui/ModalClose.vue",
         "frontend/src/components/ui/PaginationBar.vue",
+        "frontend/src/components/ui/StatusBadge.vue",
+        "frontend/src/components/ui/StatusStamp.vue",
         "frontend/src/components/ui/accountDateTime.ts",
         "frontend/src/components/ui/fieldState.ts",
         "frontend/src/components/ui/referenceSearch.ts",
@@ -52421,7 +52503,7 @@
         "frontend/src/services/sourceSelectorListApi.ts",
         "frontend/src/services/tradeJson.ts",
         "frontend/src/services/workspaceApi.ts",
-        "frontend/src/shared/ui-constitution/DocStamp.vue",
+        "frontend/src/shared/standards/status/statusRegistry.ts",
         "frontend/src/shared/ui-constitution/DualTrackMaterialPicker.vue",
         "frontend/src/shared/ui-constitution/PermissionMatrixTable.vue",
         "frontend/src/shared/ui-constitution/PickerDialog.vue",
@@ -53052,6 +53134,14 @@
           "flow:material-unit-oe-price"
         ],
         [
+          "frontend/src/components/ui/StatusBadge.vue",
+          "flow:material-unit-oe-price"
+        ],
+        [
+          "frontend/src/components/ui/StatusStamp.vue",
+          "flow:material-unit-oe-price"
+        ],
+        [
           "frontend/src/components/ui/accountDateTime.ts",
           "flow:material-unit-oe-price"
         ],
@@ -53332,7 +53422,7 @@
           "flow:material-unit-oe-price"
         ],
         [
-          "frontend/src/shared/ui-constitution/DocStamp.vue",
+          "frontend/src/shared/standards/status/statusRegistry.ts",
           "flow:material-unit-oe-price"
         ],
         [
@@ -139413,6 +139503,10 @@
         ],
         [
           "frontend/src/modules/collaboration/Bell.vue",
+          "ts:../../components/ui/StatusBadge.vue"
+        ],
+        [
+          "frontend/src/modules/collaboration/Bell.vue",
           "ts:../../services/documentApi"
         ],
         [
@@ -139438,6 +139532,14 @@
         [
           "frontend/src/modules/collaboration/collaboration.ts",
           "ts:../workspace/workspaceEvents"
+        ],
+        [
+          "frontend/src/modules/quality/InspectionPaper.vue",
+          "ts:../../components/ui/StatusBadge.vue"
+        ],
+        [
+          "frontend/src/modules/quality/InspectionPaper.vue",
+          "ts:../../components/ui/StatusStamp.vue"
         ],
         [
           "frontend/src/modules/quality/InspectionPaper.vue",
@@ -139473,15 +139575,19 @@
         ],
         [
           "frontend/src/modules/quality/InspectionReport.vue",
+          "ts:../../components/ui/StatusBadge.vue"
+        ],
+        [
+          "frontend/src/modules/quality/InspectionReport.vue",
+          "ts:../../components/ui/StatusStamp.vue"
+        ],
+        [
+          "frontend/src/modules/quality/InspectionReport.vue",
           "ts:../../components/ui/useAppFeedback.ts"
         ],
         [
           "frontend/src/modules/quality/InspectionReport.vue",
           "ts:../../services/clientUuid"
-        ],
-        [
-          "frontend/src/modules/quality/InspectionReport.vue",
-          "ts:../../shared/ui-constitution/DocStamp.vue"
         ],
         [
           "frontend/src/modules/quality/InspectionReport.vue",
@@ -139498,6 +139604,10 @@
         [
           "frontend/src/modules/quality/MobileInspectionSheet.vue",
           "ts:../../components/FeedbackToast.vue"
+        ],
+        [
+          "frontend/src/modules/quality/MobileInspectionSheet.vue",
+          "ts:../../components/ui/StatusBadge.vue"
         ],
         [
           "frontend/src/modules/quality/MobileInspectionSheet.vue",
@@ -139549,6 +139659,10 @@
         ],
         [
           "frontend/src/modules/quality/QualityWorkbench.vue",
+          "ts:../../components/ui/StatusBadge.vue"
+        ],
+        [
+          "frontend/src/modules/quality/QualityWorkbench.vue",
           "ts:../../components/ui/useAppFeedback.ts"
         ],
         [
@@ -139586,6 +139700,10 @@
         [
           "frontend/src/modules/quality/reportModel.ts",
           "ts:../../components/actions/actionRegistry.ts"
+        ],
+        [
+          "frontend/src/modules/quality/reportModel.ts",
+          "ts:../../shared/standards/status/statusRegistry.ts"
         ]
       ],
       "upstreamTestIds": [
@@ -139791,6 +139909,10 @@
         [
           "frontend/src/modules/master-data/import/MasterDataImportPage.vue",
           "ts:../../../components/ui/ControlIcon.vue"
+        ],
+        [
+          "frontend/src/modules/master-data/import/MasterDataImportPage.vue",
+          "ts:../../../components/ui/StatusBadge.vue"
         ],
         [
           "frontend/src/modules/master-data/import/useMasterDataImport.ts",
@@ -140225,6 +140347,10 @@
         ],
         [
           "frontend/src/modules/print/PrintRenderer.vue",
+          "ts:../../components/ui/StatusBadge.vue"
+        ],
+        [
+          "frontend/src/modules/print/PrintRenderer.vue",
           "ts:../../services/documentApi"
         ],
         [
@@ -140265,6 +140391,10 @@
         ],
         [
           "frontend/src/modules/print/PrintTemplateDesigner.vue",
+          "ts:../../components/ui/StatusBadge.vue"
+        ],
+        [
+          "frontend/src/modules/print/PrintTemplateDesigner.vue",
           "ts:../../services/documentApi"
         ],
         [
@@ -140290,6 +140420,10 @@
         [
           "frontend/src/modules/print/PrintTemplateList.vue",
           "ts:../../components/ui/AppEmpty.vue"
+        ],
+        [
+          "frontend/src/modules/print/PrintTemplateList.vue",
+          "ts:../../components/ui/StatusBadge.vue"
         ],
         [
           "frontend/src/modules/print/PrintTemplateList.vue",
@@ -140756,12 +140890,20 @@
           "ts:../../components/table/TableCore.vue"
         ],
         [
+          "frontend/src/modules/master-data/MasterDataBatchResult.vue",
+          "ts:../../components/ui/StatusBadge.vue"
+        ],
+        [
           "frontend/src/modules/master-data/MasterDataFormDialog.vue",
           "ts:../../components/FeedbackToast.vue"
         ],
         [
           "frontend/src/modules/master-data/MasterDataFormDialog.vue",
           "ts:../../components/fields/FieldRenderer.vue"
+        ],
+        [
+          "frontend/src/modules/master-data/MasterDataFormDialog.vue",
+          "ts:../../components/ui/StatusBadge.vue"
         ],
         [
           "frontend/src/modules/master-data/MasterDataFormDialog.vue",
@@ -140793,15 +140935,15 @@
         ],
         [
           "frontend/src/modules/master-data/MasterDataRecordPage.vue",
+          "ts:../../components/ui/StatusStamp.vue"
+        ],
+        [
+          "frontend/src/modules/master-data/MasterDataRecordPage.vue",
           "ts:../../components/ui/useAppFeedback.ts"
         ],
         [
           "frontend/src/modules/master-data/MasterDataRecordPage.vue",
           "ts:../../services/listApi"
-        ],
-        [
-          "frontend/src/modules/master-data/MasterDataRecordPage.vue",
-          "ts:../../shared/ui-constitution/DocStamp.vue"
         ],
         [
           "frontend/src/modules/master-data/MasterDataRecordPage.vue",
@@ -140881,6 +141023,10 @@
         ],
         [
           "frontend/src/modules/master-data/fitment/ProductFitmentPage.vue",
+          "ts:../../../components/ui/StatusBadge.vue"
+        ],
+        [
+          "frontend/src/modules/master-data/fitment/ProductFitmentPage.vue",
           "ts:../../../components/ui/useAppFeedback.ts"
         ],
         [
@@ -140906,6 +141052,10 @@
         [
           "frontend/src/modules/master-data/fitment/VehicleDictionary.vue",
           "ts:../../../components/ui/AppSearchTagInput.vue"
+        ],
+        [
+          "frontend/src/modules/master-data/fitment/VehicleDictionary.vue",
+          "ts:../../../components/ui/StatusBadge.vue"
         ],
         [
           "frontend/src/modules/master-data/fitment/VehicleDictionary.vue",
@@ -141342,6 +141492,10 @@
         ],
         [
           "frontend/src/modules/production/bom/BomQueryPage.vue",
+          "ts:../../../components/ui/StatusBadge.vue"
+        ],
+        [
+          "frontend/src/modules/production/bom/BomQueryPage.vue",
           "ts:../../../services/masterCandidateApi"
         ],
         [
@@ -141613,6 +141767,10 @@
         ],
         [
           "frontend/src/modules/master-data/partner-price/PartnerPriceGrid.vue",
+          "ts:../../../components/ui/StatusBadge.vue"
+        ],
+        [
+          "frontend/src/modules/master-data/partner-price/PartnerPriceGrid.vue",
           "ts:../../shell/formatters"
         ],
         [
@@ -141766,6 +141924,7 @@
         "backend/src/main/java/com/bld/erp/system/application/list/SalesOrderListQueryAdapter.java",
         "frontend/src/features/shipment-photo/ShipmentCreate.vue",
         "frontend/src/features/shipment-photo/ShipmentDialog.vue",
+        "frontend/src/features/shipment-photo/ShipmentPhotoMobileCapture.vue",
         "frontend/src/features/shipment-photo/ShipmentPhotoPage.vue",
         "frontend/src/features/shipment-photo/ShipmentPhotoReviewDesk.vue",
         "frontend/src/features/shipment-photo/model.ts",
@@ -142369,6 +142528,10 @@
           "ts:../../components/ui/AppDialog.vue"
         ],
         [
+          "frontend/src/features/shipment-photo/ShipmentPhotoMobileCapture.vue",
+          "ts:../../components/ui/StatusBadge.vue"
+        ],
+        [
           "frontend/src/features/shipment-photo/ShipmentPhotoPage.vue",
           "ts:../../components/ActionBar.vue"
         ],
@@ -142402,6 +142565,10 @@
         ],
         [
           "frontend/src/features/shipment-photo/ShipmentPhotoPage.vue",
+          "ts:../../components/ui/StatusBadge.vue"
+        ],
+        [
+          "frontend/src/features/shipment-photo/ShipmentPhotoPage.vue",
           "ts:../../components/ui/useAppFeedback.ts"
         ],
         [
@@ -142430,11 +142597,19 @@
         ],
         [
           "frontend/src/features/shipment-photo/ShipmentPhotoReviewDesk.vue",
+          "ts:../../components/ui/StatusBadge.vue"
+        ],
+        [
+          "frontend/src/features/shipment-photo/ShipmentPhotoReviewDesk.vue",
           "ts:../../shared/ui-constitution/dateFormat"
         ],
         [
           "frontend/src/features/shipment-photo/model.ts",
           "ts:../../modules/workspace/overlayStack.ts"
+        ],
+        [
+          "frontend/src/features/shipment-photo/model.ts",
+          "ts:../../shared/standards/status/statusRegistry.ts"
         ],
         [
           "frontend/src/features/shipment-photo/shipmentPhotoApi.ts",
@@ -142490,6 +142665,10 @@
         ],
         [
           "frontend/src/modules/sales/catalog-core/CatalogPage.vue",
+          "ts:../../../components/ui/StatusBadge.vue"
+        ],
+        [
+          "frontend/src/modules/sales/catalog-core/CatalogPage.vue",
           "ts:../../../components/ui/searchTerms.ts"
         ],
         [
@@ -142511,6 +142690,10 @@
         [
           "frontend/src/modules/sales/catalog-core/ExportTemplatePage.vue",
           "ts:../../../components/table/TableCore.vue"
+        ],
+        [
+          "frontend/src/modules/sales/catalog-core/ExportTemplatePage.vue",
+          "ts:../../../components/ui/StatusBadge.vue"
         ],
         [
           "frontend/src/modules/sales/catalog-core/InquiryWorkbenchPage.vue",
@@ -142538,6 +142721,10 @@
         ],
         [
           "frontend/src/modules/sales/catalog-core/InquiryWorkbenchPage.vue",
+          "ts:../../../components/ui/StatusBadge.vue"
+        ],
+        [
+          "frontend/src/modules/sales/catalog-core/InquiryWorkbenchPage.vue",
           "ts:../../../services/clientUuid"
         ],
         [
@@ -142555,6 +142742,10 @@
         [
           "frontend/src/modules/sales/catalog-core/ProspectPoolDrawer.vue",
           "ts:../../../components/ui/AppSearchTagInput.vue"
+        ],
+        [
+          "frontend/src/modules/sales/catalog-core/ProspectPoolDrawer.vue",
+          "ts:../../../components/ui/StatusBadge.vue"
         ],
         [
           "frontend/src/modules/sales/catalog-core/ProspectPoolDrawer.vue",
@@ -142658,6 +142849,10 @@
         ],
         [
           "frontend/src/modules/sales/export-doc-core/ExportDocPage.vue",
+          "ts:../../../components/ui/StatusBadge.vue"
+        ],
+        [
+          "frontend/src/modules/sales/export-doc-core/ExportDocPage.vue",
           "ts:../../../components/ui/searchTerms.ts"
         ],
         [
@@ -142747,6 +142942,10 @@
         [
           "frontend/src/modules/sales/kit-core/KitDesk.vue",
           "ts:../../../components/ui/AppSearchTagInput.vue"
+        ],
+        [
+          "frontend/src/modules/sales/kit-core/KitDesk.vue",
+          "ts:../../../components/ui/StatusBadge.vue"
         ],
         [
           "frontend/src/modules/sales/kit-core/KitDesk.vue",
@@ -143631,7 +143830,7 @@
         ],
         [
           "frontend/src/modules/purchase/purchase-plan/PurchasePlanForm.vue",
-          "ts:../../../shared/ui-constitution/DocStamp.vue"
+          "ts:../../../components/ui/StatusStamp.vue"
         ],
         [
           "frontend/src/modules/purchase/purchase-plan/PurchasePlanForm.vue",
@@ -144104,6 +144303,10 @@
         ],
         [
           "frontend/src/modules/purchase/OrderTracking.vue",
+          "ts:../../components/ui/StatusBadge.vue"
+        ],
+        [
+          "frontend/src/modules/purchase/OrderTracking.vue",
           "ts:../../shared/ui-constitution/numberFormat"
         ],
         [
@@ -144157,6 +144360,10 @@
         [
           "frontend/src/modules/purchase/purchase-order/PurchaseOrderForm.vue",
           "ts:../../../components/table/TableCore.vue"
+        ],
+        [
+          "frontend/src/modules/purchase/purchase-order/PurchaseOrderForm.vue",
+          "ts:../../../components/ui/StatusBadge.vue"
         ],
         [
           "frontend/src/modules/purchase/purchase-order/PurchaseOrderForm.vue",
@@ -145046,6 +145253,7 @@
         "frontend/src/modules/inventory/plant-transfer-core/RelayDesk.vue",
         "frontend/src/modules/inventory/plant-transfer-core/TransitDesk.vue",
         "frontend/src/modules/inventory/plant-transfer-core/TransitLedger.vue",
+        "frontend/src/modules/inventory/plant-transfer-core/TransitTicket.vue",
         "frontend/src/modules/inventory/plant-transfer-core/plantTransferModel.ts",
         "frontend/src/modules/inventory/plant-transfer-core/transferApi.ts",
         "frontend/src/modules/inventory/plant-transfer-core/useTransfer.ts",
@@ -145491,7 +145699,15 @@
         ],
         [
           "frontend/src/modules/inventory/opening-stock/OpeningStockPage.vue",
+          "ts:../../../components/ui/AppLoading.vue"
+        ],
+        [
+          "frontend/src/modules/inventory/opening-stock/OpeningStockPage.vue",
           "ts:../../../components/ui/AppReferenceInput.vue"
+        ],
+        [
+          "frontend/src/modules/inventory/opening-stock/OpeningStockPage.vue",
+          "ts:../../../components/ui/StatusBadge.vue"
         ],
         [
           "frontend/src/modules/inventory/opening-stock/OpeningStockPage.vue",
@@ -145635,6 +145851,14 @@
         ],
         [
           "frontend/src/modules/inventory/plant-transfer-core/TransitDesk.vue",
+          "ts:../../../components/ui/StatusBadge.vue"
+        ],
+        [
+          "frontend/src/modules/inventory/plant-transfer-core/TransitDesk.vue",
+          "ts:../../../components/ui/StatusStamp.vue"
+        ],
+        [
+          "frontend/src/modules/inventory/plant-transfer-core/TransitDesk.vue",
           "ts:../../../components/ui/searchTerms.ts"
         ],
         [
@@ -145671,7 +145895,15 @@
         ],
         [
           "frontend/src/modules/inventory/plant-transfer-core/TransitLedger.vue",
+          "ts:../../../components/ui/StatusBadge.vue"
+        ],
+        [
+          "frontend/src/modules/inventory/plant-transfer-core/TransitLedger.vue",
           "ts:../../workspace/overlayStack"
+        ],
+        [
+          "frontend/src/modules/inventory/plant-transfer-core/TransitTicket.vue",
+          "ts:../../../components/ui/StatusBadge.vue"
         ],
         [
           "frontend/src/modules/inventory/plant-transfer-core/plantTransferModel.ts",
@@ -146625,6 +146857,10 @@
         ],
         [
           "frontend/src/modules/production/production-plan/ProductionPlanForm.vue",
+          "ts:../../../shared/standards/status/statusRegistry"
+        ],
+        [
+          "frontend/src/modules/production/production-plan/ProductionPlanForm.vue",
           "ts:../../../shared/ui-constitution/UnifiedSourcePickerModal.vue"
         ],
         [
@@ -146713,6 +146949,10 @@
         ],
         [
           "frontend/src/modules/production/production-task/ProductionTaskForm.vue",
+          "ts:../../../shared/standards/status/statusRegistry"
+        ],
+        [
+          "frontend/src/modules/production/production-task/ProductionTaskForm.vue",
           "ts:../../../shared/ui-constitution/numberFormat"
         ],
         [
@@ -146769,7 +147009,15 @@
         ],
         [
           "frontend/src/modules/production/welding-sop-core/WeldingDesk.vue",
+          "ts:../../../components/ui/StatusBadge.vue"
+        ],
+        [
+          "frontend/src/modules/production/welding-sop-core/WeldingDesk.vue",
           "ts:../../../services/readWithin"
+        ],
+        [
+          "frontend/src/modules/production/welding-sop-core/WeldingDesk.vue",
+          "ts:../../../shared/standards/status/statusRegistry"
         ],
         [
           "frontend/src/modules/production/welding-sop-core/WeldingDesk.vue",
@@ -146796,12 +147044,20 @@
           "ts:../../../components/actions/actionRegistry"
         ],
         [
+          "frontend/src/modules/production/welding-sop-core/WeldingSopEditor.vue",
+          "ts:../../../components/ui/StatusBadge.vue"
+        ],
+        [
           "frontend/src/modules/production/welding-sop-core/WeldingSopViewer.vue",
           "ts:../../../components/ActionBar.vue"
         ],
         [
           "frontend/src/modules/production/welding-sop-core/WeldingSopViewer.vue",
           "ts:../../../components/actions/actionRegistry"
+        ],
+        [
+          "frontend/src/modules/production/welding-sop-core/WeldingSopViewer.vue",
+          "ts:../../../components/ui/StatusBadge.vue"
         ],
         [
           "frontend/src/modules/production/welding-sop-core/WeldingSopViewer.vue",
@@ -147354,6 +147610,10 @@
         ],
         [
           "frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue",
+          "ts:../../components/ui/StatusBadge.vue"
+        ],
+        [
+          "frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue",
           "ts:../../components/ui/useAppFeedback.ts"
         ],
         [
@@ -147439,6 +147699,10 @@
         [
           "frontend/src/modules/outsourcing/VendorPool.vue",
           "ts:../../components/ui/AppSearchTagInput.vue"
+        ],
+        [
+          "frontend/src/modules/outsourcing/VendorPool.vue",
+          "ts:../../components/ui/StatusBadge.vue"
         ],
         [
           "frontend/src/modules/outsourcing/VendorPool.vue",
@@ -147829,6 +148093,10 @@
         [
           "frontend/src/modules/system/numbering/NumberingRuleSettingsPage.vue",
           "ts:../../../components/ui/AppEmpty.vue"
+        ],
+        [
+          "frontend/src/modules/system/numbering/NumberingRuleSettingsPage.vue",
+          "ts:../../../components/ui/StatusBadge.vue"
         ]
       ],
       "upstreamTestIds": [
@@ -148170,6 +148438,10 @@
         ],
         [
           "frontend/src/modules/master-data/costing/CostCardEditor.vue",
+          "ts:../../../components/ui/StatusBadge.vue"
+        ],
+        [
+          "frontend/src/modules/master-data/costing/CostCardEditor.vue",
           "ts:../../../components/ui/useAppFeedback.ts"
         ],
         [
@@ -148199,6 +148471,10 @@
         [
           "frontend/src/modules/master-data/costing/CostCenter.vue",
           "ts:../../../components/ui/AppSearchTagInput.vue"
+        ],
+        [
+          "frontend/src/modules/master-data/costing/CostCenter.vue",
+          "ts:../../../components/ui/StatusBadge.vue"
         ],
         [
           "frontend/src/modules/master-data/costing/CostCenter.vue",
@@ -148391,6 +148667,10 @@
         [
           "frontend/src/modules/production/routing/RoutingDesk.vue",
           "ts:../../../components/ui/ModalClose.vue"
+        ],
+        [
+          "frontend/src/modules/production/routing/RoutingDesk.vue",
+          "ts:../../../components/ui/StatusBadge.vue"
         ],
         [
           "frontend/src/modules/production/routing/RoutingDesk.vue",
@@ -148595,6 +148875,7 @@
         "backend/src/main/java/com/bld/erp/system/security/SessionAuthInterceptor.java",
         "frontend/src/modules/system/account-set/AccountSetSettingsPage.vue",
         "frontend/src/modules/system/api-tokens/ApiTokensPage.vue",
+        "frontend/src/modules/system/api-tokens/tokenModel.ts",
         "frontend/src/modules/system/auth/LoginPage.vue",
         "frontend/src/modules/system/auth/PasswordChangeDialog.vue",
         "frontend/src/modules/system/auth/useAuthForms.ts",
@@ -149266,6 +149547,10 @@
         ],
         [
           "frontend/src/modules/system/account-set/AccountSetSettingsPage.vue",
+          "ts:../../../components/ui/StatusBadge.vue"
+        ],
+        [
+          "frontend/src/modules/system/account-set/AccountSetSettingsPage.vue",
           "ts:../../../services/clientUuid.ts"
         ],
         [
@@ -149306,6 +149591,10 @@
         ],
         [
           "frontend/src/modules/system/api-tokens/ApiTokensPage.vue",
+          "ts:../../../components/ui/StatusBadge.vue"
+        ],
+        [
+          "frontend/src/modules/system/api-tokens/ApiTokensPage.vue",
           "ts:../../../components/ui/accountDateTime"
         ],
         [
@@ -149319,6 +149608,10 @@
         [
           "frontend/src/modules/system/api-tokens/ApiTokensPage.vue",
           "ts:../../workspace/overlayStack"
+        ],
+        [
+          "frontend/src/modules/system/api-tokens/tokenModel.ts",
+          "ts:../../../shared/standards/status/statusRegistry.ts"
         ],
         [
           "frontend/src/modules/system/auth/LoginPage.vue",
@@ -149378,11 +149671,19 @@
         ],
         [
           "frontend/src/modules/system/operation-log/OperationLogDetailDrawer.vue",
+          "ts:../../../components/ui/StatusBadge.vue"
+        ],
+        [
+          "frontend/src/modules/system/operation-log/OperationLogDetailDrawer.vue",
           "ts:../../../services/listApi"
         ],
         [
           "frontend/src/modules/system/permission/PermissionMatrixPage.vue",
           "ts:../../../components/SettingsDialog.vue"
+        ],
+        [
+          "frontend/src/modules/system/permission/PermissionMatrixPage.vue",
+          "ts:../../../components/ui/StatusBadge.vue"
         ],
         [
           "frontend/src/modules/system/permission/PermissionMatrixPage.vue",
@@ -149435,6 +149736,10 @@
         [
           "frontend/src/modules/system/user/UserManagementPage.vue",
           "ts:../../../components/ui/AppSearchTagInput.vue"
+        ],
+        [
+          "frontend/src/modules/system/user/UserManagementPage.vue",
+          "ts:../../../components/ui/StatusBadge.vue"
         ],
         [
           "frontend/src/modules/system/user/useUserManagementPage.ts",
@@ -152996,6 +153301,8 @@
         "frontend/src/components/ui/DialogFooter.vue",
         "frontend/src/components/ui/ModalClose.vue",
         "frontend/src/components/ui/PaginationBar.vue",
+        "frontend/src/components/ui/StatusBadge.vue",
+        "frontend/src/components/ui/StatusStamp.vue",
         "frontend/src/components/ui/accountDateTime.ts",
         "frontend/src/components/ui/fieldState.ts",
         "frontend/src/components/ui/referenceSearch.ts",
@@ -153066,7 +153373,7 @@
         "frontend/src/services/sourceSelectorListApi.ts",
         "frontend/src/services/tradeJson.ts",
         "frontend/src/services/workspaceApi.ts",
-        "frontend/src/shared/ui-constitution/DocStamp.vue",
+        "frontend/src/shared/standards/status/statusRegistry.ts",
         "frontend/src/shared/ui-constitution/DualTrackMaterialPicker.vue",
         "frontend/src/shared/ui-constitution/PermissionMatrixTable.vue",
         "frontend/src/shared/ui-constitution/PickerDialog.vue",
@@ -153697,6 +154004,14 @@
           "flow:tenant-grants-routing-backup"
         ],
         [
+          "frontend/src/components/ui/StatusBadge.vue",
+          "flow:tenant-grants-routing-backup"
+        ],
+        [
+          "frontend/src/components/ui/StatusStamp.vue",
+          "flow:tenant-grants-routing-backup"
+        ],
+        [
           "frontend/src/components/ui/accountDateTime.ts",
           "flow:tenant-grants-routing-backup"
         ],
@@ -153977,7 +154292,7 @@
           "flow:tenant-grants-routing-backup"
         ],
         [
-          "frontend/src/shared/ui-constitution/DocStamp.vue",
+          "frontend/src/shared/standards/status/statusRegistry.ts",
           "flow:tenant-grants-routing-backup"
         ],
         [
@@ -176795,6 +177110,8 @@
         "frontend/src/components/ui/DialogFooter.vue",
         "frontend/src/components/ui/ModalClose.vue",
         "frontend/src/components/ui/PaginationBar.vue",
+        "frontend/src/components/ui/StatusBadge.vue",
+        "frontend/src/components/ui/StatusStamp.vue",
         "frontend/src/components/ui/accountDateTime.ts",
         "frontend/src/components/ui/fieldState.ts",
         "frontend/src/components/ui/referenceSearch.ts",
@@ -176865,7 +177182,7 @@
         "frontend/src/services/sourceSelectorListApi.ts",
         "frontend/src/services/tradeJson.ts",
         "frontend/src/services/workspaceApi.ts",
-        "frontend/src/shared/ui-constitution/DocStamp.vue",
+        "frontend/src/shared/standards/status/statusRegistry.ts",
         "frontend/src/shared/ui-constitution/DualTrackMaterialPicker.vue",
         "frontend/src/shared/ui-constitution/PermissionMatrixTable.vue",
         "frontend/src/shared/ui-constitution/PickerDialog.vue",
@@ -177496,6 +177813,14 @@
           "flow:session-controller-print-import"
         ],
         [
+          "frontend/src/components/ui/StatusBadge.vue",
+          "flow:session-controller-print-import"
+        ],
+        [
+          "frontend/src/components/ui/StatusStamp.vue",
+          "flow:session-controller-print-import"
+        ],
+        [
           "frontend/src/components/ui/accountDateTime.ts",
           "flow:session-controller-print-import"
         ],
@@ -177776,7 +178101,7 @@
           "flow:session-controller-print-import"
         ],
         [
-          "frontend/src/shared/ui-constitution/DocStamp.vue",
+          "frontend/src/shared/standards/status/statusRegistry.ts",
           "flow:session-controller-print-import"
         ],
         [

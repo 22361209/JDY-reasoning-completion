@@ -1,6 +1,6 @@
 <template>
   <div ref="host" class="print-renderer">
-    <span v-if="stageBadge" class="print-stage">{{ { draft:"草稿预览", published:"已发布", builtin:"系统内置" }[stageBadge] }}</span>
+    <StatusBadge v-if="stageBadge" domain="print" :status="stageBadge" class="print-stage" />
     <p v-if="!model" role="alert">{{ result.error }}</p>
     <div v-else class="print-pages" :style="{ zoom: zoom || Math.min(1, width / (model.box.width*96/25.4+24)) }">
       <article v-for="sheet in model.pages" :key="sheet.copy+'-'+sheet.no" class="erp-paper"
@@ -39,6 +39,7 @@
 </template>
 
 <script setup lang="ts">
+import StatusBadge from "../../components/ui/StatusBadge.vue"
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import type { PrintData, PrintLayout } from "../../services/documentApi";
 import { printFooter } from "./printLayout";

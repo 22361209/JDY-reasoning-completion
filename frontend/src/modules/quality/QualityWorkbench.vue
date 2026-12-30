@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import StatusBadge from "../../components/ui/StatusBadge.vue"
 import AppLoading from "../../components/ui/AppLoading.vue"
 import AppEmpty from "../../components/ui/AppEmpty.vue"
 import { formatDateTime } from "../../shared/ui-constitution/dateFormat"
@@ -94,7 +95,7 @@ function goBack(){
   return true
 }
 defineExpose({busy,writing:writeBusy,leave,goBack})
-const status={DRAFT:"录入中",SUBMITTED:"已提交",PASSED:"合格",FAILED:"不合格",VOIDED:"已作废"}
+const status={DRAFT:"草稿",SUBMITTED:"已提交",PASSED:"合格",FAILED:"不合格",VOIDED:"已作废"}
 const shown=computed(()=>props.engineering ? archived.value || latest.value :
   mode.value==="list" ? undefined : doc.value?.snapshot || active.value)
 const points=computed(()=>props.engineering ? items.value : doc.value?.snapshot.items || active.value?.items || [])
@@ -613,10 +614,10 @@ if(!props.target && mode.value==="list")reloadHistory()
     <div v-if="mobile || doc || source" class="qw-top">
       <h2 v-if="mobile && !embedded">现场检验</h2>
       <div v-if="doc && shown" class="qw-summary">
-        <strong>{{ doc.snapshot.product?.code }} {{ doc.snapshot.product?.name }}<b v-if="embedded" :class="doc.status">{{ status[doc.status] }}</b></strong>
+        <strong>{{ doc.snapshot.product?.code }} {{ doc.snapshot.product?.name }}<StatusBadge v-if="embedded" domain="quality" :status="doc.status" /></strong>
         <span>规程 V{{ doc.snapshot.specVersion }} · 图版 V{{ doc.snapshot.version }}</span>
         <span v-if="!mobile">{{ formatDate(doc.snapshot.openedAt) }}</span>
-        <b v-if="!embedded" :class="doc.status">{{ status[doc.status] }}</b>
+        <StatusBadge v-if="!embedded" domain="quality" :status="doc.status" />
       </div>
       <span v-if="mobile" class="qw-muted">{{ session.tenantName.value }}</span>
       <span v-if="source" class="qw-source">协同待办　/　{{ source }}</span>
@@ -665,7 +666,7 @@ if(!props.target && mode.value==="list")reloadHistory()
       <div v-for="row in rows.slice(0,30)" :key="row.id" class="mw-card">
         <button type="button" class="qw-open" :disabled="busy" @click="run(()=>detail(row.id))">
           <strong>{{ row.code }}　{{ row.name }}</strong>
-          <small>{{ formatDate(row.openedAt) }} · {{ status[row.status] }}</small>
+          <small>{{ formatDate(row.openedAt) }} · <StatusBadge domain="quality" appearance="text" :status="row.status" /></small>
           <small>{{ row.status==='DRAFT' && canRecord?'继续录入':'查看详情' }}</small>
         </button>
         <button type="button" v-if="canRemove(row)" class="qw-delete" :disabled="busy" @click="confirmRemoval(row)">删除</button>
@@ -702,7 +703,10 @@ if(!props.target && mode.value==="list")reloadHistory()
             </AppButton>
             <AppButton size="xs" variant="link" tone="danger" type="button" v-if="canRemove(row)" :disabled="busy" @click.stop="confirmRemoval(row)">删除</AppButton>
           </template>
-          <span v-else-if="column.key==='status'" :class="row.status">{{ historyCell(row,column) }}</span>
+          <template v-else-if="column.key==='status'">
+            <StatusBadge v-if="row.status==='PASSED' || row.status==='FAILED'" appearance="text" status="doc.AUDITED" />
+            <StatusBadge appearance="text" domain="quality" :status="row.status" />
+          </template>
           <template v-else>{{ historyCell(row,column) }}</template>
         </template>
         <template #overlay><AppEmpty variant="table" v-if="!rows.length && !busy" class="query-empty"><AppSearchEmpty :terms="historySearch" @clear="searchBox?.clear()">暂无检验单</AppSearchEmpty></AppEmpty></template>
@@ -748,7 +752,7 @@ if(!props.target && mode.value==="list")reloadHistory()
             <span v-if="editing">编制中</span>
             <span v-else-if="engineering && archived">规程 V{{ archived.specVersion }} · 只读</span>
             <span v-else-if="!doc && !engineering">已选 {{ checked.length }} 项</span>
-            <b v-else-if="doc" :class="doc.status">{{ status[doc.status] }}</b>
+            <StatusBadge v-else-if="doc" domain="quality" :status="doc.status" />
           </div>
           <div ref="pointList" class="qw-items">
             <AppEmpty v-if="!points.length" class="qw-empty">{{ editing?'在左侧图纸上点选第一个检验位置':'当前图版尚未编制规程' }}</AppEmpty>
@@ -770,7 +774,7 @@ if(!props.target && mode.value==="list")reloadHistory()
                 <div v-for="r in doc.readings.filter(v=>v.id===item.id)" :key="r.sample+'-'+r.round" class="qw-reading">
                   <span>样件 {{ r.sample }}　{{ r.round?'复测 '+r.round:'初测' }}</span>
                   <strong>{{ item.kind==='QUALITATIVE'?'定性判定':r.value }}</strong>
-                  <b :class="r.passed?'PASSED':'FAILED'">{{ r.passed?'合格':'不合格' }}</b>
+                  <StatusBadge domain="quality" :status="r.passed ? 'PASS' : 'FAIL'" />
                 </div>
               </template>
               <div v-if="editing && selectedItem===item" class="qw-fields">

@@ -296,7 +296,7 @@ function setup(fetch, zone="Asia/Shanghai") {
   let dispose;
   const env={
     ...vue,matching,instructions,scopesFor,states,fetch,
-    useSessionStore:()=>({accountTimeZone:vue.ref(zone)}),supportsAccountZone,accountInstant,AppDateInput:{},AppNumberInput:{},_defineComponent:vue.defineComponent,SettingsShell:{},TableCore:{},AppSearchTagInput:{},AppSearchEmpty:{},
+    useSessionStore:()=>({accountTimeZone:vue.ref(zone)}),supportsAccountZone,accountInstant,AppDateInput:{},AppNumberInput:{},_defineComponent:vue.defineComponent,SettingsShell:{},StatusBadge:{},TableCore:{},AppSearchTagInput:{},AppSearchEmpty:{},
     onMounted(){},onBeforeUnmount(fn){dispose=fn},
     window:{location:{origin:"http://erp.test"},dispatchEvent:e=>events.push(e.type),
       getSelection:()=>({removeAllRanges(){},addRange:r=>ranges.push(r.node)})},
@@ -305,7 +305,7 @@ function setup(fetch, zone="Asia/Shanghai") {
     showLayer:dialog=>{dialog.open=true;return ()=>{dialog.open=false}}
   };
   const keys=["useSessionStore","supportsAccountZone","accountInstant","AppDateInput","AppNumberInput","ref","toRefs","computed","watch","nextTick","matching","instructions","scopesFor","states","fetch","_defineComponent",
-    "SettingsShell","TableCore","AppSearchTagInput","AppSearchEmpty","onMounted","onBeforeUnmount","window","document","copyNumber","dialogDismiss","showLayer"];
+    "SettingsShell","StatusBadge","TableCore","AppSearchTagInput","AppSearchEmpty","onMounted","onBeforeUnmount","window","document","copyNumber","dialogDismiss","showLayer"];
   const compiled=Function(...keys,stripTypeScriptTypes(component)+"\nreturn pageComponent")(...keys.map(k=>env[k]));
   const vm=compiled.setup(props,{expose(){},emit:(kind,value)=>writes.push([kind,value])});
   vm.modal.value={open:false,querySelectorAll:()=>[block]};

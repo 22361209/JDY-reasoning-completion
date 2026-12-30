@@ -19,9 +19,8 @@
         :cell-title="numberingCellTitle"
       >
         <template #cell="{ row: rule, column }">
-          <label v-if="column.key === 'enabled'" class="check">
-            <input :checked="rule.enabled" disabled type="checkbox" :aria-label="numberingCellValue(rule, column.key)" :data-testid="`numbering-enabled-${rule.documentType}`" />
-          </label>
+          <StatusBadge v-if="column.key === 'enabled'" appearance="text" :status="numberingCellValue(rule, column.key)"
+            :data-testid="`numbering-enabled-${rule.documentType}`" />
           <AppButton size="xs" variant="link"
             v-else-if="column.key === 'operation'"
             type="button"
@@ -43,7 +42,7 @@
       <div class="erp-settings-toolbar">
         <strong class="settings-caption" :title="selectedRule.typeCode">{{ ruleLabel(selectedRule) }} · 版本 {{ selectedRule.version }}</strong>
         <AppButton variant="secondary" type="button" popovertarget="numbering-help">取号说明</AppButton>
-        <div popover id="numbering-help" class="inline-help">当前流水只能上调。取号后即使草稿被放弃或删除也不会复用。禁用后将阻止该单据生成新编号。</div>
+        <div popover id="numbering-help" class="inline-help">当前流水只能上调。取号后即使草稿被放弃或删除也不会复用。停用后将阻止该单据生成新编号。</div>
         <ActionBar size="compact" :actions="numberingEditorHeadActions" @action="handleAction" />
       </div>
       <div class="erp-settings-fields erp-settings-toolbar">
@@ -111,6 +110,7 @@
 </template>
 
 <script setup lang="ts">
+import StatusBadge from "../../../components/ui/StatusBadge.vue"
 import AppEmpty from "../../../components/ui/AppEmpty.vue"
 import SettingsShell from "../../../components/SettingsShell.vue";
 import SettingsDialog from "../../../components/SettingsDialog.vue";
@@ -247,7 +247,7 @@ function numberingCellTitle(row: NumberingRule, column: TableCoreColumn) {
 function numberingCellValue(row: NumberingRule, key: string) {
   if (key === "typeCode") return ruleLabel(row);
   if (key === "updatedAt") return displayTime(row.updatedAt) || "—";
-  if (key === "enabled") return row.enabled ? "已启用" : "已禁用";
+  if (key === "enabled") return row.enabled ? "已启用" : "已停用";
   const value = row[key as keyof NumberingRule];
   return value == null ? "" : String(value);
 }

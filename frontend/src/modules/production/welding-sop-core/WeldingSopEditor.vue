@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import StatusBadge from "../../../components/ui/StatusBadge.vue"
 import ActionBar from "../../../components/ActionBar.vue"
 import { defineAction } from "../../../components/actions/actionRegistry"
 import ActionConfirm from "../../../components/ActionConfirm.vue";
@@ -183,7 +184,7 @@ function submit(action: Action) {
   <article v-if="!expired" class="welding">
     <div class="row actions">
       <strong class="product-code" :title="draft.productCode">{{ draft.productCode }}</strong>
-      <strong class="tag">{{ draft.status === 'DRAFT' ? '草稿' : draft.status === 'PUBLISHED' ? '现行版' : '已作废' }} V{{ draft.version }}</strong>
+      <StatusBadge domain="welding" :status="draft.status" /><strong>V{{ draft.version }}</strong>
       <span v-if="bomCode && draft.status === 'PUBLISHED'">BOM 编码　{{ bomCode }}</span>
       <span v-if="busy || changed">{{ busy ? "处理中…" : "有未保存修改" }}</span>
       <strong v-if="confirming">确认发布 V{{ draft.version }}？{{ draft.version > 1 ? "旧版将自动作废。" : "" }}</strong>

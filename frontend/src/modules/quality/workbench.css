@@ -52,9 +52,7 @@
 .qw-upload input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
 .qw-summary { gap: 8px 20px; }
 .qw-summary b { margin-left: auto; }
-.qw .PASSED { color: #09623d; }
-.qw .FAILED { color: var(--uc-danger); }
-.qw-source,.qw .DRAFT { color: var(--uc-pending); }
+.qw-source { color: var(--uc-pending); }
 .qw-columns,.qw:not(.hand) .quality-sheet {
   display: grid;
   grid-template-columns: minmax(0, 1.38fr) minmax(360px, 1fr);

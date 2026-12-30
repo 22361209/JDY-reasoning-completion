@@ -27,7 +27,7 @@ function confirm() {
 <template>
   <section class="kit-surface" aria-label="套装构成">
     <header class="kit-bar">
-      <b v-if="!embedded">{{ kit.name }}</b><span class="kit-badge">{{ piecesPerKit(kit) }} 只/套</span>
+      <b v-if="!embedded">{{ kit.name }}</b><span class="kit-piece-count">{{ piecesPerKit(kit) }} 只/套</span>
       <span>{{ boxes }} 套 · {{ boxes }} 箱</span>
       <template v-if="!preview">
         <strong role="status">{{ done ? "全部核齐" : "第 " + (completed + 1) + " 箱 · 已核 " + checked.size + " / " + rows.length + " 项" }}</strong>

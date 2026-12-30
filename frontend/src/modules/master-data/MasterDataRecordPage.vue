@@ -16,7 +16,7 @@
       <template #actions>
         <div class="document-identity">
           <strong :title="recordLabel">{{ recordLabel }}</strong>
-          <DocStamp :label="statusLabel" :tone="stampTone" data-testid="document-status" />
+          <StatusStamp :status="statusLabel" data-testid="document-status" />
         </div>
         <ActionBar document-mode master-record :audited="readOnly && isMasterDataAudited(protectedAuditStatus)" :keep-visible="['copy']" :actions="recordActions" @action="handleAction" />
       </template>
@@ -138,6 +138,7 @@
 </template>
 
 <script setup lang="ts">
+import StatusStamp from "../../components/ui/StatusStamp.vue"
 import AppLoading from "../../components/ui/AppLoading.vue"
 import { formatDecimal } from "../../shared/ui-constitution/numberFormat"
 import { appFeedback } from "../../components/ui/useAppFeedback.ts";
@@ -147,7 +148,6 @@ import { isAcceptedFile, readFileAsDataUrl } from "./fileInput";
 import { computed, defineAsyncComponent, h, onBeforeUnmount, reactive, ref, watch } from "vue";
 import ActionBar from "../../components/ActionBar.vue";
 import { defineAction, type ActionBarItem } from "../../components/actions/actionRegistry";
-import DocStamp from "../../shared/ui-constitution/DocStamp.vue";
 import DocumentCommandHeader from "../../components/DocumentCommandHeader.vue";
 import CategoryReferenceField from "./product-category/CategoryReferenceField.vue";
 import CategoryBindings from "./product/CategoryBindings.vue";
@@ -290,8 +290,6 @@ const statusText = computed(() => props.form.status || "启用");
 const auditStatusText = computed(() => props.form.auditStatus || "状态未知");
 const canCost=computed(()=>props.persisted && props.masterType==="product" && props.productId && props.account && rights.value.read && auditStatusText.value==="已审核" && statusText.value==="启用")
 const statusLabel = computed(() => `${statusText.value} / ${auditStatusText.value}`);
-const stampTone = computed(() => statusText.value === "禁用" ? "danger" :
-  isMasterDataAudited(auditStatusText.value) ? "success" : isMasterDataDraft(auditStatusText.value) ? "pending" : "muted");
 const protectedAuditStatus = computed(() => props.persisted ? props.originalForm.auditStatus || props.form.auditStatus : "草稿");
 const isAuditedMaintenance = computed(() => props.masterType === "product" && isMasterDataAudited(protectedAuditStatus.value));
 const canEdit = computed(() => props.canMaintain && props.versionValid && canEditMasterDataRecord(props.masterType, protectedAuditStatus.value));
@@ -301,7 +299,7 @@ const canEditSavedDraft = computed(() => props.persisted && props.versionValid &
   && !attachmentReading.drawing && !attachmentReading.image && props.allowDelete && !props.dirty && isMasterDataDraft(protectedAuditStatus.value));
 const canToggleStatus = computed(() => props.versionValid && !props.statusUpdating && !props.saving
   && !attachmentReading.drawing && !attachmentReading.image && canToggleMasterDataStatus({ persisted: props.persisted, canMaintain: props.canMaintain, dirty: props.dirty }));
-const statusActionLabel = computed(() => statusText.value === "禁用" ? "启用" : "禁用");
+const statusActionLabel = computed(() => statusText.value === "禁用" ? "启用" : "停用");
 const pageModeTitle = computed(() => props.readOnly ? "查看" : isAuditedMaintenance.value ? "维护" : props.editing ? "编辑" : "新增");
 const displayError = computed(() => localError.value || props.error);
 const pageClasses = computed(() => ({

@@ -22,7 +22,7 @@
           <p v-for="n in context.documentChain" :key="n.documentType+n.billNo">
             {{n.relation==='UPSTREAM'?'上游':'下游'}}
             <button type="button" @click="direct({kind:'document',documentType:n.documentType,billNo:n.billNo,code:n.billNo,displayName:n.billNo})">{{n.billNo}}</button>
-            {{n.status==='AUDITED'?'已审核':n.status==='DRAFT'?'草稿':n.status}} · {{n.billDate}}</p>
+            <StatusBadge :status="n.status" appearance="text" /> · {{n.billDate}}</p>
         </template>
         <p v-if="!context[key]?.length">暂无记录</p>
       </section>
@@ -31,6 +31,7 @@
   </aside>
 </template>
 <script setup lang="ts">
+import StatusBadge from "../../components/ui/StatusBadge.vue"
 import {computed,inject,ref,watch} from "vue";
 import {getWorkspaceLineContext,type LineContext,type SearchHit} from "../../services/workspaceApi";
 import type {Component} from "vue";

@@ -1,4 +1,5 @@
 import test from "node:test"
+import { resolveDocumentStatus } from "../../frontend/src/shared/standards/status/statusRegistry.ts"
 import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import { currentStep, groupGuidance, printChain, resequence } from "../../frontend/src/modules/production/routing/routingModel.ts"
@@ -366,7 +367,7 @@ test("returning to an audited production task from a warning or a tab restores l
   const session={accountSetId:vue.ref("FIRST"),accountSetCode:vue.ref("FIRST"),masterDataSessionKey:vue.ref("first"),
     permissionCodes:vue.ref(["production.task.read"])}
   let stockRows
-  const env={...vue,useSessionStore:()=>session,useTabStore:()=>({activeTab:{value:tab}}),
+  const env={...vue,resolveDocumentStatus,useSessionStore:()=>session,useTabStore:()=>({activeTab:{value:tab}}),
     stockColumns:[],useLineStockPreview(kind,enabled,document,targets) {
       assert.equal(kind,"productionTask")
       stockRows=targets

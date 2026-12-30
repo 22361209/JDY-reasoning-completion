@@ -308,7 +308,8 @@
               />
             </template>
             <div v-else class="vxe-cell">
-              <span v-if="isOperationLogList && column.key==='status'">{{ row.success===true ? "成功" : row.success===false ? "失败" : "未知状态待核对" }}</span>
+              <StatusBadge v-if="isOperationLogList && column.key==='status'" appearance="text"
+                :status="row.success===true ? 'job.SUCCESS' : row.success===false ? 'job.FAILED' : 'doc.UNKNOWN'" />
               <select v-else-if="['production-task-form-list','production-task-list'].includes(listKey)
                   && column.key==='productCode' && Array.isArray(row.parentLines) && row.parentLines.length > 1"
                 aria-label="选择母件行打开任务" @click.stop @dblclick.stop @change="openParent(row,$event)">
@@ -321,7 +322,8 @@
                 type="button" @click.stop="openTaskParent(row,Number(row.parentLineNo))">
                 #{{ row.parentLineNo }} · {{ row.productCode }}
               </AppButton>
-              <span v-else-if="isStatusColumn(column.key)" class="status-pill" :class="statusClass(documentLifecycleStatusLabel(row[column.key]))">{{ documentLifecycleStatusLabel(row[column.key]) }}</span>
+              <StatusBadge v-else-if="column.key === 'stockInStatus'" appearance="text" domain="inventory" :status="String(row[column.key] ?? '')" />
+              <StatusBadge v-else-if="isStatusColumn(column.key)" appearance="text" :status="documentLifecycleStatusLabel(row[column.key])" />
               <AppButton size="xs" variant="link" v-else-if="listKey==='task-track-report' && column.key==='sourceScrapCompletionBillNo'
                   && row.sourceScrapCompletionBillNo && session.hasPermission('production.document.read')"
                   type="button" @click.stop="emit('openDocument',{type:'productIn',row:{billNo:row.sourceScrapCompletionBillNo}})">
@@ -565,6 +567,8 @@
 </template>
 
 <script setup lang="ts">
+import { resolveStatus } from "../shared/standards/status/statusRegistry";
+import StatusBadge from "./ui/StatusBadge.vue"
 import AppLoading from "./ui/AppLoading.vue"
 import AppEmpty from "./ui/AppEmpty.vue"
 import { appFeedback } from "./ui/useAppFeedback.ts";
@@ -880,6 +884,8 @@ const setSequence = injectCo<(type:string, bills:string[])=>void>("setRecordSequ
 let projectionRequest: AbortController | undefined;
 onBeforeUnmount(() => projectionRequest?.abort());
 function filterLabels(field:string):Record<string,string> | undefined {
+  if ((isMasterList.value || isBomList.value) && field === "status") return { 启用: "已启用", 禁用: "已停用" };
+  if ((isMasterList.value || isBomList.value || props.listKey === "production-task-form-list") && field === "auditStatus") return { 未审核: "草稿", 已审核: "已审核" };
   if (isOperationLogList.value && Object.hasOwn(auditLabels,field)) return auditLabels[field as keyof typeof auditLabels];
   if (props.listKey==="production-plan-list" && field==="sourceType") return planSources;
   if (props.listKey==="material-scrap-form-list" && field==="stockInStatus") return stockInStatuses;
@@ -1319,7 +1325,7 @@ const listToolbarActions = computed<ActionBarItem[]>(() => [
     testId: isBomList.value ? "bom-disable" : "master-disable"
   }),
   defineAction("bomStatusFilter", {
-    label: query.status === "禁用" ? "只看启用" : "只看禁用",
+    label: query.status === "禁用" ? "只看启用" : "只看停用",
     order: 172,
     visible: isBomList.value,
     enabled: true,
@@ -2695,20 +2701,8 @@ function handleListAction(actionKey: string) {
   }
 }
 
-function statusClass(value: unknown) {
-  const status = String(value ?? "");
-  if (isKitAnalysisList.value) return { audited: status === "齐套", danger: status === "缺料" };
-  return {
-    draft: ["草稿", "未审核", "未领料", "未关闭", "未冻结", "未作废"].includes(status),
-    audited: ["已审核", "成功", "启用", "正常", "已核销", "完全领料", "已完工"].includes(status),
-    reversed: ["已反审核", "部分核销", "已关闭"].includes(status),
-    warning: ["低库存", "未核销", "高于库存上限", "部分领料", "已冻结"].includes(status),
-    danger: ["已作废", "已红冲", "失败", "禁用", "低于安全库存"].includes(status)
-  };
-}
-
 function isStatusColumn(key: string) {
-  return ["status", "auditStatus", "closeStatusLabel", "frozenStatusLabel", "voidStatus"].includes(key);
+  return ["status", "auditStatus", "closeStatusLabel", "frozenStatusLabel", "voidStatus", "issueStatus", "completionStatus", "validStatus", "outStatus", "inStatus"].includes(key);
 }
 
 function confirmAction(action: string) {
@@ -3146,14 +3140,14 @@ async function submitMasterStatus(enabled: boolean) {
 
 async function submitBomStatus(enabled: boolean) {
   if (selectedBomRows.value.length !== 1) {
-    batchMessage.value = "BOM 启用/禁用一次只能操作一条。";
+    batchMessage.value = "BOM 启用/停用一次只能操作一条。";
     return;
   }
   const targets = selectedBomRows.value
     .filter((row) => enabled ? !isBomRowEnabled(row) : isBomRowEnabled(row))
     .filter(row => row.id && row.revision);
   if (!targets.length) {
-    batchMessage.value = enabled ? "请选择禁用 BOM 再启用。" : "请选择启用 BOM 再禁用。";
+    batchMessage.value = enabled ? "请选择已停用 BOM 再启用。" : "请选择启用 BOM 再停用。";
     return;
   }
   const context=masterListContext();
@@ -3162,8 +3156,8 @@ async function submitBomStatus(enabled: boolean) {
   if (listUnmounted || context!==masterListContext()) return;
   const failed = results.filter((result) => !result.ok);
   batchMessage.value = failed.length
-    ? `${enabled ? "启用" : "禁用"}完成 ${targets.length - failed.length}/${targets.length}，失败：${failed[0]?.message || "请检查 BOM 状态"}`
-    : `已${enabled ? "启用" : "禁用"} ${targets.length} 条 BOM。${results[0]?.data?.warning ?? ""}`;
+    ? `${enabled ? "启用" : "停用"}完成 ${targets.length - failed.length}/${targets.length}，失败：${failed[0]?.message || "请检查 BOM 状态"}`
+    : `已${enabled ? "启用" : "停用"} ${targets.length} 条 BOM。${results[0]?.data?.warning ?? ""}`;
   await refreshInPlace();
 }
 
@@ -3200,6 +3194,9 @@ function listCellTitle(row: Record<string, unknown>, column: TableCoreColumn) {
   if (column.key === "__selection") {
     return undefined;
   }
+  if (isOperationLogList.value && column.key === "status")
+    return resolveStatus(row.success === true ? "job.SUCCESS" : row.success === false ? "job.FAILED" : "doc.UNKNOWN").label;
+  if (isStatusColumn(column.key)) return documentLifecycleStatusLabel(row[column.key]);
   return String(cellValue(row, listColumnByKey(column.key)));
 }
 

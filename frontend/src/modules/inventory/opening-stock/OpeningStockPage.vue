@@ -2,7 +2,11 @@
   <section class="role-permission-page settings-page opening-stock-page" data-testid="opening-stock-page">
     <header class="document-head opening-commands" aria-label="库存期初数">
         <details class="opening-stock-activation" role="status" data-testid="opening-stock-activation" :data-state="activation?.state || 'UNKNOWN'">
-          <summary><strong>{{ activationStatus }}</strong> · {{ activation?.state === 'LOCKED' ? lockReason : activation?.state === 'OPEN' ? '正式启用后永久锁定' : '请刷新确认' }}</summary>
+          <summary>
+            <AppLoading v-if="loading" variant="inline" label="正在加载期初状态" />
+            <StatusBadge v-else domain="account" :status="activation?.state === 'LOCKED' ? 'INVENTORY_LOCKED' : activation?.state === 'OPEN' ? 'OPEN' : 'UNVERIFIED'" />
+            · {{ activation?.state === 'LOCKED' ? lockReason : activation?.state === 'OPEN' ? '正式启用后永久锁定' : '请刷新确认' }}
+          </summary>
           <div class="activation-info">
           <p v-if="activation?.state === 'OPEN'">正式启用或首次正式库存操作成功后，期初将永久锁定。</p>
           <template v-else-if="activation?.state === 'LOCKED'">
@@ -105,6 +109,8 @@
 </template>
 
 <script setup lang="ts">
+import StatusBadge from "../../../components/ui/StatusBadge.vue"
+import AppLoading from "../../../components/ui/AppLoading.vue"
 import { formatDateTime } from "../../../shared/ui-constitution/dateFormat"
 import AppEmpty from "../../../components/ui/AppEmpty.vue"
 import AppReferenceInput from "../../../components/ui/AppReferenceInput.vue";
@@ -148,7 +154,6 @@ const saving = ref(false);
 let requestVersion = 0;
 const rowsAccountSetId = ref("");
 const canEdit = computed(() => activation.value?.state === "OPEN" && Boolean(rowsAccountSetId.value) && activation.value.accountSetId === rowsAccountSetId.value && !loading.value && !saving.value);
-const activationStatus = computed(() => loading.value ? "正在加载期初状态…" : activation.value?.state === "LOCKED" ? "已正式启用 · 期初已锁定" : activation.value?.state === "OPEN" ? "期初开放" : "期初状态未确认");
 const lockReason = computed(() => activation.value?.lockReason ? inventoryActivationReasonLabels[activation.value.lockReason] : "当前账套已正式启用，期初已锁定。");
 const unsavedRowKeys = new WeakMap<object, string>();
 let unsavedRowSequence = 0;
@@ -361,8 +366,7 @@ async function saveRows() {
 .opening-stock-page .opening-commands { display:flex; flex-wrap:nowrap; align-items:center; gap:8px; }
 .opening-commands :deep(.action-bar) { flex:none; flex-wrap:nowrap; margin-left:auto; }
 .activation-info { position:absolute; top:100%; left:0; width:min(500px,90vw); z-index:10; background:inherit; box-shadow:var(--erp-shadow-popover); white-space:normal; }
-.opening-stock-activation { position:relative; min-width:0; max-width:65%; color: #234569; background: var(--uc-source); }
-.opening-stock-activation[data-state="LOCKED"] { background: var(--uc-total); color: #704200; }
+.opening-stock-activation { position:relative; min-width:0; max-width:65%; }
 .opening-stock-activation summary { line-height: 28px; height: 28px; padding-inline: 10px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .opening-stock-activation p { margin: 0; padding: 3px 12px; }
 .opening-stock-page, .opening-stock-table, .opening-stock-table :deep(.table-core-frame) {
@@ -383,7 +387,6 @@ async function saveRows() {
 <style scoped>
 .opening-stock-activation summary { list-style:none; }
 .opening-stock-activation summary::-webkit-details-marker { display:none; }
-.opening-stock-activation summary::before { content:""; display:inline-block; background:currentColor; width:7px; height:7px; border-radius:50%; margin:0 7px 2px 0; }
 .opening-stock-table :deep(.table-viewport.with-settings) { grid-template-columns:minmax(0,1fr); }
 .opening-stock-table :deep(.table-core-inner),.opening-stock-table :deep(.gear-anchor) { grid-area:1/1; }
 .opening-stock-table :deep(.gear-anchor) { justify-self:end; align-self:start; z-index:4; height:var(--erp-table-row-header); }

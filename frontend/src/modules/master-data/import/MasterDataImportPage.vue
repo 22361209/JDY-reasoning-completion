@@ -3,7 +3,7 @@
   <section class="master-data-import-page" tabindex="-1" data-testid="master-data-import-page">
     <DocumentCommandHeader class="settings-command" title="Excel 导入">
       <template #actions>
-        <span class="settings-caption">{{ importState.statusLabel.value }}</span>
+        <StatusBadge domain="import" :status="importState.statusCode.value" />
         <AppButton variant="secondary"
           type="button"
           :disabled="!canImport || importState.templateDownloading.value || importState.busy.value"
@@ -112,15 +112,8 @@
             >
               {{ importState.workflowState.value === "DRY_RUNNING" ? "正在预检…" : "上传并预检" }}
             </AppButton>
-            <span
-              class="master-data-import-status"
-              :class="`is-${importState.statusTone.value}`"
-              role="status"
-              aria-live="polite"
-              data-testid="master-data-import-status"
-            >
-              {{ importState.statusLabel.value }}
-            </span>
+            <StatusBadge domain="import" :status="importState.statusCode.value" role="status"
+              aria-live="polite" data-testid="master-data-import-status" />
             <FeedbackToast :message="importState.message.value" data-testid="master-data-import-message" />
           </div>
           <p v-if="!canImport" class="master-data-import-warning">当前账号无基础资料维护权限，不能执行导入。</p>
@@ -263,7 +256,7 @@
             </p>
             <div v-for="line in importState.currentJob.value?.rows" :key="line.rowNo">
               第 {{ line.rowNo }} 行 · {{ line.businessCode }} / {{ line.payload.product }} / {{ line.payload.external }}
-              <strong v-if="!line.valid">错误</strong>
+              <StatusBadge v-if="!line.valid" status="import.ERROR" />
               <template v-else>
                 · {{ line.payload.kind === 'NEW' ? '新增' : line.payload.kind === 'PRICE_CHANGE' ? '调价' : '未变价' }}
                 {{ line.payload.currency }} <template v-if="line.payload.oldPrice">{{ line.payload.oldPrice }} → </template>{{ line.payload.price }} {{ line.payload.deltaPercent }}
@@ -303,9 +296,7 @@
               :cell-title="previewCellTitle"
             >
               <template #cell="{ row, column }">
-                <span v-if="column.key === 'valid'" class="master-data-import-row-state" :class="row.valid ? 'valid' : 'invalid'">
-                  {{ row.valid ? "可导入" : "错误" }}
-                </span>
+                <StatusBadge v-if="column.key === 'valid'" domain="import" appearance="text" :status="row.valid ? 'VALID' : 'ERROR'" />
                 <span v-else>{{ previewCellValue(row, column.key) }}</span>
               </template>
               <template #overlay>
@@ -365,7 +356,7 @@
               <small>{{ job.fileName || "导入文件" }}</small>
             </span>
             <span>
-              <em :class="`is-${jobStatusTone(job.status)}`">{{ jobStatusLabel(job.status) }}</em>
+              <StatusBadge domain="import" :status="job.status" />
               <small>{{ formatDateTime(job.createdAt) }}</small>
             </span>
           </AppButton>
@@ -444,6 +435,7 @@
 </template>
 
 <script setup lang="ts">
+import StatusBadge from "../../../components/ui/StatusBadge.vue"
 import AppLoading from "../../../components/ui/AppLoading.vue"
 import AppEmpty from "../../../components/ui/AppEmpty.vue"
 import ControlIcon from "../../../components/ui/ControlIcon.vue";
@@ -454,7 +446,6 @@ import FeedbackToast from "../../../components/FeedbackToast.vue";
 import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue";
 import DocumentCommandHeader from "../../../components/DocumentCommandHeader.vue";
 import TableCore, { type TableCoreColumn } from "../../../components/table/TableCore.vue";
-import type { MasterDataImportJobStatus } from "../../../services/masterDataImportApi";
 import { isMasterDataImportType, masterDataImportDefinition, type MasterDataImportType } from "./importRegistry";
 import { useMasterDataImport, type MasterDataImportPreviewDisplayRow } from "./useMasterDataImport";
 
@@ -610,23 +601,6 @@ function previewCellValue(row: MasterDataImportPreviewDisplayRow, key: string) {
 function previewCellTitle(row: MasterDataImportPreviewDisplayRow, column: TableCoreColumn) {
   if (column.key === "valid") return row.valid ? "可导入" : "错误";
   return previewCellValue(row, column.key);
-}
-
-function jobStatusLabel(status: MasterDataImportJobStatus) {
-  return {
-    VALIDATED: "预检通过",
-    INVALID: "预检不通过",
-    COMMITTED: "已导入",
-    STALE: "资料已变化",
-    FAILED: "导入失败",
-    EXPIRED: "已过期"
-  }[status] ?? "未知状态待核对";
-}
-
-function jobStatusTone(status: MasterDataImportJobStatus) {
-  if (status === "COMMITTED") return "audited";
-  if (status === "VALIDATED") return "ready";
-  return "danger";
 }
 
 function formatDateTime(value: string) {

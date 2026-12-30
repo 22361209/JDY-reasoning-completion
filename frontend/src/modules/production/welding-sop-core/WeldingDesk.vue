@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { resolveStatus } from "../../../shared/standards/status/statusRegistry"
+import StatusBadge from "../../../components/ui/StatusBadge.vue"
 import AppEmpty from "../../../components/ui/AppEmpty.vue"
 import { formatDateTime } from "../../../shared/ui-constitution/dateFormat"
 import AppSearchTagInput from "../../../components/ui/AppSearchTagInput.vue"
@@ -43,7 +45,7 @@ const columns=[
   {key:"state",title:"状态",width:115},{key:"date",title:"更新时间",width:175}
 ]
 const visible=computed(()=>{
-  const list=rows.value.map(r=>({...r,state:r.status==="DRAFT"?"草稿":r.status==="PUBLISHED"?"现行版":"待编制",
+  const list=rows.value.map(r=>({...r,state:resolveStatus(r.status || "UNWRITTEN", "welding").label,
     date:r.updatedAt?formatDateTime(r.updatedAt, {seconds:false}):""}))
   const field=sort.value.sortField as keyof typeof list[number]
   return !field?list:list.sort((a,b)=>String(a[field]).localeCompare(String(b[field]),"zh-CN",{numeric:true})*
@@ -240,7 +242,7 @@ defineExpose({goBack})
       <div v-if="error || (mobile && !reading && !rows.length)" role="status"><AppSearchEmpty :terms="error ? [] : search" @clear="searchBox?.clear()">{{ error || "未找到符合条件的物料" }}</AppSearchEmpty></div>
       <div v-if="mobile" class="scroll">
         <button v-for="row in visible" :key="row.productId" class="pick" :disabled="writeBusy" @click="choose(row,false)">
-          <b>{{ row.productCode }} · {{ row.productName }}</b><br>{{ row.fixtureCode }}　现行版 V{{ row.version }}
+          <b>{{ row.productCode }} · {{ row.productName }}</b><br>{{ row.fixtureCode }}　<StatusBadge domain="welding" :status="row.state" /> V{{ row.version }}
         </button>
       </div>
       <TableCore :loading="reading" v-else test-id="welding-list" layout-key="welding-sop" fill-width :columns="columns" :rows="visible" :row-key="r=>r.productId">
@@ -255,6 +257,7 @@ defineExpose({goBack})
             <AppButton size="xs" variant="link" v-if="manage" :disabled="writeBusy" @click="choose(row,true)">{{ choosing?"编制":row.status==="PUBLISHED"?"升版":"编辑" }}</AppButton>
             <AppButton size="xs" variant="link" v-if="view && row.hasCurrent" :disabled="writeBusy" @click="choose(row,false)">车间看图</AppButton>
           </template>
+          <StatusBadge v-else-if="key==='state'" domain="welding" :status="row.state" appearance="text" />
           <span v-else-if="key==='version'">{{ row.version?'V'+row.version:'—' }}</span>
           <span v-else>{{ row[key] || "—" }}</span>
         </template>
