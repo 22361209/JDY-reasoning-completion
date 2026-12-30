@@ -9,8 +9,8 @@ const { parse } = frontend("@babel/parser")
 const { parse:template } = frontend("@vue/compiler-dom")
 const root = new URL("../frontend/src/",import.meta.url)
 const syntax = { sourceType:"module", plugins:["typescript","jsx"] }
-const relevant = /createObjectURL|download|createElement|print|['"`]\s*\+|saveAs|runOutputTransfer|export|\\[ux]|&#/i
-const outputs = /createObjectURL|download|createElement|print|['"`]\s*\+|saveAs|runOutputTransfer|\\[ux]|&#|\.(csv|xlsx?|pdf|zip|docx?|json|html?)\b/i
+const relevant = /createObjectURL|download|createElement|print|['"`]\s*\+|\+\s*['"`]|\$\{|saveAs|runOutputTransfer|export|\\[ux]|&#/i
+const outputs = /createObjectURL|download|createElement|print|['"`]\s*\+|\+\s*['"`]|\$\{|saveAs|runOutputTransfer|\\[ux]|&#|\.(csv|xlsx?|pdf|zip|docx?|json|html?)\b/i
 const filename = /\.(?:csv|xlsx?|pdf|zip|docx?|json|html?)$/i
 const global = new Set(["window","globalThis","self","document.defaultView","top","parent"])
 const previewQuota = new Map([
@@ -57,6 +57,7 @@ export function checkOutput(file, source) {
     if (n.type==="SequenceExpression") return name(n.expressions.at(-1))
     if (n.type.endsWith("CallExpression")) {
       const path = name(n.callee)
+      if (path==="Object.assign") return name(n.arguments[0])
       if (path.endsWith(".bind")) return name(n.callee.object)
       if (/(?:^|\.)createElement(?:NS)?(?:\.call|\.apply)?$/.test(path)) {
         const {method,args} = invocation(n,path)
@@ -81,18 +82,20 @@ export function checkOutput(file, source) {
     if (path==="print") return true
     if (!path.endsWith(".print")) return false
     const owner = path.slice(0,-6)
-    return global.has(owner) || /(?:^|\.)(?:defaultView|contentWindow|top|parent|frames\.[^.]+)$/.test(owner)
+    return global.has(owner) || /^(?:(?:window|globalThis|self)\.)+(?:window|globalThis|self)$/.test(owner) || /(?:^|\.)(?:defaultView|contentWindow|top|parent|frames\.[^.]+)$/.test(owner)
   }
   function carriesDownload(node, seen=new Set()) {
     const n = unwrap(node)
     if (!n || seen.has(n)) return false
     seen.add(n)
     if (n.type==="Identifier") return carriesDownload(objects.get(n.name),seen)
+    if (n.type==="ConditionalExpression") return carriesDownload(n.consequent,seen) || carriesDownload(n.alternate,seen)
+    if (n.type==="LogicalExpression") return carriesDownload(n.left,seen) || carriesDownload(n.right,seen)
     return n.type==="ObjectExpression" && n.properties.some(p=>p.type==="SpreadElement"
       ? carriesDownload(p.argument,seen) : key(p.key,p.computed)==="download")
   }
   function inspect(code, directive) {
-    if (!relevant.test(code) && !outputs.test(code) && ![...aliases.keys(),...values.keys(),...objects.keys()].some(k=>code.includes(k))) return
+    if (directive!=="script" && !relevant.test(code) && !outputs.test(code) && ![...aliases.keys(),...values.keys(),...objects.keys()].some(k=>code.includes(k))) return
     let ast
     try { ast = parse(code,syntax) }
     catch (error) { throw Error(file+" "+code.slice(0,180)+" "+error.message) }
@@ -108,7 +111,13 @@ export function checkOutput(file, source) {
         const left = n.id ?? n.left, right = n.init ?? n.right
         if (left.type.endsWith("MemberExpression") && key(left.property,left.computed)==="download") add("raw-blob-download",n)
         if (right) {
-          if (left.type==="Identifier" && unwrap(right).type==="ObjectExpression") objects.set(left.name,unwrap(right))
+          if (left.type==="Identifier" && ["ObjectExpression","ConditionalExpression","LogicalExpression"].includes(unwrap(right).type))
+            objects.set(left.name,unwrap(right))
+          if (left.object?.type==="Identifier" && key(left.property,left.computed)==="href" &&
+              ["@anchor","@navigation"].includes(name(left.object))) {
+            const url = literal(right)
+            aliases.set(left.object.name, url && /^(?:\/(?!\/)|https?:\/\/)/i.test(url) ? "@navigation" : "@anchor")
+          }
           const value = literal(right)
           if (left.type==="Identifier" && value!==undefined) values.set(left.name,value)
           bind(left,name(right))
@@ -148,7 +157,7 @@ export function checkOutput(file, source) {
   }
   if (!file.endsWith(".vue")) inspect(source)
   else {
-    const html = source.replace(/<script\b[^>]*>([\s\S]*?)<\/script>/gi,(_,body)=>{inspect(body);return ""})
+    const html = source.replace(/<script\b[^>]*>([\s\S]*?)<\/script>/gi,(_,body)=>{inspect(body,"script");return ""})
       .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi,"")
     function scan(node) {
       if (node.type===5) inspect("("+node.content.content+")")

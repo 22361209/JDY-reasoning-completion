@@ -576,3 +576,20 @@ test("导出在切页、撤权和卸载时中止，迟到的 PDF 或 CSV 不触�
     assert.equal(await result,undefined);
   }
 });
+
+test("贸易 PDF 拒绝图片且保留打印次数，HTML 与 CSV 只下载",async()=>{
+  let opened=0,closed=0,navigated=0
+  const files=[]
+  const pipeline=outputFixture({
+    window:{open(){opened++;return {close(){closed++},location:{replace(){navigated++}}}}},
+    document:{body:{appendChild(){}},createElement:()=>({click(){files.push(this.download)},remove(){}})},
+    fetch:async()=>new Response("test",{headers:{"Content-Type":"image/png","X-Print-Count":"7"}})
+  })
+  const {tradeOutput}=load("../services/tradeOutput",{"../app/documentModel":{printTemplateDocumentTypes:[]},"./outputPipeline":pipeline})
+  const form={tradeType:"salesOrder",billNo:"SO123",printCount:3}
+  assert.equal(await tradeOutput(form,"print.pdf",true),7)
+  assert.match(pipeline.notices[0],/类型不一致/)
+  for(const path of ["print.html","export.csv"]) await tradeOutput(form,path,true)
+  assert.deepEqual([opened,closed,navigated],[1,1,0])
+  assert.deepEqual(files.map(file=>file.split(".").at(-1)),["html","csv"])
+})

@@ -1120,8 +1120,9 @@ test("打印次数登记 403 刷新权限且仍提示核对",async()=>{
   const dialog=read("modules/print/DocumentPrintPreviewDialog.vue")
   const source=dialog.slice(dialog.indexOf("const onPrint=async"),dialog.indexOf("dispose = printSheets"))
   const error={}
+  const session={workspaceSwitching:{value:false}}
   const register=execute(source+"\nreturn onPrint;",{
-    ...outputFixture({window:win}),error,owner:new AbortController().signal,account:"A",bill:"B",type:"sales-order",
+    ...outputFixture({window:win}),session,error,owner:new AbortController().signal,account:"A",bill:"B",type:"sales-order",
     requestId:"R",d:{documentId:"id",template:{templateCode:"T"}},fetch:async(url)=>{
       assert.match(url,/\/print-record$/)
       return new Response(null,{status:403})
@@ -1130,4 +1131,7 @@ test("打印次数登记 403 刷新权限且仍提示核对",async()=>{
   await register()
   assert.equal(refresh,1)
   assert.match(error.value,/打印次数登记失败，请刷新单据核对/)
+  session.workspaceSwitching.value=true
+  await register()
+  assert.equal(refresh,1)
 })

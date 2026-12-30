@@ -157,7 +157,7 @@ function print() {
       const response=await fetch("/api/documents/"+type+"/"+encodeURIComponent(bill)+"/print-record",{
         method:"POST",headers:{"Content-Type":"application/json","X-Account-Set-Id":account},body:JSON.stringify({requestId,documentId:d.documentId,displayMode:d.displayMode,templateCode:d.template.templateCode})
       });
-      if (!owner.aborted) refreshOutputPermissions(response.status);
+      if (!owner.aborted && !session.workspaceSwitching.value) refreshOutputPermissions(response.status);
       if (!response.ok) throw new Error();
       const result=await response.json();
       if (!owner.aborted && session.accountSetId.value===account && bill===props.billNo && type===props.type && data.value?.documentId===d.documentId) emit("printed",result.printCount);

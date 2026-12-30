@@ -88661,7 +88661,7 @@
     },
     "scripts/tests/cash-transfer-print.test.mjs": {
       "count": 21,
-      "sha256": "db58cd2922127d936cad1997974701ef1f4e4f0d809c9f60cf4840f7aba779cd"
+      "sha256": "e98210ec3b67ff8b4a7ccb1dbd752e512fa544181beeb24c6a7b8c210313331c"
     },
     "scripts/tests/control-arm-kit.test.mjs": {
       "count": 25,
@@ -88744,8 +88744,8 @@
       "sha256": "18302868e26799cfd5d51ac96423fd60ed42acabbe8758f833c0109da42722e1"
     },
     "scripts/tests/partner-price-trade.test.mjs": {
-      "count": 17,
-      "sha256": "54494ac5fc4a83a6023387d6f1574025890ede319a3e289c389e9116ae5fd285"
+      "count": 18,
+      "sha256": "9f03bb31fe05040dfb5db476d5bc7fb63152f80d83e38002ae7f3a80c814ef01"
     },
     "scripts/tests/plant-transfer-core.test.mjs": {
       "count": 18,
@@ -88949,11 +88949,11 @@
     },
     "scripts/tests/output-browser.test.mjs": {
       "count": 1,
-      "sha256": "4a8e57dc48bdfca5296db8894f8ac7153c3fe228df024999edea3ae221d0cf9b"
+      "sha256": "64f4cf1389512d2881fe3df47d2a38b9ef2ad5521b74de4ea92d3d17bb7505c2"
     },
     "scripts/tests/output-pipeline.test.mjs": {
       "count": 13,
-      "sha256": "dc853b59da45bc300073fe20a9cf537f4e574b357ed879d4cb684a4fe6ad56d8"
+      "sha256": "8439a57f7d0db35b1fd0aa0dc547b493c9019376ace73bca8a1fed339ecde7e2"
     }
   }
 }

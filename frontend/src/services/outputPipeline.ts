@@ -26,8 +26,11 @@ function clean(text:string) {
 }
 
 function fitFilename(base:string, suffix:string) {
-  if (/^(con|prn|aux|nul|com[1-9]|lpt[1-9])\s*(\.|$)/i.test(base)) base = "_" + base
-  return clipUtf8(base, 200 - encoder.encode(suffix).length).replace(/[.\s]+$/g, "") + suffix
+  const reserved = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])\s*(\.|$)/i
+  const budget = 200 - encoder.encode(suffix).length
+  const fit = (text:string) => clipUtf8(text,budget).replace(/[.\s]+$/g, "")
+  const clipped = fit(base)
+  return (reserved.test(clipped) ? fit("_" + clipped) : clipped) + suffix
 }
 
 export function sanitizeOutputFilename(name: string) {
@@ -261,6 +264,7 @@ export async function triggerBrowserPrint(options: { title:string, current:()=>b
   const { target = window, title, current, signal } = options
   if (printing || signal?.aborted || !current()) return false
   const session = captureOutputSession()
+  if (session.switching.value) return false
   if (!session.current()) {
     outputError(session.identity ? conflict : expired)
     return false

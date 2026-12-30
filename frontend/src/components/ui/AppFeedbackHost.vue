@@ -59,19 +59,32 @@ watchPostEffect(cleanup => {
     } else el.hidePopover()
   }
   const center = hosts.value.find(el => !el.classList.contains("right"))
-  if (!center) return
   const right = hosts.value.find(el => el.classList.contains("right"))
   if (!right) {
-    center.style.marginTop = ""
+    if (center) center.style.marginTop = ""
     return
   }
-  // Keep the download in place on narrow screens. Stack only when the two groups intersect.
+  // Use the open collaboration rail below its actions, leaving the workbench untouched.
   const align = () => {
+    const rail = document.querySelector(".erp-shell > .co-rail")
+    const action = rail?.querySelector(".compose-trigger")
+    const width = rail?.clientWidth ?? 0
+    const anchor = rail?.querySelector(".co-section:first-child .quiet") ??
+      rail?.querySelector(".co-section h3") ?? action
+    const docked = action && width && target.value === document.body
+    right.style.top = docked && anchor ? Math.ceil(anchor.getBoundingClientRect().bottom) + "px" : ""
+    right.style.maxWidth = docked ? width - 8 + "px" : ""
+    if (!center) return
     const side = right.getBoundingClientRect()
-    center.style.marginTop = center.getBoundingClientRect().right > side.left ? side.height + "px" : ""
+    const box = center.getBoundingClientRect()
+    const bottom = box.bottom - parseFloat(getComputedStyle(center).marginTop)
+    center.style.marginTop = box.right > side.left && side.top < bottom
+      ? Math.ceil(side.bottom - (bottom - box.height)) + "px" : ""
   }
   const resize = new ResizeObserver(align)
-  resize.observe(center)
+  const rail = document.querySelector(".erp-shell > .co-rail")
+  if (rail) resize.observe(rail)
+  if (center) resize.observe(center)
   resize.observe(right)
   resize.observe(document.documentElement)
   cleanup(() => resize.disconnect())
@@ -106,6 +119,7 @@ onBeforeUnmount(() => {
 .app-notice[data-tone=warn] { color:#754300 }
 .app-notice[data-tone=success] { color:#075738 }
 @media (max-width: 640px) {
+  .app-feedback.right { top:auto; bottom:calc(64px + env(safe-area-inset-bottom)); }
   .app-notice :deep(button.app-button) { min-height:44px }
   .app-notice :deep(button.modal-close.modal-close-inline) { width:44px; min-width:44px; height:44px; min-height:44px }
 }

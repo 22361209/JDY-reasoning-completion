@@ -107,6 +107,14 @@ test("词法隔离注释、预览与原附件，识别脚本和模板中的拼�
 test("仅九个文件的十三处预览可豁免，普通导航不计下载",()=>{
   const preview="/* image-preview */ URL.createObjectURL(b);"
   const scan=(src,file="x.ts")=>checkOutput(file,src).map(x=>x.rule)
+  assert.deepEqual(scan('const k="pr"; window[k+"int"]()'),["raw-window-print"])
+  assert.deepEqual(scan('const k="down"; a[k+"load"]=name'),["raw-blob-download"])
+  assert.deepEqual(scan('const a=document.createElement("a");a.href="/help";a.click()'),[])
+  assert.deepEqual(scan('const k="pr";window[`${k}int`]()'),["raw-window-print"])
+  assert.deepEqual(scan('<script setup>const k="pr"</script><template><button @click="window[k+\'int\']()"/></template>',"x.vue"),["raw-window-print"])
+  assert.deepEqual(scan("self.window.globalThis.print()"),["raw-window-print"])
+  assert.deepEqual(scan('Object.assign(document.createElement("a"),{href:url}).click()'),["raw-blob-download"])
+  assert.deepEqual(scan('Object.assign(a,ok ? (show && {download}) : {})'),["raw-blob-download"])
   assert.deepEqual(scan(preview),["raw-blob-download"])
   assert.deepEqual(scan(preview.repeat(2),"modules/mobile/qrScanner.ts"),["raw-blob-download"])
   assert.deepEqual(scan("<script>"+preview.repeat(3)+"</script>","modules/production/welding-sop-core/WeldingDesk.vue"),["raw-blob-download"])
@@ -140,6 +148,8 @@ test("扩展名优先、错误转义回退、路径和控制字符过滤、账�
   assert.equal(parse(null),"")
   const safe=sanitizeOutputFilename('  ../..\\test:\x00\r\n*?"<>|.pdf.  ')
   assert.doesNotMatch(safe,/\.\.|[\\/:*?"<>|\x00-\x1f]|[. ]$/)
+  const reserved=sanitizeOutputFilename("CONCERT."+"x".repeat(196))
+  assert.equal(reserved,"_CO."+"x".repeat(196))
   assert.equal(sanitizeOutputFilename("NUL.pdf"),"_NUL.pdf")
   assert.equal(sanitizeOutputFilename("Invoice_Acme_Co., Ltd..pdf"),"Invoice_Acme_Co., Ltd.pdf")
   assert.equal(sanitizeOutputFilename("报价单..xlsx"),"报价单.xlsx")
@@ -274,6 +284,7 @@ test("切账尚未更改 ID 时同步取消，切换失败恢复后旧结果仍�
   assert.equal(task.busy.value,false)
   assert.ok(calls.every(call=>call.signal.aborted))
   await task.run("test",assert.fail)
+  assert.equal(await fixture.triggerBrowserPrint({title:"切账",current:()=>true}),false)
   assert.equal((await fixture.runOutputTransfer(base)).ok,false)
   assert.equal(calls.length,2)
   switching.value=false

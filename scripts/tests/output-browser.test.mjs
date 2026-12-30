@@ -129,8 +129,27 @@ test("Chromium 实际下载、分组定位、切账期拦截、切页与卸载�
   await page.waitForFunction(()=>{
     const right=document.querySelector(".app-feedback.right").getBoundingClientRect()
     const center=document.querySelector(".app-feedback:not(.right)").getBoundingClientRect()
-    return right.bottom<=center.top
+    return right.bottom<=center.top || center.bottom<=right.top
   })
+  await page.evaluate(()=>{
+    const shell=document.createElement("section")
+    shell.className="erp-shell"
+    shell.innerHTML='<aside class="co-rail"><button class="compose-trigger">+ 发起任务</button></aside><div class="action-bar"></div><footer></footer>'
+    const css=document.createElement("style")
+    css.textContent=".co-rail{position:fixed;right:0;top:0;width:224px;height:100%}.compose-trigger{margin-top:47px;height:32px;width:100%}.action-bar{position:fixed;inset:45px 224px auto 0;height:52px}footer{position:fixed;inset:auto 0 0;height:58px}@media(max-width:1199px){.co-rail{display:none}.action-bar{right:0}}"
+    document.body.append(css,shell)
+  })
+  for (const [width,height] of [[1440,900],[1200,800],[390,844]]) {
+    await page.setViewportSize({width,height})
+    await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))))
+    const notice=await page.locator(".app-feedback.right .app-notice").boundingBox()
+    assert.ok(notice.x>=0 && notice.x+notice.width<=width && notice.y+notice.height<=height)
+    for (const selector of [".compose-trigger",".action-bar","footer"]) {
+      const box=await page.locator(selector).boundingBox()
+      if(box)assert.ok(notice.x>=box.x+box.width || notice.x+notice.width<=box.x ||
+        notice.y>=box.y+box.height || notice.y+notice.height<=box.y,selector+" @ "+width)
+    }
+  }
   await page.setViewportSize(viewport)
   const switching=await begin()
   const during=await page.evaluate(()=>{
