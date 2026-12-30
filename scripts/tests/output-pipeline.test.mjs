@@ -129,6 +129,16 @@ test("仅静态普通导航可豁免，服务端导出、附件和动态路径�
   for (const href of ['"/help"','`/help`','"https://example.com/help"']) assert.deepEqual(scan(href),[],href)
 })
 
+test("静态导航检查完整路径、查询参数名和值及片段",()=>{
+  const scan=href=>checkOutput("x.ts",`const a=document.createElement("a");a.href=${JSON.stringify(href)};a.click()`).map(h=>h.rule)
+  for (const href of [
+    "https://example.com/api/orders","/reports?action=export","/files?download=1",
+    "/v1/api/orders","/files?q=ok&q=report.xlsx","/files?file.pdf=1","/files?op=%70rint",
+    "/help#print","/help#docs/order.pdf","/report.csv/view","https://["
+  ]) assert.deepEqual(scan(href),["raw-blob-download"],href)
+  for (const href of ["/help","/help?q=printer#manual"]) assert.deepEqual(scan(href),[],href)
+})
+
 test("仅九个文件的十三处预览可豁免，普通导航不计下载",()=>{
   const preview="/* image-preview */ URL.createObjectURL(b);"
   const scan=(src,file="x.ts")=>checkOutput(file,src).map(x=>x.rule)

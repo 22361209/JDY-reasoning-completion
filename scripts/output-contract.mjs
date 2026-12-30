@@ -88,10 +88,16 @@ export function checkOutput(file, source) {
   function staticNavigation(node) {
     const n = unwrap(node)
     if (n.type!=="StringLiteral" && !(n.type==="TemplateLiteral" && !n.expressions.length)) return false
-    const url = literal(n)
-    return /^(?:\/(?!\/)|https?:\/\/)/i.test(url) && !/^\/api(?:\/|$)/i.test(url) &&
-      !/(?:^|[/_-])(?:export|download|print)(?:[._/?#-]|$)/i.test(url) &&
-      !/\.(?:csv|xlsx?|pdf|zip|docx?|json|html?)(?:[?#]|$)/i.test(url)
+    const raw = literal(n)
+    if (!/^(?:\/(?!\/)|https?:\/\/)/i.test(raw)) return false
+    let url
+    try { url = new URL(raw, "https://erp.local") }
+    catch { return false }
+    const isOutput = part => /(?:^|[/_-])(?:export|download|print)(?:[._/?#-]|$)/i.test(part) ||
+      /\.(?:csv|xlsx?|pdf|zip|docx?|json|html?)(?:$|[/?#])/i.test(part)
+    if (/\/api(?:\/|$)/i.test(url.pathname) || isOutput(url.pathname) || isOutput(url.hash.slice(1))) return false
+    for (const [key,value] of url.searchParams) if (isOutput(key) || isOutput(value)) return false
+    return true
   }
   function carriesDownload(node, seen=new Set()) {
     const n = unwrap(node)

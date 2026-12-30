@@ -88952,8 +88952,8 @@
       "sha256": "64f4cf1389512d2881fe3df47d2a38b9ef2ad5521b74de4ea92d3d17bb7505c2"
     },
     "scripts/tests/output-pipeline.test.mjs": {
-      "count": 15,
-      "sha256": "cca56ee1c6456ce52aada42902b19118ca1031b5c01e1ace18268a3966ff449e"
+      "count": 16,
+      "sha256": "4593613e26907af108cc2737efb3a3bbae2d2d643736771717a75ae9eb929b1c"
     }
   }
 }
