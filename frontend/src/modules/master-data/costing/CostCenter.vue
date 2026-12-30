@@ -43,9 +43,9 @@ const rows=computed(()=>all.value.flatMap(({card:c,quote:q,suppliers})=>{
   return (suppliers.length?suppliers:[undefined]).map(o=>({c,q,o,label:c.needsRepair?"算重待修复":high(o?.difference)?"供应商超标":state(q)}))
 }).filter(x=>!status.value || status.value===x.label))
 const ruleColumns = computed(() => {
-  const columns = masterColumns(["shape","形态",136], ["state","工艺状态",180], ["range","适用范围",210],
-    ["price","加价（元/kg）",150,"right"], ["status","状态",92])
-  if (rights.value.manage) columns.push({key:"actions",title:"操作",width:86})
+  const columns = masterColumns(["shape","形态",100], ["state","工艺状态",128], ["range","适用范围",150],
+    ["price","加价（元/kg）",136,"right"], ["status","状态",76])
+  if (rights.value.manage) columns.push({key:"actions",title:"操作",width:76})
   return columns
 })
 const ruleRows = computed(() => market.value?.rates.rules.map(r => ({

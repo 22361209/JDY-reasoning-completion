@@ -69,7 +69,7 @@ test("numeric-col-no-tabular 区分数值字段、编码、显式类型和对齐
 test("ad-hoc-empty-class 和 raw-loading-text 检查空块与加载文案",()=>{
   for (const tag of ['<div class="new-empty">','<p :class="{\'no-data\':flag}">','<span class="empty">'])
     assert.deepEqual(hits(tag,"Page.vue"),["ad-hoc-empty-class"])
-  for (const label of ["加载中...","加载中…","正在加载列表…","正在查询…"])
+  for (const label of ["加载中...","加载中…","正在加载列表…","正在查询…","查询中","正在查询"])
     assert.deepEqual(hits("<p>"+label+"</p>","Page.vue"),["raw-loading-text"])
   assert.deepEqual(hits('<AppEmpty class="query-empty"/><AppLoading label="正在加载"/><AppButton :loading="busy">查询</AppButton>',"Page.vue"),[])
 })

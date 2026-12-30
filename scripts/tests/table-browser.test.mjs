@@ -15,6 +15,8 @@ import SalesOrderAttachments from "/src/modules/sales/sales-order/SalesOrderAtta
 import ProductionPreviewPanel from "/src/modules/production/production-plan/ProductionPreviewPanel.vue"
 import ConflictLines from "/src/components/table/ConflictLines.vue"
 import AppButton from "/src/components/ui/AppButton.vue"
+import SortButton from "/src/components/table/SortButton.vue"
+import TableCoreHeaderCell from "/src/components/table/TableCoreHeaderCell.vue"
 import TableCore from "/src/components/table/TableCore.vue"
 import AppEmpty from "/src/components/ui/AppEmpty.vue"
 import AppLoading from "/src/components/ui/AppLoading.vue"
@@ -41,7 +43,15 @@ const columns=[
   { key:"date",title:"日期",width:150,valueType:"date" }
 ]
 const row={code:"00012",x:"1000.001",price:"99.82",y:"7.0",z:"9.0",createdAt:"2026-12-30T16:15:30Z",date:"2026-12-31"}
-createApp({render:()=>mode.value==="attachments"?
+const sortable=["数量","单价","金额","含税金额"].map((title,i)=>({
+  key:["qty","unitPrice","amount","priceTaxTotal"][i],title,width:134,
+  valueType:["quantity","unitPrice","amount","amount"][i]
+}))
+createApp({render:()=>mode.value==="sort"?
+  h(TableCore,{columns:sortable,testId:"sortable",rows:[],style:{height:"200px"}},{
+    "header-cell":({column:c})=>h(TableCoreHeaderCell,{title:c.title,columnKey:c.key},
+      c.key==="unitPrice"?{}:{extra:()=>h(SortButton,{title:c.title,field:c.key,sort:{}})})
+  }):mode.value==="attachments"?
   h(SalesOrderAttachments,{orderId:"1",billNo:"A",editable:false}):mode.value==="preview"?[
   h(ProductionPreviewPanel,{planId:"P",pending:false,canBuy:false,canTasks:true}),
   h(ConflictLines,{lines:[{productCode:"0001",productName:"支架",warehouseCode:"WH",qty:"1200.125",lineRemark:"备注"}]})
@@ -57,7 +67,7 @@ createApp({render:()=>mode.value==="attachments"?
   h(AppEmpty,{class:"custom",title:"暂无",actionLabel:"查询",onAction:()=>mode.value="data"})
 ]}).component("AppButton",AppButton).mount("#fixture")
 `
-let browser, page
+let browser, page, mount
 before(async()=>{
   const root = fileURLToPath(new URL("../../frontend/",import.meta.url))
   const id = root+"table-fixture.js"
@@ -67,9 +77,12 @@ before(async()=>{
   browser = await chromium.launch()
   page = await browser.newPage({ locale:"en-US", timezoneId:"America/Chicago" })
   page.setDefaultTimeout(2500)
-  await page.setContent('<main class="erp-shell"><aside></aside><section class="workbench content-area" id="fixture"></section></main>')
-  await page.addStyleTag({content:output.find(item=>item.fileName.endsWith(".css")).source})
-  await page.addScriptTag({content:output.find(item=>item.type==="chunk").code})
+  mount=async page=>{
+    await page.setContent('<main class="erp-shell"><aside></aside><section class="workbench content-area" id="fixture"></section></main>')
+    await page.addStyleTag({content:output.find(item=>item.fileName.endsWith(".css")).source})
+    await page.addScriptTag({content:output.find(item=>item.type==="chunk").code})
+  }
+  await mount(page)
 })
 after(async()=>browser?.close())
 
@@ -150,6 +163,43 @@ test("列表遮罩覆盖整个视口，手机空态操作至少 44px",async()=>{
     const {width,height}=await page.locator(".custom button").boundingBox()
     assert.ok(width>=44 && height>=44)
   } finally { await page.setViewportSize(size) }
+})
+
+test("窄屏和宽屏粗指针下多词空态插槽的清空按钮均可触控",async()=>{
+  for (const width of [390,1024]) {
+    const touch=await browser.newPage({viewport:{width,height:844},hasTouch:width===1024})
+    try {
+      await mount(touch)
+      await touch.evaluate(()=>window.change("search"))
+      const button=touch.locator(".app-empty .search-empty .app-button--xs")
+      const box=await button.boundingBox()
+      assert.ok(box.width>=44 && box.height>=44,JSON.stringify(box))
+      await button.click()
+      assert.equal(await touch.locator(".search-empty").count(),0)
+    } finally { await touch.close() }
+  }
+})
+
+test("排序图标紧靠数值表头右侧预留区，悬停不遮挡单价或筛选按钮",async()=>{
+  await page.evaluate(()=>window.change("sort"))
+  for (const index of [0,2,3]) {
+    const head=page.locator("th").nth(index)
+    for (const hover of [false,true]) {
+      if (hover) await head.hover()
+      else await page.mouse.move(0,0)
+      const result=await head.evaluate(el=>{
+        const header=el.querySelector(".table-core-header-cell")
+        const sort=el.querySelector(".report-sort-button").getBoundingClientRect()
+        const price=document.querySelectorAll("th")[1].querySelector(".column-header-title").getBoundingClientRect()
+        const filter=el.querySelector(".column-filter-button").getBoundingClientRect()
+        return {title:el.querySelector(".column-header-title").textContent,
+          delta:header.getBoundingClientRect().right-parseFloat(getComputedStyle(header).paddingRight)-sort.right,
+          gap:Math.max(price.left-sort.right,sort.left-price.right),space:filter.left-sort.right}
+      })
+      assert.equal(result.title,["数量","单价","金额","含税金额"][index])
+      assert.ok(Math.abs(result.delta)<=1 && result.gap>0 && (!hover || result.space>=0),JSON.stringify(result))
+    }
+  }
 })
 
 test("缺少附件大小时不显示 NaN KB",async()=>{

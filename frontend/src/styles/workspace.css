@@ -230,6 +230,9 @@ body button:is(.primary-action, .app-button--primary):enabled:active {
 .list-state-panel::before, .table-viewport > .query-empty::before { content: ""; width: 42px; height: 33px; border-radius: 5px; background: repeating-linear-gradient(#ecf1f6 0 4px, transparent 4px 9px); border: 2px solid #e2eaf1; }
 .list-state-panel { pointer-events: none; }
 .list-state-panel button { pointer-events: auto; }
+:where(.table-core-frame) .col--numeric .table-core-header-cell:has(.report-sort-button) {
+  justify-content: flex-end;
+}
 /* Keep space for the filter on sortable headers so the sort target never moves on hover. */
 .table-core-frame .table-core-header-cell.has-filter:has(.report-sort-button) {
   --table-core-header-padding: 0 27px 0 4px;

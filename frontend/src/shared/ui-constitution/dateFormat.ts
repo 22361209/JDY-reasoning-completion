@@ -8,7 +8,8 @@ export function bindAccountZone(read: () => string) {
 }
 
 const clocks = new Map<string, Intl.DateTimeFormat>()
-function clock(zone: string): Intl.DateTimeFormat {
+function strictClock(zone: string): Intl.DateTimeFormat | undefined {
+  if (!zone) return undefined
   let format = clocks.get(zone)
   if (!format) {
     try {
@@ -17,12 +18,21 @@ function clock(zone: string): Intl.DateTimeFormat {
         hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23"
       })
     } catch (error) {
-      if (!(error instanceof RangeError) || zone === "Asia/Shanghai") throw error
-      return clock("Asia/Shanghai")
+      if (!(error instanceof RangeError)) throw error
+      return undefined
     }
     clocks.set(zone, format)
   }
   return format
+}
+
+// A display fallback must never validate a time zone for a write.
+export function supportsAccountZone(zone: string) {
+  return !!strictClock(zone)
+}
+
+function clock(zone: string) {
+  return strictClock(zone) ?? strictClock("Asia/Shanghai")!
 }
 
 // Calendar dates and offset-free account wall times must never pass through

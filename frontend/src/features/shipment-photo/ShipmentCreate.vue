@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppLoading from "../../components/ui/AppLoading.vue"
 import AppSearchTagInput from "../../components/ui/AppSearchTagInput.vue"
 import AppSearchEmpty from "../../components/ui/AppSearchEmpty.vue"
 import { computed, reactive, ref, watch } from 'vue'
@@ -31,7 +32,7 @@ function submit() {
     <form class="sp-bar" @submit.prevent="searchBox?.submit()">
       <select v-model="kind" aria-label="来源" :disabled="writing"><option>独立批次</option><option>订单</option><option>发货通知</option></select>
       <AppSearchTagInput ref="searchBox" v-model="q" :disabled="writing || reading" aria-label="查找客户或来源" placeholder="单号、客户名称或编码" @query="emit('search',q)" autofocus />
-      <button class="uc-btn" :disabled="writing || reading">{{ reading ? '查询中' : '查找' }}</button>
+      <button class="uc-btn" :disabled="writing || reading"><AppLoading v-if="reading" label="查询中" /><template v-else>查找</template></button>
     </form>
     <AppSearchEmpty v-if="!reading && !error && !choices?.length" :terms="q" @clear="searchBox?.clear()" />
     <form @submit.prevent="submit">

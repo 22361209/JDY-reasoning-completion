@@ -14453,6 +14453,8 @@
       "frontend/src/components/SourceSelectorDialog.vue",
       "frontend/src/components/report/ReportQueryPage.vue",
       "frontend/src/components/table/TableCore.vue",
+      "frontend/src/features/shipment-photo/ShipmentCreate.vue",
+      "frontend/src/features/shipment-photo/ShipmentPhotoPage.vue",
       "frontend/src/features/shipment-photo/ShipmentPhotoReviewDesk.vue",
       "frontend/src/modules/finance/CashTransferForm.vue",
       "frontend/src/modules/master-data/MasterDataRecordPage.vue",
@@ -14477,6 +14479,7 @@
       "frontend/src/components/SourceSelectorDialog.vue",
       "frontend/src/components/report/ReportQueryPage.vue",
       "frontend/src/components/table/TableCore.vue",
+      "frontend/src/features/shipment-photo/ShipmentPhotoPage.vue",
       "frontend/src/features/shipment-photo/ShipmentPhotoReviewDesk.vue",
       "frontend/src/modules/inventory/opening-stock/OpeningStockPage.vue",
       "frontend/src/modules/master-data/costing/CostCardEditor.vue",
@@ -142347,6 +142350,10 @@
         ],
         [
           "frontend/src/features/shipment-photo/ShipmentCreate.vue",
+          "ts:../../components/ui/AppLoading.vue"
+        ],
+        [
+          "frontend/src/features/shipment-photo/ShipmentCreate.vue",
           "ts:../../components/ui/AppSearchEmpty.vue"
         ],
         [
@@ -142376,6 +142383,14 @@
         [
           "frontend/src/features/shipment-photo/ShipmentPhotoPage.vue",
           "ts:../../components/table/TableCore.vue"
+        ],
+        [
+          "frontend/src/features/shipment-photo/ShipmentPhotoPage.vue",
+          "ts:../../components/ui/AppEmpty.vue"
+        ],
+        [
+          "frontend/src/features/shipment-photo/ShipmentPhotoPage.vue",
+          "ts:../../components/ui/AppLoading.vue"
         ],
         [
           "frontend/src/features/shipment-photo/ShipmentPhotoPage.vue",

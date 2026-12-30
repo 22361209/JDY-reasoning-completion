@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { formatDateTime } from "../../../shared/ui-constitution/dateFormat"
+import { formatDateTime, supportsAccountZone } from "../../../shared/ui-constitution/dateFormat"
 import AppNumberInput from "../../../components/ui/AppNumberInput.vue";
 import AppDateInput from "../../../components/ui/AppDateInput.vue";
 import AppSearchTagInput from "../../../components/ui/AppSearchTagInput.vue"
@@ -156,6 +156,7 @@ async function create() {
   const f=form.value
   const scopes=scopesFor(f.scopes,f.allowWriteDraft)
   if (!scopes.length || f.allowWriteDraft && !scopes.some(s=>s.endsWith(".create"))) throw new RequestError("请勾选相应的授权范围。")
+  if (!supportsAccountZone(accountTimeZone.value)) throw new RequestError("当前浏览器无法识别账套时区，已停止创建密钥。请更新浏览器或联系管理员核对账套时区。")
   const ts=accountInstant(f.expiresAt, accountTimeZone.value)
   if (f.expiresAt && !(Number.isFinite(ts) && ts>Date.now())) throw new RequestError("有效期必须晚于当前时间。")
   const options=post({...f,scopes,expiresAt:f.expiresAt?new Date(ts).toISOString():null})

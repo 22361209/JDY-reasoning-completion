@@ -88888,8 +88888,8 @@
       "sha256": "d2687a08c17a4e246d946e20431b1b4bb0d2a1b73272233fc48758a675ad5454"
     },
     "scripts/tests/open-api.test.mjs": {
-      "count": 10,
-      "sha256": "338ec0cd5f3c10e5374b0b70bf11f828529cd55ce1787f124e5d2cb82ab7139f"
+      "count": 11,
+      "sha256": "e510697f7c0e27c6cb5904491f0303d7d30c2ff1c94dd3d633e3604d9bc087bb"
     },
     "scripts/tests/action-bar.test.mjs": {
       "count": 7,
@@ -88928,12 +88928,12 @@
       "sha256": "c49ee4cccd4eabd9ce17ac6c4c0828b40eb79b9db2d54dfdd158c64b66ca10db"
     },
     "scripts/tests/table-browser.test.mjs": {
-      "count": 6,
-      "sha256": "6e43296f61670665fcbc25ea1b2b60c4be555cdb42044dd1fea1b3b2da6ab4c2"
+      "count": 8,
+      "sha256": "d789713c2fbe83a0ca77476a392cea58cfb24285f3259ba5aa1f4ccc40bee0bf"
     },
     "scripts/tests/table-display.test.mjs": {
       "count": 8,
-      "sha256": "6dfa19a825325ff1dfd141c16d9a28052cc412f08d73842b6938d2253823624e"
+      "sha256": "6c571a3b8c240eb1550a17c8933b5885bacd8be97ebc5c2d3bdf43583964336f"
     },
     "scripts/tests/table-format.test.mjs": {
       "count": 4,

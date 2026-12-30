@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import AppEmpty from "../../components/ui/AppEmpty.vue"
+import AppLoading from "../../components/ui/AppLoading.vue"
 import { appFeedback } from "../../components/ui/useAppFeedback.ts";
 import FeedbackToast from "../../components/FeedbackToast.vue"
 import AppSearchTagInput from "../../components/ui/AppSearchTagInput.vue"
@@ -145,13 +147,16 @@ defineExpose({goBack(){
         <select v-if="!mobile" v-model="status" aria-label="放行状态">
           <option value="">全部状态</option><option v-for="(label,k) in statuses" :key="k" :value="k">{{ label }}</option>
         </select>
-        <span>{{ visible.length }} 条</span>
+        <AppLoading v-if="reading" label="查询中" />
+        <span v-else>{{ visible.length }} 条</span>
         <ActionBar desk :actions="[
           defineAction('create', { label: '+ 新建货照任务', visible: manage && !creating, run: () => toggleCreate(true) }),
-          defineAction('query', { label: reading ? '查询中' : '查询', enabled: !reading, run: () => searchBox?.submit() })
+          defineAction('query', { label: '查询', enabled: !reading, run: () => searchBox?.submit() })
         ]" />
       </form>
-      <AppSearchEmpty v-if="!reading && !error && !visible.length" :terms="query" @clear="searchBox?.clear()" />
+      <AppEmpty v-if="!reading && !error && !visible.length && query.length >= 2" kind="filter-empty" variant="inline">
+        <AppSearchEmpty :terms="query" @clear="searchBox?.clear()" />
+      </AppEmpty>
       <FeedbackToast :message="(error && !creating) ? (error) : ''" tone="error" />
       <div v-if="mobile" class="sp-cards">
         <button v-for="row in visible" :key="row.id" @click="open(row.id)">

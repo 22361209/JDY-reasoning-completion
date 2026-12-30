@@ -8,6 +8,7 @@ import { createServer } from "node:http";
 import { once } from "node:events";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
+import { supportsAccountZone } from "../../frontend/src/shared/ui-constitution/dateFormat.ts";
 import { accountInstant } from "../../frontend/src/components/ui/accountDateTime.ts";
 import { instructions, matching, scopesFor, states } from "../../frontend/src/modules/system/api-tokens/tokenModel.ts";
 import { copyNumber } from "../../frontend/src/modules/mobile/copyNumber.ts";
@@ -288,14 +289,14 @@ const app=read("app/App.vue");
 const token="bld_live_"+"b".repeat(64);
 const component=compileScript(parse(page).descriptor,{id:"api-tokens"}).content
   .replace(/^import .*$/gm,"").replace("export default","const pageComponent=");
-function setup(fetch) {
+function setup(fetch, zone="Asia/Shanghai") {
   const props=vue.reactive({accountSetId:"first",isPlatformAdmin:true});
   const events=[],writes=[],ranges=[];
   const block={textContent:token};
   let dispose;
   const env={
     ...vue,matching,instructions,scopesFor,states,fetch,
-    useSessionStore:()=>({accountTimeZone:vue.ref("Asia/Shanghai")}),accountInstant,AppDateInput:{},AppNumberInput:{},_defineComponent:vue.defineComponent,SettingsShell:{},TableCore:{},AppSearchTagInput:{},AppSearchEmpty:{},
+    useSessionStore:()=>({accountTimeZone:vue.ref(zone)}),supportsAccountZone,accountInstant,AppDateInput:{},AppNumberInput:{},_defineComponent:vue.defineComponent,SettingsShell:{},TableCore:{},AppSearchTagInput:{},AppSearchEmpty:{},
     onMounted(){},onBeforeUnmount(fn){dispose=fn},
     window:{location:{origin:"http://erp.test"},dispatchEvent:e=>events.push(e.type),
       getSelection:()=>({removeAllRanges(){},addRange:r=>ranges.push(r.node)})},
@@ -303,7 +304,7 @@ function setup(fetch) {
     copyNumber:async()=>false, dialogDismiss:(close,busy)=>({close(){if (!busy()) close()}}),
     showLayer:dialog=>{dialog.open=true;return ()=>{dialog.open=false}}
   };
-  const keys=["useSessionStore","accountInstant","AppDateInput","AppNumberInput","ref","toRefs","computed","watch","nextTick","matching","instructions","scopesFor","states","fetch","_defineComponent",
+  const keys=["useSessionStore","supportsAccountZone","accountInstant","AppDateInput","AppNumberInput","ref","toRefs","computed","watch","nextTick","matching","instructions","scopesFor","states","fetch","_defineComponent",
     "SettingsShell","TableCore","AppSearchTagInput","AppSearchEmpty","onMounted","onBeforeUnmount","window","document","copyNumber","dialogDismiss","showLayer"];
   const compiled=Function(...keys,stripTypeScriptTypes(component)+"\nreturn pageComponent")(...keys.map(k=>env[k]));
   const vm=compiled.setup(props,{expose(){},emit:(kind,value)=>writes.push([kind,value])});
@@ -380,6 +381,20 @@ test("密钥列表收到 403 时清除密钥并刷新权限",async ()=>{
   assert.deepEqual(vm.events,["partner-permission-refresh"]);
   vm.dispose();
 });
+
+test("浏览器不识别账套时区时禁止按显示回退时区创建密钥",async()=>{
+  const zone="Unsupported/Account"
+  const expiry="2099-01-01T10:00"
+  assert.ok(Number.isNaN(accountInstant(expiry,zone)))
+  let calls=0
+  const vm=setup(()=>{calls++},zone)
+  vm.form.value.expiresAt=expiry
+  await vm.write(vm.create)
+  assert.match(vm.error.value,/无法识别账套时区/)
+  assert.equal(calls,0)
+  assert.equal(vm.needsCheck.value,false)
+  vm.dispose()
+})
 
 test("密钥页面拒绝无效日期，创建超时、502、504 或解析失败先核对列表，旧读取不得覆盖",async ()=>{
   for(const failure of [()=>Promise.reject(new DOMException("timeout","TimeoutError")),()=>new Response("{"),

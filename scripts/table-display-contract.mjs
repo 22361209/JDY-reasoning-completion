@@ -5,7 +5,7 @@ import { root } from "./search-contract.mjs"
 const fixedPaper = new Set(["modules/print/printMillimeters.ts", "modules/print/PrintLayoutEditor.vue"])
 const legacy = new Set(["ad-hoc-empty-class", "raw-loading-text"])
 const numeric = /(?:qty|quantity|amount|price|cost|total|stock|balance|rate|percent)$/i
-const loading = /正在加载|加载中(?:\.{3}|…)?|正在查询(?:\.{3}|…)|查询中(?:\.{3}|…)/g
+const loading = /正在加载|加载中(?:\.{3}|…)?|正在查询(?![\p{Script=Han}])|查询中/gu
 const literal = /\/\/[^\n]*|\/\*[\s\S]*?\*\/|"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|\x60(?:\\[\s\S]|[^\x60\\])*\x60/g
 const blank = text => text.replace(/[^\n]/g, " ")
 
