@@ -12,8 +12,8 @@
 :is(.sales-pane,.sales-dialog) :is(input:not([type=checkbox],[type=file]):not(.search-tags > input),select,textarea) {
   color:inherit; font:inherit; height:28px; padding:2px 8px; min-width:0; border:1px solid #b9c8da; border-radius:4px; background:white;
 }
-.sales-pane .sales-filters :is(input:not(.search-tags > input):not([type=checkbox],[type=file]),select){border-radius:15px}
-.sales-pane .sales-filters input:not(.search-tags > input):not([type=checkbox],[type=file]) {width:127px}
+.sales-pane .sales-filters :is(input:not([type=checkbox],[type=file],:where(.search-tags > input)),select){border-radius:15px}
+.sales-pane .sales-filters input:not([type=checkbox],[type=file],:where(.search-tags > input)) {width:127px}
 .sales-pane .sales-filters input[type=file] {max-width:265px}
 /* Reserve a usable input width when commands collapse, independent of the
    previous frame. ActionBar measures flexible siblings at their minimum. */

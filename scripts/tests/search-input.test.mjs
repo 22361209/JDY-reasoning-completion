@@ -11,6 +11,7 @@ const { default:vue } = await import(frontend.resolve("@vitejs/plugin-vue"))
 // Compile the real components and cascade in memory. No dev server or API.
 const fixture = `
 import { createApp, h, ref } from "vue"
+import MasterDataRecordPage from "/src/modules/master-data/MasterDataRecordPage.vue"
 import StandardDocPage from "/src/components/StandardDocPage.vue"
 import "/src/modules/master-data/costing/cost.css"
 import CatalogPage from "/src/modules/sales/catalog-core/CatalogPage.vue"
@@ -52,6 +53,12 @@ const app = createApp({render:()=>{
   if(mode.value==="picker") return h(DualTrackMaterialPicker,{dialogOnly:true,items:[],categories:[],onCancel:()=>mode.value="list"})
   if(mode.value==="doc") return h(StandardDocPage,{title:"测试单据",statusLabel:"草稿",statusClass:"",dirty:false},
     {default:()=>h(AppSearchTagInput,{modelValue:[..."abcdefgh"]})})
+  if(mode.value==="fields") return [
+    h("section",{class:"standard-doc"},h("div",{class:"form-head-fields"},h("input"))),
+    // Apply the real compiled page scope to the nested master field.
+    h("section",{class:"master-record-page",[MasterDataRecordPage.__scopeId]:""},
+      h("div",{class:"master-record-fields"},h("input")))
+  ]
   if(mode.value==="focus") return [["cost","cost-bar"],["sales-pane","sales-filters"]].map(([parent,child])=>
     h("section",{class:parent},h("div",{class:child},h(AppSearchTagInput,{modelValue:["A"]}))))
   if(mode.value==="css") return fields.map(([parent,child])=>h("section",{class:parent,style:"height:90px"},
@@ -198,6 +205,23 @@ for (const [mode,label] of [["catalog","目录"],["welding","焊接"],["picker",
     }
   })
 }
+
+test("搜索框隔离不覆盖单据表头焦点轮廓和主数据字段的底边阴影",async()=>{
+  await page.evaluate(()=>window.display("fields"))
+  const doc=page.locator(".standard-doc .form-head-fields input")
+  await doc.focus()
+  const outline=await doc.evaluate(el=>{
+    const style=getComputedStyle(el)
+    return [el.matches(":focus"),style.outlineWidth,style.outlineStyle]
+  })
+  const master=page.locator(".master-record-fields input")
+  await master.focus()
+  const field=await master.evaluate(el=>{
+    const style=getComputedStyle(el)
+    return {visible:el.matches(":focus-visible"),shadow:style.boxShadow,line:style.borderBottomColor}
+  })
+  assert.deepEqual([outline,field.visible,field.shadow],[[true,"2px","solid"],true,field.line+" 0px 1px 0px 0px"])
+})
 
 test("CostCenter 和 ProspectPoolDrawer 聚焦仅保留外框，不污染内部输入",async()=>{
   await page.evaluate(()=>window.display("focus"))
