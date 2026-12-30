@@ -1,5 +1,6 @@
 package com.bld.erp.sales.catalog;
 
+import com.bld.erp.masterdata.application.FitmentReads;
 import com.bld.erp.production.application.MaterialScrapReportQuerySpec;
 import com.bld.erp.reports.application.ReportQueryParser;
 import com.bld.erp.reports.application.ReportQueryPlanner;
@@ -17,6 +18,53 @@ import static org.mockito.Mockito.*;
 
 class SearchTermsTest {
     private final ListQuerySupport support = new ListQuerySupport(new ObjectMapper());
+
+    private static void badRequest(org.junit.jupiter.api.function.Executable call) {
+        assertEquals(400, assertThrows(ResponseStatusException.class, call).getStatusCode().value());
+    }
+
+    @Test
+    void rawBoundsInvisibleWhitespaceAndNullBytes() {
+        badRequest(() -> SearchTerms.parse(java.util.Collections.nCopies(33, "A")));
+        assertEquals(List.of("A"), SearchTerms.parse(java.util.Collections.nCopies(32,"A")));
+        badRequest(() -> SearchTerms.parse(List.of(" ".repeat(401))));
+        badRequest(() -> SearchTerms.parse(List.of("x".repeat(101))));
+        assertEquals(List.of("a"),SearchTerms.parse(List.of(" ".repeat(399)+"a")));
+        assertEquals(List.of("LOWER  ARM"),SearchTerms.parse(List.of("\u00a0LO\u200bWER  A\ufeffRM \u00a0","lower  arm","\u200b")));
+        badRequest(() -> SearchTerms.parse(List.of("\0")));
+        badRequest(() -> SearchTerms.whole(null,"a\0"));
+        badRequest(() -> SearchTerms.whole(List.of()," ".repeat(201)));
+        assertEquals(200,SearchTerms.whole(null,"x".repeat(200))[0].length());
+        badRequest(() -> support.keywordTokens("\0a"));
+        var spec = new MaterialScrapReportQuerySpec().materialScrapSummaryReportQuerySpec();
+        for (String keyword : List.of("a\0","x".repeat(201))) {
+            badRequest(() -> new ReportQueryParser().parse(spec,Map.of("dateFrom",List.of("2026-12-01"),
+                "dateTo",List.of("2026-12-30"),"keyword",List.of(keyword))));
+        }
+    }
+
+    @Test
+    void explicitSymbolsCannotMatchCollapsedFitmentKeys() {
+        for (String phrase : List.of("A_B","A%B","A\\B")) {
+            var values = new java.util.ArrayList<Object>();
+            String sql = FitmentReads.searchClause(phrase,true,values);
+            assertFalse(sql.contains("_key_v1"));
+            assertTrue(sql.contains("strpos(lower(o.oe_no),lower(?))"));
+            assertTrue(sql.contains("lower(v.name_en)"));
+            assertEquals(List.of(phrase,phrase,phrase),values);
+            assertTrue(FitmentReads.searchClause(phrase,false,values).contains("oe_key_v1"));
+            var legacy = new CatalogService.Filter(phrase,null,null,null,null,null,null,null,1,20,null);
+            assertArrayEquals(new String[]{phrase},(String[])CatalogService.parameters(legacy).get(1));
+            var args = CatalogService.parameters(legacy.withTerms(List.of(phrase,"A-B","A B")));
+            assertArrayEquals(new String[]{phrase,"A-B","A B"},(String[])args.getFirst());
+            assertArrayEquals(new String[]{null,"A-B","A B"},(String[])args.get(1));
+            for (boolean paged : List.of(false,true)) {
+                var statement = CatalogService.query(false,paged,!paged);
+                assertFalse(statement.contains("key_v1(term)"));
+                assertTrue(statement.contains("o.oe1,o.oe2)),lower(term)"));
+            }
+        }
+    }
 
     @Test
     void phrasesAreLiteralAndBounded() {
@@ -80,10 +128,10 @@ class SearchTermsTest {
         assertArrayEquals(new String[]{"TOYOTA CAMRY","48-068"}, (String[])args.getFirst());
         for (boolean paged : List.of(true,false)) {
             var sql = CatalogService.query(false,paged,!paged);
-            assertTrue(sql.contains("NOT EXISTS (\n    SELECT FROM unnest(?::text[])"));
+            assertTrue(sql.contains("NOT EXISTS (\n    SELECT FROM unnest(?::text[], ?::text[])"));
             assertTrue(sql.contains("lower(term)"));
-            assertTrue(sql.contains("oe_key_v1(term)"));
-            assertTrue(sql.contains("vehicle_key_v1(term)"));
+            assertTrue(sql.contains("oe_key_v1(key_term)"));
+            assertTrue(sql.contains("vehicle_key_v1(key_term)"));
             assertEquals(args.size() + (paged ? 0 : 2), sql.chars().filter(ch -> ch=='?').count());
         }
     }

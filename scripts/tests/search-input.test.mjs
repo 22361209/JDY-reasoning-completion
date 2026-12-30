@@ -11,20 +11,52 @@ const { default:vue } = await import(frontend.resolve("@vitejs/plugin-vue"))
 // Compile the real components and cascade in memory. No dev server or API.
 const fixture = `
 import { createApp, h, ref } from "vue"
+import CatalogPage from "/src/modules/sales/catalog-core/CatalogPage.vue"
+import WeldingDesk from "/src/modules/production/welding-sop-core/WeldingDesk.vue"
+import DualTrackMaterialPicker from "/src/shared/ui-constitution/DualTrackMaterialPicker.vue"
+import { useSessionStore } from "/src/stores/session"
+import AppSearchTagInput from "/src/components/ui/AppSearchTagInput.vue"
+import AppButton from "/src/components/ui/AppButton.vue"
+import ModalClose from "/src/components/ui/ModalClose.vue"
+import PaginationBar from "/src/components/ui/PaginationBar.vue"
 import ListQueryBar from "/src/components/list/ListQueryBar.vue"
 import AppSearchEmpty from "/src/components/ui/AppSearchEmpty.vue"
 import "/src/styles/tokens.css"
 import "/src/styles/base.css"
 import "/src/styles/workspace.css"
 import "/src/styles/shell.css"
+import "/src/shared/ui-constitution/constitution.css"
+import "/src/modules/sales/catalog-core/sales.css"
+import "/src/modules/production/welding-sop-core/welding.css"
+import "/src/modules/quality/workbench.css"
+import "/src/features/shipment-photo/photos.css"
+import "/src/modules/sales/export-doc-core/exportDocs.css"
+import "/src/modules/system/user/UserManagementPage.vue"
+const session=useSessionStore()
+session.accountSetId.value="fixture"
+session.permissionCodes.value=["production.welding_sop.view","sales.catalog.read"]
+window.fetch=async()=>Response.json([])
 window.calls = []
+window.escapes = 0
+window.addEventListener("keydown", e=>{ if (e.key==="Escape") window.escapes++ })
 const terms = ref([]), bar = ref()
-const app = createApp({render:()=>h("section",{class:"standard-list"},[
+const mode=ref("list")
+window.display=value=>{mode.value=value}
+const fields=[["qw qw-history hand","query-tools"],["sp-page sp-hand sp-mobile","sp-bar"],
+  ["export-doc-page","doc-strip"],["organization","row account-search"]]
+const app = createApp({render:()=>{
+  if(mode.value==="catalog") return h(CatalogPage,{active:true,inCatalog:true})
+  if(mode.value==="welding") return h(WeldingDesk,{active:true})
+  if(mode.value==="picker") return h(DualTrackMaterialPicker,{dialogOnly:true,items:[],categories:[]})
+  if(mode.value==="css") return fields.map(([parent,child])=>h("section",{class:parent,style:"height:90px"},
+    h("div",{class:child,style:"display:flex;width:340px"},h(AppSearchTagInput,{modelValue:["A"],disabled:true}))))
+  return h("section",{class:"standard-list"},[
   h(ListQueryBar,{ref:bar,terms:terms.value,"onUpdate:terms":v=>terms.value=v,keywordPlaceholder:"输入关键词",
     supportsQuickDateFilter:false,dateFrom:"",dateTo:"",expanded:false,hasExpandedFilters:false,
-    onQuery:()=>window.calls.push([...terms.value])}),
+    onReset:()=>terms.value=[],onQuery:()=>window.calls.push([...terms.value])}),
   h(AppSearchEmpty,{terms:terms.value,onClear:()=>bar.value.clear()})
-])})
+])}})
+for (const [key,value] of Object.entries({AppButton,ModalClose,PaginationBar})) app.component(key,value)
 app.mount("#fixture")
 `
 let browser, page
@@ -37,6 +69,8 @@ before(async()=>{
   browser = await chromium.launch()
   page = await browser.newPage()
   page.setDefaultTimeout(2500)
+  await page.route("**/*",route=>route.fulfill({contentType:"text/html",body:"<html></html>"}))
+  await page.goto("http://fixture.test")
   await page.setContent('<main class="erp-shell"><aside></aside><section class="workbench content-area" id="fixture"></section></main>')
   await page.addStyleTag({content:output.find(item=>item.fileName.endsWith(".css")).source})
   await page.addScriptTag({content:output.find(item=>item.type==="chunk").code})
@@ -56,12 +90,19 @@ test("真实查询条输入法、回车、查询、退格、方框移除、空�
   await input.dispatchEvent("keydown",{key:"Enter",isComposing:true})
   await input.press("Enter")
   assert.equal(await last(),undefined)
+  await input.press("Escape")
+  assert.equal(await page.evaluate(()=>window.escapes),0)
   await input.dispatchEvent("compositionend")
+  await input.press("Escape")
+  assert.equal(await page.evaluate(()=>window.escapes),1)
   await input.press("Enter")
   assert.deepEqual(await last(),["TOYOTA CAMRY"])
   assert.equal(await input.inputValue(),"")
   assert.equal(await input.getAttribute("placeholder"),"继续输入缩小范围")
   await enter("toyota camry")
+  assert.equal(await page.evaluate(()=>window.calls.length),1)
+  assert.match(await page.locator(".limit").innerText(),/已添加/)
+  assert.equal(await page.locator("[data-testid=list-reset]").isVisible(),true)
   assert.equal(await page.locator(".phrase").count(),1)
   await input.fill("LOWER ARM")
   await submit.click()
@@ -71,9 +112,15 @@ test("真实查询条输入法、回车、查询、退格、方框移除、空�
   assert.deepEqual(await last(),[])
   await enter("物料")
   await enter("球头")
+  await input.dispatchEvent("keydown",{key:"Backspace",repeat:true})
+  assert.deepEqual(await last(),["物料","球头"])
   await input.press("Backspace")
   assert.deepEqual(await last(),["物料"])
+  await input.fill("草稿")
   await page.getByRole("button",{name:"移除搜索条件 物料"}).click()
+  assert.equal(await input.inputValue(),"草稿")
+  await page.locator("[data-testid=list-reset]").click()
+  assert.equal(await input.inputValue(),"")
   assert.deepEqual(await last(),[])
   await input.fill("未提交")
   await clear.click()
@@ -88,3 +135,50 @@ test("真实查询条输入法、回车、查询、退格、方框移除、空�
   assert.deepEqual(await last(),[])
   assert.equal(await clear.count(),0)
 })
+
+test("质检、货照、外贸和用户页面的禁用态、边框和内部按钮隔离",async()=>{
+  await page.evaluate(()=>window.display("css"))
+  await page.waitForSelector(".organization .search-tags")
+  const boxes=await page.locator(".search-tags").evaluateAll(nodes=>nodes.map(el=>{
+    const input=el.querySelector("input")
+    const style=getComputedStyle(el)
+    return [el.dataset.disabled,style.cursor,style.backgroundColor,style.borderColor,el.offsetHeight,
+      getComputedStyle(input).borderWidth,input.offsetHeight,getComputedStyle(input,"::placeholder").opacity,
+      ...[...el.querySelectorAll("button")].map(b=>[b.offsetWidth,b.offsetHeight])]
+  }))
+  assert.equal(boxes.length,4)
+  for(const box of boxes) assert.deepEqual(box,["true","not-allowed","rgb(239, 242, 246)","rgb(220, 228, 238)",28,"0px",24,"1",[24,24],[24,24]])
+})
+
+for (const [mode,label] of [["catalog","目录"],["welding","焊接"],["picker","F7 选料"]]) {
+  test(label+"真实组件滚动工具栏中，重复和上限提示均在顶层可见且不占位",async()=>{
+    await page.evaluate(mode=>window.display(mode),mode)
+    const box=page.locator(".search-tags").first()
+    const input=box.locator("input")
+    const enter=async text=>{await input.fill(text);await input.press("Enter")}
+    await enter("a")
+    const before=await box.boundingBox()
+    await enter("A")
+    async function visible(pattern){
+      const hint=box.locator(".limit")
+      assert.match(await hint.innerText(),pattern)
+      assert.ok(await hint.evaluate(el=>{
+        const rect=el.getBoundingClientRect()
+        const owner=el.closest(".uc-bar,.uc-tools").getBoundingClientRect()
+        el.style.pointerEvents="auto"
+        const top=document.elementFromPoint(rect.left+rect.width/2,rect.top+rect.height/2)
+        el.style.removeProperty("pointer-events")
+        return el.matches(":popover-open") && rect.top>=0 && rect.bottom<=innerHeight &&
+          rect.left>=0 && rect.right<=innerWidth && (rect.bottom>owner.bottom || rect.top<owner.top) && top===el
+      }))
+    }
+    await visible(/已添加/)
+    assert.deepEqual(await box.boundingBox(),before)
+    for(const term of "bcdefghi") await enter(term)
+    // A delayed scroll event from moving the last chip into view must not hide the warning.
+    await box.locator(".phrases").dispatchEvent("scroll")
+    await visible(/最多叠加 8/)
+    assert.equal(await box.locator(".phrase").count(),8)
+    assert.equal(await input.evaluate(el=>getComputedStyle(el).borderWidth),"0px")
+  })
+}

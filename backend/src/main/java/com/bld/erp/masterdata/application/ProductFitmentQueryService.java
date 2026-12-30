@@ -1,5 +1,6 @@
 package com.bld.erp.masterdata.application;
 
+import com.bld.erp.shared.application.SearchTerms;
 import com.bld.erp.system.security.CurrentPermissionService;
 import com.bld.erp.system.tenant.*;
 import java.util.*;
@@ -40,9 +41,10 @@ public class ProductFitmentQueryService {
     }
 
     @TenantTransactional(readOnly=true,isolation=org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
-    public List<Map<String,Object>> products(String[] terms,List<String> missing,Boolean enabled,int page,boolean grouped) {
+    public List<Map<String,Object>> products(List<String> explicit,String q,List<String> missing,Boolean enabled,int page,boolean grouped) {
         read();
         if (grouped || missing.contains("collision")) manage();
+        var terms = SearchTerms.whole(explicit,q);
         var flags = new ArrayList<String>();
         for (var key : missing) flags.add(switch(key) {
             case "vehicle" -> "NOT EXISTS (SELECT FROM md_product_vehicle WHERE product_id=source.id)";
@@ -55,9 +57,11 @@ public class ProductFitmentQueryService {
         String sql = """
             WITH collisions AS (SELECT oe_no_norm FROM md_product_oe GROUP BY oe_no_norm HAVING count(*)>1),
             matches AS (SELECT source.id FROM md_product source WHERE (?::boolean IS NULL OR source.enabled=?)
-            AND NOT EXISTS (SELECT FROM unnest(?::text[]) AS search(term)
+            AND NOT EXISTS (SELECT FROM unnest(?::text[], ?::text[]) AS search(term, key_term)
                 WHERE NOT (strpos(lower(source.code),lower(search.term))>0 OR strpos(lower(source.name),lower(search.term))>0 OR
-            """ + FitmentReads.VEHICLE.replace("?", "search.term")+" OR "+FitmentReads.OE.replace("?", "search.term")+")) AND ("+
+            """ + "(search.key_term IS NULL AND (" + FitmentReads.LITERAL.replace("?", "search.term") + ")) OR " +
+            "(search.key_term IS NOT NULL AND (" + FitmentReads.VEHICLE.replace("?", "search.key_term") +
+            " OR " + FitmentReads.OE.replace("?", "search.key_term") + ")))) AND ("+
             (flags.isEmpty()?"TRUE":String.join(" OR ",flags))+")) ";
         sql += grouped ? """
             , groups AS (SELECT DISTINCT oe_no_norm FROM collisions JOIN md_product_oe USING(oe_no_norm)
@@ -72,7 +76,7 @@ public class ProductFitmentQueryService {
             LEFT JOIN md_product_vehicle v ON v.product_id=p.id AND v.is_primary
             ORDER BY p.code,p.id LIMIT 20 OFFSET ?
             """;
-        var rows=db.queryForList(sql,enabled,enabled,terms,20L*Math.max(0L,(long)page-1));
+        var rows=db.queryForList(sql,enabled,enabled,terms,SearchTerms.fitmentKeys(terms,!explicit.isEmpty()),20L*Math.max(0L,(long)page-1));
         var data=reads.summaries(rows.stream().map(r->r.get("id").toString()).toList(),false);
         for (var row:rows) row.putAll(data.getOrDefault(row.get("id").toString(),Map.of()));
         return rows;

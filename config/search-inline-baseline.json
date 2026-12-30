@@ -24,9 +24,6 @@
   "modules/mobile/MobileCatalogView.vue": [
     "84f45b5e673a9c8bd60a"
   ],
-  "modules/production/routing/MobileRouting.vue": [
-    "a553649311581ae73c01"
-  ],
   "modules/production/routing/RoutingDesk.vue": [
     "a0b1f7a8d5d93b6dd5a3"
   ],

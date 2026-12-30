@@ -89,8 +89,8 @@ public class CatalogService {
             ) v ON true
             WHERE p.catalog_visible AND p.audit_status='AUDITED' AND p.enabled
               AND NOT EXISTS (
-                SELECT FROM unnest(?::text[]) AS phrase(term)
-                CROSS JOIN LATERAL (SELECT nullif(oe_key_v1(term),'') AS oe, nullif(vehicle_key_v1(term),'') AS vehicle) search
+                SELECT FROM unnest(?::text[], ?::text[]) AS phrase(term, key_term)
+                CROSS JOIN LATERAL (SELECT nullif(oe_key_v1(key_term),'') AS oe, nullif(vehicle_key_v1(key_term),'') AS vehicle) search
                 WHERE strpos(lower(concat_ws(' ',p.code,p.name,p.spec,p.brand,c.brand_series,c.brand_series_en,
                       c.item_name_zh,c.item_name_en,c.product_state,c.product_state_en,v.zh,v.en,o.oe1,o.oe2)),lower(term))=0
                   AND NOT coalesce(strpos(oe_key_v1(p.code),search.oe)>0,false)
@@ -108,7 +108,9 @@ public class CatalogService {
     }
 
     static ArrayList<Object> parameters(Filter f) {
-        return new ArrayList<>(Arrays.asList(SearchTerms.whole(f.terms,f.q),clean(f.number),clean(f.brand),clean(f.item),
+        var explicit = SearchTerms.parse(f.terms);
+        var terms = SearchTerms.whole(explicit,f.q);
+        return new ArrayList<>(Arrays.asList(terms, SearchTerms.fitmentKeys(terms,!explicit.isEmpty()),clean(f.number),clean(f.brand),clean(f.item),
             clean(f.model),clean(f.state),f.visibleZh,f.visibleEn));
     }
 

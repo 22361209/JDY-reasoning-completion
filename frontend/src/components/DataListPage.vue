@@ -17,7 +17,8 @@
     <template #filters>
     <ListQueryBar
       :inert="documentBatchBusy"
-      ref="queryBar" v-model:terms="query.terms"
+      ref="queryBar" :terms="query.terms"
+      @update:terms="query.terms = $event; if ($event.length) query.keyword = ''"
       :keyword-placeholder="definition.keywordPlaceholder"
       :supports-quick-date-filter="definition.supportsQuickDateFilter"
       :date-from="query.dateFrom"
@@ -31,6 +32,8 @@
       @toggle-expanded="filtersExpanded = !filtersExpanded"
     >
       <template #leading>
+        <AppButton v-if="isOperationLogList && query.keyword" size="sm" variant="link" :title="query.keyword"
+          @click="query.keyword=''; submitQuery()">旧预设关键词 ×</AppButton>
         <button v-if="activePendingTodo" type="button" class="applied-chip context-chip" data-testid="list-pending-todo-context"
           title="已审核、未关闭、未冻结且有有效剩余，按整单计数。点击查看全部" @click="emit('clearPendingTodo')">
           待办视图：{{ activePendingTodo.label }} ×
@@ -635,6 +638,7 @@ import { auditLabels, planSources, stockInStatuses, labelFor } from "./list/disp
 import { cellValue, reportTotalValue, useDataListSummary } from "./list/useDataListSummary";
 import StandardListPage from "./StandardListPage.vue";
 import { projectBills, sequenceForOpen } from "./list/recordProjection";
+import { presetSearch } from "./ui/searchTerms";
 import AppSearchEmpty from "./ui/AppSearchEmpty.vue";
 import ListQueryBar from "./list/ListQueryBar.vue";
 import { categoryControls, type MaterialDictionary, type ProductFilters } from "../modules/master-data/materialNavigation";
@@ -1734,6 +1738,7 @@ function preserveListAnchor() {
   };
 }
 async function loadCurrentList() {
+  filtersExpanded.value = false;
   if (!isProductMasterList.value && restoredList) {
     restoredList = false;
     if (loading.value) void reload();
@@ -2379,22 +2384,13 @@ async function loadOperationLogPresets(applyDefault = false) {
   }
 }
 
-function presetTerms(saved: Record<string, string>): string[] {
-  try {
-    const values = JSON.parse(saved.terms || "null");
-    if (Array.isArray(values) && values.every(value => typeof value === "string")) return values;
-  } catch { /* Earlier presets have only a keyword. */ }
-  return (saved.keyword || "").trim().split(/\s+/).filter(Boolean);
-}
-
 function applyOperationLogPreset(preset: ListFilterPreset, message = "") {
   operationLogQueryRevision += 1;
   const previousScope = query.scope;
   const migrated = migratePresetStatusFilter(preset);
   Object.assign(query, {
     ...migrated.query,
-    terms: presetTerms(migrated.query),
-    keyword: "",
+    ...presetSearch(migrated.query),
     page: 1
   });
   query.scope = normalizeOperationLogScope(migrated.query.scope);

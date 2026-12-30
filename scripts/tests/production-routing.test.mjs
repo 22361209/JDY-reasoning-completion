@@ -139,7 +139,7 @@ test("a task snapshot with code and id produces a single guidance request",async
 
 test("mobile scan selects only one exact part code and back retains results",async t=>{
   const h=harness(t,{initialCode:"CP-00"})
-  const mobile=h.setup(routeDir+"MobileRouting.vue","find,q,results,selected,goBack")
+  const mobile=h.setup(routeDir+"MobileRouting.vue","find,q,results,selected,goBack,terms")
   h.mounted[0]()
   const request=h.pending.shift()
   assert.match(request.url,/q=CP-00&exact=true/)
@@ -158,8 +158,13 @@ test("mobile scan selects only one exact part code and back retains results",asy
   assert.equal(mobile.goBack(),true)
   assert.equal(mobile.results.value.length,1)
   assert.equal(mobile.goBack(),false)
+  mobile.terms.value=["LOWER ARM","Toyota"]
   const done=mobile.find()
-  h.pending.shift().resolve(accountConflict())
+  const manual=h.pending.shift()
+  const params=new URL(manual.url,"https://erp.test").searchParams
+  assert.deepEqual(params.getAll("terms"),mobile.terms.value)
+  assert.ok(!params.has("q") && !params.has("exact"))
+  manual.resolve(accountConflict())
   await done
   assert.deepEqual(h.events,[["conflict"]])
   assert.match(read("modules/mobile/MobileWorkspace.vue"),/<MobileRouting[^>]*@conflict="locked=true"/)

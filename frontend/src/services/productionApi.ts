@@ -594,7 +594,8 @@ export async function fetchSelectableMaterialReturnSources(query: ProductionSour
 }
 
 export function fetchPlanSalesSources(page: number, keyword: string, terms: string[] = []) {
-  const params = new URLSearchParams({page:String(page), keyword});
+  const params = new URLSearchParams({page:String(page)})
+  if (!terms.length) params.set("keyword",keyword);
   for (const term of terms) params.append("terms", term);
   return requestJson("/api/production/plans/sales-sources?"+params,"GET");
 }

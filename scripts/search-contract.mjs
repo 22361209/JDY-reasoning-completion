@@ -4,8 +4,8 @@ import { readFileSync, readdirSync } from "node:fs"
 export const root = new URL("../frontend/src/", import.meta.url)
 export const obsolete = /(?:空格|空白)\s*(?:分隔|分开|拆分|拆词|区分|隔开)|多(?:个)?(?:条件|关键词|关键字)[^，。\n]{0,12}空格/
 const tags = /<(?:input|app-input|AppInput)\b(?:[^"'<>]|"[^"]*"|'[^']*')*>/gi
-const searchLabel = /搜索|查找|查询(?!助手|人|日期|次数)|检索|关键[词字]|(?:^|[^\w])(?:search|keyword|query)\b/i
-const searchField = /^(?:q|(?:\w*?)(?:search|query|keyword)(?:text|input|value|word|term|key|draft|str|s)?)$/i
+const searchLabel = /搜索|查找|查询(?!助手|人|日期|次数|(?:方案|模板|预设|条件)(?:名称|名|标题))|检索|关键[词字]|(?:^|[^\w])(?:search|keyword|query)\b/i
+const searchField = /^(?:q|(?:\w*?)(?:search|query|keyword|filter)(?:text|input|value|word|term|key|draft|str|s)?)$/i
 
 export function inputs(source) {
   const result = []
@@ -19,7 +19,7 @@ export function inputs(source) {
       .filter(value => value && !/^(?:例如|如[ ：]|示例)/.test(value)).join(" ")
     if (type === "search" || attrs.enterkeyhint === "search" || searchLabel.test(label) ||
       [field.split(".").at(-1),attrs.name,attrs.id,attrs.ref].some(key => key && searchField.test(key)) ||
-      /(?:^|[\s_-])(?:search|keyword|query)(?:$|[\s_-])/i.test(attrs.class ?? "") ||
+      /(?:^|[\s_-])(?:search|keyword|query|filter)(?:$|[\s_-])/i.test(attrs.class ?? "") ||
       Object.entries(attrs).some(([name, handler]) => /^@(?:search|keyup|keydown|input)$/.test(name) && (
         /\b(?:do|handle|submit|run|apply|on)?(?:search|keyword)\b/i.test(handler) ||
         (!field && /\b(?:do|handle|submit|run|apply|on)?query\b/i.test(handler)))))

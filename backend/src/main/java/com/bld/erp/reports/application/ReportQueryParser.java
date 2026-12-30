@@ -263,6 +263,7 @@ public final class ReportQueryParser {
     }
 
     private String normalizedKeyword(String value) {
+        com.bld.erp.shared.application.SearchTerms.rejectNul(value);
         if (value == null || value.isBlank()) {
             return "";
         }

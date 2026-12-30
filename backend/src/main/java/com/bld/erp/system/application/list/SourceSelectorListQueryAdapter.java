@@ -125,7 +125,7 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
         for (var token : tokens) {
             var expressions = fields.stream()
                 .filter(field -> isAllowedField(spec, field))
-                .map(field -> fieldExpression(spec, field) + " ILIKE ?")
+                .map(field -> fieldExpression(spec, field) + " ILIKE ? ESCAPE '\\'")
                 .toList();
             if (expressions.isEmpty()) {
                 continue;

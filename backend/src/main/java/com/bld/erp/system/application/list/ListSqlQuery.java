@@ -60,8 +60,7 @@ public final class ListSqlQuery {
             }
             if (products) {
                 var original = clauses.removeLast();
-                clauses.add("(" + original + " OR " + FitmentReads.VEHICLE + " OR " + FitmentReads.OE + ")");
-                args.addAll(java.util.Collections.nCopies(4,token));
+                clauses.add("(" + original + " OR " + FitmentReads.searchClause(token, !request.terms().isEmpty(), args) + ")");
             }
         }
         if (products && request.terms().isEmpty() && clauses.size()>1) {

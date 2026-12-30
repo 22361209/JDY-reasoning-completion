@@ -36,7 +36,7 @@
     <slot name="expanded-fields" :expanded="expanded" />
     <div class="filter-actions">
       <AppButton size="sm" :variant="hasCreate ? 'secondary' : 'primary'" data-testid="list-query" @click="search?.submit()">查询</AppButton>
-      <AppButton v-show="expanded" size="sm" data-testid="list-reset" @click="emit('reset')">重置</AppButton>
+      <AppButton size="sm" data-testid="list-reset" @click="emit('reset')">重置</AppButton>
       <AppButton v-if="hasExpandedFilters" size="sm" data-testid="list-toggle-filter" @click="emit('toggle-expanded')">
         {{ expanded ? "收起过滤" : "展开过滤" }}
       </AppButton>

@@ -9,16 +9,16 @@
 .export-doc-page .uc-btn.output { color:#134da5; background:white; border-color:#3973bc; }
 .export-doc-page .end { margin-left:auto; }
 .export-doc-page .doc-owner { color:#164b92; margin-right:8px; }
-.export-doc-page .doc-strip input, .export-doc-page dialog input:not([type=checkbox]),
+.export-doc-page .doc-strip input:not(.search-tags > input), .export-doc-page dialog input:not([type=checkbox]):not(.search-tags > input),
 .export-doc-page .doc-strip select, .export-doc-page dialog select {
   box-sizing:border-box; height:30px; padding:0 9px; border:1px solid #b7c7da;
   color:#20334f; border-radius:4px; font:inherit; background:#fff;
 }
-.export-doc-page .doc-strip input { width:255px; }
-.export-doc-page input::placeholder { color:#52657a; opacity:1; }
+.export-doc-page .doc-strip input:not(.search-tags > input) { width:255px; }
+.export-doc-page input:not(.search-tags > input)::placeholder { color:#52657a; opacity:1; }
 .export-doc-page .uc-btn[data-kind=primary]:enabled { background:var(--uc-primary); border-color:var(--uc-primary); color:#fff; }
 .export-doc-page .uc-btn[data-kind=primary]:hover:enabled { background:var(--erp-color-primary-hover); border-color:var(--erp-color-primary-hover); color:#fff; }
-.export-doc-page .uc-btn:disabled, .export-doc-page dialog input:disabled, .export-doc-page dialog select:disabled {
+.export-doc-page .uc-btn:disabled, .export-doc-page dialog input:not(.search-tags > input):disabled, .export-doc-page dialog select:disabled {
   color:var(--uc-disabled-text); background:var(--uc-disabled-bg); border-color:var(--uc-disabled-border); cursor:not-allowed; opacity:1; -webkit-text-fill-color:currentColor;
 }
 .export-doc-page .stamp { display:inline-block; font-size:12px; padding:2px 9px; border-radius:12px; color:#475569; background:#edf1f5; }

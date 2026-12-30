@@ -44,6 +44,7 @@ public class ListQuerySupport {
     }
 
     public List<String> keywordTokens(String keyword) {
+        com.bld.erp.shared.application.SearchTerms.rejectNul(keyword);
         if (keyword == null || keyword.isBlank()) {
             return List.of();
         }

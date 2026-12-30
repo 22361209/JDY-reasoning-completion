@@ -12,10 +12,16 @@ public final class SearchTerms {
 
     public static List<String> parse(List<String> values) {
         if (values == null) return List.of();
+        if (values.size() > 32)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "搜索参数最多 32 项");
         var terms = new LinkedHashMap<String, String>();
         for (String raw : values) {
-            if (raw == null || raw.isBlank()) continue;
-            String term = raw.strip();
+            if (raw == null) continue;
+            if (raw.length() > 400)
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "搜索参数原文最多 400 个字符");
+            String term = raw.replace("\u200B", "").replace("\uFEFF", "")
+                .replaceAll("^[\\p{javaWhitespace}\\p{Z}\u0085]+|[\\p{javaWhitespace}\\p{Z}\u0085]+$", "");
+            if (term.isEmpty()) continue;
             if (term.length() > 100 || term.indexOf('\0') >= 0)
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "每项搜索条件限 100 个字符，不能含空字符");
             terms.putIfAbsent(term.toLowerCase(Locale.ROOT), term);
@@ -29,10 +35,30 @@ public final class SearchTerms {
     public static String[] whole(List<String> values, String legacy) {
         var terms = parse(values);
         if (!terms.isEmpty()) return terms.toArray(String[]::new);
+        rejectNul(legacy);
+        if (legacy != null && legacy.length() > 200)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "关键词限 200 个字符");
         return legacy == null || legacy.isBlank() ? new String[0] : new String[]{legacy.strip()};
     }
 
-    /** PostgreSQL's default LIKE escape is backslash. */
+    public static void rejectNul(String value) {
+        if (value != null && value.indexOf('\0') >= 0)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "关键词不能含空字符");
+    }
+
+    public static boolean literalOnly(String term) {
+        return term.indexOf('_') >= 0 || term.indexOf('%') >= 0 || term.indexOf('\\') >= 0;
+    }
+
+    /** Keep positions aligned with unnest. A null key disables normalized OE and vehicle matching. */
+    public static String[] fitmentKeys(String[] terms, boolean explicit) {
+        var keys = terms.clone();
+        if (explicit) for (int i = 0; i < keys.length; i++)
+            if (literalOnly(keys[i])) keys[i] = null;
+        return keys;
+    }
+
+    /** Bound parameter for LIKE / ILIKE with explicit backslash escape. */
     public static String containsPattern(String term) {
         return "%" + term.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%";
     }

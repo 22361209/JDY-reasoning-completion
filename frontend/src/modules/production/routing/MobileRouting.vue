@@ -1,9 +1,13 @@
 <script setup lang="ts">
 import { ref,onBeforeUnmount,onMounted } from "vue"
+import AppSearchTagInput from "../../../components/ui/AppSearchTagInput.vue"
+import AppSearchEmpty from "../../../components/ui/AppSearchEmpty.vue"
 import RoutingGuide from "./RoutingGuide.vue"
 import { routingAccess } from "./routingApi"
 import type { Product } from "./routingModel"
 const props=defineProps<{initialCode:string}>()
+const searchBox = ref<InstanceType<typeof AppSearchTagInput>>()
+const terms = ref<string[]>(props.initialCode ? [props.initialCode] : [])
 const q=ref(props.initialCode),results=ref<Product[]>([]),selected=ref<Product>(),message=ref("")
 const emit=defineEmits<{conflict:[]}>()
 const {request,locked,revoked}=routingAccess()
@@ -22,13 +26,16 @@ function clear() {
 }
 async function find(scan=false) {
   clear()
-  if (!q.value.trim()) return
+  if (scan && !q.value.trim()) return
   controller=new AbortController()
   const signal=controller.signal
   message.value="正在查询…"
   try {
-    const code=q.value.trim()
-    const found=await request<Product[]>("/products?q="+encodeURIComponent(code)+(scan?"&exact=true":""),signal)
+    const code=scan ? q.value.trim() : terms.value.length === 1 ? terms.value[0] : ""
+    const params = new URLSearchParams()
+    if (scan) { params.set("q",code); params.set("exact","true") }
+    else for (const term of terms.value) params.append("terms",term)
+    const found=await request<Product[]>("/products?"+params,signal)
     if(signal.aborted) return
     const exact=found.filter(p=>p.code===code)
     if (scan && exact.length!==1) {
@@ -48,11 +55,14 @@ onBeforeUnmount(clear)
 </script>
 <template>
   <section class="mw-home quick-routing">
-    <form @submit.prevent="find()">
-      <input v-model="q" type="search" maxlength="200" aria-label="配件编码或名称" placeholder="配件编码 / 名称" @input="clear">
+    <form @submit.prevent="searchBox?.submit()">
+      <AppSearchTagInput ref="searchBox" v-model="terms" :disabled="locked || revoked" size="md"
+        aria-label="配件编码或名称" placeholder="配件编码 / 名称" @query="find()" />
       <button :disabled="locked || revoked">查询</button>
     </form>
-    <p v-if="message" role="status">{{ message }}</p>
+    <AppSearchEmpty v-if="message" :terms="message==='未找到可用物料' ? terms : []" @clear="searchBox?.clear()">
+      <p role="status">{{ message }}</p>
+    </AppSearchEmpty>
     <template v-if="selected">
       <h2>{{ selected.code }} · {{ selected.name }}</h2>
       <p>{{ selected.spec }}</p>

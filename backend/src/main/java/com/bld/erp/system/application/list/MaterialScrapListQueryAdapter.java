@@ -128,7 +128,7 @@ public class MaterialScrapListQueryAdapter implements ListQueryAdapter {
                 }
                 where.append("LOWER(COALESCE(CAST(source.")
                     .append(quoted(fields.get(index)))
-                    .append(" AS text), '')) LIKE ?");
+                    .append(" AS text), '')) LIKE ? ESCAPE '\\'");
                 args.add(support.likeToken(token));
             }
             where.append(")");

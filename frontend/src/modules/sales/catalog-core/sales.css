@@ -9,7 +9,7 @@
 .sales-pane>.uc-bar strong,.sales-dialog header strong {font-size:14px}
 .sales-pane .uc-bar small,.sales-dialog small {font-size:12px;color:var(--uc-muted)}
 .sales-pane .sales-filters {background:#f6f9fd}
-:is(.sales-pane,.sales-dialog) :is(input:not([type=checkbox],[type=file]),select,textarea) {
+:is(.sales-pane,.sales-dialog) :is(input:not([type=checkbox],[type=file]):not(.search-tags > input),select,textarea) {
   color:inherit; font:inherit; height:28px; padding:2px 8px; min-width:0; border:1px solid #b9c8da; border-radius:4px; background:white;
 }
 .sales-pane .sales-filters :is(input:not([type=checkbox],[type=file]),select){border-radius:15px}

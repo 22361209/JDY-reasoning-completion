@@ -426,7 +426,7 @@ export async function deleteStockAlertSetting(id: string, expectedVersion?: numb
 
 function buildListSearch(query: ListQuery) {
   const search = new URLSearchParams({
-    keyword: query.keyword,
+    ...(query.terms?.length ? {} : { keyword: query.keyword }),
     page: String(query.page),
     pageSize: String(query.pageSize)
   });

@@ -25,7 +25,7 @@ public class ProductFitmentController {
     public List<Map<String,Object>> products(@RequestParam(defaultValue="") String q, @RequestParam MultiValueMap<String,String> params,
         @RequestParam(defaultValue="") List<String> missing, @RequestParam(required=false) Boolean enabled,
         @RequestParam(defaultValue="1") int page, @RequestParam(defaultValue="false") boolean grouped) {
-        return query.products(SearchTerms.whole(params.get("terms"), q),missing,enabled,page,grouped);
+        return query.products(SearchTerms.parse(params.get("terms")),q,missing,enabled,page,grouped);
     }
 
     @RequirePermission(value = {"master.fitment.read", "master.fitment.manage"}, anyOf = true)

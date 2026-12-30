@@ -263,18 +263,20 @@ test("return checks the category before one query, preserving keyword, status, c
     const columns = { spec: { operator: "包含", value: "M6" } };
     const props = { savedProductFilters: { context: "tenant:list", category: "其他", name: "球销", activeFacet: active, keyword: "部件", status: "启用", columns } };
     const noop = () => {};
+    const filtersExpanded = vue.ref(true);
     const { loadCurrentList, reload } = drive(
       "let pendingProductRestore, productContext;\n" + section(list, "function refreshNames()", "\n}\n").concat("}\n") +
       section(list, "async function loadCurrentList", "watch(listContext, loadCurrentList)") +
       section(list, "async function reload()", "  appliedReport.value = null;") +
       "calls.push({ ...query, category: selectedProductCategory.value, name: selectedProductName.value }); }",
-      { isKitAnalysisList: vue.ref(false), isProductMasterList: vue.ref(true), props, query, calls,
+      { filtersExpanded, isKitAnalysisList: vue.ref(false), isProductMasterList: vue.ref(true), props, query, calls,
         selectedProductCategory: selected, selectedProductName, activeFacet, loadNames: names.loadNames, listContext: vue.ref("tenant:list"), listUnmounted: false,
         selectedBranch:vue.computed(()=>state.categories.value.find(x=>x.name===selected.value)),resetNames:names.resetCategories,
         loadProductCategories: state.loadCategories, loadDetailViewPreference: noop, resetColumns: noop,
         resetQuery: noop, loadOperationLogPresets: noop, replaceColumnFilters(value) { query.columns = value; }
       }, "loadCurrentList, reload");
     const action = loadCurrentList();
+    assert.equal(filtersExpanded.value,false);
     assert.equal(activeFacet.value, active);
     assert.equal(names.pending.length,0);
     state.pending.shift().finish(["五金"], 2);

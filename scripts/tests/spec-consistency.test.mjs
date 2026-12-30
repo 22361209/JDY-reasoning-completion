@@ -66,9 +66,24 @@ test("held entries retain their delivery status and deferred reports stay absent
 test("fitment search preserves product export contract", () => {
   const sql = read(backend + "ListSqlQuery.java");
   assert.match(sql, /"product-master-list".equals\(request.listKey\(\)\)/);
-  assert.match(sql, /FitmentReads.VEHICLE/);
+  const fitment = read("backend/src/main/java/com/bld/erp/masterdata/application/FitmentReads.java");
+  assert.match(sql, /FitmentReads\.searchClause\(token, !request\.terms\(\)\.isEmpty\(\), args\)/);
+  assert.match(fitment, /return VEHICLE \+ " OR " \+ OE/);
+  assert.match(fitment, /explicit && .*literalOnly\(term\)[^]*return LITERAL/);
+  const query = read("backend/src/main/java/com/bld/erp/masterdata/application/ProductFitmentQueryService.java");
+  assert.match(query, /search.key_term IS NULL AND [^]*FitmentReads\.LITERAL/);
+  assert.match(query, /search.key_term IS NOT NULL AND [^]*FitmentReads\.VEHICLE[^]*FitmentReads\.OE/);
   assert.match(sql, /FitmentReads.OE/);
   assert.doesNotMatch(exportsSource, /vehicleSummary|oeSummary/);
   assert.doesNotMatch(exportsSource, /oeNo/);
   assert.match(read(backend + "StubListSeedRowsProvider.java"), /AS "oeNo"/);
+});
+
+test("逐词 LIKE 使用显式反斜线转义，快照摘要包含条件数量", () => {
+  for (const [name,count] of [["SalesOrder",22],["SourceSelector",1],["OperationLog",1],["MaterialScrap",1]]) {
+    const source=read(backend+name+"ListQueryAdapter.java");
+    assert.equal(source.split("LIKE ? ESCAPE '\\\\'").length-1,count,name);
+  }
+  const paging=read(backend+"SnapshotPagingListQueryAdapter.java");
+  assert.match(paging,/update\(digest, Integer\.toString\(request\.terms\(\)\.size\(\)\)\);\s*request\.terms\(\)\.forEach/);
 });

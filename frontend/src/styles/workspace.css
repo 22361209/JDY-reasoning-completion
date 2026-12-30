@@ -893,7 +893,7 @@ button:is(.master-selector__open, .selector-trigger):is(:hover, :focus, :active)
 
 /* Read-only controls and compact document headers share one layout contract. */
 .erp-shell :is(input,textarea)::placeholder { color:#526378 }
-.erp-shell :is(input,textarea):is(:disabled,[readonly])::placeholder { opacity:0 }
+.erp-shell :is(input,textarea):is(:disabled,[readonly]):not(.search-tags > input)::placeholder { opacity:0 }
 .erp-shell .document-page .form-head-fields > :is([data-field=remark],.document-field:has(textarea)) { grid-column:1/-1; order:10 }
 .erp-shell .document-page.standard-doc .form-head-fields:is(.purchase-fields,.production-plan-fields,.bom-fields) { grid-template-columns:repeat(4,minmax(0,1fr)) }
 .erp-shell .document-page .purchase-fields [data-field=department] { order:0 }

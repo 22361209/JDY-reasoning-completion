@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import AppSearchTagInput from "../../../components/ui/AppSearchTagInput.vue"
 import AppSearchEmpty from "../../../components/ui/AppSearchEmpty.vue"
-import { searchParams } from "../../../components/ui/searchTerms.ts"
+import { matchesTerms, searchParams } from "../../../components/ui/searchTerms.ts"
 import ActionBar from "../../../components/ActionBar.vue"
 import { defineAction } from "../../../components/actions/actionRegistry"
 import { printGuidance } from "./printGuidance";
@@ -64,9 +64,10 @@ const sourceDialog=ref<HTMLDialogElement>();
 const picking=useTransferDialog(sourceDialog,closeSource);
 function closeSource() { cancelRead(); picking.value=false; }
 const groups=ref<Source[][]>([]);
-const filter=ref("");
-const choices=computed(()=>groups.value.filter(rows=>rows.some(r=>
-  [r.sourceNo,r.source,r.destination,r.code,r.name].join(" ").toLowerCase().includes(filter.value.trim().toLowerCase()))));
+const sourceSearch = ref<InstanceType<typeof AppSearchTagInput>>()
+const sourceTerms = ref<string[]>([])
+const choices = computed(() => groups.value.filter(rows => matchesTerms(sourceTerms.value,
+  rows.flatMap(r => [r.sourceNo, r.source, r.destination, r.code, r.name]))))
 const stage=(row:Bill)=>row.status==="DRAFT"?"草稿":"已审核";
 const progress=(row:Bill)=>row.archived?"已反审留痕":!row.dispatchId && row.status==="AUDITED"?row.progress:"";
 useTransferDirty(()=>!blocked.value && (writing.value || changed.value),emit);
@@ -241,7 +242,7 @@ async function selectSource(signal:AbortSignal,push=false) {
   groups.value=groupSources(rows);
   if(!groups.value.length) throw new Error("当前没有可接收的在途明细");
   if(push) await create("IN",signal,groups.value[0]);
-  else {filter.value="";picking.value=true;}
+  else {sourceTerms.value=[];picking.value=true;}
 }
 async function choose(rows:Source[],signal:AbortSignal) {
   await create("IN",signal,rows);
@@ -426,7 +427,11 @@ async function print() {
     </fieldset>
     <dialog ref="sourceDialog" aria-label="选源单" @cancel.prevent>
       <ModalClose :disabled="writing" @close="closeSource" />
-      <header><h2>选择调拨出库单</h2><input v-model="filter" placeholder="单号、仓库、物料"></header>
+      <header><h2>选择调拨出库单</h2>
+        <AppSearchTagInput ref="sourceSearch" v-model="sourceTerms" aria-label="搜索调拨出库单" placeholder="单号、仓库、物料" />
+        <ActionBar desk :actions="[defineAction('query', { run: () => sourceSearch?.submit() })]" />
+      </header>
+      <AppSearchEmpty v-if="!busy && !error && !choices.length" :terms="sourceTerms" @clear="sourceSearch?.clear()">未找到可选出库单</AppSearchEmpty>
       <p v-if="error" role="alert">{{error}}</p>
       <TableCore test-id="transfer-source" :columns="sourceColumns" :min-width="690" :show-tools="false"
         :rows="sourceRows" :row-key="row=>row.lineId" fill-column="name">

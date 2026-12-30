@@ -30,6 +30,21 @@ public class FitmentReads {
             OR EXISTS (SELECT FROM unnest(m.aliases) a WHERE strpos(a,nullif(vehicle_key_v1(?),''))>0)))
         """;
 
+    public static final String LITERAL = """
+        EXISTS (SELECT FROM md_product_oe o WHERE o.product_id=source.id::uuid AND strpos(lower(o.oe_no),lower(?))>0)
+        OR EXISTS (SELECT FROM md_product_vehicle v WHERE v.product_id=source.id::uuid
+            AND (strpos(lower(v.name_zh),lower(?))>0 OR strpos(lower(v.name_en),lower(?))>0))
+        """;
+
+    public static String searchClause(String term, boolean explicit, List<Object> args) {
+        if (explicit && com.bld.erp.shared.application.SearchTerms.literalOnly(term)) {
+            args.addAll(Collections.nCopies(3,term));
+            return LITERAL;
+        }
+        args.addAll(Collections.nCopies(4,term));
+        return VEHICLE + " OR " + OE;
+    }
+
     public Map<String,Map<String,Object>> summaries(Collection<String> ids, boolean full) {
         var result = new HashMap<String,Map<String,Object>>();
         if (ids.isEmpty() || !allowed()) return result;

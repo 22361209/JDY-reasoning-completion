@@ -88,6 +88,7 @@ public class SnapshotPagingListQueryAdapter implements ListQueryAdapter {
         update(digest, Long.toString(tenant.routeVersion()));
         update(digest, request.listKey());
         update(digest, request.keyword());
+        update(digest, Integer.toString(request.terms().size()));
         request.terms().forEach(term -> update(digest, term));
         update(digest, request.legacyStatus());
         update(digest, Integer.toString(request.pageSize()));

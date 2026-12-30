@@ -205,23 +205,23 @@ public class SalesOrderListQueryAdapter implements ListQueryAdapter {
         for (var token : tokens) {
             where.append("""
                  AND (
-                    so.bill_no ILIKE ?
-                    OR c.code ILIKE ?
-                    OR c.name ILIKE ?
-                    OR COALESCE(so.remark, '') ILIKE ?
+                    so.bill_no ILIKE ? ESCAPE '\\'
+                    OR c.code ILIKE ? ESCAPE '\\'
+                    OR c.name ILIKE ? ESCAPE '\\'
+                    OR COALESCE(so.remark, '') ILIKE ? ESCAPE '\\'
                     OR EXISTS (
                         SELECT 1
                         FROM sales_order_line line
                         JOIN md_product product ON product.id = line.product_id
                         WHERE line.order_id = so.id
                           AND (
-                            line.customer_po_no ILIKE ?
-                            OR COALESCE(line.product_code_snapshot, product.code, '') ILIKE ?
-                            OR COALESCE(line.product_name_snapshot, product.name, '') ILIKE ?
-                            OR COALESCE(line.product_spec_snapshot, product.spec, '') ILIKE ?
-                            OR COALESCE(line.customer_material_code, '') ILIKE ?
-                            OR COALESCE(line.customer_order_no, '') ILIKE ?
-                            OR COALESCE(line.line_remark, '') ILIKE ?
+                            line.customer_po_no ILIKE ? ESCAPE '\\'
+                            OR COALESCE(line.product_code_snapshot, product.code, '') ILIKE ? ESCAPE '\\'
+                            OR COALESCE(line.product_name_snapshot, product.name, '') ILIKE ? ESCAPE '\\'
+                            OR COALESCE(line.product_spec_snapshot, product.spec, '') ILIKE ? ESCAPE '\\'
+                            OR COALESCE(line.customer_material_code, '') ILIKE ? ESCAPE '\\'
+                            OR COALESCE(line.customer_order_no, '') ILIKE ? ESCAPE '\\'
+                            OR COALESCE(line.line_remark, '') ILIKE ? ESCAPE '\\'
                           )
                     )
                 )
@@ -234,16 +234,16 @@ public class SalesOrderListQueryAdapter implements ListQueryAdapter {
         for (var token : tokens) {
             where.append("""
                  AND (
-                    so.bill_no ILIKE ? OR l.customer_po_no ILIKE ?
-                    OR c.code ILIKE ?
-                    OR c.name ILIKE ?
-                    OR COALESCE(so.remark, '') ILIKE ?
-                    OR COALESCE(l.product_code_snapshot, p.code, '') ILIKE ?
-                    OR COALESCE(l.product_name_snapshot, p.name, '') ILIKE ?
-                    OR COALESCE(l.product_spec_snapshot, p.spec, '') ILIKE ?
-                    OR COALESCE(l.customer_material_code, '') ILIKE ?
-                    OR COALESCE(l.customer_order_no, '') ILIKE ?
-                    OR COALESCE(l.line_remark, '') ILIKE ?
+                    so.bill_no ILIKE ? ESCAPE '\\' OR l.customer_po_no ILIKE ? ESCAPE '\\'
+                    OR c.code ILIKE ? ESCAPE '\\'
+                    OR c.name ILIKE ? ESCAPE '\\'
+                    OR COALESCE(so.remark, '') ILIKE ? ESCAPE '\\'
+                    OR COALESCE(l.product_code_snapshot, p.code, '') ILIKE ? ESCAPE '\\'
+                    OR COALESCE(l.product_name_snapshot, p.name, '') ILIKE ? ESCAPE '\\'
+                    OR COALESCE(l.product_spec_snapshot, p.spec, '') ILIKE ? ESCAPE '\\'
+                    OR COALESCE(l.customer_material_code, '') ILIKE ? ESCAPE '\\'
+                    OR COALESCE(l.customer_order_no, '') ILIKE ? ESCAPE '\\'
+                    OR COALESCE(l.line_remark, '') ILIKE ? ESCAPE '\\'
                 )
                 """);
             appendRepeatedLike(args, token, 11);

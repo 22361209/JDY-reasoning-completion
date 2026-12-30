@@ -86,6 +86,8 @@ test("ticket and defaults reads end on dialog close, page switch or timeout even
 import { createRequire } from "node:module";
 import { ScopeConflict, TransferError, quantity } from "../../frontend/src/modules/inventory/plant-transfer-core/transferApi.ts";
 
+import { matchesTerms } from "../../frontend/src/components/ui/searchTerms.ts"
+
 function mountedDesk(t,entryId="transfer-in") {
   const vue=createRequire(new URL("../../frontend/package.json",import.meta.url))("vue");
   const instance=vue.effectScope(), cleanup=[], pending=[];
@@ -98,7 +100,7 @@ function mountedDesk(t,entryId="transfer-in") {
     return task.promise;
   });
   const events=[];
-  const env={ref:vue.ref,computed:vue.computed,watch:vue.watch,nextTick:vue.nextTick,transferApi,TransferError,ScopeConflict,
+  const env={matchesTerms,ref:vue.ref,computed:vue.computed,watch:vue.watch,nextTick:vue.nextTick,transferApi,TransferError,ScopeConflict,
     routingAccess:()=>({read:vue.ref(false)}),useSessionStore:()=>session,onBeforeUnmount:fn=>cleanup.push(fn),defineProps:()=>props,defineEmits:()=>(...args)=>events.push(args),
     clientUuid:()=>"id",quantity,groupSources,blank:()=>({})};
   function setup(file,names) {
@@ -107,7 +109,7 @@ function mountedDesk(t,entryId="transfer-in") {
     return instance.run(()=>Function(...Object.keys(env),stripTypeScriptTypes(text)+";return {"+names+"}")(...Object.values(env)));
   }
   Object.assign(env,setup("useTransfer.ts","useTransfer,useTransferDirty,useTransferDialog"));
-  const desk=setup("TransitDesk.vue","bill,busy,writing,picking,read,choose,selectSource,closeSource,stage,progress,refreshAvailability,lookup,blocked,error,lineColumns");
+  const desk=setup("TransitDesk.vue","bill,busy,writing,picking,read,choose,selectSource,closeSource,stage,progress,refreshAvailability,lookup,blocked,error,lineColumns,groups,choices,sourceTerms");
   const turn=()=>new Promise(resolve=>setImmediate(resolve));
   const defaults=()=>Response.json({today:"2026-12-28",maker:"仓管"});
   return {desk,turn,defaults,pending,props,session,events};
@@ -212,3 +214,15 @@ test("legacy transfers hide write actions without changing shared document defau
   assert.ok(legacy.includes(':show-red-reverse="false"'));
   assert.ok(legacy.includes(':can-output="document.canOutput.value"'));
 });
+
+test("调拨入库选源按整单跨行逐词匹配，保留短语且不跨单拼接",t=>{
+  const {desk}=mountedDesk(t)
+  desk.groups.value=[[{sourceNo:"DB-1",name:"TOYOTA CAMRY"},{sourceNo:"DB-1",code:"AX"}],
+                     [{sourceNo:"DB-2",name:"Toyota Camry"},{sourceNo:"DB-2",code:"B"}]]
+  desk.sourceTerms.value=["toyota camry","ax"]
+  assert.deepEqual(desk.choices.value.map(rows=>rows[0].sourceNo),["DB-1"])
+  desk.sourceTerms.value=["DB-2","ax"]
+  assert.equal(desk.choices.value.length,0)
+  desk.sourceTerms.value=[]
+  assert.equal(desk.choices.value.length,2)
+})

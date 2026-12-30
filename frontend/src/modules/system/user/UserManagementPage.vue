@@ -205,14 +205,14 @@ async function switchTab(next:boolean) {
 .organization .row,.organization label{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
 .organization .row+.row{margin-top:8px}
 .organization .row b,.organization .row span[role=status]{margin-right:auto}
-.organization :is(input:not([type=checkbox],[type=radio]),select){
+.organization :is(input:not([type=checkbox],[type=radio]):not(.search-tags > input),select){
   height:28px;box-sizing:border-box;border:1px solid #dfe6ed;border-radius:3px;color:#263953;
   background:white;padding:0 7px;font:inherit;min-width:0;max-width:100%
 }
 .organization .account-search,.organization .role-layout aside > .row{flex-wrap:nowrap;white-space:nowrap}
-.organization .role-layout aside > .row button{padding-inline:4px;font-size:12px}
+.organization .role-layout aside > .row button:not(.search-tags *){padding-inline:4px;font-size:12px}
 .organization .account-search .search-tags{flex:1;min-width:90px}
-.organization input::placeholder{color:#526579}
+.organization input:not(.search-tags > input)::placeholder{color:#526579}
 .organization :is(input[type=checkbox],input[type=radio]){width:15px;height:15px;margin:0}
 .organization .item:enabled:hover,.organization button.item.chosen:enabled{color:var(--uc-primary);background:var(--uc-selected);border-color:var(--erp-accent-border)}
 .organization button.item{display:flex;width:100%;flex:1;align-items:center;justify-content:space-between;text-align:left;border-color:transparent;height:auto;min-height:32px;overflow-wrap:anywhere;gap:8px;white-space:normal}
@@ -226,6 +226,6 @@ async function switchTab(next:boolean) {
 .organization .tree > .row{margin-top:0;scroll-snap-align:start}
 .organization .grant{display:grid;gap:8px;grid-template-columns:1fr 1fr 90px;align-items:center;padding:6px 0;border-bottom:1px solid #eef1f6}
 .organization article label{margin:10px 0}
-.organization article button{margin:3px}
+.organization article button:not(.search-tags *){margin:3px}
 .organization [role=status]{color:#8e470a}
 </style>
