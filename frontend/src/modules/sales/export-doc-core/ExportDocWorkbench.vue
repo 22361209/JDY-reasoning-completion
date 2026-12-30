@@ -49,7 +49,7 @@ const fmt = (n:number | bigint) => {
       const [digits, exponent] = n.toExponential().split("e-")
       return "0."+"0".repeat(Number(exponent)-1)+digits.replace(".","")
     }
-    return formatNumber(formatDecimal(n, "quantity", 8))
+    return formatNumber(formatDecimal(n, "quantity", 8, false))
   }
   const units = n.toString().padStart(9,"0")
   return formatNumber(units.slice(0,-8)+"."+units.slice(-8))
@@ -107,7 +107,7 @@ function changeMode(value:boolean) {
 function settings() {
   const planned = result.value
   if (!planned || !fit.value || fit.value.blocked || pay.value.error || pay.value.changed) return
-  const literal = (n:number) => n < 1e-6 ? formatDecimal(n, "quantity", 8) : String(n)
+  const literal = (n:number) => n < 1e-6 ? formatDecimal(n, "quantity", 8, false) : String(n)
   return {
     mode:actual.value ? "actual" : "dynamic", container:type.value, mix:mix.value,
     width:literal(deck.value.width), maxBoxes:String(deck.value.maxBoxes),

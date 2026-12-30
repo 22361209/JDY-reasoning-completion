@@ -11,6 +11,7 @@ const { default:vue } = await import(frontend.resolve("@vitejs/plugin-vue"))
 // Compile the real components and cascade in memory. No dev server or API.
 const fixture = `
 import { createApp, ref, h } from "vue"
+import SalesOrderAttachments from "/src/modules/sales/sales-order/SalesOrderAttachments.vue"
 import ProductionPreviewPanel from "/src/modules/production/production-plan/ProductionPreviewPanel.vue"
 import ConflictLines from "/src/components/table/ConflictLines.vue"
 import AppButton from "/src/components/ui/AppButton.vue"
@@ -40,13 +41,15 @@ const columns=[
   { key:"date",title:"日期",width:150,valueType:"date" }
 ]
 const row={code:"00012",x:"1000.001",price:"99.82",y:"7.0",z:"9.0",createdAt:"2026-12-30T16:15:30Z",date:"2026-12-31"}
-createApp({render:()=>mode.value==="preview"?[
+createApp({render:()=>mode.value==="attachments"?
+  h(SalesOrderAttachments,{orderId:"1",billNo:"A",editable:false}):mode.value==="preview"?[
   h(ProductionPreviewPanel,{planId:"P",pending:false,canBuy:false,canTasks:true}),
   h(ConflictLines,{lines:[{productCode:"0001",productName:"支架",warehouseCode:"WH",qty:"1200.125",lineRemark:"备注"}]})
 ]:[
-  h(TableCore,{columns,rows:mode.value==="data"?[row]:[],class:"master-grid",style:{height:"240px",width:"840px"},
+  h(TableCore,{columns,rows:mode.value==="data"?[row]:mode.value==="filter"?[{...row,x:1000},{...row,x:25}]:[],class:"master-grid",style:{height:"240px",width:"840px"},
     testId:"table",loading:mode.value==="loading"},{
     footer:({columns,cellStyle})=>h("tr",columns.map(c=>h("td",{style:cellStyle(c)},row[c.key]))),
+    ...(mode.value==="panel"?{empty:()=>h(AppEmpty,{class:"list-state-panel",variant:"table"})}:{}),
     ...(mode.value==="search"?{empty:()=>h(AppEmpty,{class:"query-empty",variant:"table"},
       ()=>h(AppSearchEmpty,{terms:["甲","乙"],onClear:()=>mode.value="empty"}))}:{})
   }),
@@ -123,6 +126,40 @@ test("骨架不造行号、不扩宽，空态可清空多词，业务样式可�
   assert.equal(await page.locator("tr[data-grid-index]").count(),1)
 })
 
+test("千分位显示保留原始数值供包含和等于筛选",async()=>{
+  await page.evaluate(()=>window.change("filter"))
+  for (const operator of ["包含","等于"]) {
+    await page.locator("th").filter({hasText:"数量"}).hover()
+    await page.getByRole("button",{name:"数量筛选",exact:true}).click()
+    await page.getByLabel("筛选条件",{exact:true}).selectOption(operator)
+    await page.getByTestId("column-filter-input").fill("1000")
+    await page.getByTestId("column-filter-ok").click()
+    assert.deepEqual(await page.locator("tr[data-grid-index]:visible td:nth-child(2)").allTextContents(),["1,000"])
+    await page.getByRole("button",{name:/清除筛选（1）/}).click()
+    assert.equal(await page.locator("tr[data-grid-index]:visible").count(),2)
+  }
+})
+
+test("列表遮罩覆盖整个视口，手机空态操作至少 44px",async()=>{
+  await page.evaluate(()=>window.change("panel"))
+  assert.ok(await page.locator(".list-state-panel").evaluate(el=>
+    el.offsetWidth===el.parentElement.clientWidth && el.offsetLeft===0))
+  const size=page.viewportSize()
+  try {
+    await page.setViewportSize({width:390,height:844})
+    const {width,height}=await page.locator(".custom button").boundingBox()
+    assert.ok(width>=44 && height>=44)
+  } finally { await page.setViewportSize(size) }
+})
+
+test("缺少附件大小时不显示 NaN KB",async()=>{
+  await page.evaluate(()=>{
+    window.fetch=async()=>Response.json([{id:"1",fileName:"资料"}])
+    window.change("attachments")
+  })
+  assert.equal(await page.locator(".attachment-row span").nth(1).innerText(),"—")
+})
+
 test("新版冲突对照保留物料，净缺口输入作废旧令牌，恢复后按原字段重新试算",async()=>{
   await page.evaluate(()=>{
     window.requests=[]
@@ -136,6 +173,9 @@ test("新版冲突对照保留物料，净缺口输入作废旧令牌，恢复�
   })
   assert.deepEqual((await page.locator(".conflict-lines tbody td").allTextContents()).map(s=>s.trim()),
     ["0001 支架","WH","1,200.125","备注"])
+  const padding=await page.locator(".conflict-lines :is(th,td)").evaluateAll(cells=>
+    cells.map(el=>[getComputedStyle(el).paddingLeft,getComputedStyle(el).paddingRight]))
+  assert.deepEqual(padding.slice(0,4),padding.slice(4))
   const run=page.getByRole("button",{name:"净缺口试算"})
   const generate=page.getByRole("button",{name:"生成任务草稿"})
   await run.click()

@@ -32,7 +32,7 @@
           <span v-else>{{ numberingCellValue(rule, column.key) }}</span>
         </template>
         <template #overlay>
-          <AppEmpty variant="table" v-if="loading || !rules.length" class="list-state-panel" data-testid="numbering-empty">
+          <AppEmpty variant="table" v-if="!loading && !rules.length" :kind="message ? 'error' : 'empty'" class="list-state-panel" data-testid="numbering-empty">
             {{ message || "暂无编号规则。" }}
           </AppEmpty>
         </template>

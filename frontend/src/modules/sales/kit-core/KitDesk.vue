@@ -57,7 +57,7 @@ watch(writing,value=>emit("writing",value),{flush:"sync"})
 const columns=[
   {key:"actions",title:"操作",width:200,filterable:false},{key:"code",title:"物料编码",width:142},
   {key:"name",title:"物料名称",width:202},{key:"customerCode",title:"客户料号",width:136},
-  {key:"pieces",title:"每套折只",width:106},{key:"purchases",title:"外购件种数",width:116},
+  {key:"pieces",title:"每套折只",valueType:"quantity" as const,width:106},{key:"purchases",title:"外购件种数",valueType:"quantity" as const,width:116},
   {key:"shipped",title:"已发套数",width:100},{key:"state",title:"状态",width:90}
 ]
 const sort=ref({sortField:"",sortOrder:""})

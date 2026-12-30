@@ -18,6 +18,16 @@ test("金额和单价保留精度，固定小数支持跨位进位及负值",()=
   assert.equal(sumDecimals(["9007199254740993.00000001","0.00000002"]),"9007199254740993.00000003")
 })
 
+test("科学计数全程保留十进制有效位，异常值不显示",()=>{
+  for (const n of [NaN, Infinity, -Infinity, "NaN", "+INFINITY", "-Infinity"])
+    assert.equal(formatDecimal(n,"fileSize",1),"")
+  assert.equal(formatDecimal("1E-7","quantity"),"0.0000001")
+  assert.equal(formatDecimal("9007199254740993123456e-4","quantity",undefined,false),"900719925474099312.3456")
+  assert.equal(formatDecimal("-.00123E+2","quantity"),"-0.123")
+  assert.equal(formatDecimal("1e400","quantity",undefined,false),"1"+"0".repeat(400))
+  assert.equal(formatDecimal("1e-999999999","quantity"),"1e-999999999")
+})
+
 test("账套切换、跨日、夏令时、墙钟和纯日期",()=>{
   let zone="Asia/Shanghai"
   bindAccountZone(()=>zone)
@@ -26,6 +36,8 @@ test("账套切换、跨日、夏令时、墙钟和纯日期",()=>{
   assert.equal(formatDate(utc),"2026-12-31")
   assert.equal(formatDate("2026/2/3"),"2026-02-03")
   assert.equal(formatDateTime("2026-02-03 00:15:08.123+08"),"2026-02-03 00:15:08")
+  assert.equal(formatDateTime("2026-02-03T00:15:08+0800"),"2026-02-03 00:15:08")
+  assert.equal(formatDateTime(utc,{timeZone:"invalid/zone"}),"2026-12-31 00:00:02")
   zone="America/New_York"
   assert.equal(formatDateTime(utc,{seconds:false}),"2026-12-30 11:00")
   assert.equal(formatDateTime("2026-07-01T16:00:00Z"),"2026-07-01 12:00:00")

@@ -319,6 +319,7 @@ const {
   if (!column) return "";
   const data = row as Row;
   const value = props.filterValue ? props.filterValue(data, column, index)
+    : numericType(columnType(column)) ? data[key] ?? props.cellTitle?.(data, column, index)
     : cellTitle(data, column, index) ?? data[key];
   return value === "-" || value === "—" ? "" : String(value ?? "");
 });

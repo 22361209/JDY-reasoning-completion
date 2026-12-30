@@ -1007,7 +1007,6 @@ button:is(.master-selector__open, .selector-trigger):is(:hover, :focus, :active)
 .table-core-frame :where(td.col--numeric:not(:has(input, .entry-cell-value, .vxe-cell))) {
   padding-right: 9px;
 }
-.table-core-frame .table-core-header-wrapper th:where(.col--numeric:not(:has(.column-header-cell))) { padding-right: 9px; }
 :where(.table-viewport) > :where(.table-loading) {
   position: absolute;
   inset: var(--erp-table-row-header, 32px) 0 0;
@@ -1015,6 +1014,9 @@ button:is(.master-selector__open, .selector-trigger):is(:hover, :focus, :active)
   pointer-events: none;
 }
 :where(.table-viewport.with-settings) > :where(.table-loading) { right: 34px; }
-:where(.table-viewport) > :where(.app-empty) { max-width: 95%; box-sizing: border-box; }
+:where(.table-viewport) > :where(.app-empty:not(.list-state-panel)) { max-width: 95%; box-sizing: border-box; }
 .table-core-frame:where(.preview-table) { height: min(42vh, 360px); }
-.preview-table :where(th, td) { padding-inline: 6px; white-space: normal; overflow-wrap: anywhere; }
+.table-core-frame:where(.preview-table) .table-core-header-wrapper th,
+.preview-table :where(td) { padding-inline: 6px; white-space: normal; overflow-wrap: anywhere; }
+.table-core-frame .table-core-header-wrapper th:where(.col--numeric:not(:has(.column-header-cell))),
+.preview-table :where(td.col--numeric) { padding-right: 9px; }

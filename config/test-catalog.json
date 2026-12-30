@@ -88928,16 +88928,16 @@
       "sha256": "c49ee4cccd4eabd9ce17ac6c4c0828b40eb79b9db2d54dfdd158c64b66ca10db"
     },
     "scripts/tests/table-browser.test.mjs": {
-      "count": 3,
-      "sha256": "de2b4ed143cd6531039aeeb72434669721eb2f51616a4a90a151413be8935920"
+      "count": 6,
+      "sha256": "6e43296f61670665fcbc25ea1b2b60c4be555cdb42044dd1fea1b3b2da6ab4c2"
     },
     "scripts/tests/table-display.test.mjs": {
-      "count": 7,
-      "sha256": "915c78d07f13059c89f8c216f8b53de1c9a2ed3bc633cd92cc9afc692179def4"
+      "count": 8,
+      "sha256": "6dfa19a825325ff1dfd141c16d9a28052cc412f08d73842b6938d2253823624e"
     },
     "scripts/tests/table-format.test.mjs": {
-      "count": 3,
-      "sha256": "d59e8f42e3edf2e2b6c9fc22ce24c4d4f13d558d850bfa8b14d3320498151e9c"
+      "count": 4,
+      "sha256": "e2671a3c855f7d8215c9fa37528fac75015b89330dd07e0208dd6eb94d5f1ad1"
     }
   }
 }

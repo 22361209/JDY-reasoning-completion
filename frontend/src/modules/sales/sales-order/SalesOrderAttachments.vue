@@ -14,7 +14,7 @@
     <div v-if="files.length" class="attachment-list">
       <div v-for="f in files" :key="f.id" class="attachment-row">
         <span :title="f.fileName">{{ f.fileName }}</span>
-        <span>{{ formatDecimal(f.fileSize / 1024, 'fileSize', 1) }} KB</span>
+        <span>{{ Number.isFinite(f.fileSize) ? formatDecimal(f.fileSize / 1024, 'fileSize', 1) + ' KB' : '—' }}</span>
         <span>{{ f.uploadedByName }}</span>
         <time>{{ formatDateTime(f.createdAt) }}</time>
         <div>

@@ -206,7 +206,7 @@ const sourceSelectorColumns = ref<SourceSelectorColumn[]>([
   { key: "sourceQty", title: "订单数量", width: 100, visible: true, align: "right" },
   { key: "receivedQty", title: "订单净已入库", width: 130, visible: true, align: "right" },
   { key: "overReceivedQty", title: "超收", width: 96, visible: true, align: "right" },
-  { key: "receivableWithTolerance", title: "含容差可收", width: 124, visible: true },
+  { key: "receivableWithTolerance", title: "含容差可收", valueType: "quantity", align: "right", width: 124, visible: true },
   { key: "remainingQty", title: "待收", width: 120, visible: true, align: "right" },
   { key: "grossReceivedQty", title: "累计入库", width: 110, visible: true, align: "right" },
   { key: "returnedQty", title: "已审核退货", width: 110, visible: true, align: "right" },

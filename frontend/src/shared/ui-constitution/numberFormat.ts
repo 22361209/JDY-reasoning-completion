@@ -68,11 +68,15 @@ export function overReceiptLabel(value: unknown) {
 type DecimalKind = NumberKind | 'rate' | 'integer' | 'fileSize'
 export function formatDecimal(value: Decimal | number, kind: DecimalKind, scale?: number, group = scale === undefined): string {
   let raw = String(value ?? '').trim()
-  if (typeof value === 'number' && /e/i.test(raw) && Number.isFinite(value)) {
-    const [coefficient, exponent] = Math.abs(value).toString().split('e')
+  if ((typeof value === 'number' && !Number.isFinite(value)) || /^(?:[+-]?Infinity|NaN)$/i.test(raw)) return ''
+  const scientific = /^([+-]?)(\d+\.?\d*|\.\d+)[eE]([+-]?\d+)$/.exec(raw)
+  if (scientific) {
+    const [, sign, coefficient, exponent] = scientific
+    const shift = Number(exponent)
+    if (Math.abs(shift) > 400) return raw
     const digits = coefficient.replace('.', '')
-    const point = Number(exponent) + 1
-    raw = (value < 0 ? '-' : '') + (point <= 0 ? '0.' + '0'.repeat(-point) + digits
+    const point = coefficient.split('.')[0].length + shift
+    raw = sign + (point <= 0 ? '0.' + '0'.repeat(-point) + digits
       : point >= digits.length ? digits.padEnd(point, '0') : digits.slice(0, point) + '.' + digits.slice(point))
   }
   if (scale === undefined && kind === 'integer') scale = 0

@@ -37,4 +37,7 @@ defineEmits<{ action: [] }>()
 :where(.app-empty[data-variant="inline"]) { display: inline-flex; align-items: center; padding: 4px; flex-wrap: wrap; }
 :where(.app-empty[data-kind="error"]) { color: var(--uc-danger, rgb(154 46 34)); }
 :where(.app-empty button) { pointer-events: auto; }
+@media (max-width: 768px), (pointer: coarse) {
+  .app-empty .app-button.app-button--sm, :where(.app-empty button) { min-height: 44px; min-width: 44px; }
+}
 </style>

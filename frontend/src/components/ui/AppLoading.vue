@@ -11,7 +11,7 @@ const count = computed(() => Math.min(100, Math.max(1, Math.floor(props.rows) ||
 </script>
 
 <template>
-  <span class="app-loading" :data-variant="variant" role="status">
+  <span class="app-loading" :data-variant="variant" role="status" aria-live="polite" aria-busy="true">
     <span v-if="variant === 'spinner'" class="app-loading-wheel" aria-hidden="true" />
     <span>{{ text }}</span>
     <template v-if="variant.endsWith('-skeleton')">

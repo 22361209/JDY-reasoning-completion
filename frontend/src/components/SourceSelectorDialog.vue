@@ -169,6 +169,7 @@ import TableCoreHeaderCell from "./table/TableCoreHeaderCell.vue";
 import { matchesColumnFilter, tableFilterOperators, useColumnFilters } from "./table/useColumnFilters";
 
 export interface SourceSelectorColumn {
+  valueType?: TableCoreColumn["valueType"];
   key: string;
   title: string;
   width?: number;
@@ -359,6 +360,7 @@ const tableColumns = computed<TableCoreColumn[]>(() => visibleColumns.value.map(
   manualWidth: column.manualWidth,
   minWidth: column.key === props.selectionKey ? 48 : 84,
   align: column.align,
+  valueType: column.valueType,
   fixed: column.fixed,
   filterable: column.key !== props.selectionKey && column.filterable !== false,
   resizable: column.key !== props.selectionKey && column.resizable !== false,

@@ -51,7 +51,7 @@ export function validateDraftLayoutLocally(layout: PrintLayout, capability?:Prin
   const {innerWidth,innerHeight} = paperBox(layout.page);
   const {copies,marginMm} = layout.page;
   if (!Number.isInteger(copies) || copies<1 || copies>5) return "联次须为 1 至 5 的整数";
-  if (marginMm.some(n => !Number.isFinite(n) || n<0 || n>50 || Number(formatDecimal(n, "quantity", 2))!==n)
+  if (marginMm.some(n => !Number.isFinite(n) || n<0 || n>50 || Number(formatDecimal(n, "quantity", 2, false))!==n)
       || Math.round(Math.min(innerWidth,innerHeight)*100)<6000) return "边距须为 0 至 50 mm，最多两位小数，版心至少 60 mm";
   const columns = layout.table.columns;
   function invalid(fields:{key:string}[], defs?:{key:string}[]) {

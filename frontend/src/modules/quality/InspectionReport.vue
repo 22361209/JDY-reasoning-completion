@@ -395,7 +395,7 @@ async function act(key:string){
     <div v-if="doc?.report?.voidReason" class="ir-notice">作废原因　{{ doc.report.voidReason }}</div>
     <AppLoading v-if="!spec && reading" variant="form-skeleton" label="正在读取" />
     <AppEmpty v-else-if="!spec" class="ir-empty">
-      <svg width="68" height="68" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round">
+      <svg aria-hidden="true" width="68" height="68" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round">
         <path d="M11 8h29l10 10v13M40 8v11h10M11 8v47h20M19 22h13M19 29h17M19 36h8"/>
         <circle cx="42" cy="42" r="11"/><path d="m50 50 9 9m-22-17 4 4 6-8"/>
       </svg>

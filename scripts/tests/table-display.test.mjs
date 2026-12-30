@@ -88,3 +88,14 @@ test("Git 棘轮拒绝换文件、换指纹、复制、重置和合并时恢复"
     assert.throws(()=>ratchet(JSON.stringify(bad),[parent,reduced]))
   assert.throws(()=>ratchet("{}",[]))
 })
+
+test("格式调用、嵌套列和模板文本按节点检查",()=>{
+  assert.deepEqual(hits("(v.toFixed)(2)"),["raw-to-fixed"])
+  assert.deepEqual(hits("new Intl.DateTimeFormat('zh')"),["raw-locale-date"])
+  assert.deepEqual(hits("new Intl.DateTimeFormat('zh')","shared/ui-constitution/dateFormat.ts"),[])
+  assert.deepEqual(hits('const text="new Intl.DateTimeFormat()"'),[])
+  assert.deepEqual(hits('{key:"qty", options:{align:"right"},title:"数量"}'),["numeric-col-no-tabular"])
+  assert.deepEqual(hits('{key:"qty", options:{},title:"数量",valueType:"quantity"}'),[])
+  assert.deepEqual(hits('<article class="empty">查询中...</article>',"Page.vue"),["ad-hoc-empty-class","raw-loading-text"])
+  assert.deepEqual(hits('<article class="nonempty" title="加载中">已完成</article>',"Page.vue"),[])
+})

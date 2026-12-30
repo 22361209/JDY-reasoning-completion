@@ -8,13 +8,18 @@ export function bindAccountZone(read: () => string) {
 }
 
 const clocks = new Map<string, Intl.DateTimeFormat>()
-function clock(zone: string) {
+function clock(zone: string): Intl.DateTimeFormat {
   let format = clocks.get(zone)
   if (!format) {
-    format = new Intl.DateTimeFormat("en-GB", {
-      timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit",
-      hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23"
-    })
+    try {
+      format = new Intl.DateTimeFormat("en-GB", {
+        timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit",
+        hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23"
+      })
+    } catch (error) {
+      if (!(error instanceof RangeError) || zone === "Asia/Shanghai") throw error
+      return clock("Asia/Shanghai")
+    }
     clocks.set(zone, format)
   }
   return format
@@ -34,7 +39,7 @@ function parts(value: Input, zone: string) {
     const calendar = new Date(date + "T00:00:00Z")
     if (calendar.getUTCDate() !== Number(day) || +h > 23 || +m > 59 || +s > 59) return ""
     if (!offset) return date + " " + time
-    value = date + "T" + time + (offset.length === 3 ? offset + ":00" : offset)
+    value = date + "T" + time + (offset.length === 3 ? offset + ":00" : offset.replace(/^([+-]\d\d)(\d\d)$/, "$1:$2"))
   }
   const instant = new Date(value)
   if (!Number.isFinite(instant.getTime())) return ""

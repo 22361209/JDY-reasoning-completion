@@ -2679,16 +2679,11 @@ function lineLineNo(line: OrderLineForm, index: number) {
 }
 
 function formatQty(value: number | string | undefined) {
-  const raw = String(value ?? "").trim();
-  const qty = Number(raw);
-  if (!Number.isFinite(qty)) return "0";
-  return formatDecimal(/[eE]/.test(raw) ? qty : raw || "0", "quantity", undefined, false);
+  return formatDecimal(String(value ?? "").trim() || "0", "quantity", undefined, false);
 }
 
 function formatAmount(value: number | string | undefined) {
-  const raw = String(value ?? "").trim();
-  const amount = Number(raw);
-  return Number.isFinite(amount) ? formatDecimal(/[eE]/.test(raw) ? amount : raw || "0", "amount", 2) : "0.00";
+  return formatDecimal(String(value ?? "").trim() || "0", "amount", 2, false);
 }
 
 function backendStatusLabel(status: string | undefined) {
