@@ -1,6 +1,6 @@
 <template>
   <div ref="root" style="display:contents" @entry-preview="open" @paste.capture="specialPaste"
-    @focusin="selectRow" @click.capture="selectRow($event); beforeAction($event)" @keydown.capture="reverse" @keydown="move" @input="edited" @change="edited" @focusout="blurLookup">
+    @focusin="selectRow" @click.capture="selectRow($event); beforeAction($event)" @keydown.capture="reverse" @keydown="move" @input="edited" @change="edited" @entry-reference-change="edited" @focusout="blurLookup">
     <input v-if="tab.documentType!=='purchaseRequisition' && grid.grid?.paste && grid.grid.emptyPaste?.()!==false && grid.grid.editable() && !grid.grid.rows().length" class="paste-start"
       data-testid="paste-start" placeholder="在此粘贴编码和数量" aria-label="在此粘贴编码和数量">
     <slot/>
@@ -242,7 +242,15 @@ function reverse(e:KeyboardEvent){
      requestAnimationFrame(()=>{if(count!==grid.grid?.rows().length) done?.();});
   }
 }
-const menu=(el:HTMLElement)=>!!el.closest(".master-selector, .master-lookup-control")?.querySelector(".master-selector__menu button, [role=option], .master-lookup-menu button");
+function menu(el:HTMLElement) {
+  const picker=el.closest(".reference-picker")
+  // Vue patches aria-expanded on its next tick. Enter can close the popover synchronously.
+  if (picker) return !!picker.querySelector('[role="listbox"]:popover-open')
+  const lookup=el.closest(".master-selector, .master-lookup-control")
+  return !!lookup && (!!lookup.querySelector('[aria-expanded="true"]') ||
+    Array.from(lookup.querySelectorAll(".master-selector__menu button, [role=option], .master-lookup-menu button"))
+      .some(option=>option.getClientRects().length>0))
+}
 function move(e:KeyboardEvent){
   const el=e.target as HTMLInputElement;
   if(!props.tab.documentType || !active() || e.defaultPrevented || (e.isComposing || e.keyCode===229) || e.ctrlKey || e.metaKey || e.altKey || !el.matches(controls) ||
@@ -380,7 +388,7 @@ header{display:flex;align-items:center;gap:16px}header strong{margin-right:auto}
 .preview-scroll{max-height:55vh;overflow:auto}
 table{width:100%;border-collapse:collapse;text-align:left}th,td{padding:6px;border-bottom:1px solid #e6ebf0}
 .good td:last-child{color:#087344}.bad td:last-child{color:#b42318}.choose td:last-child{color:#935700}
-:deep([aria-invalid=true]){outline:2px solid #ce3030!important;outline-offset:-2px}
+
 :deep(.entry-table tbody tr[data-testid$="-entry-row"] td),
 :deep(.entry-table tbody tr[data-entry-kind] td){padding-block:0!important;height:var(--erp-table-row-entry)!important;min-height:0!important;box-sizing:border-box;white-space:nowrap;line-height:16px}
 :deep(.entry-table tbody td > *){vertical-align:middle}

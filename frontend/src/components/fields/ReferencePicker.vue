@@ -13,6 +13,8 @@ const props=defineProps<{
 const canClear=computed(()=>!props.preventClear && !props.required)
 const emit=defineEmits<{"update:modelValue":[value:string,code:string]}>()
 const session=useSessionStore(), list=useId(), reads=readScope()
+const readonly=computed(()=>props.readonly || ((props.kind==="employee" || props.kind==="department") &&
+  (!session.accountSetId.value || !session.hasPermission("master.data.manage"))))
 const input=ref<HTMLInputElement>(), menu=ref<HTMLElement>()
 const open=ref(false), query=ref(""), message=ref(""), cursor=ref(-2)
 const choices=ref<ReferenceChoice[]>([]), selected=ref<ReferenceChoice>()
@@ -54,7 +56,7 @@ function onBlur(event:FocusEvent) {
 function reset() { hideHint(); close(); selected.value=undefined }
 watch([session.accountSetId,session.masterDataSessionKey,session.permissionCodes,()=>props.kind,()=>props.context],reset,{flush:"sync"})
 watch(()=>props.modelValue,value=>{ if(!selected.value || snapshot(selected.value)!==value) reset() })
-watch(()=>props.disabled || props.readonly,value=>{ if(value) reset() })
+watch(()=>props.disabled || readonly.value,value=>{ if(value) reset() })
 onBeforeUnmount(reset)
 function position() {
   if (!input.value || !menu.value) return
@@ -69,11 +71,7 @@ function position() {
 }
 async function suggest(value:string) {
   hideHint()
-  if (props.disabled || props.readonly || input.value?.matches(":disabled")) return
-  if ((props.kind==="employee" || props.kind==="department") && (!session.accountSetId.value || !session.hasPermission("master.data.manage"))) {
-    reset()
-    return
-  }
+  if (props.disabled || readonly.value || input.value?.matches(":disabled")) return
   const ticket=++generation
   open.value=true
   query.value=value
@@ -115,10 +113,13 @@ function onInput(event:Event) {
 }
 function choose(row?:ReferenceChoice) {
   if (row && !choices.value.includes(row)) return
-  if ((!row && !canClear.value) || props.readonly || !open.value || props.disabled || input.value?.matches(":disabled")) return
+  if ((!row && !canClear.value) || readonly.value || !open.value || props.disabled || input.value?.matches(":disabled")) return
+  const value=row?snapshot(row):""
+  const changed=value!==props.modelValue
   selected.value=row
   props.onChoice?.(row)
-  emit("update:modelValue",row?snapshot(row):"",row?.code??"")
+  emit("update:modelValue",value,row?.code??"")
+  if (changed) input.value?.dispatchEvent?.(new Event("entry-reference-change",{bubbles:true}))
   close()
   input.value?.blur()
 }
@@ -170,14 +171,20 @@ export default { inheritAttrs:false }
 
 <style scoped>
 .reference-picker { display:block;min-width:0; }
-.reference-picker input { box-sizing:border-box;width:100%;min-width:0;color:#183149;min-height:32px;
-  border:1px solid #65778d;border-radius:4px;padding:4px 8px;background:white;font:inherit; }
-.reference-picker[data-size="cell"] { width:100%; height:100%; }
-.reference-picker[data-size="cell"] input { min-height:0; height:100%; padding:0 4px; }
-.reference-picker[data-size="compact"] input { min-height:0; height:var(--erp-control-height-compact); }
+:where(.reference-picker) input { box-sizing:border-box; width:100%; min-width:0; font:inherit; }
+:where(.reference-picker:not([data-size="cell"])) input {
+  color:#183149; min-height:32px; border:1px solid #65778d; border-radius:4px; padding:4px 8px; background:white;
+}
+:where(.reference-picker:not([data-size="cell"])) input:is(:disabled,[readonly]) {
+  color:#324a64; background-color:#f5f8fb;
+}
+:where(.reference-picker[data-size="cell"]) { width:100%; height:100%; }
+:where(.reference-picker[data-size="cell"]) input {
+  min-height:0; height:100%; padding:0 4px; border:0; border-radius:0; background:transparent; color:inherit;
+}
+:where(.reference-picker[data-size="compact"]) input { min-height:0; height:var(--erp-control-height-compact); }
 .reference-hint { position:fixed; inset:auto; margin:0; max-width:250px; padding:6px 10px; pointer-events:none;
   color:var(--erp-color-text); background:white; border:1px solid var(--erp-color-invalid-border); border-radius:4px; }
-:where(.master-selector:has(> .master-selector__open)) > .reference-picker input { padding-right:28px; }
 .reference-picker input::placeholder { color:#526478;opacity:1; }
 .reference-picker .reference-options { display:none;position:fixed;inset:auto;margin:0;box-sizing:border-box;overflow:auto;
   background:white;color:#243c53;border:1px solid #687b8f;border-radius:4px;padding:3px;z-index:2000; }

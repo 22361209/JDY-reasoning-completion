@@ -41,6 +41,10 @@ const searchDeps = {
   "./searchTerms":await import("../../frontend/src/components/ui/searchTerms.ts")
 }
 const dependencies = {
+  "../../../components/ui/AppInput.vue":component("../../../components/ui/AppInput.vue",{
+    "./fieldState":compile(read("../../../components/ui/fieldState.ts")),
+    "./AppButton.vue":searchDeps["./AppButton.vue"]
+  }),
   "../../../components/ui/AppNumberInput.vue":component("../../../components/ui/AppNumberInput.vue",{
     "./fieldState":compile(read("../../../components/ui/fieldState.ts"))
   }),

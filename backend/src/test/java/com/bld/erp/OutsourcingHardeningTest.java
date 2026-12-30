@@ -24,6 +24,98 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 class OutsourcingHardeningTest extends OutsourcingFixture {
     @Autowired ProductionTaskAppService production;
 
+    private org.springframework.mock.web.MockHttpServletResponse sources(String account, String term, String product) throws Exception {
+        return http.perform(get("/api/outsourcing/completion-sources")
+            .sessionAttr(CurrentSessionService.SESSION_USERNAME,user).header("X-Account-Set-Id",account)
+            .param("q",term).param("productCode",product)).andReturn().getResponse();
+    }
+
+    private com.fasterxml.jackson.databind.JsonNode sourceRows(String term, String product) throws Exception {
+        var response = sources(firstTenant.get("id").toString(),term,product);
+        assertThat(response.getStatus()).isEqualTo(200);
+        return new com.fasterxml.jackson.databind.ObjectMapper().readTree(response.getContentAsByteArray());
+    }
+
+    @Test void completionSourcePermissionsFiltersAndLimit() throws Exception {
+        bom();
+        db.update("INSERT INTO sales_order(bill_no,customer_id,status,bill_date) SELECT 'SALE77',id,'AUDITED',current_date FROM md_customer WHERE code='C'");
+        db.update("""
+            INSERT INTO sales_order_line(order_id,line_no,product_id,product_code_snapshot,product_name_snapshot,
+              product_unit_snapshot,qty,unit_price,amount,plan_delivery_date)
+            SELECT o.id,1,p.id,p.code,p.name,p.unit,100,1,100,current_date+3 FROM sales_order o,md_product p WHERE p.code='P'
+            """);
+        db.update("""
+            INSERT INTO production_plan(bill_no,bom_id,product_id,warehouse_id,planned_qty,status)
+            SELECT 'PL',b.id,b.product_id,w.id,100,'AUDITED' FROM prod_bom b,md_warehouse w WHERE w.code='CK-001'
+            """);
+        db.update("""
+            INSERT INTO production_plan_line(plan_id,line_no,bom_id,product_id,warehouse_id,planned_qty,
+              product_code_snapshot,product_name_snapshot,product_unit_snapshot,bom_code_snapshot,bom_version_no,
+              source_sales_order_id,source_sales_order_no,source_sales_order_line_id)
+            SELECT p.id,1,p.bom_id,p.product_id,p.warehouse_id,100,'P','P','PCS','B',1,o.id,o.bill_no,l.id
+            FROM production_plan p,sales_order o,sales_order_line l
+            """);
+        db.update("""
+            INSERT INTO production_task(bill_no,bom_id,product_id,warehouse_id,qty,status,plan_id,plan_line_id,source_kind)
+            SELECT 'TASK88',bom_id,product_id,warehouse_id,100,'AUDITED',plan_id,id,'PLAN_ROOT' FROM production_plan_line
+            """);
+        db.update("""
+            INSERT INTO production_completion(bill_no,task_id,qty,status,close_status,frozen_status)
+            SELECT 'RK-'||n,id,1,CASE WHEN n=55 THEN 'DRAFT' ELSE 'AUDITED' END,
+              CASE WHEN n=53 THEN 'CLOSED' ELSE 'OPEN' END,CASE WHEN n=54 THEN 'FROZEN' ELSE 'NORMAL' END
+            FROM production_task CROSS JOIN generate_series(1,55) n
+            """);
+        db.update("""
+            INSERT INTO production_completion_line(completion_id,line_no,product_id,warehouse_id,qty,scrap_qty,
+              product_code_snapshot,product_name_snapshot)
+            SELECT c.id,1,t.product_id,t.warehouse_id,CASE WHEN c.bill_no='RK-52' THEN 0 ELSE 1 END,
+              CASE WHEN c.bill_no='RK-52' THEN 1 ELSE 0 END,'P','支架'
+            FROM production_completion c JOIN production_task t ON t.id=c.task_id
+            """);
+        var role="OUT_"+UUID.randomUUID();
+        when(session.currentRoleCode()).thenReturn(role);
+        when(session.currentAccountSet()).thenReturn(firstTenant);
+        when(session.isAuthenticated()).thenReturn(true);
+        var account=firstTenant.get("id").toString();
+        var id=registry.queryForObject("INSERT INTO sys_role(code,name) VALUES (?,?) RETURNING id",UUID.class,role,role);
+        try {
+            TenantContext.clear();
+            String grant="INSERT INTO sys_permission(role_id,permission_code) VALUES (?,?)";
+            registry.update(grant,id,"production.document.read");
+            assertThat(sources(account,"","").getStatus()).isEqualTo(403);
+            registry.update(grant,id,"production.document.create");
+            var conflict=sources(UUID.randomUUID().toString(),"","");
+            assertThat(conflict.getStatus()).isEqualTo(409);
+            assertThat(conflict.getHeader("X-Account-Conflict")).isEqualTo("true");
+            for (var bad:List.of("x\0y","x".repeat(201))) {
+                assertThat(sources(account,bad,"").getStatus()).isEqualTo(400);
+                assertThat(sources(account,"",bad).getStatus()).isEqualTo(400);
+            }
+            assertThat(sourceRows("","").size()).isEqualTo(50);
+            assertThat(sourceRows("支架","Q").size()).isZero();
+            for (int n=52;n<=55;n++) assertThat(sourceRows("RK-"+n,"").size()).isZero();
+            var rows=sourceRows(" \u00a0RK-\u200b51\ufeff ","\ufeff\u00a0 P\u200b ");
+            assertThat(rows.size()).isOne();
+            assertThat(rows.get(0).path("code").asText()).isEqualTo("RK-51");
+            assertThat(rows.toString()).doesNotContain("TASK88","SALE77");
+            assertThat(sourceRows("TASK88","").size()).isZero();
+            assertThat(sourceRows("SALE77","").size()).isZero();
+            registry.update(grant,id,"production.task.read");
+            assertThat(sourceRows("task88","P").get(0).path("taskNo").asText()).isEqualTo("TASK88");
+            assertThat(sourceRows("支架","").toString()).doesNotContain("SALE77");
+            assertThat(sourceRows("SALE77","").size()).isZero();
+            registry.update(grant,id,"sales.order.read");
+            assertThat(sourceRows("SALE77","").get(0).path("saleNo").asText()).isEqualTo("SALE77");
+            registry.update("DELETE FROM sys_permission WHERE role_id=? AND permission_code='production.task.read'",id);
+            assertThat(sourceRows("SALE77","").size()).isZero();
+            registry.update("DELETE FROM sys_permission WHERE role_id=? AND permission_code='production.document.read'",id);
+            assertThat(sources(account,"","").getStatus()).isEqualTo(403);
+        } finally {
+            registry.update("DELETE FROM sys_permission WHERE role_id=?",id);
+            registry.update("DELETE FROM sys_role WHERE id=?",id);
+        }
+    }
+
     @Test void workOrderAuditRacesBomSwitchAndSave() throws Exception {
         bom();
         db.update("UPDATE md_product SET is_produce=true WHERE code='P'");

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppInput from "../../../components/ui/AppInput.vue"
 import AppNumberInput from "../../../components/ui/AppNumberInput.vue";
 import AppSearchTagInput from "../../../components/ui/AppSearchTagInput.vue"
 import AppSearchEmpty from "../../../components/ui/AppSearchEmpty.vue"
@@ -300,7 +301,7 @@ async function output() {
         <small class="span">{{ templateId?'导出全部搜索结果中该语言可见的产品，缺失的译文将留空。':'没有可用模板，请联系管理员。' }}</small>
       </div>
       <div v-else-if="edit==='profile'" class="sales-form">
-        <label v-for="(title,k) in fields" :key="k">{{ title }}<input v-model.trim="draft[k]" :maxlength="k.startsWith('product')?80:k.startsWith('brand')?120:200"></label>
+        <label v-for="(title,k) in fields" :key="k">{{ title }}<AppInput v-model.trim="draft[k]" :maxlength="k.startsWith('product')?80:k.startsWith('brand')?120:200" /></label>
         <label><input type="checkbox" v-model="zh">中文可见</label><label><input type="checkbox" v-model="en">英文可见</label>
       </div>
       <div v-else-if="edit==='packaging'" class="sales-form">

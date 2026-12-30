@@ -79,7 +79,7 @@
         ref="panel" :pending="pushing" :can-tasks="canTasks" :can-buy="canBuy" @generate="generate" />
       <ProductionPlanEntryTable ref="planGrid"
         :can-sales="canSales" :sales="form.sourceType==='SALES'" @pick-source="openSources"
-        :lines="entryLines"
+        :lines="entryLines" :pending-products="productApplyRequestSeq"
         :is-draft="canEdit"
         @mark-dirty="markDirty"
         @append-line="appendLine"
@@ -187,7 +187,9 @@ const status = ref("DRAFT");
 const productSelectorOpen = ref(false);
 const productSelectorLineIndex = ref<number | null>(null);
 const productSelectorKeyword = ref("");
-const productApplyRequestSeq = new Map<string, number>();
+// Only live requests own a save lock. Never reuse a ticket after delete/restore.
+let productTicket = 0;
+const productApplyRequestSeq = reactive(new Map<string, number>());
 const expectedVersion = ref<string>();
 const collapsed = ref(false);
 const signers = ref("");
@@ -252,9 +254,9 @@ const sourcePage=ref(1);
 const hasNext=ref(false);
 type SalesLine=Record<string,string>;
 const sourceRows=ref<SalesLine[]>([]);
-const canAudit = computed(() => sourceIndex.value===null && !pushing.value && !saving.value && hasAction("audit") && Boolean(form.billNo) && !props.dirty && isDraft.value);
+const canAudit = computed(() => !productApplyRequestSeq.size && sourceIndex.value===null && !pushing.value && !saving.value && hasAction("audit") && Boolean(form.billNo) && !props.dirty && isDraft.value);
 const ownerTab=useTabStore().activeTab.value;
-const canDeleteDraft=computed(()=>hasAction("delete") && !props.dirty && !saving.value && !pushing.value
+const canDeleteDraft=computed(()=>!productApplyRequestSeq.size && hasAction("delete") && !props.dirty && !saving.value && !pushing.value
   && Boolean(form.billNo) && expectedVersion.value!=null && isDraft.value);
 async function deleteDraft() {
   if (!canDeleteDraft.value) return;
@@ -275,7 +277,7 @@ const canPushDown = computed(() => false);
 const panel=ref<InstanceType<typeof ProductionPreviewPanel>>();
 const canTasks=computed(()=>canRead.value && hasDocumentPermission(session.hasPermission,"productionTask","create"));
 const canBuy=computed(()=>canRead.value && hasDocumentPermission(session.hasPermission,"purchaseRequisition","create"));
-const canSave = computed(() => canEdit.value && sourceIndex.value === null &&
+const canSave = computed(() => !productApplyRequestSeq.size && canEdit.value && sourceIndex.value === null &&
   (form.sourceType !== "SALES" || canSales.value));
 let pushToken=0;
 function invalidateCommand() {
@@ -542,7 +544,7 @@ function openProductSelector(index: number) {
 function closeProductSelector() {
   const targetLine = productSelectorLineIndex.value == null ? undefined : entryLines.value[productSelectorLineIndex.value];
   if (targetLine) {
-    productApplyRequestSeq.set(targetLine.localId, (productApplyRequestSeq.get(targetLine.localId) ?? 0) + 1);
+    productApplyRequestSeq.delete(targetLine.localId);
   }
   productSelectorOpen.value = false;
   productSelectorLineIndex.value = null;
@@ -580,13 +582,25 @@ async function applyProductOption(option: MasterOption, index: number) {
     return false;
   }
   const targetLocalId = line.localId;
-  const requestSeq = (productApplyRequestSeq.get(targetLocalId) ?? 0) + 1;
+  const requestSeq = ++productTicket;
+  const epoch = accessEpoch;
   productApplyRequestSeq.set(targetLocalId, requestSeq);
-  const bomResult = await resolveCurrentBom(String(option.code ?? ""));
-  const targetLine = entryLines.value[index];
-  if (requestSeq !== productApplyRequestSeq.get(targetLocalId) || !targetLine || targetLine.localId !== targetLocalId) {
+  const current = () => productApplyRequestSeq.get(targetLocalId) === requestSeq &&
+    epoch === accessEpoch && canEdit.value && entryLines.value[index] === line;
+  let bomResult;
+  try {
+    bomResult = await resolveCurrentBom(String(option.code ?? ""));
+    if (!current()) return false;
+  } catch {
+    if (current()) {
+      hasError.value = true;
+      message.value = "当前 BOM 加载失败，请重新选择母件";
+    }
     return false;
+  } finally {
+    if (productApplyRequestSeq.get(targetLocalId) === requestSeq) productApplyRequestSeq.delete(targetLocalId);
   }
+  const targetLine = line;
   if (!bomResult.ok) {
     hasError.value = true;
     message.value = bomResult.message || `物料 ${String(option.code ?? "")} 的当前 BOM 加载失败，请稍后重试`;
@@ -649,7 +663,7 @@ function clearProduct(index:number) {
   if (!line || !isDraft.value) {
     return;
   }
-  productApplyRequestSeq.set(line.localId, (productApplyRequestSeq.get(line.localId) ?? 0) + 1);
+  productApplyRequestSeq.delete(line.localId);
   line.productId = "";
   line.productName = "";
   line.spec = "";
@@ -660,8 +674,8 @@ function clearProduct(index:number) {
   line.bomRevision = "";
   line.warehouseCode = "";
   line.departmentCode = "";
-  markDirty();
   line.productCode = "";
+  markDirty();
 }
 
 async function selectInlineProduct(option: MasterOption, index: number) {

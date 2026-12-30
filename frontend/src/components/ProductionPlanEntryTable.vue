@@ -54,13 +54,13 @@
       <span v-else-if="isStockColumn(column.key)" class="entry-cell-value number-text">{{ stocks?.text(line, column.key) }}</span>
       <span v-else-if="column.key === 'productName'" class="entry-cell-value">{{ line.productName }}</span>
       <span v-else-if="column.key === 'spec'" class="entry-cell-value">{{ line.spec }}</span>
-      <span v-else-if="column.key === 'bomCode'" class="entry-cell-value">{{ line.bomCode }}</span>
+      <span v-else-if="column.key === 'bomCode'" class="entry-cell-value">{{ loadingBom(line) ? '加载中…' : line.bomCode }}</span>
       <span v-else-if="column.key === 'bomVersionNo'" class="entry-cell-value">{{ line.bomVersionNo }}</span>
       <span v-else-if="column.key === 'unit'" class="entry-cell-value">{{ line.unit }}</span>
       <AppReferenceInput kind="warehouse" label="完工仓库" size="cell"
         v-else-if="column.key === 'warehouseCode'"
         v-model="line.warehouseCode"
-        :disabled="!isDraft"
+        :disabled="!isDraft || loadingBom(line)"
         :data-testid="`production-plan-warehouse-code-${rowIndex + 1}`"
         placeholder="取母件默认仓库"
         @update:model-value="emit('markDirty')"
@@ -68,7 +68,7 @@
       <AppReferenceInput kind="workshop" label="生产车间" size="cell"
         v-else-if="column.key === 'departmentCode'"
         v-model="line.departmentCode"
-        :disabled="!isDraft"
+        :disabled="!isDraft || loadingBom(line)"
         :data-testid="`production-plan-department-code-${rowIndex + 1}`"
         placeholder="取默认生产车间"
         @update:model-value="emit('markDirty')"
@@ -151,11 +151,16 @@ export interface ProductionPlanEntryLine {
 
 const stocks = lineStockPreview();
 const props = defineProps<{
+  pendingProducts?: ReadonlyMap<string,number>;
   sales?: boolean;
   canSales?: boolean;
   lines: ProductionPlanEntryLine[];
   isDraft: boolean;
 }>();
+
+function loadingBom(line:ProductionPlanEntryLine) {
+  return props.pendingProducts?.has(line.localId) ?? false;
+}
 
 const emit = defineEmits<{
   pickSource: [index: number];

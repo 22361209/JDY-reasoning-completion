@@ -198,7 +198,7 @@ defineExpose({ settings })
           <label><input v-model="mix" type="checkbox" :disabled="actual || frozen">合并同箱型尾数</label>
           <label v-if="actual">各托箱数<input v-model="counts" :disabled="frozen" maxlength="1000" placeholder="如 8,7" class="counts"></label>
           <label v-else>每托箱数<AppNumberInput :disabled="frozen" v-model.number="deck.maxBoxes" :decimals="0" min="1" /></label>
-          <label v-if="!actual">托宽 cm<AppNumberInput :disabled="frozen" v-model.number="deck.width" :decimals="0" min="1" /></label>
+          <label v-if="!actual">托宽 cm<AppNumberInput :disabled="frozen" v-model.number="deck.width" :decimals="8" min="1" /></label>
         </div>
         <TableCore test-id="export-lines" :layout-key="compact?'export-lines-small':'export-lines'" class="doc-list" table-label="发货明细" fill-column="name"
           :style="gridHeight(draft.length)" :columns="lines" :rows="draft" :row-key="row=>row.id"

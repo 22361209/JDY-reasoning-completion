@@ -555,7 +555,7 @@ body .doc-toast button.modal-close.modal-close-inline:enabled { pointer-events: 
 }
 .erp-shell .gear-anchor button:hover { color: var(--erp-color-primary-hover); background: var(--erp-accent-soft); }
 /* Neutral defaults for native controls. Component variants own their surfaces. */
-:where(.erp-shell, .dialog, dialog, .modal-mask) :where(button:not(.app-button), select) {
+:where(.erp-shell, .dialog, dialog, .modal-mask) :where(button:not(.app-button), select:not(:where(.app-select))) {
   font: inherit; color: var(--erp-color-text); background: #ffffff;
   border: 1px solid #c7d4e2; border-radius: var(--erp-radius-sm); padding: 4px 8px;
 }
@@ -839,8 +839,10 @@ button:is(.master-selector__open, .selector-trigger):is(:hover, :focus, :active)
 }
 .erp-shell button:is(.master-selector__open, .selector-trigger):disabled { cursor:not-allowed; }
 .erp-shell .standard-doc .form-head-fields .master-selector:has(.master-selector__open) > input,
+.erp-shell .standard-doc .form-head-fields .master-selector:has(.master-selector__open) > :where(.reference-picker) > input,
 .erp-shell .entry-table td .master-selector:has(.master-selector__open:enabled) > input,
 .erp-shell .master-selector:has(.master-selector__open) > input,
+.erp-shell .master-selector:has(.master-selector__open) > :where(.reference-picker) > input,
 .erp-shell .entry-table td .master-selector:has(.master-selector__open:enabled) > :where(.reference-picker) > input { padding-right:28px; }
 
 /* Single-surface reports and read-only queries share the standard list toolbar and pager. */
@@ -950,13 +952,16 @@ button:is(.master-selector__open, .selector-trigger):is(:hover, :focus, :active)
   height:28px; border:1px solid #adbed2; border-radius:4px; background:white;
   &:hover:has(> button:enabled) { background:#f5f9ff; border-color:#7198ca; }
   &:focus-within { background:white; border-color:#2665ba; box-shadow:0 0 0 1px #2665ba; }
+  & > :where(.reference-picker) { flex:1; width:100%; height:100%; min-width:0; }
+  &:has(> :where(.reference-picker) > input:disabled):has(> button:disabled),
   &:has(> input:disabled):has(> button:disabled) { background:#f2f5f9; border-color:#d2dbe6; }
+  & > :where(.reference-picker) > input,
   & > input, & > :is(.selector-trigger,.master-selector__open) {
     border:0 !important; outline:none !important; box-shadow:none !important; background:transparent !important;
     height:100%; margin:0; box-sizing:border-box;
   }
-  & > input { width:100%; min-width:0; padding:0 28px 0 5px !important; }
-  & > input::placeholder { color:#51647a; opacity:1; }
+  & > input, & > :where(.reference-picker) > input { width:100%; min-width:0; min-height:0; padding:0 28px 0 5px !important; }
+  & > input::placeholder, & > :where(.reference-picker) > input::placeholder { color:#51647a; opacity:1; }
   & > :is(.selector-trigger,.master-selector__open) {
     position:absolute; inset:0 0 0 auto; transform:none; width:26px; height:26px; padding:0 0 5px; color:#405875;
   }
@@ -965,6 +970,7 @@ button:is(.master-selector__open, .selector-trigger):is(:hover, :focus, :active)
    Table cells, dialogs and list filters keep the boxed lookup above. */
 .erp-shell :is(.standard-doc :is(.form-head-fields,.cash-transfer-grid),.transfer-desk > fieldset > .fields)
   :is(.uc-lookup,.master-selector,.master-lookup-control):not(.in-cell):has(> :is(.selector-trigger,.master-selector__open)):not(:where(.dialog *,[role="dialog"] *,.list-filter *)) {
+  & > :where(.reference-picker) > input { height:100%; min-height:0; }
   height:26px;
   border:0;
   border-bottom:1px solid var(--doc-field-line);

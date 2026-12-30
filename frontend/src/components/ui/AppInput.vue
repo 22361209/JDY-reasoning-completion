@@ -28,7 +28,7 @@ const emit=defineEmits<{"update:modelValue":[value:string]}>()
 .app-input {
   width: 100%;
   min-width: 0;
-  border: 1px solid var(--erp-color-border);
+  border: 1px solid var(--doc-field-line, #718299);
   border-radius: var(--erp-radius-sm);
   background: var(--erp-color-surface);
   color: var(--erp-color-text);
@@ -47,7 +47,17 @@ const emit=defineEmits<{"update:modelValue":[value:string]}>()
   padding: 0 var(--erp-space-3);
 }
 
+.app-input--cell {
+  height: 100%;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-sizing: border-box;
+}
+
 .app-input::placeholder {
+  opacity: 1;
   color: var(--erp-color-text-muted);
 }
 

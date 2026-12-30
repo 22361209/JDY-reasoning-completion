@@ -1,6 +1,6 @@
 {
   "expectedClasses": 79,
-  "expectedTests": 742,
+  "expectedTests": 743,
   "classes": [
     {
       "fqcn": "com.bld.erp.AccountSetModernizationTest",
@@ -41656,7 +41656,7 @@
     },
     {
       "fqcn": "com.bld.erp.OutsourcingHardeningTest",
-      "expectedTests": 15,
+      "expectedTests": 16,
       "cases": [
         {
           "caseId": "OutsourcingHardeningTest.postingAndRollbackChain",
@@ -43155,6 +43155,113 @@
           "capability": "F071",
           "layer": "pg",
           "risk": [
+            "precision",
+            "tx"
+          ],
+          "edges": [
+            "f005-to-reader.f029",
+            "f005-to-reader.f071",
+            "f005-to-reader.infra.dbpt",
+            "f005-to-reader.infra.security",
+            "f008-to-reader.f029",
+            "f008-to-reader.f071",
+            "f008-to-reader.infra.security",
+            "f010-to-f029",
+            "f010-to-f098",
+            "f010-to-reader.f029",
+            "f010-to-reader.f056",
+            "f010-to-reader.f071",
+            "f010-to-reader.infra.dbpt",
+            "f010-to-reader.infra.security",
+            "f011-to-f029",
+            "f011-to-f056",
+            "f011-to-f071",
+            "f011-to-reader.f056",
+            "f011-to-reader.f071",
+            "f011-to-reader.infra.security",
+            "f020-to-f029",
+            "f020-to-f098",
+            "f020-to-reader.f056",
+            "f020-to-reader.infra.security",
+            "f022-to-reader.f029",
+            "f022-to-reader.f056",
+            "f022-to-reader.f071",
+            "f022-to-reader.infra.dbpt",
+            "f022-to-reader.infra.security",
+            "f029-to-reader.f071",
+            "f029-to-reader.infra.security",
+            "f031-to-f029",
+            "f031-to-reader.f056",
+            "f031-to-reader.f071",
+            "f031-to-reader.infra.security",
+            "f033-to-f029",
+            "f033-to-reader.f056",
+            "f033-to-reader.f071",
+            "f033-to-reader.infra.security",
+            "f034-to-reader.infra.security",
+            "f035-to-reader.infra.security",
+            "f041-to-f029",
+            "f041-to-f056",
+            "f041-to-f071",
+            "f041-to-reader.f056",
+            "f041-to-reader.f071",
+            "f041-to-reader.infra.dbpt",
+            "f041-to-reader.infra.security",
+            "f056-to-reader.f071",
+            "f056-to-reader.infra.dbpt",
+            "f056-to-reader.infra.security",
+            "f071-to-reader.f001",
+            "f071-to-reader.f005",
+            "f071-to-reader.f009",
+            "f071-to-reader.f010",
+            "f071-to-reader.f011",
+            "f071-to-reader.f022",
+            "f071-to-reader.f029",
+            "f071-to-reader.f041",
+            "f071-to-reader.f056",
+            "f071-to-reader.f093",
+            "f071-to-reader.f098",
+            "f071-to-reader.f101",
+            "f071-to-reader.infra.dbpt",
+            "f071-to-reader.infra.security",
+            "f087-to-reader.infra.security",
+            "f093-to-f029",
+            "f093-to-f056",
+            "f093-to-f071",
+            "f093-to-reader.f056",
+            "f093-to-reader.f071",
+            "f093-to-reader.infra.security",
+            "f098-to-f029",
+            "f098-to-f056",
+            "f098-to-f071",
+            "f098-to-reader.f029",
+            "f098-to-reader.f056",
+            "f098-to-reader.f071",
+            "f098-to-reader.infra.security",
+            "f101-to-reader.infra.dbpt",
+            "f101-to-reader.infra.security",
+            "infra.dbpt-to-f098",
+            "infra.dbpt-to-infra.security",
+            "infra.dbpt-to-reader.f029",
+            "infra.dbpt-to-reader.f056",
+            "infra.dbpt-to-reader.f071",
+            "infra.dbpt-to-reader.f098",
+            "infra.dbpt-to-reader.infra.security",
+            "infra.security-to-f098",
+            "infra.security-to-reader.f029",
+            "infra.security-to-reader.f056",
+            "infra.security-to-reader.f071",
+            "infra.security-to-reader.infra.dbpt"
+          ]
+        },
+        {
+          "caseId": "OutsourcingHardeningTest.completionSourcePermissionsFiltersAndLimit",
+          "method": "completionSourcePermissionsFiltersAndLimit",
+          "invocation": 1,
+          "capability": "F071",
+          "layer": "pg",
+          "risk": [
+            "acl",
             "precision",
             "tx"
           ],
@@ -88714,7 +88821,7 @@
     },
     "scripts/tests/sales-catalog-core.test.mjs": {
       "count": 21,
-      "sha256": "b763c4543a893964b34e46b77faf64bcb9154f6fa34082522deec1faec643ea8"
+      "sha256": "b3bd4c4902e2af6f5080782b585edae86023f6db9e675ed0bb8bde0d84de3285"
     },
     "scripts/tests/sales-lean3doc-core.test.mjs": {
       "count": 13,
@@ -88773,8 +88880,8 @@
       "sha256": "4fd8013054572f2420db24c33f022a31d16f2a205f9989c9efed0fec83148c99"
     },
     "scripts/tests/reference-fields.test.mjs": {
-      "count": 10,
-      "sha256": "b1184a7e5cd4cd8c25bf7e9b71932726b9651926e70671b54ac270607070963e"
+      "count": 15,
+      "sha256": "39972a0a5aa3df5e80e6e602ca0b2c1690b4519d8210da89ee68fed7faa8f3d0"
     },
     "scripts/tests/line-stock-preview.test.mjs": {
       "count": 12,
@@ -88797,16 +88904,16 @@
       "sha256": "8159fd04c7f6623daca1a2479ac31d60fde00dcead142165b4e05aaea185a3d1"
     },
     "scripts/tests/search-input.test.mjs": {
-      "count": 17,
-      "sha256": "f71a3c81712a912ff17d44c1cb8c99021ddb7c9b19527dab726b89c743ac936f"
+      "count": 21,
+      "sha256": "2be23576681c359e4a0c7e0071490972a205f86f9c535564d75121cd3f77eb19"
     },
     "scripts/tests/search-tags.test.mjs": {
       "count": 7,
       "sha256": "bf5de62ef0c3b40736ff12be3f4c2cf2ae6b7bc117187d7438b64ce5163f7f9e"
     },
     "scripts/tests/form-controls.test.mjs": {
-      "count": 6,
-      "sha256": "d0efc08f9df1a98bd909ee81d8ba12e14c088b7514005211860fe70c2e21edb2"
+      "count": 7,
+      "sha256": "79d375b18a9aadbbaf26509a967acabd79b6879bd7dff1bcbbbbba34e3560e70"
     }
   }
 }

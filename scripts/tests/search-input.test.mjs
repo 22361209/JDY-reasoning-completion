@@ -10,8 +10,13 @@ const { default:vue } = await import(frontend.resolve("@vitejs/plugin-vue"))
 
 // Compile the real components and cascade in memory. No dev server or API.
 const fixture = `
-import { createApp, h, ref } from "vue"
+import { createApp, h, ref, inject } from "vue"
+import EntryTools from "/src/modules/entry/EntryTools.vue"
+import { useEntryGrid } from "/src/modules/entry/useEntryPaste"
+import { useTabStore } from "/src/stores/tabs"
 import AppField from "/src/components/ui/AppField.vue"
+import NumericForm from "./numeric-fixture.vue"
+import ProductBatchDialog from "/src/modules/master-data/product/ProductBatchDialog.vue"
 import KitDesk from "/src/modules/sales/kit-core/KitDesk.vue"
 import ExportDocWorkbench from "/src/modules/sales/export-doc-core/ExportDocWorkbench.vue"
 import AppInput from "/src/components/ui/AppInput.vue"
@@ -63,9 +68,57 @@ async function suggest(q,signal) {
   return q==="宁" ? [{code:"CK01",name:"宁波仓",snapshot:"CK01"}]:[]
 }
 window.display=value=>{mode.value=value}
+window.batch=()=>{
+  session.permissionCodes.value=["master.product.write"]
+  window.changes=[]
+  window.fetch=async(url,opts)=>{
+    if(url.endsWith("batch-attributes")) {
+      window.changes.push(JSON.parse(opts.body).changes)
+      return Response.json({succeeded:1,skipped:[]})
+    }
+    return Response.json({rows:[{code:"W01",name:"宁波仓",auditStatus:"已审核",status:"启用"}],total:1})
+  }
+  mode.value="batch"
+}
 const fields=[["qw qw-history hand","query-tools"],["sp-page sp-hand sp-mobile","sp-bar"],
   ["export-doc-page","doc-strip"],["organization","row account-search"]]
+const GridFixture={setup(){
+  const lines=ref([{warehouse:"原始仓"}])
+  const capture=useEntryGrid({rows:()=>lines.value,dirty(){},editable:()=>true})
+  window.recordBulk=()=>{
+    const done=capture()
+    lines.value[0].warehouse="批填仓"
+    done()
+  }
+  window.gridValue=()=>lines.value[0].warehouse
+  window.validateGrid=inject("entry-validation")
+  return ()=>h("table",{class:"entry-table table-core-frame"},h("tbody",h("tr",{"data-entry-kind":"bom"},[
+    h("td",h("span",{class:"master-selector in-cell"},[
+      h(AppReferenceInput,{kind:"warehouse",label:"发料仓",size:"cell",search:suggest,"data-testid":"warehouse",
+        modelValue:lines.value[0].warehouse,"onUpdate:modelValue":v=>lines.value[0].warehouse=v}),
+      h("button",{class:"master-selector__open"},"…")
+    ])),
+    h("td",h("input",{"aria-label":"数量"}))
+  ])))
+}}
 const app = createApp({render:()=>{
+  if(mode.value==="grid") return h(EntryTools,{tab:{id:useTabStore().activeTab.value.id,documentType:"bom",dirty:true}},
+    {default:()=>h(GridFixture)})
+  if(mode.value==="number") return h(NumericForm)
+  if(mode.value==="batch") return h(ProductBatchDialog,{rows:[{id:"r",version:1}]})
+  if(mode.value==="lookups") {
+    const lookup=label=>h("span",{class:"master-selector",style:"width:188px"},[
+      h(AppReferenceInput,{kind:"warehouse",label,search:suggest}),
+      h("button",{class:"master-selector__open"},"…")])
+    return [
+      lookup("普通仓库"),
+      h("div",{class:"standard-doc"},h("div",{class:"form-head-fields"},lookup("单据仓库"))),
+      h(AppReferenceInput,{kind:"employee",label:"无权限员工",modelValue:"原员工"}),
+      h("table",{class:"entry-table table-core-frame"},h("tbody",h("tr",h("td",[
+        h(AppReferenceInput,{kind:"warehouse",label:"分录错误",size:"cell",invalid:true,search:suggest})
+      ]))))
+    ]
+  }
   if(mode.value==="cell") return [
     h("section",{class:"scroll",[KitDesk.__scopeId]:""},h("div",{class:"kit-bar"},h(AppNumberInput))),
     h("section",{class:"toolbar"},h(AppNumberInput,{[ExportDocWorkbench.__scopeId]:""})),
@@ -121,8 +174,22 @@ let browser, page
 before(async()=>{
   const root = fileURLToPath(new URL("../../frontend/",import.meta.url))
   const id = root+"search-fixture.js"
+  const numeric = root+"numeric-fixture.vue"
+  const numericForm = `<script setup>
+    import { ref } from "vue"
+    import AppNumberInput from "/src/components/ui/AppNumberInput.vue"
+    import AppTextarea from "/src/components/ui/AppTextarea.vue"
+    import AppSelect from "/src/components/ui/AppSelect.vue"
+    const n=ref(1),note=ref("")
+    window.numberState=()=>[typeof n.value,n.value,n.value===""?"":n.value.toFixed(2),note.value]
+  </script>
+  <template>
+    <AppNumberInput v-model.number="n" :decimals="8" placeholder="托宽"/>
+    <AppTextarea v-model.trim="note"/>
+    <AppSelect/>
+  </template>`
   const [{ output }] = await build({root,define:{"process.env.NODE_ENV":JSON.stringify("production")},configFile:false,logLevel:"error",plugins:[
-    {name:"fixture",resolveId:name=>name===id?id:null,load:name=>name===id?fixture:null},vue()
+    {name:"fixture",resolveId:name=>name===id?id:name==="./numeric-fixture.vue"?numeric:null,load:name=>name===id?fixture:name===numeric?numericForm:null},vue()
   ],build:{write:false,minify:false,lib:{entry:id,formats:["iife"],name:"searchBar"}}})
   browser = await chromium.launch()
   page = await browser.newPage()
@@ -386,6 +453,24 @@ test("日期时间复用单据日历并保留分钟，清空日期一并清空�
   assert.equal(await page.evaluate(()=>window.saved()[2]),"")
 })
 
+test("分录选择后撤销不会覆盖新仓库，收起时回车进入下一格",async()=>{
+  await page.evaluate(()=>window.display("grid"))
+  const input=page.getByRole("combobox",{name:"发料仓"})
+  await page.evaluate(()=>window.recordBulk())
+  await page.keyboard.press("Control+z")
+  assert.equal(await page.evaluate(()=>window.gridValue()),"原始仓")
+  await page.evaluate(()=>{window.recordBulk();window.validateGrid("请选择仓库")})
+  assert.equal(await input.getAttribute("aria-invalid"),"true")
+  await input.fill("宁")
+  await page.getByRole("option",{name:/宁波仓/}).click()
+  assert.equal(await input.getAttribute("aria-invalid"),null)
+  await page.keyboard.press("Control+z")
+  assert.equal(await page.evaluate(()=>window.gridValue()),"CK01")
+  await input.focus()
+  await input.press("Enter")
+  assert.equal(await page.evaluate(()=>document.activeElement.getAttribute("aria-label")),"数量")
+})
+
 test("单据全屏重复触发提示会续时，提示仍在时 Escape 可直接退出",async()=>{
   await page.evaluate(()=>window.display("doc"))
   await page.getByRole("button",{name:"明细全屏"}).click()
@@ -416,4 +501,60 @@ test("套装与装柜数字框宽度不变，分录引用保留回车导航和�
   }),true)
   assert.equal(await page.evaluate(()=>window.pasted),"CK01\t2\nCK02\t1")
   assert.equal(await cell.inputValue(),"CK01")
+})
+
+test("真实 v-model.number 保留小数输入草稿、清空和零值，标准件默认尺寸及 trim 生效",async()=>{
+  await page.evaluate(()=>window.display("number"))
+  const number=page.locator(".app-number")
+  await number.fill("100")
+  await number.press(".")
+  assert.equal(await number.inputValue(),"100.")
+  await number.press("5")
+  assert.deepEqual(await page.evaluate(()=>window.numberState()),["number",100.5,"100.50",""])
+  await number.fill("")
+  assert.deepEqual(await page.evaluate(()=>window.numberState()),["string","","",""])
+  await number.fill("0")
+  await page.locator(".app-textarea").fill("  备注  ")
+  assert.deepEqual(await page.evaluate(()=>window.numberState()),["number",0,"0.00","备注"])
+  assert.equal(await page.locator(".app-undefined").count(),0)
+  assert.equal(await page.locator(".app-regular").count(),3)
+  assert.deepEqual(await number.evaluate(el=>[getComputedStyle(el).borderTopColor,getComputedStyle(el,"::placeholder").opacity]),
+    ["rgb(113, 130, 153)","1"])
+})
+
+test("组合控件表头单底线、普通框单层边界、表格透明红框、员工无权限只读",async()=>{
+  await page.evaluate(()=>window.display("lookups"))
+  const boxes=page.locator(".master-selector")
+  assert.deepEqual(await boxes.evaluateAll(nodes=>nodes.map(el=>{
+    const input=el.querySelector("input"), css=getComputedStyle(el)
+    return [el.offsetHeight,input.offsetHeight,el.clientWidth,input.offsetWidth,css.borderTopWidth,
+      css.borderBottomWidth,getComputedStyle(input).borderBottomWidth]
+  })),[[28,26,186,186,"1px","1px","0px"],[26,25,188,188,"0px","1px","0px"]])
+  await page.getByRole("combobox",{name:"单据仓库"}).focus()
+  assert.equal(await boxes.last().evaluate(el=>getComputedStyle(el).borderBottomWidth),"2px")
+  assert.equal(await page.getByRole("combobox",{name:"无权限员工"}).isEditable(),false)
+  const error=page.getByRole("combobox",{name:"分录错误"})
+  assert.deepEqual(await error.evaluate(el=>{
+    const s=getComputedStyle(el)
+    return [s.backgroundColor,s.borderWidth,s.borderImageSource,s.boxShadow]
+  }),["rgba(0, 0, 0, 0)","0px","none","rgb(186, 32, 43) 0px 0px 0px 1px inset"])
+  await error.focus()
+  assert.match(await error.evaluate(el=>getComputedStyle(el).boxShadow),/1px inset/)
+})
+
+test("物料批改未选失焦不写入，明确选择清空后只清仓库",async()=>{
+  await page.evaluate(()=>window.batch())
+  const dialog=page.getByRole("dialog")
+  await dialog.getByRole("checkbox",{name:"默认仓库"}).check()
+  const field=dialog.getByRole("combobox",{name:"默认仓库",exact:true})
+  await field.fill("未选词")
+  await field.blur()
+  const submit=dialog.getByRole("button",{name:/确认修改/})
+  await submit.click()
+  await dialog.getByText(/请从候选中选择默认仓库/).waitFor()
+  assert.deepEqual(await page.evaluate(()=>window.changes),[])
+  await dialog.getByRole("combobox",{name:"默认仓库操作"}).selectOption("clear")
+  await submit.click()
+  await dialog.getByText(/成功 1 条/).waitFor()
+  assert.deepEqual(await page.evaluate(()=>window.changes),[{defaultWarehouseCode:null}])
 })

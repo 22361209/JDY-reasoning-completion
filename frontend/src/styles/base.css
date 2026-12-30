@@ -46,34 +46,38 @@ textarea:focus-visible {
 /* Keep existing focus rings and dimensions, including cells with border:0. */
 :where([aria-invalid="true"]) {
   border-color: var(--erp-color-invalid-border) !important;
-  border-image: linear-gradient(var(--erp-color-invalid-border), var(--erp-color-invalid-border)) 1 / 1px;
 }
-
-:where(input[readonly], textarea[readonly], input:disabled, textarea:disabled, select:disabled) {
-  color: #324a64;
-  background-color: #f5f8fb;
-  -webkit-text-fill-color: currentColor;
-  opacity: 1;
+:where(.entry-table td, .opening-stock-table td) :where([aria-invalid="true"]):not(:where(.master-selector input)) {
+  box-shadow: inset 0 0 0 1px var(--erp-color-invalid-border) !important;
+}
+:where(.master-selector:has(> .reference-picker > input[aria-invalid="true"])) {
+  border-color: var(--erp-color-invalid-border) !important;
 }
 
 :where(.app-input, .app-select, .app-textarea, .app-number) {
   min-width: 0;
   box-sizing: border-box;
   font: inherit;
-  border: 1px solid var(--erp-color-border);
+  border: 1px solid var(--doc-field-line, #718299);
   border-radius: var(--erp-radius-sm);
   background: var(--erp-color-surface);
   color: var(--erp-color-text);
   padding: 0 var(--erp-space-3);
   height: var(--erp-control-height-regular);
 }
+:where(.app-input,.app-textarea,.app-number)::placeholder { color: var(--erp-color-text-muted); opacity: 1; }
 :where(.app-textarea) { height:auto; min-height:var(--erp-control-height-regular); padding-block:5px; }
 :where(.app-compact) { height:var(--erp-control-height-compact); min-height:0; }
-:where(.app-cell) { width:100%; height:100%; }
-:where(.app-input,.app-select,.app-textarea,.app-number,.reference-picker input):where(:disabled,[readonly]),
-:where(.trade-rate, .transfer-desk) :where(input,select,textarea):where(:disabled,[readonly]) {
-  color:#324a64 !important;
-  background-color:#f5f8fb !important;
+:where(.app-cell) { width:100%; height:100%; border:0; border-radius:0; background:transparent; }
+:where(input,textarea,select):where(:disabled,[readonly]):not(:where(td *, .app-cell, .reference-picker[data-size="cell"] *)) {
+  color:#324a64;
+  background-color:#f5f8fb;
+  -webkit-text-fill-color:currentColor;
+  opacity:1;
+}
+:where(td) :where(.app-input,.app-select,.app-textarea,.app-number,.reference-picker input):where(:disabled,[readonly]) {
+  color:inherit;
+  background:transparent;
   opacity:1;
 }
 

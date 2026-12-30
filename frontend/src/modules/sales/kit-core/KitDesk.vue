@@ -56,7 +56,7 @@ watch(dirty,value=>{if(value) stopRead();emit("dirty",value)},{flush:"sync"})
 watch(writing,value=>emit("writing",value),{flush:"sync"})
 const columns=[
   {key:"actions",title:"操作",width:200,filterable:false},{key:"code",title:"物料编码",width:142},
-  {key:"name",title:"物料名称",width:202},{key:"customerCode",title:"客户编码",width:136},
+  {key:"name",title:"物料名称",width:202},{key:"customerCode",title:"客户料号",width:136},
   {key:"pieces",title:"每套折只",width:106},{key:"purchases",title:"外购件种数",width:116},
   {key:"shipped",title:"已发套数",width:100},{key:"state",title:"状态",width:90}
 ]
@@ -220,7 +220,7 @@ onBeforeUnmount(()=>{stopRead();scope.abort();emit("writing",false);emit("dirty"
     <p v-if="accountConflict" role="alert">账套已切换，请关闭并重新打开套装</p>
     <template v-if="!kit && !accountConflict">
       <form class="kit-bar tools" @submit.prevent="searchBox?.submit()">
-        <AppSearchTagInput ref="searchBox" v-model="search" :disabled="writing" aria-label="搜索套装" placeholder="物料编码、物料名称或客户编码" @query="list()" />
+        <AppSearchTagInput ref="searchBox" v-model="search" :disabled="writing" aria-label="搜索套装" placeholder="物料编码、物料名称或客户料号" @query="list()" />
         <span>{{ rows.length }} 条</span>
         <ActionBar desk :actions="[
           defineAction('create', { label: '+ 新建套装', visible: manage, enabled: !locked, run: () => open('recipe') }),

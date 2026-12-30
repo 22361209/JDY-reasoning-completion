@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import AppReferenceInput from "../../../components/ui/AppReferenceInput.vue";
+import AppInput from "../../../components/ui/AppInput.vue";
 import AppNumberInput from "../../../components/ui/AppNumberInput.vue";
 import { computed,ref } from "vue"
 import KitGrid from "./KitGrid.vue"
@@ -34,7 +34,7 @@ defineExpose({add,offer})
   <div class="kit-bar">
     <label>物料编码 <input v-model.trim="kit.code" :disabled="!editable || !!kit.version" maxlength="80"></label>
     <label>物料名称 <input v-model.trim="kit.name" :disabled="!editable" maxlength="200"></label>
-    <label>客户 <AppReferenceInput kind="customer" label="客户" v-model="kit.customerCode" :disabled="!editable" /></label>
+    <label>客户料号 <AppInput maxlength="120" v-model.trim="kit.customerCode" :disabled="!editable" /></label>
     <AppButton size="xs" variant="link" v-if="editable && kit.version" @click="emit('copy')">复制建套</AppButton>
   </div>
   <div v-if="editable" class="kit-bar">

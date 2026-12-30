@@ -34,5 +34,5 @@ const bad=computed(()=>datetime.value && !!model.value && !Number.isFinite(accou
 <style scoped>
 .app-date { display:contents }
 .app-datetime { display:grid; grid-template-columns:minmax(110px,1fr) 76px; gap:4px; margin-left:auto; }
-.app-datetime :deep(.bill-date input) { height:var(--erp-control-height-regular); border:1px solid var(--erp-color-border); border-radius:4px; }
+.app-datetime :deep(.bill-date input) { height:var(--erp-control-height-regular); border:1px solid var(--doc-field-line, #718299); border-radius:4px; }
 </style>

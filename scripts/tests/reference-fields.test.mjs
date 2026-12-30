@@ -37,7 +37,8 @@ test("仓库和车间共用选人，员工按公司路径分辨重名部门，�
 class PickerNode {}
 function mountPicker(t,scope,session,props,emit,search=staffChoices) {
   const src=read("components/fields/ReferencePicker.vue").split("</script>")[0].replace(/^<script.*$|^import .*$/gm,"")
-  const env={...vue,Node:PickerNode,useId:()=>"test",readScope,useSessionStore:()=>session,defineProps:()=>props,
+  const {readonly:_vueReadonly,...bindings}=vue
+  const env={...bindings,Node:PickerNode,useId:()=>"test",readScope,useSessionStore:()=>session,defineProps:()=>props,
     defineEmits:()=>emit,staffChoices:search,window:{addEventListener(){},removeEventListener(){}},
     onBeforeUnmount:fn=>t.after(fn)}
   const picker=scope.run(()=>run(src,env,"suggest,choose,choices,close,display,key,cursor,message,open,onInput,query,input,menu,onBlur"))
@@ -286,6 +287,127 @@ test("物料批改四个动态属性和报废批量填充不可退回自由输�
   const batch=read("modules/master-data/product/ProductBatchDialog.vue")
   for (const pair of ['defaultWarehouseCode:"warehouse"','defaultSupplierCode:"supplier"','defaultWorkshop:"workshop"','category:"productCategory"'])
     assert.ok(batch.includes(pair))
-  assert.match(batch,/<AppReferenceInput v-if="references\[field.name\]"[^>]*:kind="references\[field.name\]"/)
+  assert.match(batch,/<AppReferenceInput [^>]*:kind="references\[field.name\]"/)
   assert.match(read("components/MaterialScrapEntryTable.vue"),/<AppReferenceInput v-else-if="bulkFillColumnKey === 'targetWarehouseCode'"[^>]*kind="warehouse"/)
+})
+
+test("委外来源拒绝访问只刷新活动请求，409 仅识别账套冲突头",async()=>{
+  let status=409,conflict="true"
+  const events=[]
+  const code=read("components/ui/referenceSearch.ts").replace(/^import .*$/gm,"").replace(/^export /gm,"")
+  const {sources}=run(code,{window:{dispatchEvent:e=>events.push(e.type)},fetch:async()=>
+    new Response("非 JSON",{status,headers:{"X-Account-Conflict":conflict}})},"sources")
+  const controller=new AbortController()
+  const request=()=>sources("",controller.signal,"A")
+  await assert.rejects(request,/账套已切换/)
+  conflict="false"
+  await assert.rejects(request,/读取来源入库单失败/)
+  status=403
+  await assert.rejects(request,/无权/)
+  controller.abort()
+  await assert.rejects(request,/无权/)
+  assert.deepEqual(events,["partner-permission-refresh"])
+})
+
+test("物料批改只有主动选择清空才能写 null，分类使用编码", async()=>{
+  const src=read("modules/master-data/product/ProductBatchDialog.vue")
+  const fields=["defaultWarehouseCode","defaultSupplierCode","defaultWorkshop","category"]
+    .map(name=>({name,label:name,required:name==="category"}))
+  const modes={},values={},picked={value:[]},calls=[]
+  const {apply}=run(src.slice(src.indexOf("async function apply()"),src.indexOf("</script>")),{
+    modes,values,picked,references:Object.fromEntries(fields.map(f=>[f.name,true])),fields:{value:fields},
+    props:{rows:[{id:"r",version:1}]},session:{hasPermission:()=>true},masterVersion:Number,result:{},
+    request:{body:x=>x,done(){}},withProductBatch:fn=>fn(),api:(_,body)=>calls.push(body.changes),emit(){}
+  },"apply")
+  for(const {name,required} of fields){
+    picked.value=[name]
+    await assert.rejects(apply,/从候选中选择/)
+    modes[name]="clear"
+    if (required) await assert.rejects(apply,/从候选中选择/)
+    else { await apply(); assert.deepEqual(calls.pop(),{[name]:null}) }
+    modes[name]="select"
+    values[name]="同名01"
+    await apply()
+    assert.deepEqual(calls.pop(),{[required?"categoryCode":name]:"同名01"})
+  }
+  assert.deepEqual(calls,[])
+})
+
+test("生产计划多次换母件锁保存，旧响应不得修改、解锁或清掉新行",async()=>{
+  const src=read("modules/production/production-plan/ProductionPlanForm.vue")
+  const line={localId:"id",productCode:"A"},pending=new Map(),requests=[],dirty=[]
+  const env={canEdit:{value:true},sourceIndex:{value:null},form:{sourceType:"SELF"},entryLines:{value:[line]},
+    productApplyRequestSeq:pending,isTruthy:Boolean,markDirty:()=>dirty.push(line.productCode),
+    hasError:{},message:{},computed:vue.computed,accessEpoch:1,resolveCurrentBom:()=>{
+      const p=Promise.withResolvers()
+      requests.push(p)
+      return p.promise
+    }}
+  const {applyProductOption,canSave}=run("let productTicket=0;\n"+
+    src.slice(src.indexOf("const canSave ="),src.indexOf("let pushToken"))+
+    src.slice(src.indexOf("async function applyProductOption"),src.indexOf("async function resolveCurrentBom")),
+    {...env,productApplyRequestSeq:vue.reactive(pending)},"applyProductOption,canSave")
+  const select=code=>applyProductOption({code,id:code,isProduce:true},0)
+  const ok=code=>({ok:true,bom:{code}})
+  const first=select("B"),second=select("C")
+  assert.equal(canSave.value,false)
+  requests[0].resolve(ok("B"))
+  assert.equal(await first,false)
+  assert.equal(canSave.value,false)
+  assert.equal(line.productCode,"A")
+  requests[1].resolve(ok("C"))
+  assert.equal(await second,true)
+  assert.equal(canSave.value,true)
+  const old=select("D"),latest=select("E")
+  requests[3].resolve(ok("E"))
+  await latest
+  requests[2].resolve(ok("D"))
+  assert.equal(await old,false)
+  assert.deepEqual(dirty,["C","E"])
+  assert.equal(line.bomCode,"E")
+  const failure=select("F")
+  requests[4].reject(Error("断网"))
+  assert.equal(await failure,false)
+  assert.equal(canSave.value,true)
+  assert.equal(line.productCode,"E")
+})
+
+test("客户料号与 BOM 分类保留自由文本，托宽允许八位小数",()=>{
+  assert.match(read("modules/sales/kit-core/KitRecipe.vue"),/客户料号 <AppInput[^>]*v-model.trim="kit.customerCode"/)
+  assert.match(read("modules/production/bom/BomForm.vue"),/<AppInput[^>]*form.bomCategory[^>]*:list="categoryList"/)
+  assert.match(read("modules/sales/export-doc-core/ExportDocWorkbench.vue"),/v-model.number="deck.width" :decimals="8"/)
+})
+
+test("已选分录变更才清撤销和报错，收起后残留选项不阻止移格",async t=>{
+  const tools=read("modules/entry/EntryTools.vue")
+  assert.match(tools,/@entry-reference-change="edited"/)
+  const changes=[]
+  const session={accountSetId:vue.ref("A"),masterDataSessionKey:vue.ref("s"),permissionCodes:vue.ref([])}
+  const props=vue.reactive({kind:"warehouse",modelValue:"W",size:"cell",search:async()=>[
+    {code:"W",name:"旧仓",snapshot:"W"},{code:"X",name:"新仓",snapshot:"X"}]})
+  const picker=mountPicker(t,vue.effectScope(),session,props,(_,value)=>{props.modelValue=value})
+  const el=vue.markRaw(new PickerNode())
+  Object.assign(el,{matches:()=>false,blur(){},closest:s=>s===".reference-picker"?
+    {querySelector:q=>q.includes(":popover-open")?picker.open.value:true}:true,
+    removeAttribute:name=>changes.push(name),dispatchEvent:event=>{
+      assert.equal(event.type,"entry-reference-change")
+      assert.ok(event.bubbles)
+      edited({target:el})
+    }})
+  picker.input.value=el
+  const {edited,menu}=run("let revision=0,marked=el;\n"+
+    tools.slice(tools.indexOf("function menu("),tools.indexOf("function move("))+
+    tools.slice(tools.indexOf("function edited("),tools.indexOf("function locate(")),
+    {el,history:{clear:()=>changes.push("clear")},undoable:{value:true}},"edited,menu")
+  await picker.suggest("")
+  assert.equal(menu(el),true)
+  picker.choose(picker.choices.value[0])
+  assert.deepEqual(changes,[])
+  assert.equal(menu(el),false)
+  await picker.suggest("")
+  picker.choose(picker.choices.value[1])
+  assert.deepEqual(changes,["aria-invalid","clear"])
+  await picker.suggest("")
+  picker.choose()
+  assert.deepEqual(changes,["aria-invalid","clear","clear"])
 })

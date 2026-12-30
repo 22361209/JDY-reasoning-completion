@@ -15,9 +15,11 @@
             @add="change(insertAfter(grid,row.id))" @remove="drop(row.id)" />
           <span v-else-if="key === 'rowNo'">{{ rowIndex + 1 }}</span>
           <span v-else-if="table.parent && editable && (key === 'code' || key === 'warehouse')" class="master-selector in-cell">
-            <input :value="row[key]" :aria-label="columnLabel(key,rowIndex)" autocomplete="off"
-              :placeholder="key === 'code' ? '输入物料编码' : '默认仓库'"
-              @input="input(row,key,$event)" />
+            <AppReferenceInput :kind="key === 'code' ? 'product' : 'warehouse'" size="cell" product-selection="produce"
+              :label="columnLabel(key,rowIndex)" :model-value="row[key]" :placeholder="key === 'code' ? '选择物料' : '默认仓库'"
+              @select="key === 'code' ? lookup(row.id,$event.code,$event.defaultWarehouseCode) : patch(row.id,key,$event.code)"
+              @clear="key === 'code' ? lookup(row.id,'') : patch(row.id,key,'')"
+              @keydown.f7.prevent="picker = { id:row.id, key }" />
             <button type="button" class="master-selector__open" :aria-label="columnLabel(key,rowIndex) + '选择'"
               @mousedown.prevent @click="picker = { id:row.id, key }">…</button>
           </span>
@@ -55,6 +57,7 @@ import { useSessionStore } from "../../../stores/session";
 import { useTabStore } from "../../../stores/tabs";
 import { readScope } from "../../../services/readScope";
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import AppReferenceInput from "../../../components/ui/AppReferenceInput.vue";
 import WorkshopInput from "../WorkshopInput.vue";
 import BillDate from "../../../components/BillDate.vue";
 import EntryRowActions from "../../../components/EntryRowActions.vue";
@@ -146,10 +149,9 @@ function normalize(row:Parent) {
   if (row.qty !== trimQuantity(row.qty)) patch(row.id,"qty",trimQuantity(row.qty));
 }
 function input(row:Parent,key:string,event:Event) {
+  if (key !== "qty") return;
   const value = (event.target as HTMLInputElement).value;
-  if (key === "code") lookup(row.id,value);
-  else if (key !== "qty") patch(row.id,key,value);
-  else if (row.bom?.components.length) change(edit(grid.value,row.id,{qty:value},[row.bom]));
+  if (row.bom?.components.length) change(edit(grid.value,row.id,{qty:value},[row.bom]));
   else {
     change(patchRow(grid.value,row.id,{qty:value,details:[],pending:!!row.code}));
     if (row.code && !row.pending) expand(row.id,row.code.trim());

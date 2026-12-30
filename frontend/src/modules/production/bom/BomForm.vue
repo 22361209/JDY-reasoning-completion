@@ -52,11 +52,11 @@
           </label>
           <label>
             <span>BOM 分类</span>
-            <AppSelect v-model="form.bomCategory" data-testid="bom-category" :readonly="isAudited || writing" @change="markDirty">
-              <option value="">未分类</option>
-              <option v-for="name in categories" :key="name" :value="name">{{ name }}</option>
-              <option v-if="form.bomCategory && !categories.includes(form.bomCategory)" disabled :value="form.bomCategory">{{ form.bomCategory }}</option>
-            </AppSelect>
+            <AppInput v-model.trim="form.bomCategory" :list="categoryList" maxlength="120" data-testid="bom-category"
+              placeholder="选择或输入分类" :readonly="isAudited || writing" @input="markDirty" />
+            <datalist :id="categoryList">
+              <option v-for="name in categories" :key="name" :value="name" />
+            </datalist>
           </label>
           <label>
             <span>版本号</span>
@@ -194,7 +194,8 @@
 </template>
 
 <script setup lang="ts">
-import AppSelect from "../../../components/ui/AppSelect.vue";
+import AppInput from "../../../components/ui/AppInput.vue";
+import { useId } from "vue";
 import AppTextarea from "../../../components/ui/AppTextarea.vue";
 import AppReferenceInput from "../../../components/ui/AppReferenceInput.vue";
 import FieldCollapse from "../../../components/FieldCollapse.vue";
@@ -271,6 +272,7 @@ const materialSelectorDialogOpen = ref(false);
 const materialSelectorLineIndex = ref<number | null>(null);
 const materialSelectorKeyword = ref("");
 const parentMaterialSelectorOpen = ref(false);
+const categoryList = useId()
 const categories = ["总成","焊接件","包装"]
 const form = reactive({
   baseBomId: "",

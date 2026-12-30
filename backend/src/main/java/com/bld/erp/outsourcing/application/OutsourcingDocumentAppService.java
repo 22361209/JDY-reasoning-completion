@@ -1162,13 +1162,20 @@ public class OutsourcingDocumentAppService {
         return row;
     }
 
+    private static String sourceFilter(String raw) {
+        SearchTerms.rejectNul(raw);
+        if (raw == null) return "";
+        if (raw.length() > 200) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "筛选条件限 200 个字符");
+        return raw.replace("\u200B", "").replace("\uFEFF", "")
+            .replaceAll("^[\\p{javaWhitespace}\\p{Z}]+|[\\p{javaWhitespace}\\p{Z}]+$", "");
+    }
+
     // 委外只能关联产品入库单。任务和销售号仅供查找，不能代替入库号参与数量校验。
     @TenantTransactional(readOnly = true)
     public List<Map<String, Object>> completionSources(String q, String productCode) {
         TenantContext.requireTenant();
-        var terms = SearchTerms.whole(null, q);
-        SearchTerms.rejectNul(productCode);
-        if (productCode.length() > 200) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "物料编码过长");
+        String keyword = sourceFilter(q);
+        String code = sourceFilter(productCode);
         boolean tasks = permissions.hasPermission("production.task.read");
         boolean sales = tasks && permissions.hasPermission("sales.order.read");
         return jdbcTemplate.queryForList("""
@@ -1184,6 +1191,7 @@ public class OutsourcingDocumentAppService {
                 LEFT JOIN production_task h ON h.id=parent.task_id
                 LEFT JOIN production_plan_line pl ON pl.id=t.plan_line_id AND pl.plan_id=t.plan_id
                 WHERE c.status='AUDITED' AND c.red_source_bill_id IS NULL
+                  AND l.qty > 0 AND c.close_status = 'OPEN' AND c.frozen_status = 'NORMAL'
                   AND NOT EXISTS (SELECT FROM production_completion red WHERE red.red_source_bill_id=c.id AND red.status<>'VOID')
                   AND (?='' OR l.product_code_snapshot=?)
             )
@@ -1192,7 +1200,7 @@ public class OutsourcingDocumentAppService {
             FROM candidates
             WHERE strpos(lower(concat_ws(' ',bill_no,task_no,sale_no,product_code,product_name)),lower(?))>0
             ORDER BY "createdAt" DESC, code, "productCode" LIMIT 50
-            """, tasks, sales, productCode, productCode, terms.length == 0 ? "" : terms[0]);
+            """, tasks, sales, code, code, keyword);
     }
 
     private SourceCompletion sourceCompletion(String sourceCompletionId, String sourceBillNo,

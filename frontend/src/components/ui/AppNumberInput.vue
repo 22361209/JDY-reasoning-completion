@@ -1,14 +1,22 @@
 <script setup lang="ts">
-import { ref, watchEffect } from "vue"
+import { computed, ref, watch, watchEffect } from "vue"
 import { useField } from "./fieldState"
 
 defineOptions({inheritAttrs:false})
-const props=defineProps<{
+const props=withDefaults(defineProps<{
+  modelModifiers?: {number?: boolean}
   modelValue?:string|number|null; decimals?:number; min?:number|string; max?:number|string
   disabled?:boolean; readonly?:boolean; invalid?:boolean; required?:boolean; size?:"compact"|"regular"|"cell"
-}>()
-const state=useField(props)
-const emit=defineEmits<{"update:modelValue":[value:string]; input:[event:Event]}>()
+}>(),{size:"regular"})
+const field=useField(props)
+const draft=ref<string>()
+const modelValue=computed(()=>draft.value ?? String(props.modelValue??""))
+const state=computed(()=>({...field.value,onBlur:()=>{draft.value=undefined}}))
+watch(()=>props.modelValue,value=>{
+  if (draft.value!==undefined && !(props.modelModifiers?.number && draft.value!=="" &&
+      Number(draft.value)===value)) draft.value=undefined
+})
+const emit=defineEmits<{"update:modelValue":[value:string|number]; input:[event:Event]}>()
 const control=ref<HTMLInputElement>()
 function valid(value:string) {
   if (!value) return true
@@ -19,17 +27,21 @@ function valid(value:string) {
 function validate(value:string) {
   control.value?.setCustomValidity(valid(value)?"":"请检查数值范围和小数位数")
 }
-watchEffect(()=>validate(String(props.modelValue??"")))
+watchEffect(()=>validate(modelValue.value))
 function input(event:Event) {
   const el=event.target as HTMLInputElement
   const value=el.value
   if (!/^-?\d*\.?\d*$/.test(value) || (props.decimals!==undefined && value.includes(".") &&
       (!props.decimals || value.split(".")[1].length>props.decimals))) {
-    el.value=String(props.modelValue??"")
+    el.value=modelValue.value
     return
   }
   validate(value)
-  emit("update:modelValue",value)
+  if (props.modelModifiers?.number) {
+    draft.value=value
+    if (value && !Number.isFinite(Number(value))) return
+    emit("update:modelValue",value===""?"":Number(value))
+  } else emit("update:modelValue",value)
   emit("input",event)
 }
 </script>

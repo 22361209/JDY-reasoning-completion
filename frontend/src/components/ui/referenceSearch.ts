@@ -19,7 +19,13 @@ async function sources(q:string, signal:AbortSignal, account:string, productCode
   const response=await fetch("/api/outsourcing/completion-sources?"+params,{
     signal,cache:"no-store",headers:{"X-Account-Set-Id":account}
   })
-  if (!response.ok) throw Error(response.status===403?"无权选择来源单据":response.status===409?"账套已切换，请刷新":"读取来源入库单失败")
+  if (response.status===409 && response.headers.get("X-Account-Conflict")==="true")
+    throw Error("账套已切换，请刷新后重试")
+  if (response.status===403) {
+    if (!signal.aborted) window.dispatchEvent(new Event("partner-permission-refresh"))
+    throw Error("无权选择来源单据")
+  }
+  if (!response.ok) throw Error("读取来源入库单失败")
   const rows:Record<string,string>[] = await response.json()
   return rows.map(row=>({
     code:row.code,snapshot:row.code,

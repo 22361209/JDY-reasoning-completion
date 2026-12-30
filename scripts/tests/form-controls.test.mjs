@@ -40,7 +40,7 @@ test("CSS 只读伪类与 Vue 只读绑定分开检查",()=>{
   assert.deepEqual(hits('<AppInput :readonly="a"/><style>/* :readonly */input:read-only{}</style>'),[])
 })
 test("禁用原生日期及月份，支持换行、单引号和静态绑定",()=>{
-  for (const type of ["date","datetime-local","month"]) {
+  for (const type of ["date","datetime-local","month","week","time"]) {
     assert.ok(hits("<input\n type = '"+type+"'>").includes("native-date-input"))
     assert.ok(hits('<input :type="\''+type+'\'" />').includes("native-date-input"))
   }
@@ -53,6 +53,28 @@ test("引用编码、ID、单号禁止自由手填，已有组件也没有例外
   assert.ok(hits("<input v-model='line.targetWarehouseCode'>").includes("free-text-reference-field"))
   assert.deepEqual(hits('<AppReferenceInput v-model="line.warehouseCode" />'),[])
   assert.deepEqual(hits('<input v-model="line.productName">'),["raw-form-control"])
+})
+test("模板结构区分可写引用、只读快照、动态日期和客户料号",()=>{
+  const rule="free-text-reference-field"
+  for(const source of [
+    '<input :value="row.supplierCode" @input.stop="update">',
+    '<input v-bind:value="row.defaultWorkshop" v-on:change="update">',
+    '<input v-model="form.lines[index][field.name]">','<input v-model="draft[dynamicKey]">',
+    '<input v-model="row[field.name]">', '<input v-model="row[key]">',
+    '<input v-model="row[\'supplierId\']">','<input :readonly="false" v-model="x.productCode">',
+    '<input :value="display" @input="row.sourceBillNo = $event.target.value">'
+  ]) assert.ok(hits(source).includes(rule),source)
+  for(const source of ['<input :value="row.productCode">','<input disabled v-model="row.customerCode">',
+    '<input :value="row.productCode" :readonly="true" @input="edit">',
+    '<input :value="!row.productCode ? \'\' : row.qty" @input="changeQty">'])
+    assert.ok(!hits(source).includes(rule),source)
+  const kit='<input v-model.trim="kit.customerCode">'
+  assert.deepEqual(hits(kit,"modules/sales/kit-core/KitRecipe.vue"),["raw-form-control"])
+  assert.ok(hits(kit).includes(rule))
+  assert.deepEqual(hits('<script>const demo="<input type=date>"</script><template><AppInput/></template>'),[])
+  for(const type of ["field.type","condition ? 'week' : 'text'","'time'","typeFor(field)"])
+    assert.ok(hits('<input :type="'+type+'">').includes("native-date-input"))
+  assert.deepEqual(hits('<input :type="visible ? \'text\' : \'password\'">'),["raw-form-control"])
 })
 test("原生数字与所有裸控件分别登记，忽略注释",()=>{
   assert.deepEqual(hits('<input type="number">'),["native-number-input","raw-form-control"])
