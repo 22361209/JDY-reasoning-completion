@@ -239,7 +239,7 @@ function back() {
     <ExportDialog v-if="discard && active" title="放弃未保存的更改？" :busy="!!writing" @close="discard=false">
       <footer class="doc-strip">
         <AppButton variant="secondary" type="button" :disabled="!!writing" @click="discard=false">取消</AppButton>
-        <AppButton variant="secondary" type="button" :disabled="!!writing" @click="back">放弃并返回</AppButton>
+        <AppButton variant="danger" type="button" :disabled="!!writing" @click="back">放弃并返回</AppButton>
       </footer>
     </ExportDialog>
     <div v-if="error && !conflict && !options" class="doc-error" role="alert">

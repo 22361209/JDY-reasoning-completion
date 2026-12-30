@@ -267,7 +267,7 @@ test("外贸单证维护权限采用独立标签卡，收款字段去空白后�
   assert.equal(group.rows[0].fields[0][0].permissionName,"维护与锁定外贸单证")
   assert.match(moduleFile("ExportSource.vue"),/Object.values\(current.value\).every\(value => value.trim\(\).length > 0\)/)
   const footer=moduleFile("ExportDocPage.vue").split('title="放弃未保存的更改？"')[1].split("</footer>")[0]
-  assert.equal(footer.match(/<AppButton variant="secondary" type="button"[^>]*:disabled="!!writing"/g)?.length,2)
+  assert.match(footer, /<AppButton variant="secondary" type="button" :disabled="!!writing" @click="discard=false">取消<\/AppButton>\s*<AppButton variant="danger" type="button" :disabled="!!writing" @click="back">放弃并返回<\/AppButton>/)
 })
 
 test("弹窗重复挂接不重开，打开失败释放层，卸载先关闭再释放", async t => {

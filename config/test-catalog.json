@@ -87947,7 +87947,7 @@
     },
     "scripts/tests/export-doc.test.mjs": {
       "count": 23,
-      "sha256": "08a0a345685ca0c5b512162f807088d9260cdcc1cbc4de0cc978af18a6a414fe"
+      "sha256": "5b0395be980c0e57bc8d6675186ad8d0b2a57c5671e80c3f1de12667ed3fce9b"
     },
     "scripts/tests/item269-layout.test.mjs": {
       "count": 14,
@@ -88159,11 +88159,11 @@
     },
     "scripts/tests/button-components.test.mjs": {
       "count": 8,
-      "sha256": "42ddf1910918ca116b5fefd8da3efd87c3b34e3534617b1f0549e7fc22290561"
+      "sha256": "476cca1ca9cd82659e3a001fe742adcfc5f6515b8e0578ce753f56e05d556d22"
     },
     "scripts/tests/global-button.test.mjs": {
       "count": 15,
-      "sha256": "bac7802513a94d16d80ad545399dc12d0b4bf39f52fb66d5fbd9e840652509d7"
+      "sha256": "8159fd04c7f6623daca1a2479ac31d60fde00dcead142165b4e05aaea185a3d1"
     }
   }
 }

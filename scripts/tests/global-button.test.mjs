@@ -103,6 +103,8 @@ test("raw-button-tag 限定原语和明确工具例外，现有文件也不能�
 
 test("legacy-button-class 与 hardcoded-button-color 检查样式、动态类和行内色",()=>{
   assert.deepEqual(rules('<AppButton class="link danger"/>',"components/ActionBar.vue"),["legacy-button-class"])
+  for (const name of ["report-source-link","source-line-link","downstream-doc-link"])
+    assert.deepEqual(rules('<AppButton class="'+name+'"/>',"components/ActionBar.vue"),["legacy-button-class"])
   for (const name of ["link","uc-btn","erp-settings-button","primary-action","danger-action","qw-primary","mw-primary","sp-danger","kit-link","doc-link","grid-link","uc-link","sp-link","list-cell-link"])
     assert.deepEqual(rules('<AppButton :class="{\''+name+'\': enabled}"/>'),["legacy-button-class"])
   for (const name of ["link","erp-settings-button","kit-link","doc-link","grid-link","uc-link","sp-link","list-cell-link"])

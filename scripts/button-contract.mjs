@@ -26,7 +26,7 @@ const nativeControls = new Map([
   ]]
 ])
 // Retired names have no budget, even inside files with unrelated legacy classes.
-const retired = /(?<![\w-])(?:erp-settings-button|uc-link|kit-link|doc-link|sp-link|grid-link|list-cell-link)(?![\w-])/g
+const retired = /(?<![\w-])(?:erp-settings-button|uc-link|kit-link|doc-link|sp-link|grid-link|list-cell-link|report-source-link|source-line-link|downstream-doc-link)(?![\w-])/g
 const legacy = /(?<![\w-])(?:uc-btn|primary-action|danger-action|qw-primary|mw-primary|sp-danger)(?![\w-])/g
 const hex = /#(?:[\da-f]{8}|[\da-f]{6}|[\da-f]{3,4})\b/gi
 function brand(value) {

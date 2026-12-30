@@ -599,6 +599,7 @@ body .doc-toast button.modal-close.modal-close-inline:enabled { pointer-events: 
 .list-toolbar:not(:has(.list-create)) .audit-switch { margin-left:auto; }
 /* Keep filters, selection and bulk tools together, with the primary action at the far end. */
 .erp-shell .list-toolbar > .list-create,
+.query-tools > button:is([data-kind="create"],.app-button--create),
 :is(.list-toolbar,.qw-actions,.uc-bar) button:is(.uc-btn[data-kind="create"],.app-button--create) {
   order:10; margin-inline-start:auto; flex:none; white-space:nowrap;
 }
@@ -746,6 +747,7 @@ body :is(dialog,.dialog,.settings-modal,.welding,.modal-mask) button:is(.danger-
 .standard-doc:has(.cash-transfer-form) .detail-toggle { display:none; }
 .standard-doc.entry-full .master-record-section:has(.bom-fields,.bom-product-fields) { display:none; }
 
+:where(.erp-shell, .dialog, dialog, .modal-mask) button:not([class]):disabled,
 body button:is(.primary-action,.danger-action,.app-button,.uc-btn,[data-action="save"]):disabled,
 .erp-shell :is(.dialog-actions,.action-bar,.list-toolbar,.source-selector-pagination) button:disabled,
 .content-area .list-toolbar .batch-actions button:disabled {

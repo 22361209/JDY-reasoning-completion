@@ -82,6 +82,12 @@ window.mountRows = () => {
       defineAction("showList"),defineAction("refresh"),defineAction("export",{menuOnly:true})
     ]})),
     h("button",{id:"native"},"普通操作"),
+    h("button",{id:"retry",disabled:true},"仅重试确定失败"),
+    h("select",{id:"select",disabled:true}),
+    ...["app-button","uc-btn"].map(kind=>h("div",{class:"query-page"},h("div",{class:"query-tools"},[
+      kind==="uc-btn"?h("button",{class:kind,"data-kind":"create"},"新建"):h(AppButton,{variant:"create"},()=>"新建"),
+      h("input"),h("button","刷新")
+    ]))),
     h(TableCore,{kind:"entry",frameClass:"entry-table",testId:"lines",columns:[
       {key:"rowNo",title:"序号",width:48},{key:"action",title:"操作",width:140}
     ],rows:[{lineNo:9}],rowKey:r=>r.lineNo},{
@@ -205,6 +211,15 @@ test("动作条返回白底，更多保留键盘焦点，行操作与吊销确�
   })
   assert.equal((await box(page.locator("#native")))[1],"rgb(255, 255, 255)")
   assert.equal((await box(page.locator("#native")))[4],"rgb(199, 212, 226)")
+  assert.deepEqual((await box(page.locator("#retry"))).slice(1),
+    ["rgb(239, 242, 246)","1px","rgb(75, 92, 112)","rgb(220, 228, 238)"])
+  assert.equal(await page.locator("#retry").evaluate(el=>getComputedStyle(el).cursor),"not-allowed")
+  assert.equal((await box(page.locator("#select")))[1],"rgb(255, 255, 255)")
+  const bars=await page.locator("#fixture > div > .query-page .query-tools").all()
+  assert.equal(bars.length,2)
+  for (const bar of bars) {
+    assert.ok(await bar.evaluate(el=>el.firstElementChild.getBoundingClientRect().left>=el.lastElementChild.getBoundingClientRect().right))
+  }
   const back=page.locator('#commands [data-action="showList"]')
   assert.deepEqual((await box(back)).slice(0,3),[32,"rgb(255, 255, 255)","1px"])
   const more=page.locator("#commands .command-trigger")
