@@ -80,6 +80,19 @@ function decode(text) {
   })
 }
 
+function unwrap(value) {
+  let text=value.trim()
+  while (text.startsWith("(") && text.endsWith(")")) {
+    let depth=0
+    for (let i=0;i<text.length-1;i++) {
+      if (text[i]==="(") depth++
+      if (text[i]===")" && --depth===0) return text
+    }
+    text=text.slice(1,-1).trim()
+  }
+  return text
+}
+
 // Resolve only direct condition matches and negations, never evaluate Vue code.
 // An unrelated condition can take either branch while the button is disabled.
 function disabledStyles(attrs, value) {
@@ -92,13 +105,16 @@ function disabledStyles(attrs, value) {
   const css=value.replace(/['"]/g,"").replace(/borderStyle/g,"border-style").replace(/backgroundColor/g,"background-color")
   if (!conditions.length) return false
   if (broken(css)) return true
-  for (const [,test,yes,no] of css.matchAll(/\bopacity\s*:\s*([^,;{}?]+)\?\s*([\d.]+%?)\s*:\s*([\d.]+%?)/gi)) {
-    const normalize=s=>s.trim().replace(/^!\s+/,"!").replace(/^(!?)\(([\w$.]+)\)$/,"$1$2")
+  for (const [,expr] of css.matchAll(/\bopacity\s*:\s*([^,;{}]+)/gi)) {
+    const ternary=unwrap(expr).match(/^([^?]+)\?([^:]+):(.+)$/s)
+    if (!ternary) continue
+    const [,test,yes,no]=ternary
+    const normalize=s=>unwrap(s).replace(/^!\s*(.+)$/s,(_,operand)=>"!"+unwrap(operand))
     const branch=normalize(test)
     const inverse=/^!?[\w$.]+$/.test(branch) ? (branch.startsWith("!") ? branch.slice(1) : "!"+branch) : null
     for (const condition of conditions.map(normalize)) {
-      if (condition!==inverse && broken("opacity:"+yes)) return true
-      if (condition!==branch && broken("opacity:"+no)) return true
+      if (condition!==inverse && broken("opacity:"+unwrap(yes))) return true
+      if (condition!==branch && broken("opacity:"+unwrap(no))) return true
     }
   }
   return false

@@ -181,6 +181,17 @@ test("禁用透明度按条件极性判断，固定禁用或无关条件检查�
   assert.deepEqual(opacity('disabled',"ready ? 1 : .5"),bad)
   assert.deepEqual(opacity(':disabled="busy"',"ready ? .5 : 1"),bad)
   assert.deepEqual(opacity(':disabled="busy"',"ready ? .9 : 1"),[])
+  for (const expr of ["busy ? .5 : undefined","!busy ? undefined : .5","busy ? .5 : null",
+    "((busy ? '0.5' : null))","(!busy ? null : (.5))","busy ? .5 : normalOpacity"])
+    assert.deepEqual(opacity(':disabled="busy"',expr),bad,expr)
+  for (const expr of ["busy ? undefined : .5","!busy ? .5 : null","((busy ? 1 : '0.5'))"])
+    assert.deepEqual(opacity(':disabled="busy"',expr),[],expr)
+  assert.deepEqual(opacity(':disabled="!ready"',"(ready ? .5 : 1)"),[])
+  assert.deepEqual(opacity(':disabled="!ready"',"((ready ? .5 : 1))"),[])
+  assert.deepEqual(opacity(':disabled="!ready"',"((ready) ? (.5) : (1))"),[])
+  assert.deepEqual(opacity('disabled',"((ready ? undefined : .5))"),bad)
+  assert.deepEqual(rules(`<AppButton :disabled="busy" :style='{opacity: busy ? "0.5" : undefined}'/>`),bad)
+  assert.deepEqual(rules(`<AppButton :disabled="busy" :style='{opacity: busy ? null : "0.5"}'/>`),[])
 })
 
 test("提示、工作台和抽屉图标关闭均复用 ModalClose，仅排除页签关闭",()=>{
