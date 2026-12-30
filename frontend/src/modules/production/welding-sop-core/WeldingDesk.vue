@@ -232,12 +232,12 @@ defineExpose({goBack})
 
         <strong v-if="choosing">选择待编制物料</strong>
         <AppSearchTagInput ref="searchBox" v-model="search" :disabled="writeBusy" aria-label="搜索物料" placeholder="物料编码、物料名称或 BOM 编码" @query="list(choosing)" />
+        <span v-if="!mobile" class="uc-pager">{{ rows.length===500?"前 500":rows.length }} 条</span>
         <ActionBar desk :actions="[
           defineAction('create', { label: '+ 新建 SOP', visible: manage && !choosing, enabled: !writeBusy, run: () => { search=[]; list(true) } }),
           defineAction('query', { label: reading ? '查询中…' : '查询', enabled: !writeBusy, run: () => searchBox?.submit() }),
           defineAction('showList', { visible: choosing || !!(!mobile && reading && currentCode), label: '返回列表', enabled: !choosing || !writeBusy, run: () => { if (choosing) { search=[]; list() } else back() } })
         ]" />
-        <span v-if="!mobile" class="uc-pager">{{ rows.length===500?"前 500":rows.length }} 条</span>
       </form>
       <div v-if="error || (mobile && !reading && !rows.length)" role="status"><AppSearchEmpty :terms="error ? [] : search" @clear="searchBox?.clear()">{{ error || "未找到符合条件的物料" }}</AppSearchEmpty></div>
       <div v-if="mobile" class="scroll">
@@ -272,6 +272,9 @@ defineExpose({goBack})
 .welding-desk :deep(.report-sort-button svg) { color:#526579; }
 .welding-desk :deep(.table-core-body-wrapper td) { padding-block:0; font-size:12px; }
 .uc-bar { flex:none; padding:8px 12px; border-bottom:1px solid #dce4ee; }
+.uc-bar > .uc-pager { margin-left:0; }
+.welding-desk:not(.mobile) > .uc-bar { padding-right:0; }
+.welding-desk:not(.mobile) > .uc-bar :deep(.desk-commands > [data-action="create"]) { order:1; }
 input { font:inherit; width:248px; min-width:0; height:28px; padding:0 8px; border:1px solid #637388; border-radius:4px; }
 input::placeholder { color:#526579; }
 .scroll { flex:1; min-height:0; overflow:auto; }

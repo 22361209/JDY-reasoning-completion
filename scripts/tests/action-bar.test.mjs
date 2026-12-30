@@ -44,3 +44,9 @@ test("更多菜单禁用项透明无框并明确显示不可点击",()=>{
   const css=read("styles/workspace.css").split(".action-bar .command-panel button.app-button:disabled {")[1].split("}")[0]
   for (const rule of ["background: transparent","border: 0","color: #64748b","cursor: not-allowed","opacity: 1"]) assert.ok(css.includes(rule),rule)
 })
+
+test("焊接 SOP 桌面计数紧邻动作条之前，新建按钮靠右",()=>{
+  const desk=read("modules/production/welding-sop-core/WeldingDesk.vue")
+  assert.match(desk,/<span v-if="!mobile" class="uc-pager">[^<]*rows\.length[^<]*<\/span>\s*<ActionBar desk/)
+  assert.match(desk,/\.desk-commands > \[data-action="create"\]\)\s*\{\s*order:\s*1;/)
+})

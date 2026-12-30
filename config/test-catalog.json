@@ -88892,8 +88892,8 @@
       "sha256": "62696d2964f7698956061f396f6dea18200da7ffba329ad991093e71f8b57592"
     },
     "scripts/tests/action-bar.test.mjs": {
-      "count": 7,
-      "sha256": "ede047ebdaa73817a9f19036c5ac25c650243dfec7dc47eb659d46c1ac23a1da"
+      "count": 8,
+      "sha256": "4f864fcaec02af21dcb46f52f053aecb0a7fdb8ab80fa7496dfa9db51043f638"
     },
     "scripts/tests/button-components.test.mjs": {
       "count": 8,
