@@ -24,6 +24,16 @@ import { useAppFeedback } from "/src/components/ui/useAppFeedback.ts"
 import "/src/styles/tokens.css"
 import "/src/styles/base.css"
 import "/src/styles/workspace.css"
+import ExportSource from "/src/modules/sales/export-doc-core/ExportSource.vue"
+import SettingsDialog from "/src/components/SettingsDialog.vue"
+import FeedbackToast from "/src/components/FeedbackToast.vue"
+import {useSessionStore} from "/src/stores/session"
+import "/src/modules/print/printControls.css"
+import "/src/features/shipment-photo/photos.css"
+window.session=useSessionStore()
+const example=ref(""),attempt=ref(0)
+window.example=value=>example.value=value
+window.submit=()=>attempt.value++
 const feedback = window.feedback = useAppFeedback()
 const visible=ref(false), dirty=ref(false), busy=ref(false), drawer=ref(false)
 window.openPanel=(edited=false,side=false)=>{
@@ -34,13 +44,17 @@ window.openPanel=(edited=false,side=false)=>{
 window.lock=value=>busy.value=value
 const app=createApp({render:()=>[
   h(AppFeedbackHost),h(AppConfirmHost),
+  example.value==="raw"?h("dialog",{ref:el=>{if(el&&!el.open)el.showModal()}}):null,
+  example.value==="export"?h(ExportSource,{active:true,reading:false,writing:false,error:"",save:async()=>{},options:{lines:[],branches:[]}}):null,
+  example.value==="settings"||example.value==="clean"?h(SettingsDialog,{label:"设置",class:example.value==="clean"?"pt-overlay clean":"settings-modal",size:example.value==="clean"?"full":"md"}):null,
+  example.value==="retry"?h(FeedbackToast,{message:"库存上限不能低于最低安全量。",attempt:attempt.value}):null,
   h("button",{id:"origin",onClick:()=>window.openPanel()},"打开"),
   h("p",{id:"anchor"},"固定行"),
   visible.value?h(drawer.value?AppDrawer:AppDialog,{
     size:"sm",title:"测试表单",dirty:dirty.value,busy:busy.value,onClose:()=>visible.value=false
   },()=>h("input",{id:"draft"})):null
 ]})
-for (const [name,component] of Object.entries({AppButton,ControlIcon,DialogFooter,ModalClose})) app.component(name,component)
+for (const [name,component] of Object.entries({AppButton,ControlIcon,DialogFooter,ModalClose,PaginationBar})) app.component(name,component)
 app.mount("#fixture")
 `
 let browser, page
@@ -133,4 +147,88 @@ test("确认按顺序显示，重复提交不授权，必填、选填和取消�
   await page.locator(".action-confirm footer button").last().click()
   await page.keyboard.press("Escape")
   assert.deepEqual(await page.evaluate(()=>window.answers),[false,false,"规格错误","",null])
+})
+
+test("原生 close 结算当前确认，串行队列继续，表单强关保护草稿",async()=>{
+  await page.evaluate(()=>{
+    const ask=window.feedback.confirm
+    window.answers=Promise.all([ask({title:"第一",message:"A"}),ask({title:"第二",message:"B",requireReason:true})])
+  })
+  await page.locator(".action-confirm[open]").evaluate(el=>el.close())
+  await page.waitForSelector('.action-confirm[open][aria-label="第二"]')
+  await page.keyboard.press("Escape")
+  assert.deepEqual(await page.evaluate(()=>window.answers),[false,null])
+  await page.click("#origin")
+  await page.locator(".app-dialog[open]").evaluate(el=>el.close())
+  await page.waitForSelector(".app-dialog",{state:"detached"})
+  await page.evaluate(()=>window.openPanel(true))
+  await page.fill("#draft","仍在")
+  await page.locator(".app-dialog[open]").evaluate(el=>el.close())
+  await page.getByText("继续编辑",{exact:true}).click()
+  assert.equal(await page.inputValue("#draft"),"仍在")
+  await page.keyboard.press("Escape")
+  await page.getByText("放弃并关闭",{exact:true}).click()
+})
+test("账套和登录代次变化均取消活动确认与排队请求",async()=>{
+  for(const field of ["accountSetId","loginEpoch"]){
+    await page.evaluate(()=>{
+      const ask=window.feedback.confirm
+      window.answers=Promise.all([ask({title:"当前",message:"A"}),ask({title:"排队",message:"B",requireReason:true})])
+    })
+    await page.waitForSelector(".action-confirm[open]")
+    await page.evaluate(key=>{window.session[key].value=key==="loginEpoch"?1:"另一个账套"},field)
+    assert.deepEqual(await page.evaluate(()=>window.answers),[false,null])
+    assert.equal(await page.locator("dialog[open]").count(),0)
+  }
+})
+test("v-if 卸载未 close 的原生窗口后，既有和新消息可见，同文案合并且最多五条",async()=>{
+  await page.evaluate(()=>window.example("raw"))
+  await page.waitForSelector("dialog[open]")
+  await page.evaluate(()=>{window.feedback.info("保留",{persistent:true})})
+  await page.waitForSelector("dialog .app-feedback:popover-open")
+  await page.evaluate(()=>window.example(""))
+  const visible=page.locator("body > .app-feedback:popover-open .app-notice")
+  await visible.first().waitFor()
+  await page.evaluate(()=>{for(let i=0;i<10;i++)window.feedback.error("同一错误")})
+  assert.equal(await visible.count(),2)
+  await page.evaluate(()=>{for(let i=0;i<9;i++)window.feedback.info("新消息"+i)})
+  assert.equal(await visible.count(),5)
+  assert.match(await visible.last().textContent(),/新消息8/)
+  while(await visible.count())await visible.first().locator("button").click()
+})
+test("导出来源、系统设置和全屏预览保留页面尺寸",async()=>{
+  await page.setViewportSize({width:1440,height:900})
+  for (const [key,width] of [["export",1120],["settings",460],["clean",1440]]) {
+    await page.evaluate(k=>window.example(k),key)
+    const panel=page.locator(".app-dialog[open]")
+    const rect=await panel.boundingBox()
+    assert.equal(rect.width,width,key)
+    if(key==="clean")assert.equal(rect.height,900)
+    if(key==="settings")assert.equal(await panel.evaluate(el=>getComputedStyle(el).paddingLeft),"16px")
+    await page.evaluate(()=>window.example(""))
+    await panel.waitFor({state:"detached"})
+  }
+})
+test("390×844 确认与反馈所有操作的触控热区至少 44×44",async()=>{
+  await page.setViewportSize({width:390,height:844})
+  await page.evaluate(()=>{void window.feedback.confirm({title:"手机", message:"确认操作？"})})
+  await page.waitForSelector(".action-confirm[open]")
+  await page.evaluate(()=>{window.feedback.info("操作",{persistent:true,action:{label:"再试",run(){}}})})
+  await page.waitForSelector(".app-feedback:popover-open")
+  const boxes=await page.locator(".action-confirm[open] button").evaluateAll(list=>list.map(el=>[el.offsetWidth,el.offsetHeight]))
+  assert.equal(boxes.length,5)
+  assert.ok(boxes.every(([w,h])=>w>=44&&h>=44),JSON.stringify(boxes))
+  await page.getByText("再试",{exact:true}).click()
+  await page.keyboard.press("Escape")
+})
+test("3.8 秒后相同库存错误随再次提交重新显示",async()=>{
+  await page.clock.install()
+  await page.evaluate(()=>window.example("retry"))
+  const toast=page.locator(".app-feedback:popover-open")
+  await toast.waitFor()
+  await page.clock.fastForward(3900)
+  await toast.waitFor({state:"detached"})
+  await page.evaluate(()=>window.submit())
+  await toast.waitFor()
+  await page.evaluate(()=>window.example(""))
 })

@@ -309,6 +309,8 @@ test("模板监听在权限声明后同步初始化，切账套或角色清空�
     const printTemplates={value:rows},printTemplateMessage={};
     const mutation=async()=>({ok:scenario==="refresh",status:409,accountConflict:scenario==="account"});
     const runAction=execute(actionSource+"\nreturn templateAction;",{printBusy:{},printTemplateEdited:{},printDesigning:{},
+      printLoadEpoch:1,session:{accountSetId:{value:"A"}},accountSetSwitching:{value:false},
+      canManagePrintTemplates:{value:true},activeEntryId:{value:"print-template-settings"},
       printTemplates,printTemplateMessage,appFeedback:{confirm:async()=>true},selectPrintTemplate(){},beginTemplateSave:()=>({current:()=>true,finish(){}}),
       renamePrintTemplate:mutation,archivePrintTemplate:mutation,fetchPrintTemplates:async()=>({ok:false})});
     await runAction(action,row,"改名");

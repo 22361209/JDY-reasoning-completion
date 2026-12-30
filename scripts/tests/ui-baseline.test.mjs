@@ -321,7 +321,7 @@ test("fitment uses the shared grid and a viewport-limited drawer", async () => {
   assert.match(dialog, /size="lg" :active="active"/);
   const shared = await read("frontend/src/components/ui/AppDialog.vue");
   assert.match(shared, /max-width:96vw; max-height:92dvh;[^]*margin:auto/);
-  assert.match(shared, /data-size=lg\] \{ width:960px/);
+  assert.match(shared, /:where\(\.app-dialog\[data-size=lg\]\) \{ width:960px/);
   assert.match(shared, /@pointerdown\.capture=[^]*@pointercancel=[^]*@click=/);
   assert.doesNotMatch(await read("frontend/src/modules/master-data/product/ProductBatchDialog.vue"), /align-items:end/);
 });

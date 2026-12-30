@@ -69,7 +69,7 @@ defineExpose({ ask, cancel: () => finish() });
 
 <template>
   <Teleport to="body">
-    <dialog ref="panel" :aria-label="options.title || '确认操作'" class="action-confirm" @cancel.prevent
+    <dialog ref="panel" :aria-label="options.title || '确认操作'" class="action-confirm" @cancel.prevent @close="!panel?.open && finish()"
       @pointerdown.capture="dismiss.pointerdown" @pointercancel="dismiss.pointercancel" @click="dismiss.click">
       <header><strong>{{ options.title || '确认操作' }}</strong><ModalClose inline @close="dismiss.close" /></header>
       <p>{{ message }}</p>
@@ -87,10 +87,15 @@ defineExpose({ ask, cancel: () => finish() });
 </template>
 
 <style scoped>
-.action-confirm { width:min(440px,90vw); box-sizing:border-box; padding:16px; border:1px solid #a2afbf; border-radius:6px; background:white; color:#1b324a; overflow-wrap:anywhere; }
+.action-confirm { width:min(440px,90vw); box-sizing:border-box; padding:16px; border:1px solid var(--doc-field-line, #718299); border-radius:6px; background:white; color:#1b324a; overflow-wrap:anywhere; }
 .action-confirm header,.action-confirm footer { display:flex; align-items:center; justify-content:space-between; gap:10px; }
 .action-confirm footer { justify-content:flex-end; margin-top:14px; }
 .action-confirm p { white-space:pre-line; }
 .action-confirm textarea { display:block; width:100%; box-sizing:border-box; font:inherit; resize:vertical; }
 .action-confirm [role=alert] { color:#942417; }
+.action-confirm::backdrop { background:#15284466; }
+@media (max-width: 640px) {
+  .action-confirm :deep(button.modal-close.modal-close-inline) { width:44px; height:44px; min-width:44px; min-height:44px; }
+  .action-confirm footer :deep(button.app-button) { min-height:44px; }
+}
 </style>

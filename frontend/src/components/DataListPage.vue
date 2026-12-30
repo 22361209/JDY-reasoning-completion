@@ -498,7 +498,7 @@
             <button type="button" :disabled="stockAlertSettingsBusy" @click="closeStockAlertSettings">关闭</button>
             <button class="primary-action" type="submit" :disabled="!canMaintainStockAlert || stockAlertSettingsBusy" data-testid="stock-alert-save">保存</button>
           </div>
-          <FeedbackToast :message="stockAlertSettingsMessage" tone="info" />
+          <FeedbackToast :message="stockAlertSettingsMessage" :attempt="stockAlertAttempt" tone="info" />
         </form>
         <div class="stock-alert-settings-table">
           <TableCore test-id="stock-alert-settings-grid" :columns="stockAlertColumns"
@@ -760,6 +760,7 @@ const visibleStockAlertSettings = computed(() => activeStockAlertProduct.value
   : stockAlertSettings.value);
 const stockAlertSettingsOpen = ref(false);
 const stockAlertSettingsMessage = ref("");
+const stockAlertAttempt = ref(0);
 const editingAlert = ref<StockAlertSetting>();
 const stockAlertSettingForm = reactive({
   productCode: "",
@@ -2111,6 +2112,8 @@ async function loadStockAlertSettings() {
 
 async function submitStockAlertSetting() {
   if (!stockAlertSettingsOpen.value || !canMaintainStockAlert.value || stockAlertSettingsBusy.value) return;
+  stockAlertSettingsMessage.value = "";
+  stockAlertAttempt.value++;
   const productCode = activeStockAlertProduct.value?.productCode ?? stockAlertSettingForm.productCode.trim();
   const warehouseCode = stockAlertSettingForm.warehouseCode.trim();
   const safetyQty = String(stockAlertSettingForm.safetyQty).trim();

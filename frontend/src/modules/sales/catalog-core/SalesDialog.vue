@@ -7,7 +7,7 @@ const emit = defineEmits<{ close: [] }>()
 <template>
   <AppDialog :title="title" :busy="busy" :dirty="dirty" class="sales-dialog" header-class="uc-bar" :class="{ wide }" :size="wide ? 'xl' : 'md'" @close="emit('close')">
     <div class="sales-body"><slot /></div>
-    <template v-if="$slots.actions" #actions><slot name="actions" /></template>
+    <template v-if="$slots.actions" #actions="{ close }"><slot name="actions" :close="close" /></template>
     <FeedbackToast :message="error" tone="error" />
   </AppDialog>
 </template>

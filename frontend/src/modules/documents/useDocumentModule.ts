@@ -1873,6 +1873,13 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       ? config.partyOptions?.()[0] ?? option
       : option;
     const defaultCurrency = selectedOption.defaultCurrencyCode ?? "CNY";
+    const replacing = config.saveType === "salesOut" && form.confirmedCustomerCode !== selectedOption.code;
+    const prefill = form.tradeType && !form.billNo && (replacing || (!form.sourceOrderNo && !form.lines.some(sourceLocked)));
+    if (prefill && defaultCurrency !== form.currency) {
+      const current = captureStockCountRequest();
+      const previous = form.partyCode;
+      if (!await confirmCurrency(form) || !current() || !canEdit.value || previous !== form.partyCode) return;
+    }
     if (config.saveType === "salesOut") {
       if (form.confirmedCustomerCode !== selectedOption.code) {
         form.lines = [];
@@ -1881,8 +1888,6 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       }
       syncNoticeCustomer(selectedOption.code);
     }
-    const prefill = form.tradeType && !form.billNo && !form.sourceOrderNo && !form.lines.some(sourceLocked);
-    if (prefill && defaultCurrency !== form.currency && (!await confirmCurrency(form) || !canEdit.value)) return;
     if (form.tradeType && (form.partyId!==selectedOption.id || form.partyCode!==selectedOption.code))
       form.lines.forEach(line=>sourceLocked(line) ? clearPartner(line) : clearPrice(line,line.priceSource==="MANUAL"));
     form.partyCode = selectedOption.code;
@@ -1895,6 +1900,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       form.lines.forEach(line => void lookup(form,line));
     }
     focusNextAfterSelector(selectorId);
+    return true;
   }
 
   function masterOptionsForType(type: string): MasterOption[] | undefined {

@@ -216,7 +216,13 @@ async function chooseArchive(id:string){
   message.value=""
   loadSpec(archive.value.find(s=>s.specId===id))
 }
-async function discard(){return !editing.value || await appFeedback.confirm({ title: "确认操作", message: "放弃未发布的规程修改？", danger: true })}
+async function discard(){
+  if (!editing.value) return true
+  const owner=scope, key=accessKey(), source=product.value
+  const accepted=await appFeedback.confirm({ title: "确认操作", message: "放弃未发布的规程修改？", danger: true })
+  return accepted && owner===scope && !owner.signal.aborted && !props.paused &&
+    key===accessKey() && source===product.value && editing.value
+}
 async function loadProduct(p?:Product){
   checked.value=[];openPayload=""
   baseline.value=undefined;archive.value=[];product.value=p;loadSpec()
@@ -244,16 +250,27 @@ async function find(){
 }
 async function changeProduct(event:Event){
   const el=event.target as HTMLSelectElement
-  if(editing.value && !await discard()){el.value=product.value?.id??"";return}
-  void run(()=>loadProduct(products.value.find(p=>p.id===el.value)))
+  const id=el.value, owner=scope, from=product.value, key=accessKey()
+  const target=products.value.find(p=>p.id===id)
+  if ((editing.value && !await discard()) || owner!==scope || owner.signal.aborted || props.paused ||
+      key!==accessKey() || busy.value || product.value!==from || (target && !products.value.includes(target))) {
+    el.value=product.value?.id??""
+    return
+  }
+  void run(()=>loadProduct(target))
 }
 async function upload(event:Event){
   const input=event.target as HTMLInputElement,file=input.files?.[0]
   input.value=""
-  if(!file||!product.value||editing.value && !await discard())return
+  const target=product.value, version=latest.value?.version??0, owner=scope, key=accessKey()
+  if(!file || !target || !canSpec.value || (editing.value && !await discard()))return
+  const current=()=>scope===owner && !owner.signal.aborted && !props.paused && canSpec.value &&
+    key===accessKey() && product.value?.id===target.id && (latest.value?.version??0)===version
+  if(!current())return
   void run(async()=>{
-    const drawing=await writes.upload(product.value!.id,latest.value?.version??0,file)
-    await loadProduct(product.value)
+    const drawing=await writes.upload(target.id,version,file)
+    if(!current())return
+    await loadProduct(target)
     if(canSpec.value&&canRead.value)edit()
     message.value="图版 V"+drawing.version+" 已发布"
   },writing)
@@ -575,8 +592,12 @@ watch(canView,allowed=>{
 },{flush:"sync"})
 watch([()=>props.target,busy,()=>props.paused],async ([target,pending])=>{
   if(!target||pending||props.paused)return
+  const owner=scope,key=accessKey(),sourceDoc=doc.value
+  const accepted=canView.value && (!sheetDirty.value || await leave())
+  if(props.target!==target)return
   emit("consumed")
-  if(!canView.value||sheetDirty.value && !await leave())return
+  if(!accepted || owner!==scope || owner.signal.aborted || key!==accessKey() || props.paused ||
+      !canView.value || busy.value || doc.value!==sourceDoc)return
   void run(()=>detail(target.id,target.summary))
 },{immediate:true})
 if(!props.target && mode.value==="list")reloadHistory()

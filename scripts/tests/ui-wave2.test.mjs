@@ -1687,7 +1687,7 @@ test("mobile collaboration protects in-flight edits and reserves 44px close targ
   const mobile=read("modules/mobile/MobileWorkspace.vue"), bell=read("modules/collaboration/Bell.vue");
   assert.match(mobile,/:account="collab.available.value \? session.accountSetId.value : ''"/);
   assert.match(mobile,/function protect\([^}]+collab\.writing\.value[^}]+preventDefault/);
-  assert.match(mobile,/function navigate\([^}]+collab\.writing\.value[^}]+请等待协同/);
+  assert.match(mobile,/function canNavigate\([^}]+collab\.writing\.value[^}]+请等待协同[^]*?function navigate\([^}]+!canNavigate\(\)/);
   for(const field of ["due","selected","dept","role","search"])
     assert.match(bell,new RegExp('<[^>]+v-model="'+field+'"[^>]+:disabled="busy"'));
   for(const action of ["read","cancel","complete"])

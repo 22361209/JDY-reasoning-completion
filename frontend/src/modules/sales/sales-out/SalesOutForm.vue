@@ -374,9 +374,10 @@ function resetSourceColumns() {
   });
 }
 
-function selectPartyOption(option: MasterOption) {
-  document.selectPartyOption(option, "sales-out-party");
-  if (document.form.partyCode === option.code) void openSourceSelector();
+async function selectPartyOption(option: MasterOption) {
+  const { id, code } = option;
+  if (!await document.selectPartyOption(option, "sales-out-party")) return;
+  if (document.form.partyCode === code && (!document.form.tradeType || document.form.partyId === id)) await openSourceSelector();
 }
 
 function allocatedSourceQty(source: SelectableDeliveryNoticeLine) {

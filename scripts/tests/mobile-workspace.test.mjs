@@ -263,7 +263,7 @@ test("pending receipt GET leaves immediately and ignores a late response after r
   assert.ok(d.requests[2].signal.aborted)
   assert.equal(await reload,false)
   assert.match(read(transferRoot+"MobileTransferReceiveView.vue"),/:disabled="writing \|\| uncertain" @click="leave"/)
-  assert.match(workspace,/receive.value.writing \|\| receive.value.uncertain/)
+  assert.match(workspace,/receive.value\?\.writing \|\| receive.value\?\.uncertain/)
   assert.doesNotMatch(workspace.slice(workspace.indexOf("function navigate(")),/receive.value\??\.busy/)
 })
 

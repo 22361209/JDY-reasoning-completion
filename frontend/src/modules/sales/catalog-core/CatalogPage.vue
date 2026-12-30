@@ -127,6 +127,13 @@ const titles={profile:"编辑目录信息",packaging:"修改物料包装",price:
 const draft=ref<Record<string,string>>({})
 const zh=ref(false),en=ref(false),amount=ref("")
 const pack=ref({} as Packaging)
+const originalEdit = ref("")
+function editSnapshot() {
+  if (edit.value === "profile") return JSON.stringify([draft.value, zh.value, en.value])
+  if (edit.value === "packaging") return JSON.stringify(pack.value)
+  return edit.value === "price" ? amount.value : ""
+}
+const editDirty = computed(() => (edit.value === "profile" || edit.value === "packaging" || edit.value === "price") && editSnapshot() !== originalEdit.value)
 function open(kind:Exclude<typeof edit.value,undefined>,row:Item) {
   cancelChoices()
   row=items.value.find(item=>item.productId===row.productId) ?? row
@@ -141,6 +148,7 @@ function open(kind:Exclude<typeof edit.value,undefined>,row:Item) {
     const v=row[packaging[key]]
     pack.value[key]=key==="carton" || key==="bag"?v || "":decimal(v)
   }
+  originalEdit.value = editSnapshot()
 }
 async function save() {
   const row=current.value!
@@ -292,7 +300,7 @@ async function output() {
       <FitmentEditor ref="editor" :account="account" :product="fitment.productId" :manage="fitmentManage"
         @dirty="change" @writing="emit('writing',$event)" @saved="run(()=>load())" />
     </MasterDialog>
-    <SalesDialog v-if="edit" :title="titles[edit]+(edit==='export'?'':' · '+current?.bld)" :busy="writing" :error="error" @close="closeDialog">
+    <SalesDialog v-if="edit" :dirty="editDirty" :title="titles[edit]+(edit==='export'?'':' · '+current?.bld)" :busy="writing" :error="error" @close="closeDialog">
       <img v-if="edit==='photo'" :src="pictures.get(current!.productId)" :alt="current?.bld">
       <div v-else-if="edit==='export'" class="sales-form">
         <label>目录语言<select v-model="language" :disabled="busy" @change="selectDefault">
@@ -310,8 +318,8 @@ async function output() {
         <small class="span">保存将同步更新物料主档。重量与体积最多 8 位小数。</small>
       </div>
       <div v-else class="sales-form"><label class="span">标准含税目录价（元）<input v-model.trim="amount" placeholder="最多 6 位小数，留空清除"></label></div>
-      <template #actions>
-        <button class="uc-btn" :disabled="writing" @click="closeDialog">关闭</button>
+      <template #actions="{ close }">
+        <button class="uc-btn" :disabled="writing" @click="close">关闭</button>
         <button v-if="edit==='export'" class="uc-btn" :disabled="busy||!templateId" @click="run(output)">确认导出</button>
         <button v-else-if="edit!=='photo'" class="uc-btn" data-kind="primary" :disabled="busy" @click="run(save)">保存</button>
       </template>

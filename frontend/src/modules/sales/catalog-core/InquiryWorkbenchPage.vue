@@ -144,6 +144,10 @@ function pendingNumbers(line:Line) {
 function allIssued(line:Line) {
   return pendingNumbers(line).every(n=>issued.has(numberKey(n)))
 }
+const originalChoice = ref("")
+const choiceSnapshot = () => JSON.stringify([number.value, kind.value, remark.value, selected.value])
+const choiceDirty = computed(() => (dialog.value === "新品评估" || dialog.value === "追加号码") &&
+  originalChoice.value !== choiceSnapshot())
 function pick(action:"选择正式客户"|"追加号码"|"新品评估",r?:Line) {
   dialog.value=action
   current.value=r
@@ -151,6 +155,8 @@ function pick(action:"选择正式客户"|"追加号码"|"新品评估",r?:Line)
   choices.value=[]
   number.value=r ? pendingNumbers(r).find(n=>!issued.has(numberKey(n))) || pendingNumbers(r)[0] || "" : ""
   kind.value="OE"
+  selected.value=""
+  originalChoice.value=choiceSnapshot()
   requestId=clientUuid()
   void search()
 }
@@ -285,7 +291,7 @@ async function records() {
         </span>
       </template>
     </TableCore>
-    <SalesDialog v-if="dialog" :title="dialog" :busy="busy || poolBusy" :error="error" :wide="dialog==='潜在客户池'||dialog==='询价历史'" @close="close">
+    <SalesDialog v-if="dialog" :dirty="choiceDirty" :title="dialog" :busy="busy || poolBusy" :error="error" :wide="dialog==='潜在客户池'||dialog==='询价历史'" @close="close">
       <ProspectPoolDrawer v-if="dialog==='潜在客户池'" @busy="poolBusy=$event" picker :quick="quick" :selected="party.id" @choose="choose" @invalid="id=>{if(id===party.id) choose('PROSPECT')}" />
       <template v-else-if="dialog==='询价历史'">
         <p>{{ party.name || '全部客户' }} · 最近 100 条记录</p>
@@ -325,8 +331,8 @@ async function records() {
           <select v-model="selected"><option value="">请选择</option><option v-for="c in choices" :key="c.id" :value="c.id">{{ c.code }} {{ c.name }}</option></select>
         </label>
       </div>
-      <template #actions>
-        <button class="uc-btn" :disabled="busy || poolBusy" @click="!(busy || poolBusy) && close()">关闭</button>
+      <template #actions="{ close: dismiss }">
+        <button class="uc-btn" :disabled="busy || poolBusy" @click="dismiss">关闭</button>
         <button v-if="dialog==='确认报价'" class="uc-btn" data-kind="primary" :disabled="busy || blocked || result?.differentPrices && !confirmed" @click="run(receipt)">确认报价</button>
         <button v-else-if="['选择正式客户','追加号码','新品评估'].includes(dialog)" class="uc-btn" data-kind="primary" :disabled="busy || !selected" @click="run(confirmChoice)">{{ dialog==='新品评估'?'发送协同任务':dialog==='追加号码'?'确认追加':'选择' }}</button>
       </template>

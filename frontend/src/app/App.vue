@@ -1034,7 +1034,7 @@ import { pushDownMaterialIssueScrap } from "../services/productionApi";
 import { switchCurrentAccountSet, type SystemAccountSet } from "../services/systemApi";
 import { usePreferenceStore } from "../stores/preferences";
 import { useSessionStore } from "../stores/session";
-import { type WorkTabKind, useTabStore } from "../stores/tabs";
+import { type LeaveApproval, type WorkTabKind, useTabStore } from "../stores/tabs";
 interface ShellEntry {
   id: string;
   label: string;
@@ -1242,8 +1242,8 @@ function newSibling() {
   if (entry) void openEntry(entry);
   else void openCreateListRecord({listKey:tab.entryId.replace(/-form$/, "-list")});
 }
-function openForm(entryId:string,title:string,module:string,billNo?:string) {
-  return tabs.openDocumentTab({entryId,title,module,billNo,documentType:workspaceType(entryId)});
+function openForm(entryId:string,title:string,module:string,billNo?:string,approval?:LeaveApproval) {
+  return tabs.openDocumentTab({entryId,title,module,billNo,documentType:workspaceType(entryId)},approval);
 }
 const lastMold = ref("");
 provide("workspaceDirect",openDirect);
@@ -1472,7 +1472,7 @@ const salesPages = new Map<string, import("vue").Component>([
 const salesEntries = typedModuleCatalog.flatMap(m => m.groups.flatMap(g => g.entries)).filter(e => salesPages.has(e.id));
 const qualityEntries=typedModuleCatalog.flatMap(m=>m.groups.flatMap(g=>g.entries)).filter(e=>e.id.startsWith("quality-"));
 const inspections=inspectionTabs(tabs,()=>qualityAllowed(inspectionEntry) && !accountSetSwitching.value,
-  ()=>session.hasPermission("quality.inspection.record"));
+  ()=>session.hasPermission("quality.inspection.record"),()=>qualityScope.value);
 const qualityPublication=ref<{id:string}>();
 function switchWorkspace(page:MobilePage="home") {
   if (accountSetSwitching.value) return;
@@ -2077,8 +2077,10 @@ async function openDirect(hit: SearchHit) {
   const entry = typedModuleCatalog.flatMap(m=>m.groups.flatMap(g=>g.entries)).find(e=>e.id===id);
   if (!entry || !canOpenEntry(entry) || (hit.kind==="oe" && !fitmentAllowed.value)) return;
   if (id === cashTransferTabId) {
-    if (tabs.activeTab.value?.discardOnLeave && !await tabs.confirmLeave(id)) return;
-    const opened = openForm(id,entry.label,entry.module,billNo);
+    const guard = !!tabs.activeTab.value?.discardOnLeave;
+    const approval = guard ? await tabs.confirmLeave(tabs.documentTarget(id,workspaceType(id),billNo)) : undefined;
+    if (guard && (!approval || !canOpenEntry(entry))) return;
+    const opened = openForm(id,entry.label,entry.module,billNo,approval);
     if (opened && (opened.created || opened.tab.loadFailed)) await refreshTab(opened.tab);
     return;
   }
@@ -2125,7 +2127,6 @@ async function openEntry(entry: ShellEntry, stockAlertProduct: StockAlertProduct
   if (!canOpenEntry(entry)) {
     return;
   }
-  if (tabs.activeTab.value?.discardOnLeave && !await tabs.confirmLeave(entry.id)) return;
   const legacyFitment = entry.id === "product-fitment";
   if (legacyFitment) {
     const catalog = salesEntries.find(item => item.id === "sales-catalog");
@@ -2133,8 +2134,10 @@ async function openEntry(entry: ShellEntry, stockAlertProduct: StockAlertProduct
     entry = catalog;
   }
   if(entry.id==="quality-daily") {
+    const owner=qualityScope.value;
+    await inspections.open();
+    if (owner!==qualityScope.value || !qualityAllowed(inspectionEntry) || activeEntryId.value!==inspectionEntry) return;
     activeModuleName.value=entry.module;
-    inspections.open();
     closeNavigation();
     return;
   }
@@ -2149,23 +2152,27 @@ async function openEntry(entry: ShellEntry, stockAlertProduct: StockAlertProduct
   const documentType = documentPermissionTypeByTabId(entry.id);
   const documentReadOnlyEntry = entry.mode === "form" && documentType && !hasDocumentPermission(session.hasPermission, documentType, "create");
   const effectiveEntry = documentReadOnlyEntry ? { ...entry, mode: "list" as WorkTabKind, dirty: false } : entry;
-  activeModuleName.value = effectiveEntry.module;
   const isQuery = effectiveEntry.mode === "list" || effectiveEntry.mode === "report";
   const id = effectiveEntry.mode === "list" && effectiveEntry.id !== "purchase-order-tracking" && !effectiveEntry.id.endsWith("-list") && !effectiveEntry.id.endsWith("-report") ? `${effectiveEntry.id}-list` : effectiveEntry.id;
+  const isForm = effectiveEntry.mode==="form" && workspaceType(id);
+  const guard = !!tabs.activeTab.value?.discardOnLeave;
+  const approval = guard ? await tabs.confirmLeave(isForm ? tabs.documentTarget(id,isForm) : id) : undefined;
+  if (guard && (!approval || !canOpenEntry(entry))) return;
+  activeModuleName.value = effectiveEntry.module;
   const previousPendingTodo = pendingTodosByList[id];
   if (effectiveEntry.mode === "list") {
     if (pendingTodo) pendingTodosByList[id] = pendingTodo;
     else delete pendingTodosByList[id];
   }
-  const opened = effectiveEntry.mode==="form" && workspaceType(id)
-    ? openForm(id,effectiveEntry.label,effectiveEntry.module)?.created
+  const opened = isForm
+    ? openForm(id,effectiveEntry.label,effectiveEntry.module,undefined,approval)?.created
     : tabs.openTab({
     id,
     title: isQuery && !effectiveEntry.label.includes("表") && !effectiveEntry.label.includes("查询") ? `${effectiveEntry.label}列表` : effectiveEntry.label,
     module: effectiveEntry.module,
     kind: effectiveEntry.mode,
     dirty: effectiveEntry.mode === "form" ? effectiveEntry.dirty : false
-  });
+  },undefined,approval);
   if (opened && legacyFitment) fitmentRequest.value++;
   if (!opened && effectiveEntry.mode === "list") {
     if (previousPendingTodo) pendingTodosByList[id] = previousPendingTodo;
@@ -2183,7 +2190,9 @@ async function openEntry(entry: ShellEntry, stockAlertProduct: StockAlertProduct
 }
 
 async function openHelpTab(tab: WorkTab) {
-  if (!tabs.activeTab.value?.discardOnLeave || await tabs.confirmLeave(tab.id)) tabs.openTab(tab);
+  const guard = !!tabs.activeTab.value?.discardOnLeave;
+  const approval = guard ? await tabs.confirmLeave(tab.id) : undefined;
+  if (!guard || approval) tabs.openTab(tab,undefined,approval);
 }
 function selectWorkTab(id:string) {
   tabs.activeTabId.value=id;
@@ -2204,10 +2213,11 @@ function showDocumentList(id: string) {
   if (entry) openQueryEntry(entry);
 }
 
-function openQueryEntry(entry: ShellEntry) {
+async function openQueryEntry(entry: ShellEntry) {
   if(entry.id==="quality-daily") {
+    const owner=qualityScope.value;
+    if (!await inspections.list() || owner!==qualityScope.value || !qualityAllowed(inspectionEntry)) return;
     activeModuleName.value=entry.module;
-    inspections.list();
     closeNavigation();
     return;
   }
@@ -2334,14 +2344,16 @@ async function openMasterDataImport(payload: { listKey: string; type?: "productV
   if (!definition) {
     return;
   }
-  if (tabs.activeTab.value?.discardOnLeave && !await tabs.confirmLeave(masterDataImportTabId)) return;
+  const guard = !!tabs.activeTab.value?.discardOnLeave;
+  const approval = guard ? await tabs.confirmLeave(masterDataImportTabId) : undefined;
+  if (guard && !approval) return;
   const opened = tabs.openTab({
     id: masterDataImportTabId,
     title: "Excel 导入",
     module: "基础资料",
     kind: "shell",
     dirty: false
-  });
+  },undefined,approval);
   if (!opened) {
     return;
   }
@@ -2648,10 +2660,13 @@ watch(tabs.activeTabId,()=>{
 
 async function refreshTab(tab:WorkTab) {
   if (!tab.billNo || tab.externallyDeleted || tab.loadingDetail || tab.id!==tabs.activeTabId.value) return;
+  const no=tab.billNo, account=session.accountSetId.value;
   if (tab.externalConflict && !await appFeedback.confirm({ title: "确认操作", message: "重新加载将丢弃当前未保存修改，确认继续？", danger: true })) return;
-  const no=tab.billNo;
+  if (documentAppUnmounted || session.accountSetId.value!==account || tab.billNo!==no || tab.externallyDeleted ||
+      tab.loadingDetail || tab.id!==tabs.activeTabId.value || tabs.activeTab.value!==tab) return;
   const type=documentTypeByFormTabId(tab.entryId ?? "");
-  const current=()=>tabs.activeTab.value===tab && tab.billNo===no && !documentAppUnmounted;
+  const current=()=>tabs.activeTab.value===tab && tab.billNo===no && !documentAppUnmounted &&
+    account===session.accountSetId.value && !tab.externallyDeleted;
   tab.stale=false;
   tab.loadingDetail=true;
   tab.pendingWrites = Math.max(0, (tab.pendingWrites ?? 0) + 1);
@@ -2700,8 +2715,10 @@ async function openCreateListRecord(payload: { listKey: string; row?: Record<str
   }
   const no=payload.mode==="copy" ? "" : String((payload.listKey==="bom-list" ? payload.row?.id : payload.row?.billNo) ?? "").trim();
   if (payload.row && !no && payload.mode!=="copy") return;
-  if (tabs.activeTab.value?.discardOnLeave && !await tabs.confirmLeave(target.tabId)) return;
-  const opened = openForm(target.tabId,target.title,target.module,no);
+  const guard = !!tabs.activeTab.value?.discardOnLeave;
+  const approval = guard ? await tabs.confirmLeave(tabs.documentTarget(target.tabId,workspaceType(target.tabId),no)) : undefined;
+  if (guard && (!approval || !current())) return;
+  const opened = openForm(target.tabId,target.title,target.module,no,approval);
   activeModuleName.value = target.module;
   if (opened) opened.tab.listKey=payload.listKey;
   if (opened && no) {
@@ -2935,7 +2952,13 @@ async function templateAction(action:string,row:PrintTemplateConfig,name?:string
   if(row.isBuiltin || !row.version || !["archive","rename"].includes(action)) return;
   const archive=action==="archive";
   if(archive && row.isDefault) {printTemplateMessage.value="请先切换默认模板，再删除。";return;}
-  if(archive && !await appFeedback.confirm({ title: "确认操作", message: "确定删除「"+row.templateName+"」？模板将归档，保留历史修订。", danger: true })) return;
+  if (archive) {
+    const epoch=printLoadEpoch, account=session.accountSetId.value;
+    if(!await appFeedback.confirm({ title: "确认操作", message: "确定删除「"+row.templateName+"」？模板将归档，保留历史修订。", danger: true })) return;
+    if (epoch!==printLoadEpoch || account!==session.accountSetId.value || accountSetSwitching.value ||
+        !canManagePrintTemplates.value || printBusy.value || printTemplateEdited.value || printDesigning.value ||
+        activeEntryId.value!=="print-template-settings" || !printTemplates.value.includes(row) || row.isDefault) return;
+  }
   const templateName=name;
   if(!archive && (!templateName || templateName.length>120)) {if(templateName!==undefined) printTemplateMessage.value="名称须为 1 至 120 字";return;}
   const pending=beginTemplateSave();
@@ -3166,8 +3189,10 @@ async function openDocumentFromModule(
   const target=openableDocumentTarget(type);
   const request={entryId:target.tabId,documentType:type,title:target.title,module:target.module,billNo,collaborationContext};
   if (tabs.tabs.value.some(t=>t.documentType===type && t.billNo===billNo)) {
-    if (tabs.activeTab.value?.discardOnLeave && !await tabs.confirmLeave(target.tabId)) return;
-    const existing=tabs.openDocumentTab(request);
+    const guard = !!tabs.activeTab.value?.discardOnLeave;
+    const approval = guard ? await tabs.confirmLeave(tabs.documentTarget(target.tabId,type,billNo)) : undefined;
+    if (guard && (!approval || !captureDocumentAccess(type)())) return;
+    const existing=tabs.openDocumentTab(request,approval);
     if (!existing) return;
     if (existing.tab.loadFailed) await refreshTab(existing.tab);
     if (payload.sourceLineNo && tabs.activeTab.value===existing.tab) {
@@ -3184,8 +3209,10 @@ async function openDocumentFromModule(
   const origin = tabs.activeTabId.value;
   const result=await fetchDocumentDetail(type,billNo);
   if (!current() || tabs.activeTabId.value !== origin) return;
-  if (tabs.activeTab.value?.discardOnLeave && !await tabs.confirmLeave(target.tabId)) return;
-  const opened=tabs.openDocumentTab(request);
+  const guard = !!tabs.activeTab.value?.discardOnLeave;
+  const approval = guard ? await tabs.confirmLeave(tabs.documentTarget(target.tabId,type,billNo)) : undefined;
+  if (guard && (!approval || !current())) return;
+  const opened=tabs.openDocumentTab(request,approval);
   if (!opened?.created) {
     if (!opened && payload.createdDraft) tabs.overflowMessage.value=createdDraftTabOverflowMessage(target.title,billNo);
     return false;
@@ -3675,8 +3702,10 @@ async function openMasterRecord(
   const existingRecord = masterRecords[tabId];
   const existingTab = tabs.tabs.value.some((tab) => tab.id === tabId);
   if (existingRecord && existingTab) {
-    if (tabs.activeTab.value?.discardOnLeave && !await tabs.confirmLeave(tabId)) return;
-    tabs.activeTabId.value = tabId;
+    if (tabs.activeTab.value?.discardOnLeave) {
+      const approval = await tabs.confirmLeave(tabId);
+      if (!approval || !tabs.selectTab(tabId,approval)) return;
+    } else tabs.activeTabId.value = tabId;
     if (options.mode === "edit") {
       if ((existingRecord.sparsePatch && existingRecord.version === null) || !canEditMasterDataRecord(existingRecord.type, existingRecord.form.auditStatus)) {
         existingRecord.error = existingRecord.version === null ? "资料版本失效，请关闭此页并刷新列表后重新打开。" : "已审核资料不能直接编辑，请先执行反审核。";
@@ -3723,14 +3752,16 @@ async function openMasterRecord(
     error: persisted && requiresVersion && version === null ? "资料版本缺失，请返回列表刷新后重试。" : "",
   };
   const actionTitle = options.mode === "view" ? title : options.mode === "edit" ? `编辑${title}` : `新增${title}`;
-  if (tabs.activeTab.value?.discardOnLeave && !await tabs.confirmLeave(tabId)) return;
+  const guard = !!tabs.activeTab.value?.discardOnLeave;
+  const approval = guard ? await tabs.confirmLeave(tabId) : undefined;
+  if (guard && !approval) return;
   const opened = tabs.openTab({
     id: tabId,
     title: actionTitle,
     module: masterModule(payload.listKey),
     kind: "form",
     dirty: options.mode === "create" || options.mode === "copy"
-  });
+  },undefined,approval);
   if (!opened) {
     return;
   }
@@ -4469,7 +4500,10 @@ async function jumpCollab(task:CollabTask,line?:number) {
       collab.message.value="没有检验单查看权限，请联系管理员";
       return;
     }
-    const report=inspections.open(inspection.toLowerCase());
+    const owner=collab.scope.value;
+    const current=()=>owner===collab.scope.value && qualityAllowed(inspectionEntry) && session.hasPermission("quality.inspection.view");
+    const report=await inspections.open(inspection.toLowerCase(),undefined,current);
+    if (!current() || report?.id!==tabs.activeTabId.value) return;
     if(report && task.status==="OPEN") report.collaborationContext={taskId:task.id,summary:task.summary};
     return;
   }

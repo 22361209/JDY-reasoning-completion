@@ -325,7 +325,7 @@ test("SalesDialog defers Escape while busy and releases its modal layer after cl
   assertSharedDialog(read("SalesDialog.vue"))
   const page=read("InquiryWorkbenchPage.vue")
   assert.match(page,/:busy="busy \|\| poolBusy"/)
-  assert.ok(page.includes(':disabled="busy || poolBusy" @click="!(busy || poolBusy) && close()">关闭'))
+  assert.ok(page.includes(':disabled="busy || poolBusy" @click="dismiss">关闭'))
   const parent=mountSetup("InquiryWorkbenchPage.vue",{...dependencies,"./ProspectPoolDrawer.vue":pool})
   parent.state.dialog.value="潜在客户池"
   parent.state.poolBusy.value=true
@@ -514,4 +514,32 @@ test("catalog writes retain uncertain request ids, and English layouts suppress 
   assert.notEqual(request.body({version:1}).requestId,next)
   for(const value of ["BLD 中文目录","外箱 30×40","黑色",null]) assert.equal(api.englishText(value),"")
   assert.equal(api.englishText("300×400 mm"),"300×400 mm")
+})
+
+test("目录和询价按快照判定编辑，撤销输入恢复未修改，关闭动作使用共用守卫",async t=>{
+  t.mock.method(globalThis,"fetch",async()=>Response.json([]))
+  const page=mountSetup("CatalogPage.vue",dependencies,{active:true,inCatalog:true,account:"tenant"})
+  const inquiry=mountSetup("InquiryWorkbenchPage.vue",{...dependencies,"./ProspectPoolDrawer.vue":pool})
+  t.after(()=>{page.dispose();inquiry.dispose()})
+  const s=page.state
+  for(const [kind,field,name] of [["profile",s.draft,"itemNameEn"],["packaging",s.pack,"carton"],["price",s.amount]]){
+    s.open(kind,{productId:"a"})
+    assert.equal(s.editDirty.value,false)
+    const original=name?field.value[name]:field.value
+    const set=value=>name?field.value[name]=value:field.value=value
+    set("42")
+    assert.equal(s.editDirty.value,true)
+    set(original)
+    assert.equal(s.editDirty.value,false)
+  }
+  const w=inquiry.state
+  w.pick("新品评估",{unmatchedNumbers:["123"]})
+  assert.equal(w.choiceDirty.value,false)
+  w.remark.value="需核对"
+  assert.equal(w.choiceDirty.value,true)
+  w.remark.value=""
+  assert.equal(w.choiceDirty.value,false)
+  assert.match(read("SalesDialog.vue"),/#actions="\{ close \}"><slot name="actions" :close="close"/)
+  assert.match(read("CatalogPage.vue"),/:dirty="editDirty"[^]*#actions="\{ close \}"[^]*@click="close"/)
+  assert.match(read("InquiryWorkbenchPage.vue"),/:dirty="choiceDirty"[^]*#actions="\{ close: dismiss \}"[^]*@click="dismiss"/)
 })

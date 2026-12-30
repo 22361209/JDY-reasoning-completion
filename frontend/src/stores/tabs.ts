@@ -49,6 +49,7 @@ export class TabSessionStore {
   private slots = new Map<string, Map<string, unknown>>();
   private scope = "";
   private serial = 0;
+  nextTarget(entryId: string) { return entryId + ":" + (this.serial + 1); }
   nextId(entryId: string) { return entryId + ":" + ++this.serial; }
   key(type: string, no: string) { return JSON.stringify([this.scope,type,no.trim()]); }
   reset(scope = "") { this.slots.clear(); this.scope = scope; }
@@ -71,40 +72,69 @@ const tabs = ref<WorkTab[]>([
   { id: "home", title: "首页工作台", module: "首页工作台", kind: "home" }
 ]);
 const selectedId = ref("home");
-function allowLeave(next: string) {
-  const current = tabs.value.find(tab => tab.id === selectedId.value);
-  // Mounted inspection editors own their requests across tab switches. Close and tenant guards still apply.
+export type LeaveApproval = (source: WorkTab, destination: string) => boolean
+function documentTarget(entryId: string, type: string, no?: string) {
+  if (no?.trim()) {
+    const key = tabSessions.key(type, no)
+    const existing = tabs.value.find(tab => tab.documentKey === key)
+    if (existing) return existing.id
+  }
+  return tabSessions.nextTarget(entryId)
+}
+function blocked(current: WorkTab | undefined, next: string) {
   if ((current?.pendingWrites && current.entryId !== "quality-daily" || current?.settling) && current.id !== next) {
     overflowMessage.value = "正在提交单据，请稍后切换。";
-    return false;
+    return true;
   }
-  return !current?.discardOnLeave || current.id === next;
+  return false;
 }
-// Keep openTab/openDocumentTab synchronous for callers that initialize a newly
-// created tab. Perform the only asynchronous guard before entering that path.
-async function confirmLeave(next: string) {
+// Approval belongs to one transition. A failed or abandoned open cannot clear
+// the editor or authorize a later navigation through a shared flag.
+async function confirmLeave(next: string): Promise<LeaveApproval | undefined> {
   const current = tabs.value.find(tab => tab.id === selectedId.value);
-  if (!current?.discardOnLeave || current.id === next) return allowLeave(next);
-  if (tabs.value.length >= maxTabs && !tabs.value.some(tab => tab.id === next || tab.entryId === next)) {
+  if (!current || blocked(current,next)) return;
+  const destination = tabs.value.find(tab => tab.id === next)
+  if (tabs.value.length >= maxTabs && !destination) {
     overflowMessage.value = "已打开太多页签了，请关闭部分页签后再试！";
-    return false;
+    return;
   }
   const message = current.discardOnLeave;
-  if (current.pendingWrites || current.settling || !await appFeedback.confirm({
+  if (message && current.id !== next && (current.pendingWrites || !await appFeedback.confirm({
     title: "放弃未保存更改？", message, danger: true
-  })) return false;
-  if (!tabs.value.includes(current) || selectedId.value !== current.id ||
-      current.discardOnLeave !== message || current.pendingWrites || current.settling) return false;
-  current.dirty = false;
-  current.discardOnLeave = undefined;
-  return true;
+  }))) return;
+  if (!tabs.value.includes(current) || selectedId.value !== current.id || current.discardOnLeave !== message ||
+      current.settling || (message && current.pendingWrites) || destination !== tabs.value.find(tab => tab.id === next)) return;
+  let used = false
+  return (source,id) => {
+    if (used || source !== current || next !== id || source.discardOnLeave !== message) return false
+    used = true
+    return true
+  }
+}
+function activate(id: string, approval?: LeaveApproval, create?: WorkTab) {
+  const source = tabs.value.find(tab => tab.id === selectedId.value)
+  if (blocked(source,id)) return false
+  if (approval && (!source || !approval(source,id))) return false
+  if (source?.discardOnLeave && source.id !== id && !approval) return false
+  if (create) tabs.value.push(create)
+  selectedId.value = id
+  if (source?.discardOnLeave && source.id !== id && selectedId.value === id) {
+    source.dirty = false
+    source.discardOnLeave = undefined
+  }
+  return selectedId.value === id
+}
+function selectTab(id: string, approval?: LeaveApproval) {
+  return tabs.value.some(tab => tab.id === id) && activate(id,approval)
 }
 const activeTabId = computed({
   get: () => selectedId.value,
-  set: (id: string) => { if (allowLeave(id)) selectedId.value = id;
-    else if (tabs.value.some(tab => tab.id === id)) void confirmLeave(id).then(ok => {
-      if (ok && tabs.value.some(tab => tab.id === id) && allowLeave(id)) selectedId.value = id;
-    }); }
+  set: (id: string) => {
+    if (selectTab(id)) return
+    const current = tabs.value.find(tab => tab.id === selectedId.value)
+    if (current?.discardOnLeave && tabs.value.some(tab => tab.id === id))
+      void confirmLeave(id).then(ok => { if (ok) selectTab(id,ok) })
+  }
 });
 const overflowMessage = ref("");
 const pendingCloseTab = ref<WorkTab | null>(null);
@@ -113,35 +143,28 @@ const beforeCloseHandlers: Array<(tab: WorkTab) => void> = [];
 export function useTabStore() {
   const activeTab = computed(() => tabs.value.find((tab) => tab.id === activeTabId.value) ?? tabs.value[0]);
 
-  function openTab(tab: WorkTab, overflowText?: string) {
+  function openTab(tab: WorkTab, overflowText?: string, approval?: LeaveApproval) {
     const existing = tabs.value.find((item) => item.id === tab.id);
-    if (existing) {
-      activeTabId.value = existing.id;
-      return activeTabId.value === existing.id;
-    }
+    if (existing) return activate(existing.id,approval);
     if (tabs.value.length >= maxTabs) {
       overflowMessage.value = overflowText || "已打开太多页签了，请关闭部分页签后再试！";
       return false;
     }
-    if (!allowLeave(tab.id)) return false;
-    tabs.value.push(tab);
-    activeTabId.value = tab.id;
-    return true;
+    return activate(tab.id,approval,tab);
   }
 
-  function openDocumentTab(request: DocumentTabRequest) {
+  function openDocumentTab(request: DocumentTabRequest, approval?: LeaveApproval) {
     const { entryId, documentType, billNo, title, module, collaborationContext } = request;
     const key = billNo?.trim() ? tabSessions.key(documentType,billNo) : undefined;
     const existing = key && tabs.value.find(tab => tab.documentKey === key);
     if (existing) {
-      activeTabId.value = existing.id;
-      if (activeTabId.value !== existing.id) return;
+      if (!activate(existing.id,approval)) return;
       if (collaborationContext) existing.collaborationContext = collaborationContext;
       return {tab:existing,created:false};
     }
     const drafts = tabs.value.filter(tab => tab.documentType === documentType && tab.draftId);
     if (!key && drafts.length >= 3) {
-      activeTabId.value = drafts[0].id;
+      activate(drafts[0].id);
       overflowMessage.value = "同类单据最多同时新建 3 份，请先保存或关闭一份草稿。";
       return;
     }
@@ -150,7 +173,7 @@ export function useTabStore() {
     const tab: WorkTab = { id, entryId, documentType, title:title+" · 新建 "+number,
       baseTitle:title, module, kind:"form", draftId:id, dirty:false, collaborationContext };
     if (billNo) tabSessions.promote(tab,billNo);
-    if (!openTab(tab)) return;
+    if (!openTab(tab,undefined,approval)) return;
     return {tab:activeTab.value,created:true};
   }
 
@@ -195,7 +218,7 @@ export function useTabStore() {
   }
 
   return {
-    confirmLeave,
+    confirmLeave, documentTarget, selectTab,
     openDocumentTab,
     resetTabsSilently() {
       tabSessions.reset();

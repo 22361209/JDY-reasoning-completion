@@ -74,3 +74,20 @@ test("历史例外不能增补、换文件、重复、改写或从合并另一�
     assert.throws(()=>ratchet(JSON.stringify(bad),[parent,reduced]))
   assert.throws(()=>ratchet("{}",[]))
 })
+
+test("词法检测全局别名、解构、指针遮罩和 v-show，忽略注释与字符串",()=>{
+  for(const code of ["const ask=window.confirm;ask('删除')","const ask=prompt; ask?.('原因')",
+    "const tell=globalThis.alert.bind(window);tell('错误')","const {confirm:ask}=window; ask()",
+    "let ask=window['confirm']; ask.call(window)","const yes=window.confirm;const ask=yes;ask()",
+    '<button @click="window.confirm(promptText)">'])
+    assert.ok(hits(code).includes("native-browser-dialog"),code)
+  for(const code of ["const info='confirm()'; // prompt()", "const msg=\"window.alert()\"",
+    "/* window.confirm() */const ok=true // confirm()", "const help=\x60请使用 confirm()\x60",
+    '<button title="confirm()">','const ask=feedback.confirm;ask()'])
+    assert.deepEqual(hits(code),[],code)
+  for(const field of ["AppInput","AppReferenceInput","CustomNumberInput","ReferencePicker"])
+    assert.ok(hits('<section @pointerdown.self="close"><'+field+'/></section>').includes("unsafe-backdrop-close"))
+  assert.deepEqual(hits('<section @pointerdown.self="close"><img /></section>'),[])
+  assert.deepEqual(hits('<div v-show="error" role="alert">'),["layout-shift-feedback"])
+  assert.deepEqual(hits('<AppInlineNotice v-show="error"/>'),[])
+})

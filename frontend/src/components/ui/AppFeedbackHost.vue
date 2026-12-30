@@ -12,6 +12,11 @@ function remove(item: Notice) {
   items.value = items.value.filter(entry => entry !== item)
 }
 const disconnect = connectNotices(item => {
+  if (target.value !== document.body && (!target.value.isConnected || !(target.value as HTMLDialogElement).open)) retarget()
+  const previous = items.value.find(entry => entry.tone === item.tone && entry.message === item.message &&
+    entry.action?.label === item.action?.label && !!entry.persistent === !!item.persistent)
+  if (previous) remove(previous)
+  if (items.value.length >= 5) remove(items.value.find(entry => !entry.persistent) ?? items.value[0])
   items.value = [...items.value, item]
   if (!item.persistent) timers.set(item, window.setTimeout(() => remove(item), 3800))
   return () => remove(item)
@@ -26,7 +31,12 @@ function retarget() {
   dialogs.splice(0, dialogs.length, ...active)
   target.value = dialogs.at(-1) ?? document.body
 }
-const observer = new MutationObserver(retarget)
+const observer = new MutationObserver(records => {
+  // A detached v-if panel can disappear without an "open" mutation. Ordinary
+  // table cell updates should not rescan every dialog on the page.
+  if (!target.value.isConnected || records.some(record => record.type === "attributes" &&
+      record.target instanceof HTMLDialogElement)) retarget()
+})
 onMounted(() => {
   try {
     const time = sessionStorage.getItem("erp.feedback.accountConflict")
@@ -35,7 +45,7 @@ onMounted(() => {
       if (Math.abs(Date.now() - Number(time)) < 60000) appFeedback.warn("账套已切换，页面已刷新，请核对当前账套后重试。")
     }
   } catch { /* Storage is optional. */ }
-  observer.observe(document.body, { attributes: true, attributeFilter: ["open"], subtree: true })
+  observer.observe(document.body, { childList: true, attributes: true, attributeFilter: ["open"], subtree: true })
   retarget()
 })
 watchPostEffect(() => {
@@ -73,6 +83,7 @@ onBeforeUnmount(() => {
 .app-notice[data-tone=warn] { color:#754300 }
 .app-notice[data-tone=success] { color:#075738 }
 @media (max-width: 640px) {
+  .app-notice :deep(button.app-button) { min-height:44px }
   .app-notice :deep(button.modal-close.modal-close-inline) { width:44px; min-width:44px; height:44px; min-height:44px }
 }
 </style>

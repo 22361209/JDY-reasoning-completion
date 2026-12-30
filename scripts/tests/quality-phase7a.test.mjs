@@ -475,33 +475,33 @@ import { useTabStore } from "../../frontend/src/stores/tabs.ts"
 import { reportActions, sampleRows, judgment, collect, standard, stateLabel, verdict } from "../../frontend/src/modules/quality/reportModel.ts"
 const source=path=>readFileSync(new URL("../../frontend/src/"+path,import.meta.url),"utf8")
 
-test("检验报告双入口、只读主入口落列表、草稿提升、同单复用和不同单独立保稿",t=>{
+test("检验报告双入口、只读主入口落列表、草稿提升、同单复用和不同单独立保稿",async t=>{
   const app=source("app/App.vue"),catalog=source("modules/catalog.ts")
   assert.match(catalog,/id: "quality-daily", label: "检验报告", queryable: true.*quality.inspection.view.*quality.inspection.record/)
   assert.match(app,/@click="openQueryEntry\(entry\)"/)
-  assert.match(app,/function openQueryEntry[^]*?quality-daily[^]*?inspections.list\(\)/)
+  assert.match(app,/function openQueryEntry[^]*?quality-daily[^]*?await inspections.list\(\)/)
   assert.match(app,/InspectionReport v-for="tab in inspections.reports.value"[^]*?v-show="tabs.activeTabId.value===tab.id"/)
-  assert.match(app,/const report=inspections.open\(inspection.toLowerCase\(\)\);\s*if\(report && task.status==="OPEN"\) report.collaborationContext=\{taskId:task.id,summary:task.summary\}/)
+  assert.match(app,/const report=await inspections.open\(inspection.toLowerCase\(\),undefined,current\);[^]*?if\(report && task.status==="OPEN"\) report.collaborationContext=\{taskId:task.id,summary:task.summary\}/)
   assert.match(app,/@writing="value=>tab.pendingWrites=Number\(value\)"/)
   const tabs=useTabStore()
   tabs.resetTabsSilently()
   t.after(()=>tabs.resetTabsSilently())
   let grant=false
   const m=inspectionTabs(tabs,()=>true,()=>grant)
-  m.open()
+  await m.open()
   assert.equal(tabs.activeTab.value.title,"检验报告列表")
   grant=true
-  const first=m.open()
+  const first=await m.open()
   first.dirty=true
   m.bind(first,{id:"a",reportNo:"JY-1",ownDraft:true,status:"DRAFT"},true)
   first.pendingWrites=1
-  const second=m.open("b")
+  const second=await m.open("b")
   assert.notEqual(first.id,second.id)
   assert.equal(first.title,"检验报告 · JY-1")
   assert.equal(second.pendingWrites,undefined)
   assert.equal(m.reserve("a"),false)
   tabs.requestClose(first.id)
-  assert.equal(m.open("a","检验异常"),first)
+  assert.equal(await m.open("a","检验异常"),first)
   assert.equal(first.dirty,true)
   assert.equal(m.reports.value.length,2)
   first.pendingWrites=0
@@ -509,7 +509,7 @@ test("检验报告双入口、只读主入口落列表、草稿提升、同单�
   assert.equal(tabs.activeTabId.value,inspectionList)
   assert.deepEqual(m.reports.value,[second])
   assert.equal(m.revision.value,2)
-  for(let i=0;i<4;i++)m.open()
+  for(let i=0;i<4;i++)await m.open()
   assert.equal(m.reports.value.filter(t=>t.draftId).length,3)
   m.reconcile(false)
   assert.ok(!m.reports.value.includes(second))
@@ -583,8 +583,8 @@ test("两个真实检验报告实例可同时写入，后台保存或删除不�
   const pending=new Map()
   const session={accountSetId:ref("A"),authenticatedUsername:ref("owner"),userRoleCode:ref("ADMIN"),
     platformRoleCode:ref("USER"),isPlatformAdmin:ref(false),hasPermission:()=>true}
-  function mount(id){
-    const tab=m.open(id)
+  async function mount(id){
+    const tab=await m.open(id)
     const doc={id,reportNo:"JY-"+id,revision:1,status:"DRAFT",ownDraft:true,canDelete:true,deleteRequiresReason:false,
       snapshot:{pages:[],items:[{...bore,samples:1}]},readings:[],photos:[]}
     const bind=(data,changed)=>m.bind(tab,data,changed)
@@ -601,19 +601,19 @@ test("两个真实检验报告实例可同时写入，后台保存或删除不�
     return {tab,...page}
   }
   m.list()
-  const a=mount("a"),b=mount("b")
+  const a=await mount("a"),b=await mount("b")
   await nextTick()
   a.rows.value[0].value="42.012";a.changed()
   b.rows.value[0].value="43";b.changed()
   const save=b.act("save")
   assert.equal(b.tab.pendingWrites,1)
-  assert.equal(m.open("a"),a.tab)
+  assert.equal(await m.open("a"),a.tab)
   assert.equal(a.rows.value[0].value,"42.012")
   a.confirm.value={ask:async()=>true}
   const remove=a.act("delete")
   await nextTick()
   assert.equal(a.tab.pendingWrites,1)
-  m.open("b")
+  await m.open("b")
   pending.get("a")();await remove
   assert.equal(tabs.activeTab.value,b.tab)
   assert.equal(b.tab.pendingWrites,1)

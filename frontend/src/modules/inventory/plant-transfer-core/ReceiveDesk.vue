@@ -173,7 +173,7 @@ watch(()=>props.active,on=>{
       :flow="flow" :scope-key="scope" @dirty="edited=$event" :pending="pending.filter(r=>!r.expired)"
       :cancel="can('inventory.stock_transfer.audit') ? cancel : undefined" :refresh="refresh" :verify="verify" :receive="receive" @leave="$emit('leave')">
       <template #feedback="{message,selected}">
-        <FeedbackToast :message="(recovery && uncertain && notice) || error || message || notice" tone="info" />
+        <FeedbackToast :message="(recovery && uncertain && notice) || error || message || notice" :persistent="uncertain" :tone="uncertain ? 'warn' : 'info'" />
         <RoutingGuide @conflict="routingConflict" v-if="notice && !selected && !error && !blocked && !readDenied && !recovery && lastReceived?.productId"
           :active="active" receipt :ids="[lastReceived.productId]" :place="lastReceived.destination" />
       </template>

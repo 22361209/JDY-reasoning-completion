@@ -41,11 +41,13 @@ const collab=createCollaboration(()=>false,()=>locked.value,()=>{locked.value=tr
 provide(collaborationKey,collab)
 const inspectionTarget=ref<{id:string;summary:string}>()
 watch(collab.scope,()=>{inspectionTarget.value=undefined},{flush:"sync"})
-function jumpTask(task:Task){
+async function jumpTask(task:Task){
   const id=qualityTarget(task)
   if(!id)return showScanNotice("请在电脑端处理该单据")
   if(!rights.value.quality || !rights.value.view)return showScanNotice("没有检验单查看权限，请联系管理员")
-  navigate("quality")
+  const owner=collab.scope.value
+  await navigate("quality")
+  if (!canNavigate() || owner!==collab.scope.value || !rights.value.quality || !rights.value.view) return
   if(page.value==="quality")inspectionTarget.value={id,summary:task.summary}
 }
 const quality = ref<InstanceType<typeof QualityWorkbench>>()
@@ -146,21 +148,36 @@ function protect(event:BeforeUnloadEvent) {
   if (collab.writing.value || photoWriting.value || weldingWriting.value || dirty.value || quality.value?.writing || receive.value?.writing || receive.value?.edited || receive.value?.uncertain) { event.preventDefault(); event.returnValue="" }
 }
 window.addEventListener("beforeunload",protect)
-onBeforeUnmount(()=>window.removeEventListener("beforeunload",protect))
+let unmounted=false
+onBeforeUnmount(()=>{unmounted=true;window.removeEventListener("beforeunload",protect)})
+function canNavigate() {
+  if (locked.value || unmounted) return false
+  const reason=collab.writing.value ? "请等待协同操作完成。"
+    : weldingWriting.value ? "请等待焊接操作完成。"
+    : photoWriting.value ? "请等待货照上传完成。"
+    : receive.value?.writing || receive.value?.uncertain ? "请先完成签收核对。"
+    : quality.value?.writing ? "请等待检验操作完成。" : ""
+  if (reason) appFeedback.warn(reason)
+  return !reason
+}
 async function navigate(target:MobilePage|"desktop"|"logout",confirmed=false, ticket="") {
   closeMenu()
-  if (locked.value || page.value===target) return
-  if (collab.writing.value) return void appFeedback.warn("请等待协同操作完成。")
-  if (weldingWriting.value) return void appFeedback.warn("请等待焊接操作完成。")
-  if (photoWriting.value) return void appFeedback.warn("请等待货照上传完成。")
-  if (!confirmed && receive.value) {
-    if (receive.value.writing || receive.value.uncertain) return void appFeedback.warn("请先完成签收核对。")
-    if (receive.value.edited && !await appFeedback.confirm({ title: "确认操作", message: "实收数量尚未提交，放弃修改并返回？", danger: true })) return
+  if (page.value===target || !canNavigate()) return
+  const from=page.value, owner=scope.value
+  const current=()=>owner===scope.value && from===page.value
+  if (!confirmed && receive.value?.edited) {
+    const ok=await appFeedback.confirm({ title: "确认操作", message: "实收数量尚未提交，放弃修改并返回？", danger: true })
+    if (!canNavigate() || !current() || !ok) return
   }
-  if (quality.value?.writing) return void appFeedback.warn("请等待检验操作完成。")
-  if (target==="logout" && !await appFeedback.confirm({ title: "确认操作", message: "确认退出登录？", danger: true })) return
+  if (target==="logout") {
+    const ok=await appFeedback.confirm({ title: "确认操作", message: "确认退出登录？", danger: true })
+    if (!canNavigate() || !current() || !ok) return
+  }
   if (target==="desktop" || target==="logout") {
-    if (quality.value && !await quality.value.leave()) return
+    if (quality.value) {
+      const ok=await quality.value.leave()
+      if (!canNavigate() || !current() || !ok) return
+    }
     if (target==="desktop") emit("desktop")
     else emit("logout")
     return

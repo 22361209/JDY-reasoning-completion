@@ -857,7 +857,7 @@ test("unsaved record cost card guards the inner tab, workspace navigation and cl
   assert(!registry.tabs.value.includes(second));
   assert.equal(second.documentKey,undefined);
   unbind();
-  const refresh=compile("export function loader(tabs,createListRecordTarget){const nextTick=async()=>{},documentTypeByFormTabId=()=>undefined,documentAppUnmounted=false;"+
+  const refresh=compile("export function loader(tabs,createListRecordTarget){const nextTick=async()=>{},documentTypeByFormTabId=()=>undefined,documentAppUnmounted=false,session={accountSetId:{value:'A'}};"+
     app.slice(app.indexOf("async function refreshTab("),app.indexOf("async function openCreateListRecord("))+"return refreshTab}");
   const retry={id:"a",listKey:"production-plan-list",billNo:"A"};
   let succeed=false;
@@ -871,7 +871,7 @@ test("unsaved record cost card guards the inner tab, workspace navigation and cl
   const stock=read("modules/inventory/stock-count/StockCountForm.vue");
   const reject=compile("export function run(document){"+stock.slice(stock.indexOf("function applyDetail("),stock.indexOf("\n}",stock.indexOf("function applyDetail("))+2)+"return applyDetail({})}");
   assert.equal(reject.run({applyDetail:()=>false}),false);
-  const generic=compile("export function load(tabs){const nextTick=async()=>{},documentTypeByFormTabId=()=> 'stockCount',documentAppUnmounted=false,"+
+  const generic=compile("export function load(tabs){const nextTick=async()=>{},documentTypeByFormTabId=()=> 'stockCount',documentAppUnmounted=false,session={accountSetId:{value:'A'}},"+
     "captureDocumentAccess=()=>()=>true,fetchDocumentDetail=async()=>({ok:true,data:{document:{billNo:'A'}}}),applyDocumentLock=async()=>true,"+
     "openableDocumentTarget=()=>({ref:{value:{applyDetail:()=>false}}});"+
     app.slice(app.indexOf("async function refreshTab("),app.indexOf("async function openCreateListRecord("))+"return refreshTab}");
@@ -983,8 +983,11 @@ test("unsaved record cost card guards the inner tab, workspace navigation and cl
     assert.equal(page.showCost.value, false);
     assert.equal(tabs.activeTab.value.dirty, false);
     page.markDraft(true);
-    assert.equal(await tabs.confirmLeave("next"),true);
-    assert.equal(tabs.openTab({ id: "next" }), true);
+    const approval=await tabs.confirmLeave("next");
+    assert.equal(tabs.activeTab.value.dirty,true);
+    assert.equal(tabs.openTab({ id: "wrong" },undefined,approval),false);
+    assert.equal(tabs.activeTab.value.dirty,true);
+    assert.equal(tabs.openTab({ id: "next" },undefined,approval), true);
     assert.equal(tabs.tabs.value.find(t => t.id === "record").dirty, false);
   } finally {
     if (original === undefined) delete globalThis.window;

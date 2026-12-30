@@ -3085,7 +3085,7 @@ th {
   z-index: 30;
 }
 
-.dialog {
+.dialog:where(:not(.app-dialog)) {
   width: 360px;
   background: #ffffff;
   border: 1px solid #c4d0dc;

@@ -4,21 +4,32 @@ import type { Inspection } from "./qualityApi"
 
 export const inspectionEntry="quality-daily"
 export const inspectionList="quality-daily-list"
-export function inspectionTabs(tabs:ReturnType<typeof useTabStore>,allowed:()=>boolean,record:()=>boolean) {
+export function inspectionTabs(tabs:ReturnType<typeof useTabStore>,allowed:()=>boolean,record:()=>boolean,scope:()=>unknown=()=>undefined) {
   const reports=computed(()=>tabs.tabs.value.filter(t=>t.documentType==="qualityInspection"))
   const revision=ref(0)
   const removing=ref("")
   const ownDrafts=new WeakSet<WorkTab>()
   const shared={entryId:inspectionEntry,module:"质量管理"}
-  function list(){
-    if(allowed())tabs.openTab({...shared,id:inspectionList,kind:"list",title:"检验报告列表"})
+  async function list() {
+    if (!allowed()) return
+    const owner=scope()
+    const dirty=!!tabs.activeTab.value?.discardOnLeave
+    const approval=dirty ? await tabs.confirmLeave(inspectionList) : undefined
+    if ((dirty && !approval) || owner!==scope() || !allowed()) return
+    return tabs.openTab({...shared,id:inspectionList,kind:"list",title:"检验报告列表"},undefined,approval)
   }
-  function open(id?:string,summary?:string){
-    if(!allowed())return
-    if(!id && !record())return list()
+  async function open(id?:string,summary?:string,current:()=>boolean=()=>true){
+    if(!allowed() || !current())return
+    if(!id && !record()){await list();return}
     if(id && removing.value===id)return
+    const owner=scope()
+    const target=tabs.documentTarget(inspectionEntry,"qualityInspection",id)
+    const dirty=!!tabs.activeTab.value?.discardOnLeave
+    const approval=dirty ? await tabs.confirmLeave(target) : undefined
+    if ((dirty && !approval) || owner!==scope() || !current() || !allowed() || (!id && !record()) ||
+        (id && removing.value===id) || target!==tabs.documentTarget(inspectionEntry,"qualityInspection",id)) return
     const opened=tabs.openDocumentTab({...shared,title:"检验报告",documentType:"qualityInspection",billNo:id,
-      collaborationContext:summary?{summary}:undefined})
+      collaborationContext:summary?{summary}:undefined},approval)
     if(opened?.created && id)opened.tab.title="检验报告"
     return opened?.tab
   }
