@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ActionBar from "../../../components/ActionBar.vue"
+import { defineAction } from "../../../components/actions/actionRegistry"
 import ActionConfirm from "../../../components/ActionConfirm.vue";
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue"
 import { compressPhoto, photoLimit } from "../../quality/photoCompressor"
@@ -184,21 +186,16 @@ function submit(action: Action) {
       <strong class="tag">{{ draft.status === 'DRAFT' ? '草稿' : draft.status === 'PUBLISHED' ? '现行版' : '已作废' }} V{{ draft.version }}</strong>
       <span v-if="bomCode && draft.status === 'PUBLISHED'">BOM 编码　{{ bomCode }}</span>
       <span v-if="busy || changed">{{ busy ? "处理中…" : "有未保存修改" }}</span>
-      <span class="action-gap" />
-      <button type="button" :disabled="busy" @click="emit('back')">返回列表</button>
-      <template v-if="draft.status === 'PUBLISHED'">
-        <button class="primary" data-kind="primary" type="button" @click="draft = cloneDraft(draft); message = ''">克隆为新版草稿</button>
-      </template>
-      <template v-else-if="confirming">
-        <strong>确认发布 V{{ draft.version }}？{{ draft.version > 1 ? "旧版将自动作废。" : "" }}</strong>
-        <button type="button" @click="confirming = false">取消</button>
-        <button type="button" class="danger-action" @click="submit('publish')">确认发布</button>
-      </template>
-      <template v-else-if="draft.status === 'DRAFT'">
-        <button type="button" class="primary" data-kind="primary" :disabled="disabled" @click="submit('save')">保存草稿</button>
-        <button v-if="hasDraft?.()" type="button" :disabled="disabled || changed" @click="discardDraft">删除草稿</button>
-        <button v-if="canPublish" type="button" :disabled="disabled" @click="submit('publish')">发布新版</button>
-      </template>
+      <strong v-if="confirming">确认发布 V{{ draft.version }}？{{ draft.version > 1 ? "旧版将自动作废。" : "" }}</strong>
+      <ActionBar desk :actions="[
+        defineAction('save', { label: '保存草稿', visible: draft.status==='DRAFT' && !confirming, enabled: !disabled, run: () => submit('save') }),
+        defineAction('cloneDraft', { visible: draft.status==='PUBLISHED', run: () => { draft = cloneDraft(draft); message = '' } }),
+        defineAction('publish', { label: '发布新版', visible: draft.status==='DRAFT' && !confirming && !!canPublish, enabled: !disabled, run: () => submit('publish') }),
+        defineAction('publishConfirm', { visible: confirming, enabled: !busy, run: () => submit('publish') }),
+        defineAction('delete', { label: '删除草稿', visible: draft.status==='DRAFT' && !confirming && !!hasDraft?.(), enabled: !disabled && !changed, run: () => discardDraft() }),
+        defineAction('cancel', { visible: confirming, enabled: !busy, run: () => confirming=false }),
+        defineAction('showList', { label: '返回列表', enabled: !busy, run: () => emit('back') })
+      ]" />
     </div>
     <h1 v-if="draft.status !== 'PUBLISHED'">{{ draft.productName }} <span v-if="bomCode">BOM 编码　{{ bomCode }}</span></h1>
     <WeldingSopViewer v-if="draft.status === 'PUBLISHED'" embedded :sop="draft" :parts="parts" :images="images" :context-key="contextKey" />
@@ -354,7 +351,7 @@ textarea { font: inherit; width: 100%; min-width: 0; color: inherit; background:
 .product-code { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .welding .actions { position: sticky; top: 0; z-index: 3; flex-wrap: nowrap; margin:0; padding: 6px 0; background: white; border-bottom:1px solid #dce4ee; }
 .welding .actions :is(button,.tag) { flex:none; font-size:13px; }
-.welding .actions button { min-height:28px; padding:3px 10px; }
+.welding .actions > span { overflow:hidden; text-overflow:ellipsis; }
 .welding h1 { display:flex; flex-wrap:wrap; align-items:center; gap:14px; margin:12px 0; }
 .welding h1 span { font-weight:400; font-size:14px; color:#42576c; }
 .picker { display:grid; justify-items:start; gap:4px; margin-block:8px; }

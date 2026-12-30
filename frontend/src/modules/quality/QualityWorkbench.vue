@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ActionBar from "../../components/ActionBar.vue"
+import { defineAction } from "../../components/actions/actionRegistry"
 import ActionConfirm from "../../components/ActionConfirm.vue"
 import { clearOperatorDrafts } from "./mobileDraftStore"
 import SingleMaterialPicker from "../../shared/ui-constitution/SingleMaterialPicker.vue"
@@ -588,15 +590,13 @@ if(!props.target && mode.value==="list")reloadHistory()
       </div>
       <span v-if="mobile" class="qw-muted">{{ session.tenantName.value }}</span>
       <span v-if="source" class="qw-source">协同待办　/　{{ source }}</span>
-      <div v-if="!embedded || mode!=='sheet'" class="qw-actions">
-        <button type="button" v-if="!engineering && canRecord && mode!=='start' && (mobile || mode!=='list')" :disabled="busy" class="uc-btn" data-kind="create" @click="run(start)">+ 新建检验单</button>
-        <button type="button" v-if="!engineering && mode!=='list' && (canView || canRecord)" :disabled="busy" @click="run(()=>list())">{{ canView ? "检验记录" : "我的草稿" }}</button>
-        <button type="button" v-if="mode==='detail' && doc && canRemove(doc)" class="qw-delete" :disabled="busy" @click="confirmRemoval(doc)">删除</button>
-        <template v-if="mobile && !embedded">
-          <button type="button" :disabled="writing" @click="leave() && emit('desktop')">桌面</button>
-          <button type="button" :disabled="writing" @click="leave() && emit('logout')">退出</button>
-        </template>
-      </div>
+      <ActionBar desk v-if="!embedded || mode!=='sheet'" :actions="[
+        defineAction('create', { label: '+ 新建检验单', visible: !engineering && canRecord && mode!=='start' && (mobile || mode!=='list'), enabled: !busy, run: () => run(start) }),
+        defineAction('showList', { visible: !engineering && mode!=='list' && (canView || canRecord), label: canView ? '检验记录' : '我的草稿', enabled: !busy, run: () => run(()=>list()) }),
+        defineAction('delete', { visible: !!(mode==='detail' && doc && canRemove(doc)), enabled: !busy, run: () => doc && confirmRemoval(doc) }),
+        defineAction('desktop', { visible: mobile && !embedded, enabled: !writing, run: () => leave() && emit('desktop') }),
+        defineAction('logout', { visible: mobile && !embedded, enabled: !writing, run: () => leave() && emit('logout') })
+      ]" />
     </div>
     <FeedbackToast :message="failure || (busy ? '处理中…' : message)" />
     <fieldset v-if="mode==='start'" :disabled="busy" class="qw-tools">
@@ -605,7 +605,7 @@ if(!props.target && mode.value==="list")reloadHistory()
         @select="item=>{if(discard()) run(()=>loadProduct({...item,spec:item.spec??''}))}" />
       <form v-else @submit.prevent="run(find)">
         <input @input="products=[];loadProduct()" aria-label="物料搜索" v-model.trim="search" placeholder="物料编码、名称或规格" maxlength="100"/>
-        <button type="submit">查询</button>
+        <ActionBar desk :actions="[defineAction('query', { enabled: !busy, run: () => run(find) })]" />
       </form>
       <select v-if="!engineering && products.length" aria-label="选择物料" :value="product?.id ?? ''" @change="changeProduct">
         <option disabled value="">请选择物料（{{ products.length }} 项）</option>
@@ -619,11 +619,11 @@ if(!props.target && mode.value==="list")reloadHistory()
         <label v-if="can('drawing.manage')" class="qw-upload">上传新图版
           <input type="file" accept="application/pdf,image/png,image/jpeg" aria-label="上传图纸" @change="upload"/>
         </label>
-        <button type="button" v-if="latest && canSpec && canRead && !editing" class="qw-primary" data-kind="primary" @click="edit">编制规程 V{{ (active?.specVersion??0)+1 }}</button>
-        <template v-if="editing">
-          <button type="button" @click="chooseArchive(active?.drawingId===latest?.drawingId?active?.specId??'':'')">清除规程草稿</button>
-          <button type="button" class="qw-primary" data-kind="primary" :disabled="!valid" @click="publish">发布规程 V{{ (active?.specVersion??0)+1 }}</button>
-        </template>
+        <ActionBar desk :actions="[
+          defineAction('editSpec', { visible: !!latest && canSpec && canRead && !editing, label: '编制规程 V'+((active?.specVersion??0)+1), run: () => edit() }),
+          defineAction('publishSpec', { visible: editing, enabled: valid, label: '发布规程 V'+((active?.specVersion??0)+1), run: () => publish() }),
+          defineAction('clearSpec', { visible: editing, run: () => chooseArchive(active?.drawingId===latest?.drawingId?active?.specId??'':'') })
+        ]" />
       </template>
     </fieldset>
     <section v-if="embedded && mode==='list'" class="mw-history">
@@ -654,8 +654,10 @@ if(!props.target && mode.value==="list")reloadHistory()
             <option value="">全部状态</option><option value="DRAFT">草稿</option>
             <option value="PASSED">已审核 · 合格</option><option value="FAILED">已审核 · 不合格</option><option value="VOIDED">已作废</option>
           </select>
-          <button type="button" class="uc-btn" :disabled="busy" @click="run(()=>list())">查询</button>
-          <button type="button" v-if="!mobile && canRecord" class="uc-btn qw-primary qw-new" data-kind="create" @click="emit('inspect')">+ 新建检验单</button>
+          <ActionBar desk :actions="[
+            defineAction('create', { visible: !mobile && canRecord, label: '+ 新建检验单', run: () => emit('inspect') }),
+            defineAction('query', { enabled: !busy, run: () => run(()=>list()) })
+          ]" />
         </div>
       </template>
       <TableCore fill-last test-id="quality-history" :columns="historyColumns" :table-label="canView?'检验记录':'我的草稿'"

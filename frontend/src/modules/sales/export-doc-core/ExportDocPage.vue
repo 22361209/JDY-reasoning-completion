@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ActionBar from "../../../components/ActionBar.vue"
+import { defineAction } from "../../../components/actions/actionRegistry"
 import { computed, onBeforeUnmount, ref, shallowRef, watch } from "vue"
 import { formatNumber } from "../../../shared/ui-constitution/numberFormat"
 import TableCore from "../../../components/table/TableCore.vue"
@@ -197,10 +199,11 @@ function back() {
         <select v-model="status" aria-label="按状态筛选">
           <option value="">全部状态</option><option value="DRAFT">草稿</option><option value="LOCKED">已锁定</option>
         </select>
-        <button class="uc-btn" :disabled="busy">{{ reading?'查询中…':'查询' }}</button>
         <span>{{ visible.length }} 条</span>
-        <button v-if="manage && !options" type="button" class="uc-btn end" data-kind="primary" :disabled="busy"
-          @click="search('')">+ 新建单证</button>
+        <ActionBar desk :actions="[
+          defineAction('create', { label: '+ 新建单证', visible: manage && !options, enabled: !busy, run: () => search('') }),
+          defineAction('query', { label: reading ? '查询中…' : '查询', enabled: !busy, run: () => list() })
+        ]" />
       </form>
       <TableCore class="doc-list" test-id="export-doc-list" :layout-key="compact ? 'sales-export-docs-small' : 'sales-export-docs'" fill-column="name"
         :min-width="0" :columns="columns" :rows="visible" :row-key="row=>row.id">
@@ -215,16 +218,16 @@ function back() {
     </template>
     <ExportDocWorkbench v-else-if="source" :key="draft.saved?.version" ref="editor"
       :source="source" :compact="compact" :initial="draft.saved?.data" connected :frozen="busy || locked || !manage"
+      :commands="[
+        defineAction('save', { visible: !locked && manage && changed, enabled: !busy, run: () => persist(false) }),
+        defineAction('lockDocument', { visible: !locked && manage && !changed, enabled: !busy, run: () => persist(true) }),
+        defineAction('export', { label: '导出 CI+PL Excel', visible: locked && canExport, enabled: !busy, run: () => download() }),
+        defineAction('showList', { label: '返回列表', enabled: !writing, run: () => back() })
+      ]"
       @change="changed=true; error=''">
       <template #identity>
         <b>{{ draft.saved?.number || '新建单证' }}</b>
         <span class="stamp" :class="{locked}">{{ locked?'已锁定':'草稿' }}</span>
-      </template>
-      <template #actions>
-        <button class="uc-btn end" :data-kind="locked?'primary':undefined" :disabled="!!writing" @click="back">返回列表</button>
-        <button v-if="!locked && manage && changed" class="uc-btn" data-kind="primary" :disabled="busy" @click="persist(false)">保存</button>
-        <button v-else-if="!locked && manage" class="uc-btn" data-kind="primary" :disabled="busy" @click="persist(true)">锁定单证</button>
-        <button v-else-if="locked && canExport" class="uc-btn output" :disabled="busy" @click="download">导出 CI+PL Excel</button>
       </template>
       <template #address>
         <b class="doc-owner">{{ owner(draft.bank.owner) }} · {{ draft.saved?'收款已绑定':'待绑定' }}</b>

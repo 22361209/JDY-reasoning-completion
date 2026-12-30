@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ActionBar from "../../../components/ActionBar.vue"
+import { defineAction } from "../../../components/actions/actionRegistry"
 import { useReadChannel } from "../../master-data/useReadChannel"
 import ControlIcon from "../../../components/ui/ControlIcon.vue";
 import FeedbackToast from "../../../components/FeedbackToast.vue";
@@ -204,17 +206,17 @@ async function records() {
         <option v-for="(label,type) in parties" :key="type" :value="type">{{ label }}</option>
       </select>
       <input v-if="party.customerType==='TEMP'" v-model.trim="party.note" :disabled="busy" placeholder="客户临时备注" maxlength="500">
-      <button v-else class="uc-btn" :disabled="busy" @click="party.customerType==='CUSTOMER'?pick('选择正式客户'):prospects()">{{ party.name || '选择客户' }} <ControlIcon name="down" /></button>
-      <button class="uc-btn" :disabled="busy" @click="prospects()">潜在客户池</button>
-      <button v-if="can('sales.prospect.manage')" class="uc-btn secondary-create" :disabled="busy" @click="prospects(true)">＋ 快速建档</button>
       <label>报价模式<select v-model="mode" :disabled="busy"><option v-for="(name,key) in modes" :key="key" :value="key">{{ name }}</option></select></label>
       <label v-if="mode==='USD'">汇率<input v-model.trim="exchange" :disabled="busy" placeholder="人民币 / 美元"></label>
       <input v-if="mode==='TAX_INCLUDED'" :disabled="busy" v-model.trim="taxNote" style="width:240px" placeholder="含税对外备注（选填）" maxlength="500">
-      <button class="uc-btn push" :disabled="busy" @click="run(records)">询价历史</button>
+      <ActionBar desk :actions="[
+        defineAction('quickProspect', { label: '＋ 快速建档', visible: can('sales.prospect.manage'), enabled: !busy, run: () => prospects(true) }),
+        defineAction('pickCustomer', { visible: party.customerType!=='TEMP', label: party.name || '选择客户', title: party.name, enabled: !busy, run: () => party.customerType==='CUSTOMER' ? pick('选择正式客户') : prospects() }),
+        defineAction('prospectPool', { enabled: !busy, run: () => prospects() }),
+        defineAction('inquiryHistory', { enabled: !busy, run: () => run(records) })
+      ]" />
     </header>
     <div class="uc-bar sales-filters">
-      <button class="uc-btn" :aria-pressed="source==='text'" :disabled="busy" @click="source='text'">粘贴文本</button>
-      <button class="uc-btn" :aria-pressed="source==='file'" :disabled="busy" @click="source='file'">上传 Excel</button>
       <textarea v-if="source==='text'" v-model="text" :disabled="busy" placeholder="粘贴物料编码、OE 或品牌号，每行一个" />
       <template v-else>
         <input type="file" :disabled="busy" accept=".xlsx" @change="run(() => selectFile(($event.target as HTMLInputElement).files?.[0]))">
@@ -223,10 +225,14 @@ async function records() {
           <option v-for="s in sheets" :key="s">{{ s }}</option></select></label>
         <label>号码列<input type="number" min="1" max="16384" placeholder="自动识别" v-model.number="column" :disabled="busy" @input="clearPreview"></label>
       </template>
-      <button class="uc-btn" data-kind="primary" :disabled="busy" @click="run(preview)">{{ busy?'处理中…':result?'重新预览':'匹配预览' }}</button>
-      <span class="push" :class="{bad:changed}">{{ changed?'有修改，请重新预览后确认':'' }}</span>
-      <button v-if="can('quality.drawing.view')" class="uc-btn" :disabled="blocked||busy" @click="run(drawings)">下载图纸包</button>
-      <button class="uc-btn" :disabled="blocked||busy" @click="dialog='确认报价';error=''">导出回执 Excel</button>
+      <span v-if="changed" class="bad">有修改，请重新预览后确认</span>
+      <ActionBar desk :actions="[
+        defineAction('matchPreview', { label: busy ? '处理中…' : result ? '重新预览' : '匹配预览', enabled: !busy, run: () => run(preview) }),
+        defineAction('pasteText', { pressed: source==='text', enabled: !busy, run: () => source='text' }),
+        defineAction('uploadExcel', { pressed: source==='file', enabled: !busy, run: () => source='file' }),
+        defineAction('drawingPackage', { visible: can('quality.drawing.view'), enabled: !blocked && !busy, run: () => run(drawings) }),
+        defineAction('export', { label: '导出回执 Excel', enabled: !blocked && !busy, run: () => { dialog='确认报价'; error='' } })
+      ]" />
     </div>
     <div class="uc-bar">
       <b>共 {{ rows.length }} 行</b>

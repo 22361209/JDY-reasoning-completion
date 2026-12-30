@@ -82,7 +82,7 @@ test("单证独立菜单与页签身份只依赖当前账套、会话和单证�
   assert.match(read("modules/catalog.ts"),/外贸单证 CI\+PL.*sales\.export_doc\.view/)
   const page=moduleFile("ExportDocPage.vue")
   assert.match(page,/<TableCore [^>]*layout-key=[^>]*'sales-export-docs'/)
-  assert.match(page,/data-kind="primary"[^>]*>\+ 新建单证/)
+  assert.match(page,/defineAction\('create', .*'\+ 新建单证', visible: manage && !options, enabled: !busy/)
 })
 
 test("原生弹窗注册层后打开，异常和卸载均释放，保留 IME 取消语义", () => {
@@ -151,6 +151,7 @@ function mountPage(t) {
     if (id==="vue") return {...vue,onBeforeUnmount:fn=>{unload=fn}}
     if (id==="./exportDocApi") return {exportDocApi:()=>http,AccountConflict}
     if (id.endsWith(".vue") || id.endsWith(".css")) return {}
+    if (id.endsWith("actionRegistry")) return load("./src/components/actions/actionRegistry.ts")
     if (id.endsWith("numberFormat")) return load("../frontend/src/shared/ui-constitution/numberFormat.ts")
     throw Error("Unexpected dependency "+id)
   })

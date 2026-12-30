@@ -1,11 +1,13 @@
 <script setup lang="ts">
+import ActionBar from "../../../components/ActionBar.vue"
+import { defineAction } from "../../../components/actions/actionRegistry"
 import { computed, onBeforeUnmount, ref, watch } from "vue"
 import { pushOverlay } from "../../workspace/overlayStack"
 import SopPhoto from "./SopPhoto.vue"
 import { linkedParts, requirements, toInspectionChecklist, validate, type Part, type Sop } from "./weldingSopModel"
 
 // Mount a new keyed instance for each authenticated context.
-const props = defineProps<{ mobile?: boolean; embedded?: boolean; allowSync?: boolean; contextKey: string; sop: Sop; parts: Part[]; images: Record<string, string> }>()
+const props = defineProps<{ back?: () => void; busy?: boolean; mobile?: boolean; embedded?: boolean; allowSync?: boolean; contextKey: string; sop: Sop; parts: Part[]; images: Record<string, string> }>()
 const emit = defineEmits<{ sync: [items: ReturnType<typeof toInspectionChecklist>] }>()
 const showChange = ref(false)
 const expanded = ref(false)
@@ -30,6 +32,9 @@ watch(() => props.sop, () => { child.value = ""; selected.value = -1 })
 
 <template>
   <article class="welding" :class="{ expanded }">
+    <div v-if="back && (!available || !sop.steps.length)" class="row">
+      <ActionBar desk :actions="[defineAction('showList', { label: '返回列表', enabled: !busy, run: () => back?.() })]" />
+    </div>
     <p v-if="!expired && !sop.steps.length" class="panel">本版暂无焊接步骤，请联系工艺人员补充并重新发布。</p>
     <p v-else-if="!available" role="alert">暂无可用的现行作业指导书，请联系工艺人员核对。</p>
     <template v-else>
@@ -39,11 +44,10 @@ watch(() => props.sop, () => { child.value = ""; selected.value = -1 })
         <strong class="tag">焊具 {{ sop.fixtureCode }}</strong>
         <ModalClose v-if="expanded" aria-label="关闭全屏预览" @close="expanded = false" />
         <Teleport v-else-if="mobile" to="#mw-actions"><button @click="expanded=true">全屏</button></Teleport>
-        <button v-else type="button" @click="expanded = true">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/>
-          </svg>全屏
-        </button>
+        <ActionBar desk v-else :actions="[
+          defineAction('fullscreen', { run: () => expanded=true }),
+          defineAction('showList', { label: '返回列表', visible: !!back, enabled: !busy, run: () => back?.() })
+        ]" />
       </header>
       <button v-if="mobile && sop.changeReason" class="change" :aria-expanded="showChange" @click="showChange=!showChange">本版变更 · {{ sop.changeReason }}</button>
       <p v-else-if="sop.changeReason">本版变更 · {{ sop.changeReason }}</p>

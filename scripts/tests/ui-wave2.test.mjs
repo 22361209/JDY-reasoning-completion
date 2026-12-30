@@ -645,7 +645,7 @@ test("关闭、重开和卸载时取消查询，迟到的成功、失败和 fina
 
 test("核价工序按需显示操作，未修改时保存仅触发可重复浮层，档案备注单独成组", () => {
   const card=read("modules/master-data/costing/CostCardEditor.vue");
-  assert.match(card,/class="uc-btn card-save" data-kind="primary" :disabled="!ready \|\| busy"/);
+  assert.match(card,/defineAction\('save', .*enabled: ready && !busy/);
   assert.match(card,/if\(!dirty.value\)\{unchangedAttempt.value\+\+;return\}[^]*?await api\("cards\//);
   assert.match(card,/<FeedbackToast [^>]*:attempt="unchangedAttempt"/);
   const css=read("modules/master-data/costing/cost.css");

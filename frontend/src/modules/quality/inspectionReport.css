@@ -12,12 +12,6 @@
 .ir-bar { padding:5px 12px; border-bottom:1px solid var(--ir-line); white-space:nowrap; }
 .ir-bar h2 { margin:0; font-size:16px; font-weight:600; }
 .ir-bar .uc-stamp { font-size:13px; padding:1px 6px; margin:2px 4px; letter-spacing:1px; align-self:center; }
-.ir-bar .uc-bar { margin-left:auto; flex:none; overflow:visible; }
-.ir-bar .uc-btn,.ir-void .uc-btn { height:32px; padding:0 11px; border-color:var(--ir-input,#74859b); }
-.ir-bar .uc-bar button.uc-btn[data-kind=primary]:disabled,
-.ir-bar .uc-btn:disabled { background:var(--uc-disabled-bg); color:var(--uc-disabled-text); border-color:var(--uc-disabled-border); cursor:not-allowed; opacity:1; }
-.ir-bar .uc-btn[data-kind=primary]:enabled { background:var(--uc-primary); color:white; border-color:var(--uc-primary); }
-.ir-bar .uc-btn[data-action=delete]:enabled { color:#a4212d; }
 .ir-no { color:#435875; overflow:hidden; text-overflow:ellipsis; }
 .ir-fields { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px 20px; padding:5px 14px 8px; }
 .ir-fields label { grid-column:1 / -1; display:grid; grid-template-columns:auto minmax(0,1fr); }
@@ -78,8 +72,6 @@
 .ir-void footer { justify-content:flex-end; }
 @container(max-width:900px) {
   .ir-bar { gap:5px; padding-inline:6px; }
-  .ir-bar .uc-bar { gap:4px; }
-  .ir-bar .uc-btn { padding:0 6px; }
   .ir-fields { gap:5px 10px; padding-inline:8px; }
   .ir-progress { font-size:11px; }
 }
@@ -93,8 +85,6 @@
   .ir-grid small { line-height:1.3; }
 }
 @container(max-width:720px) {
-  .ir-bar,.ir-bar .uc-bar { gap:3px; }
-  .ir-bar .uc-btn { padding-inline:4px; font-size:12px; }
   .ir-grid { --uc-columns:7% 12% 38% 20% 14% 9%; }
   .ir-grid .uc-head > * { font-size:11px; padding-inline:1px; }
   .ir-grid [role=cell]:nth-child(3) { padding-inline:3px; }
@@ -102,8 +92,6 @@
   .ir-progress button { padding-inline:4px; }
 }
 @container(max-width:600px) {
-  .ir-bar,.ir-bar .uc-bar { flex-wrap:wrap; }
-  .ir-bar .uc-bar { max-width:100%; }
   .ir-fields { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .ir-work { grid-template-columns:100%; grid-template-rows:40% 60%; gap:0; }
 }

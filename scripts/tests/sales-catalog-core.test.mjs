@@ -35,7 +35,14 @@ const api = compile(read("salesApi.ts"),{
   "../../../shared/ui-constitution/numberFormat":await import("../../frontend/src/shared/ui-constitution/numberFormat.ts")
 })
 const inquiry = compile(read("inquiryModel.ts"),{"./salesApi":api})
+const registry = compile(read("../../../components/actions/actionRegistry.ts"))
 const dependencies = {
+  "../../../components/actions/actionRegistry": registry,
+  "../../../components/ActionBar.vue": component("../../../components/ActionBar.vue",{
+    "./actions/actionRegistry": registry, "../modules/collaboration/collaboration":{collaborationKey:Symbol()},
+    "./ui/ControlIcon.vue":component("../../../components/ui/ControlIcon.vue"),
+    "./ui/AppButton.vue":component("../../../components/ui/AppButton.vue")
+  }),
   "../../master-data/MasterDialog.vue":{}, "../../master-data/fitment/FitmentEditor.vue":{},
   "../../master-data/useReadChannel":compile(read("../../master-data/useReadChannel.ts")),
   "../../../components/ui/ControlIcon.vue":component("../../../components/ui/ControlIcon.vue"),

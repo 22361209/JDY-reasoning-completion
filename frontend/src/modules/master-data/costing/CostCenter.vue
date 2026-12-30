@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ActionBar from "../../../components/ActionBar.vue"
+import { defineAction } from "../../../components/actions/actionRegistry"
 import { useReadChannel } from "../useReadChannel";
 import TableCore from "../../../components/table/TableCore.vue"
 import { masterColumns } from "../masterGrid"
@@ -164,13 +166,16 @@ function savedGrade(g:Grade){gradeDialog.value="";gradeId.value=g.id;run(refresh
 </script>
 <template>
 <section class="cost center master-workspace query-page" v-if="rights.prices">
-<div class="master-tabs cost-switch">
-<button :aria-pressed="!bulk" @click="bulk=false">钢材行情</button>
-<button :aria-pressed="bulk" @click="bulk=true">全厂核价 · {{all.length}}</button>
-<span class="error" role="status">{{error}}</span><span class="end">{{busy?'处理中…':''}}</span>
-<button :disabled="busy" @click="run(refresh)">刷新</button>
-<button v-if="rights.manage" :disabled="busy" @click="history(1)">调价审计</button>
-<button v-if="rights.manage && !bulk && market && !preview" class="uc-btn" data-kind="primary" :disabled="busy || (!rule && (!kilo || !ton))" @click="run(plan)">预览全厂调价影响</button></div>
+<div class="cost-bar cost-switch">
+  <span class="error" role="status">{{error}}</span><span v-if="busy">处理中…</span>
+  <ActionBar desk :actions="[
+    defineAction('previewPrice', { visible: !!(rights.manage && !bulk && market && !preview), enabled: !busy && !!(rule || (kilo && ton)), run: () => run(plan) }),
+    defineAction('steelMarket', { pressed: !bulk, run: () => bulk=false }),
+    defineAction('factoryPrices', { pressed: bulk, label: '全厂核价 · '+all.length, run: () => bulk=true }),
+    defineAction('priceAudit', { visible: rights.manage, enabled: !busy, run: () => history(1) }),
+    defineAction('refresh', { enabled: !busy, order: 140, run: () => run(refresh) })
+  ]" />
+</div>
 <div v-if="!bulk" class="market" :inert="busy">
 <div class="cost-box">
 <div class="cost-bar">
@@ -202,7 +207,7 @@ function savedGrade(g:Grade){gradeDialog.value="";gradeId.value=g.id;run(refresh
 </TableCore>
 </div>
 <div v-if="preview" class="cost-grid impact">
-<div class="cost-bar pinned"><strong>{{ market?.grade.code }} · {{ market?.grade.name }} · 调价影响 · {{preview.impacts.length}} 项</strong><button class="uc-btn end" data-kind="primary" :disabled="!reason || busy" @click="run(confirmMarket)">确认生效</button></div>
+<div class="cost-bar pinned"><strong>{{ market?.grade.code }} · {{ market?.grade.name }} · 调价影响 · {{preview.impacts.length}} 项</strong><ActionBar desk :actions="[defineAction('confirm', { label: '确认生效', enabled: !!reason && !busy, run: () => run(confirmMarket) })]" /></div>
 <TableCore class="master-grid" test-id="market-impact" fill-column="name" :columns="impactColumns" :rows="impacts"
   :row-key="row=>row.productId" :cell-title="(row,col)=>row[col.key]">
   <template #cell="{row,column}"><span :class="{over:column.key==='change' && high(row.percent)}">{{row[column.key]}}</span></template>

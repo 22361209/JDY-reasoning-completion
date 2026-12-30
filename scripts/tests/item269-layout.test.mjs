@@ -80,7 +80,7 @@ test("M7 audit is direct for readers and in a top-layer menu for managers", () =
 });
 
 test("M10 metadata is shared across layout versions and publishing retains dirty guard", () => {
-  assert.match(read("app/App.vue"),/!printTemplateEdited, testId:'print-template-publish'[\s\S]*<template #menu>[\s\S]*#metadata>[\s\S]*print-template-name/);
+  assert.match(read("app/App.vue"),/!printTemplateEdited, testId: 'print-template-publish'[\s\S]*menuOnly: true[\s\S]*#metadata>[\s\S]*print-template-name/);
   assert.match(read("modules/print/PrintTemplateDesigner.vue"), /pt-sidebar[\s\S]*slot name="metadata"[\s\S]*<PrintLayoutEditor/);
   assert.doesNotMatch(read("modules/print/printControls.css"), /100vh - 292px/);
 });
@@ -214,7 +214,7 @@ test("document commands stay compact below 1160 including 856, and fold only whe
 });
 
 test("master records and lists use regular single-line controls, scrap facts follow the toolbar",()=>{
-  assert.match(component("ActionBar"),/'doc-toolbar': documentMode \}/);
+  assert.match(component("ActionBar"),/'doc-toolbar': documentMode \|\| desk/);
   const list=component("DataListPage").split('<div class="list-toolbar"')[1].split('<ProductBatchDialog')[0];
   assert.doesNotMatch(list,/size="compact"/);
   assert.match(styles,/\.list-toolbar \.list-toolbar-actions,[^{}]*\{ flex-wrap: nowrap/);
@@ -238,7 +238,7 @@ test("document slots, ordinary commands and transfer headers share one button bo
   assert.match(read("styles/tokens.css"),/--erp-control-height-regular: 32px/);
   assert.match(component("ActionBar"),/'doc-toolbar': documentMode/);
   assert.match(component("StandardDocument"),/TradeOutputMenu[^>]*class="doc-output"/);
-  assert.match(read("modules/inventory/plant-transfer-core/TransitDesk.vue"),/'doc-toolbar': bill/);
+  assert.match(read("modules/inventory/plant-transfer-core/TransitDesk.vue"),/<ActionBar desk [^]*defineAction\('save', \{ visible: editing/);
   for (const saved of [false,true]) {
     const keys=["create","audit","reverse","void","print","delete","export","sourceSelect"];
     if(!saved) keys.push("save");

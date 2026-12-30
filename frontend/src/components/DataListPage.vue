@@ -1316,60 +1316,51 @@ const listToolbarActions = computed<ActionBarItem[]>(() => [
     enabled: true,
     testId: "bom-status-filter-toggle"
   }),
-  defineAction("audit", {
-    key: "batchAudit",
+  defineAction("batchAudit", {
     label: ["production-plan-list", "production-task-form-list"].includes(props.listKey) ? "批量审核" : "审核",
     visible: supportsBatchAudit.value && hasListDocumentAction("audit"),
     enabled: canBatchAudit.value,
     testId: "batch-audit"
   }),
-  defineAction("reverse", {
-    key: "batchReverse",
+  defineAction("batchReverse", {
     label: ["production-plan-list", "production-task-form-list"].includes(props.listKey) ? "批量反审核" : "反审核",
     visible: isReverseableDocumentList.value && hasListDocumentAction("reverse"),
     enabled: canBatchReverse.value,
     testId: "batch-reverse"
   }),
-  defineAction("pushDown", {
-    key: "pushSalesOut",
+  defineAction("pushSalesOut", {
     label: "发货通知",
     visible: isSalesOrderList.value && hasDocumentPermission(session.hasPermission, "deliveryNotice", "create"),
     enabled: canPushDownSalesOut.value,
     testId: "push-sales-out"
   }),
-  defineAction("pushDown", {
-    key: "pushPurchaseIn",
+  defineAction("pushPurchaseIn", {
     label: "采购入库",
     visible: isPurchaseOrderList.value && hasDocumentPermission(session.hasPermission, "purchaseIn", "create"),
     enabled: canPushDownPurchaseIn.value,
     testId: "push-purchase-in"
   }),
-  defineAction("close", {
-    key: "batchClose",
+  defineAction("batchClose", {
     visible: supportsBatchCloseFreeze.value && hasListDocumentAction("audit"),
     enabled: canBatchClose.value,
     testId: "batch-close"
   }),
-  defineAction("unclose", {
-    key: "batchUnclose",
+  defineAction("batchUnclose", {
     visible: supportsBatchCloseFreeze.value && hasListDocumentAction("audit"),
     enabled: canBatchUnclose.value,
     testId: "batch-unclose"
   }),
-  defineAction("freeze", {
-    key: "batchFreeze",
+  defineAction("batchFreeze", {
     visible: supportsBatchCloseFreeze.value && hasListDocumentAction("audit"),
     enabled: canBatchFreeze.value,
     testId: "batch-freeze"
   }),
-  defineAction("unfreeze", {
-    key: "batchUnfreeze",
+  defineAction("batchUnfreeze", {
     visible: supportsBatchCloseFreeze.value && hasListDocumentAction("audit"),
     enabled: canBatchUnfreeze.value,
     testId: "batch-unfreeze"
   }),
-  defineAction("void", {
-    key: "batchVoid",
+  defineAction("batchVoid", {
     visible: Boolean(currentLifecyclePolicy.value?.voidAllowed) && hasListDocumentAction("delete"),
     enabled: canBatchVoid.value,
     testId: "batch-void"
@@ -1393,8 +1384,7 @@ const listMoreActions = computed<ActionBarItem[]>(() => [
     enabled: !exporting.value && canReadCurrentList.value && !props.masterContextSwitching && !listFilters.value.conflict && (!isStockReport.value || Boolean(appliedReport.value)),
     testId: "list-export"
   }),
-  defineAction("delete", {
-    key: "batchDelete",
+  defineAction("batchDelete", {
     visible: documentPermissionTypeByListKey[props.listKey]
       ? supportsBatchDelete.value && hasListDocumentAction("delete")
       : isMasterList.value && allowedMasterAction("delete") && canDeleteMaster.value,

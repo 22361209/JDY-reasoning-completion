@@ -2,8 +2,7 @@
   <SettingsShell class="pt-settings">
     <DocumentCommandHeader v-if="designing" :title="title" :compact-title="false">
       <template #actions>
-        <button class="erp-settings-button" :disabled="busy" @click="back">返回列表</button>
-        <slot name="actions" />
+        <slot name="actions" :back="back" />
       </template>
     </DocumentCommandHeader>
     <FeedbackToast :message="message" data-testid="print-template-message" />

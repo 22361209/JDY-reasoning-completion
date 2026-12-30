@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ActionBar from "../../../components/ActionBar.vue"
+import { defineAction } from "../../../components/actions/actionRegistry"
 import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue"
 import { useSessionStore } from "../../../stores/session"
 import ReferencePicker from "../../../components/fields/ReferencePicker.vue"
@@ -277,8 +279,10 @@ function bind() {
       <select :disabled="busy" v-model="status" aria-label="路线状态" @change="search()">
         <option value="">全部状态</option><option value="ENABLED">启用</option><option value="DISABLED">停用</option>
       </select>
-      <button :disabled="busy">查询</button>
-      <button v-if="write" type="button" class="primary-action right" :disabled="busy" @click="open('edit')">+ 新建工艺路线</button>
+      <ActionBar desk :actions="[
+        defineAction('create', { label: '+ 新建工艺路线', visible: write, enabled: !busy, run: () => open('edit') }),
+        defineAction('query', { enabled: !busy, run: () => search() })
+      ]" />
     </form>
     <div v-if="origin" class="bar">当前物料 · {{ origin }}　选择路线后可在绑定物料中查看
       <button class="link" :disabled="busy" @click="origin=''">清除</button></div>

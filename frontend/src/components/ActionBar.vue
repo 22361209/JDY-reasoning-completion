@@ -1,9 +1,9 @@
 <template>
-  <div ref="bar" class="action-bar" :class="[barClass, { 'batch-actions': selectedCount != null, 'doc-toolbar': documentMode }]">
+  <div ref="bar" class="action-bar" :class="[barClass, { 'batch-actions': selectedCount != null, 'doc-toolbar': documentMode || desk, 'desk-commands': desk }]">
     <template v-for="(group, index) in groups" :key="index">
       <template v-for="action in group" :key="action.key">
         <AppButton
-          :variant="action.variant"
+          :variant="action.variant" :aria-pressed="action.pressed"
           :size="size"
           :class="buttonClass(action)"
           :disabled="!action.enabled || overflow.has(action.key)" :title="documentMode && action.key === 'save' && action.enabled ? '保存 (Ctrl+S)' : action.title"
@@ -11,10 +11,10 @@
           :style="overflow.has(action.key) ? hiddenStyle : undefined"
           :aria-hidden="overflow.has(action.key) || undefined"
           :data-action="overflow.has(action.key) ? undefined : action.key" :data-testid="overflow.has(action.key) ? undefined : action.testId"
-          @click="emit('action', action.key)"
+          @click="invoke(action)"
         >
           <span v-if="selectedCount != null" class="batch-icon" aria-hidden="true"><ControlIcon :name="icons.get(action.key) ?? action.key" /></span>
-          {{ action.key === "create" && !documentMode && !action.label.startsWith("+") ? "+ " : "" }}{{ action.label }}
+          {{ action.key === "create" && !documentMode && !desk && !action.label.startsWith("+") ? "+ " : "" }}{{ action.label }}
         </AppButton>
         <slot v-if="action.key === 'audit'" name="joint" />
       </template>
@@ -32,8 +32,8 @@
         <div v-if="menuCollaboration && hasCollaboration()" data-slot="doc-collab-action-slot"><slot name="collaboration" /><button v-if="co?.doc.value?.draft && !audited" type="button" @click="co.begin(co.doc.value)">发待办 / 催审核</button></div>
         <AppButton v-for="action in moreActions" :key="action.key"
           :class="{ 'command-critical': critical.has(action.key) }"
-          :size="size" :disabled="!action.enabled" :title="action.title" :data-action="action.key" :data-testid="action.testId"
-          @click="runMore(action.key)">{{ action.label }}</AppButton>
+          :size="size" :aria-pressed="action.pressed" :disabled="!action.enabled" :title="action.title" :data-action="action.key" :data-testid="action.testId"
+          @click="runMore(action)">{{ action.label }}</AppButton>
       </div>
     </div>
     <slot />
@@ -53,6 +53,7 @@ const props = withDefaults(defineProps<{
   selectedCount?: number;
   documentMode?: boolean;
   masterRecord?: boolean;
+  desk?: boolean;
   audited?: boolean;
   compactExtras?: boolean;
   overflowKeys?: string[];
@@ -89,9 +90,12 @@ function visible(node:unknown):boolean {
 }
 function hasCollaboration() { return !!(props.documentMode && !props.audited && co?.doc.value?.draft) || !!slots.collaboration?.().some(visible); }
 const bar = ref<HTMLElement>();
-const overflow=ref(new Set<string>());
+const overflow=ref(new Set(props.actions.filter(a=>a.menuOnly).map(a=>a.key)));
 const menuCollaboration=ref(false);
-const hiddenStyle={position:"absolute",visibility:"hidden",pointerEvents:"none",width:"max-content",left:"0"} as const;
+// Desk commands are right-aligned. Hidden measurement copies must not enlarge
+// the scroll area when their text is wider than the More trigger.
+const hiddenStyle={position:"absolute",visibility:"hidden",pointerEvents:"none",width:"max-content",
+  ...(props.desk ? {right:"0"} : {left:"0"})} as const;
 let observer: ResizeObserver | undefined;
 let frame=0;
 let collaborationWidth=0;
@@ -130,6 +134,14 @@ function measure() {
   const available=host.clientWidth-1-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight)
     -siblings.reduce((sum,c)=>{
       // A flexible identity expands into spare space when actions move to the menu.
+      if (props.desk) {
+        // Titles with flex-grow (SOP, costing) occupy the space freed by each
+        // collapsed command. Reserve their minimum, not that expanded width.
+        const css=getComputedStyle(c);
+        if (Number(css.flexGrow)>0) {
+          return sum+Math.min(width(c),Math.max(identityReserve,parseFloat(css.minWidth)||0))+parentGap;
+        }
+      }
       const children=c.classList.contains("document-identity") ? visibleChildren(c) : [];
       // The bill number can ellipsize (full value is in its title). Keep the stamp and dirty hint intact.
       const content=children.reduce((n,child)=>n+(child.matches("strong:first-child") ? Math.min(child.scrollWidth,identityReserve) : width(child)),0)
@@ -167,14 +179,15 @@ const menu = ref<HTMLElement>();
 const trigger = ref<HTMLButtonElement>();
 const expanded = ref(false);
 const icons = new Map([["batchAttributes","edit"],["batchAudit", "audit"], ["batchReverse", "reverse"], ["batchDelete", "delete"]]);
-const critical = new Set(["void", "redReverse", "delete", "batchVoid", "batchDelete"]);
+const critical = new Set(["void", "redReverse", "delete", "batchVoid", "batchDelete", "publishConfirm", "clearSpec"]);
 const frequent = new Set(["save", "create", "sourceSelect", "edit", "audit", "batchAudit", "refresh", "export"]);
 function fitActions(actions:ActionBarItem[], widths:Map<string,number>, available:number, gap:number,
   triggerWidth:number, collaborationWidth:number, options:Pick<typeof props,"overflowKeys"|"keepVisible"|"compactExtras"|"documentMode">) {
-  const keys=new Set<string>();
+  const keys=new Set(actions.filter(a=>a.menuOnly).map(a=>a.key));
+  actions=actions.filter(a=>!a.menuOnly);
   let used=actions.reduce((sum,a)=>sum+(widths.get(a.key)??0)+gap,0)
     +(collaborationWidth?collaborationWidth+gap:0)-gap;
-  if (used<=available) return {keys,collaboration:false};
+  if (used+(keys.size ? triggerWidth+gap : 0)<=available) return {keys,collaboration:false};
   used+=triggerWidth+gap;
   const collaboration=collaborationWidth>0;
   if (collaboration) used-=collaborationWidth+gap;
@@ -188,7 +201,7 @@ function fitActions(actions:ActionBarItem[], widths:Map<string,number>, availabl
   }
   return {keys,collaboration};
 }
-const normalizedActions = computed(() => normalizeActions(props.actions.filter(action => !props.audited || !["cancel", "sourceSelect"].includes(action.key)), props.documentMode, props.masterRecord));
+const normalizedActions = computed(() => normalizeActions(props.actions.filter(action => !props.audited || !["cancel", "sourceSelect"].includes(action.key)), props.documentMode, props.masterRecord, props.desk));
 const orderedActions = normalizedActions;
 const groups = computed(() => {
   const actions = orderedActions.value;
@@ -203,9 +216,14 @@ function closeMenu() {
   expanded.value = false;
   trigger.value?.focus();
 }
-function runMore(key: string) {
+function invoke(action: ActionBarItem) {
+  if (!action.enabled) return;
+  if (action.run) action.run();
+  else emit("action", action.key);
+}
+function runMore(action: ActionBarItem) {
   closeMenu();
-  emit("action", key);
+  invoke(action);
 }
 function closeWhenLeaving(event: FocusEvent) {
   if (event.relatedTarget && !menu.value?.contains(event.relatedTarget as Node)) expanded.value = false;
@@ -221,6 +239,7 @@ watch(expanded, (open, _, cleanup) => {
 
 function buttonClass(action: ActionBarItem) {
   return {
+    "desk-ghost": props.desk && ["showList", "cancel", "refresh", "fullscreen"].includes(action.key),
     "primary-action": action.variant === "primary",
     "danger-action": action.variant === "danger",
     "command-critical": critical.has(action.key)

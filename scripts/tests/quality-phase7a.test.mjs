@@ -522,7 +522,7 @@ test("检验报告只显示七项标准动作，按权限和状态约束审核�
   const rights={view:true,record:true}
   const actions=()=>reportActions(doc,rights,false,true,true)
   const allowed=key=>actions().find(a=>a.key===key).enabled
-  assert.deepEqual(actions().map(a=>a.label),["保存","保存并新增","审核","反审","作废","删除","打印"])
+  assert.deepEqual(actions().map(a=>a.label),["保存","保存并新增","审核","反审核","作废","删除","打印"])
   assert.ok(allowed("audit") && allowed("delete") && allowed("print") && !allowed("unaudit"))
   rights.view=false
   assert.ok(allowed("print") && !allowed("void"))
@@ -632,7 +632,8 @@ test("质检日志六种动作和报告对象均有中文标签，禁用保存�
   const actions=["CREATE","SAVE_DRAFT","AUDIT","REVERSE_AUDIT","VOID","DELETE"]
   assert.deepEqual(actions.map(a=>auditLabel("action",a,"QUALITY")),["创建","保存草稿","审核","反审核","作废","删除"])
   assert.equal(auditLabel("targetType","qualityInspection"),"检验报告")
-  assert.match(source("modules/quality/inspectionReport.css"),/\.ir-bar \.uc-btn\[data-kind=primary\]:enabled/)
+  assert.doesNotMatch(source("modules/quality/inspectionReport.css"),/\.ir-bar .*(?:button|\.uc-btn)/)
+  assert.match(source("styles/shell.css"), /&:disabled \{[^}]*background:var\(--uc-disabled-bg\)/)
   const report=source("modules/quality/InspectionReport.vue")
   assert.match(report,/event.isComposing \|\| event.keyCode===229/)
   assert.match(report,/canvas.value\?\.center\(row.item.id,true\)/)

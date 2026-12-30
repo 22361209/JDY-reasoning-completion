@@ -66,7 +66,7 @@
 }
 .content-area > .capability-boundary { margin: 0 0 8px; }
 
-:is(.dialog-actions, .source-selector-toolbar, .source-selector-pagination, .list-toolbar, .preset-controls, .list-pagination, .grid-tools, .column-filter-popover, .command-menu, .table-core-frame td) > button:not(.app-button, .master-selector__open, .selector-trigger, .list-cell-link, .report-source-link) {
+:is(.dialog-actions, .source-selector-toolbar, .source-selector-pagination, .preset-controls, .list-pagination, .grid-tools, .column-filter-popover, .command-menu, .table-core-frame td) > button:not(.app-button, .master-selector__open, .selector-trigger, .list-cell-link, .report-source-link) {
   min-height: var(--erp-control-height-compact);
   padding-inline: 10px;
   border: 1px solid var(--erp-color-border);
@@ -969,4 +969,24 @@ button:is(.master-selector__open, .selector-trigger):is(:hover, :focus, :active)
 .erp-shell .standard-doc .form-head-fields.ordered-doc-head > :is([data-field]:not([data-field="remark"]),.trade-rate,.trade-currency,.source-order-field) { order:0 !important; }
 @media (min-width:1050px) {
   .erp-shell .standard-doc .form-head-fields.ordered-doc-head:not(.compact-fields) { grid-template-columns:repeat(4,minmax(0,1fr)); }
+}
+
+/* Business headers keep their identity and filters. Only ActionBar owns commands. */
+.erp-shell .workbench :has(> .action-bar.desk-commands) {
+  display:flex; align-items:center; flex-wrap:nowrap; min-width:0;
+  white-space:nowrap; overflow:visible;
+}
+.erp-shell .workbench :has(> .desk-commands) > :is(strong, b, h1, .sp-stamp, .error) {
+  min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+.action-bar.desk-commands {
+  position:relative; flex:none; flex-wrap:nowrap; gap:var(--erp-space-1);
+  min-height:var(--erp-control-height-regular); padding:0; border:0; background:transparent;
+  margin-inline-start:auto; white-space:nowrap;
+}
+.desk-commands [data-action="pickCustomer"] .app-button__label {
+  max-width:12em; overflow:hidden; text-overflow:ellipsis;
+}
+:is(.sp-hand,.hand,.welding-desk.mobile) .desk-commands button {
+  min-height:44px; min-width:44px;
 }

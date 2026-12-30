@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ActionBar from "../../components/ActionBar.vue"
+import { defineAction } from "../../components/actions/actionRegistry"
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { clientUuid } from '../../services/clientUuid'
 import TableCore from '../../components/table/TableCore.vue'
@@ -136,9 +138,11 @@ defineExpose({goBack(){
         <select v-if="!mobile" v-model="status" aria-label="放行状态">
           <option value="">全部状态</option><option v-for="(label,k) in statuses" :key="k" :value="k">{{ label }}</option>
         </select>
-        <button class="uc-btn" :disabled="reading">{{ reading ? '查询中' : '查询' }}</button>
         <span>{{ visible.length }} 条</span>
-        <button v-if="manage && !creating" type="button" class="uc-btn sp-actions" data-kind="primary" @click="toggleCreate(true)">+ 新建货照任务</button>
+        <ActionBar desk :actions="[
+          defineAction('create', { label: '+ 新建货照任务', visible: manage && !creating, run: () => toggleCreate(true) }),
+          defineAction('query', { label: reading ? '查询中' : '查询', enabled: !reading, run: () => load() })
+        ]" />
       </form>
       <div v-if="error && !creating" class="sp-error sp-alert" role="alert">{{ error }}</div>
       <div v-if="mobile" class="sp-cards">

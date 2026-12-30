@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ActionBar from "../../components/ActionBar.vue"
+import { defineAction } from "../../components/actions/actionRegistry"
 import { computed, reactive, ref, watch } from 'vue'
 import ShipmentDialog from './ShipmentDialog.vue'
 import { canReview, contextKey, draftKey, labels, layers, stages, type Stage, type PhotoProps } from './model'
@@ -70,20 +72,18 @@ async function toggle(enabled: boolean) {
 <template>
   <section class="sp-photo sp-desk" aria-label="货照审核">
     <header class="sp-bar">
-      <button class="uc-btn" :data-kind="released ? 'primary' : undefined" :disabled="writing" @click="emit('back')">列表</button>
       <strong :title="doc?.shipmentNo">{{ doc?.shipmentNo || '出货单' }}</strong>
       <template v-if="doc && policy">
         <span class="sp-lock">{{ doc.isNewCustomer ? '新客户 · 必拍锁定' : '老客户' }}</span>
         <b class="sp-stamp" :data-status="doc.status">{{ released ? '已放行' : policy.allowed ? '待放行' : policy.message }}</b>
       </template>
-      <div class="sp-actions">
-        <button type="button" class="uc-btn" :disabled="reading" @click="refresh">{{ reading ? '刷新中' : '刷新' }}</button>
-        <button v-if="manage && !released" class="uc-btn" :data-kind="policy?.allowed ? 'primary' : undefined"
-          :disabled="writing || !policy?.allowed" @click="save({kind:'release'})">放行</button>
-        <button v-if="canExport" type="button" class="uc-btn sp-output"
-          :disabled="!released || !policy?.exportable || downloading" @click="download('ZIP')" aria-label="导出 ZIP 货照包">导出 ZIP<span class="sp-wide"> 货照包</span></button>
-        <button type="button" class="uc-btn sp-output" v-if="canExport" :disabled="!released || !policy?.exportable || downloading" @click="download('PDF')" aria-label="导出 PDF 确认书">导出 PDF<span class="sp-wide"> 确认书</span></button>
-      </div>
+      <ActionBar desk :actions="[
+        defineAction('releasePhotos', { visible: manage && !released, enabled: !writing && !!policy?.allowed, run: () => save({kind:'release'}) }),
+        defineAction('refresh', { label: reading ? '刷新中' : '刷新', enabled: !reading, order: 130, run: () => refresh() }),
+        defineAction('photoZip', { visible: canExport, enabled: released && !!policy?.exportable && !downloading, run: () => download('ZIP') }),
+        defineAction('photoPdf', { visible: canExport, enabled: released && !!policy?.exportable && !downloading, run: () => download('PDF') }),
+        defineAction('showList', { enabled: !writing, run: () => emit('back') })
+      ]" />
     </header>
     <div v-if="error" class="sp-alert sp-error" role="alert">{{ error }}</div>
     <div v-if="doc" class="sp-body">

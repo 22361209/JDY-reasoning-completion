@@ -1,3 +1,4 @@
+import { defineAction } from "../../components/actions/actionRegistry.ts"
 import { interval, judge, signedDeviation, type Reading } from "./tolerance.ts"
 import type { Inspection, PointItem } from "./qualityApi"
 
@@ -23,13 +24,13 @@ export function reportActions(doc:Inspection|undefined,rights:{record:boolean;vi
   const manage=rights.view && rights.record && !!doc?.canManageReport
   const print=!!doc && (rights.view || rights.record && draft && !!doc.ownDraft)
   return [
-    {key:"save",label:"保存",enabled:edit},
-    {key:"saveNew",label:"保存并新增",enabled:rights.record && (!dirty || edit)},
-    {key:"audit",label:"审核",enabled:edit},
-    {key:"unaudit",label:"反审",enabled:manage && (doc?.status==="PASSED" || doc?.status==="FAILED")},
-    {key:"void",label:"作废",enabled:manage && doc?.status!=="VOIDED"},
-    {key:"delete",label:"删除",enabled:rights.record && !!doc?.canDelete && doc.deleteRequiresReason===!draft},
-    {key:"print",label:"打印",enabled:print,visible:print || !doc && rights.record,title:dirty?"打印上次保存的报告":"打印预览"}
+    defineAction("save",{enabled:rights.record && draft}),
+    defineAction("saveNew",{label:draft?"保存并新增":"新增",enabled:rights.record && (!dirty || edit)}),
+    defineAction("audit",{enabled:edit}),
+    defineAction("unaudit",{enabled:manage && (doc?.status==="PASSED" || doc?.status==="FAILED")}),
+    defineAction("void",{enabled:manage && doc?.status!=="VOIDED"}),
+    defineAction("delete",{enabled:rights.record && !!doc?.canDelete && doc.deleteRequiresReason===!draft}),
+    defineAction("print",{enabled:print,visible:print || !doc && rights.record,title:dirty?"打印上次保存的报告":"打印预览"})
   ].map(a=>({...a,enabled:a.enabled && !busy}))
 }
 

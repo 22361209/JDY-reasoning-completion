@@ -36,7 +36,7 @@ test("routing read and write remain distinct in navigation, controls and matrix"
   assert.equal(row.label,"工艺路线")
   assert.deepEqual(row.cells.map(c=>[c.permissionCode,c.column,c.editable]),[[codes[0],"读取",true],[codes[1],"录单",true]])
   const desk=read("modules/production/routing/RoutingDesk.vue")
-  assert.match(desk,/v-if="write"[^>]*>\+ 新建工艺路线/)
+  assert.match(desk,/defineAction\('create', .*'\+ 新建工艺路线', visible: write, enabled: !busy/)
   assert.match(desk,/<TableCore test-id="production-routing"/)
   assert.match(desk,/@pointerdown.capture="dismiss.pointerdown"/)
   assert.match(read("modules/master-data/MasterDataRecordPage.vue"),/persisted && productId && readOnly/)

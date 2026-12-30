@@ -1,3 +1,4 @@
+import * as registry from "../../frontend/src/components/actions/actionRegistry.ts"
 import test from "node:test"
 import assert from "node:assert/strict"
 import { readFileSync, readdirSync } from "node:fs"
@@ -106,8 +107,10 @@ test("独立组件采用品牌蓝主钮和红色发布确认，明文 HTTP 不�
   assert.doesNotMatch(source,/\bcrypto\s*\??\.\s*(randomUUID|subtle)|\bgreen\b|--(?:uc-success|erp-color-success)|variant="create"/i)
   assert.match(source,/--uc-primary,#095dbd/)
   const read = file => readFileSync(new URL(file,dir),"utf8")
-  assert.match(read("WeldingSopEditor.vue"),/class="danger-action"[^>]*>确认发布/)
-  for(const [file,count] of [["WeldingSopEditor.vue",2],["WeldingSopViewer.vue",1]]) {
+  assert.match(read("WeldingSopEditor.vue"),/defineAction\('publishConfirm', .*visible: confirming, enabled: !busy/)
+  assert.match(read("../../../components/ActionBar.vue"),/const critical = new Set.*"publishConfirm"/)
+  assert.match(read("WeldingSopEditor.vue"),/defineAction\('save'[^]*defineAction\('cloneDraft'/)
+  for(const [file,count] of [["WeldingSopEditor.vue",0],["WeldingSopViewer.vue",1]]) {
     const buttons=read(file).match(/<button\b[^>]*\bclass="primary"[^>]*>/g) ?? []
     assert.equal(buttons.length,count)
     for(const button of buttons) assert.match(button,/\sdata-kind="primary"/)
@@ -141,6 +144,7 @@ function setup(t, filename, initial, overrides = {}) {
   })
   const unmount = []
   const modules = {
+    "../../../components/ActionBar.vue": {}, "../../../components/actions/actionRegistry": registry,
     "./weldingApi": apiModule, "../../workspace/overlayStack": overlay,
     "../../../services/readWithin": { readWithin },
     vue: { ...vue, onMounted() {}, onBeforeUnmount(fn) { unmount.push(fn) } }, "./weldingSopModel": model,

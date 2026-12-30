@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ActionBar from "../../../components/ActionBar.vue"
+import { defineAction } from "../../../components/actions/actionRegistry"
 import { computed, onBeforeUnmount, ref, shallowRef, watch } from "vue"
 import { readWithin } from "../../../services/readWithin"
 import FeedbackToast from "../../../components/FeedbackToast.vue"
@@ -204,14 +206,10 @@ defineExpose({goBack})
 <template>
   <section class="welding-desk" :class="{mobile}" aria-label="焊接图解 SOP">
     <template v-if="opened">
-      <div v-if="!editing && !mobile" class="uc-bar">
-        <button class="uc-btn" :disabled="writeBusy" @click="back()">返回列表</button>
-        <strong>车间作业指导书</strong>
-      </div>
       <div class="scroll">
         <WeldingSopEditor v-if="editing" :sop="opened.sop" :context-key="scope" :parts="parts"
           :bom-code="bomCode" :stale="stale" @back="back()" :images="images" :upload="upload" :commit="commit" :discard="opened.discard" :has-draft="opened.hasDraft" :can-publish="canPublish" @busy="editorBusy=$event" @dirty="dirty=$event"/>
-        <WeldingSopViewer v-else :mobile="mobile" :sop="opened.sop" :context-key="scope" :parts="parts" :images="images"/>
+        <WeldingSopViewer v-else :back="!mobile ? () => back() : undefined" :busy="writeBusy" :mobile="mobile" :sop="opened.sop" :context-key="scope" :parts="parts" :images="images"/>
       </div>
       <FeedbackToast v-if="error" :message="error" />
       <dialog v-if="discardVisible" ref="discard" aria-labelledby="welding-discard" @cancel.prevent>
@@ -225,14 +223,13 @@ defineExpose({goBack})
     <template v-else>
       <form class="uc-bar" @submit.prevent="list(choosing)">
 
-        <button v-if="manage && !choosing" type="button" class="uc-btn" data-kind="create" :disabled="writeBusy" @click="search='';list(true)">+ 新建 SOP</button>
-        <button v-if="!mobile && reading && !choosing && currentCode" type="button" class="uc-btn" @click="back()">返回列表</button>
-        <template v-if="choosing">
-          <button type="button" class="uc-btn" :disabled="writeBusy" @click="search='';list()">返回列表</button>
-          <strong>选择待编制物料</strong>
-        </template>
+        <strong v-if="choosing">选择待编制物料</strong>
         <input v-model="search" aria-label="搜索物料" placeholder="物料编码、物料名称或 BOM 编码">
-        <button class="uc-btn" :disabled="writeBusy">{{ reading?"查询中…":"查询" }}</button>
+        <ActionBar desk :actions="[
+          defineAction('create', { label: '+ 新建 SOP', visible: manage && !choosing, enabled: !writeBusy, run: () => { search=''; list(true) } }),
+          defineAction('query', { label: reading ? '查询中…' : '查询', enabled: !writeBusy, run: () => list(choosing) }),
+          defineAction('showList', { visible: choosing || !!(!mobile && reading && currentCode), label: '返回列表', enabled: !choosing || !writeBusy, run: () => { if (choosing) { search=''; list() } else back() } })
+        ]" />
         <span v-if="!mobile" class="uc-pager">{{ rows.length===500?"前 500":rows.length }} 条</span>
       </form>
       <div v-if="error || (mobile && !reading && !rows.length)" role="status">{{ error || "未找到符合条件的物料" }}</div>

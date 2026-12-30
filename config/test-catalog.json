@@ -87923,11 +87923,11 @@
     },
     "scripts/tests/cash-transfer-print.test.mjs": {
       "count": 20,
-      "sha256": "1a0623b98dc64e775371734cd3a8c0d2fefea7b1902fc30bd851272be9008a35"
+      "sha256": "79864e16291e87b28617787c0f1899e66679957851483f6e43ac0f39ec6973eb"
     },
     "scripts/tests/control-arm-kit.test.mjs": {
       "count": 25,
-      "sha256": "300edb0ee02ff6f45066a11b08a6fa1340e653e2918baaaae33118a22a43fa88"
+      "sha256": "1d9437a23210f09cb0d5b3b2ecc83fcd148f52c6863f9e1a0a7b1c8f175b3794"
     },
     "scripts/tests/dbpt-session.test.mjs": {
       "count": 14,
@@ -87947,11 +87947,11 @@
     },
     "scripts/tests/export-doc.test.mjs": {
       "count": 23,
-      "sha256": "e3adeedcb00132ef0e176db3283dbbad7cdd1701a0b0b47960edb15c09b8d360"
+      "sha256": "afa19e4ed5022534a38c622f91f0e2e01de8950223ae60c14af7fdcdc286fe07"
     },
     "scripts/tests/item269-layout.test.mjs": {
       "count": 14,
-      "sha256": "0456b3b3e1e8c00ac78d6d8cab8f383b8283935895a9ac2188f57d3bc708b94e"
+      "sha256": "f3c804ce8272947965113cd7887d22cd524425fd060d9be7bbc49ccce18b3b27"
     },
     "scripts/tests/item356-ui.test.mjs": {
       "count": 20,
@@ -87991,7 +87991,7 @@
     },
     "scripts/tests/mobile-workspace.test.mjs": {
       "count": 41,
-      "sha256": "a2c50fb65b837b8412ee1d3fa988b3bc131bfc317168dadd91296ca890bac5cf"
+      "sha256": "2095deb0b16cd7a736fda5dbc62b12652d7077c7547b28a633794568a261c6da"
     },
     "scripts/tests/multi-parent-task-core.test.mjs": {
       "count": 27,
@@ -88011,7 +88011,7 @@
     },
     "scripts/tests/plant-transfer-core.test.mjs": {
       "count": 18,
-      "sha256": "5f420fca79e9cdfd29bd9891997a68494c8952116cb580d57f2f171fc1341486"
+      "sha256": "8d82fe9eed6073d292a0216f2a2d299f6e8ee070485023cb9c4c061460c7da7d"
     },
     "scripts/tests/production-s1.test.mjs": {
       "count": 9,
@@ -88031,7 +88031,7 @@
     },
     "scripts/tests/quality-phase7a.test.mjs": {
       "count": 50,
-      "sha256": "51df677a59c2e6fb19f9a76963bcbb7c0097c5da8055638310c96a716da91d3b"
+      "sha256": "057aa1d2743c0eb95944cef75571ef436c7129e8583b22382e9449d17019c1f2"
     },
     "scripts/tests/regression-owned-app-processes.test.mjs": {
       "count": 40,
@@ -88083,7 +88083,7 @@
     },
     "scripts/tests/sales-catalog-core.test.mjs": {
       "count": 21,
-      "sha256": "914c892112e646a79f8b1c6cd84c7bac62250f525d075013b28d6f5fc7b21c97"
+      "sha256": "3edf3acb969e0acf094a004edcf89d422e949a1d1caab603cbcaac582bd58f96"
     },
     "scripts/tests/sales-lean3doc-core.test.mjs": {
       "count": 13,
@@ -88119,7 +88119,7 @@
     },
     "scripts/tests/ui-wave2.test.mjs": {
       "count": 87,
-      "sha256": "947abf50d9a6f6061a921724195fcffd86a7dcff8c326fd7b26587ee829b0f01"
+      "sha256": "06de381b81fecbfe1b42f97cee045f8cc73d7f035a85f47f890c18eb1af3a514"
     },
     "scripts/tests/ui402.test.mjs": {
       "count": 11,
@@ -88127,7 +88127,7 @@
     },
     "scripts/tests/welding-sop-core.test.mjs": {
       "count": 19,
-      "sha256": "c31e99f4ea7421c71d3c752644351a52ad1f5b3e91adae2d9a88a9deddb25f65"
+      "sha256": "79d421021cb0c3312a396ea20fe52429d5ee1533116ac38ec1eabb25ad10f024"
     },
     "scripts/tests/workbench.test.mjs": {
       "count": 15,
@@ -88139,7 +88139,7 @@
     },
     "scripts/tests/production-routing.test.mjs": {
       "count": 16,
-      "sha256": "ec5bc3679453f752585510bde0ae2153e032ed4aa11f995d85d7a5c4afca2405"
+      "sha256": "4e6682e2c5b35ccead1aaae6d0e4deb4c36e1f2258d279ab7960d27bb611a569"
     },
     "scripts/tests/reference-fields.test.mjs": {
       "count": 8,
@@ -88152,6 +88152,10 @@
     "scripts/tests/open-api.test.mjs": {
       "count": 10,
       "sha256": "87c6a55977da73914b4fff125d967b21135aa2116491003db4a5bbc57e17811e"
+    },
+    "scripts/tests/action-bar.test.mjs": {
+      "count": 3,
+      "sha256": "4349bed970a76c770210fd4566bcdf6c3af60dbc7cf1e5081deec6f6e1e43994"
     }
   }
 }

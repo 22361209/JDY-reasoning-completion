@@ -215,7 +215,8 @@ test("solid controls retain AA text on hover and the screen heading is legible",
     const hover=source.replaceAll("var(--uc-primary)",primary).match(/:enabled:hover\s*\{\s*background:\s*#([0-9a-f]{6});\s*color:\s*white/);
     assert.ok(hover,file);
     assert.ok(1.05/(luminance(hover[1])+0.05)>=4.5,file);
-    if(file!=="PlantRelayKanbanView")assert.match(source,/class="[^"]*primary-action/);
+    if(["TransitDesk","RelayDesk"].includes(file)) assert.match(source,/<ActionBar desk [^]*defineAction\('save'/);
+    else if(file!=="PlantRelayKanbanView")assert.match(source,/class="[^"]*primary-action/);
     if(file.includes("Relay"))assert.match(source,/button\[aria-pressed=true\]:enabled:hover/);
   }
   const screen=read("PlantRelayKanbanView.vue");

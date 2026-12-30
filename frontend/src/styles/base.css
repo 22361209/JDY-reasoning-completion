@@ -913,7 +913,6 @@ textarea:focus-visible {
 
 .filter-actions button,
 .list-query-button,
-.list-toolbar button,
 .list-pagination button {
   height: var(--erp-control-height-compact);
   border: 1px solid var(--erp-color-border);

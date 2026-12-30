@@ -602,7 +602,7 @@ test("检验记录查询不加载图纸，现场手选物料后仅传所选范�
   const page=read("../quality/QualityWorkbench.vue")
   assert.doesNotMatch(page,/检验类型|模具号|生产任务单|机台|炉批号|fields\.purpose/)
   assert.match(page,/mobile && !engineering && !doc[^]*?开立检验单/)
-  assert.match(page,/!mobile && canRecord[^>]*qw-new[^>]*>\+ 新建检验单/)
+  assert.match(page,/defineAction\('create', .*visible: !mobile && canRecord, label: '\+ 新建检验单'/)
 })
 
 test("定向详情优先，管理员删除时提交记录版本和原因，列表刷新失败也清空旧详情",async t=>{

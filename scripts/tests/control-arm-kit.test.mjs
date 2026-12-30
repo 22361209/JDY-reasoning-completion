@@ -37,7 +37,7 @@ test("套装入口、装箱、快建与弹窗均独立受控",()=>{
   const desk=read("sales/kit-core/KitDesk.vue")
   assert.match(desk,/sales\.kit\.pack/)
   assert.match(desk,/manage && session\.hasPermission\("master\.data\.manage"\)/)
-  assert.match(desk,/checked\.length!==boxes/)
+  assert.match(desk,/checked\.length===boxes/)
   const modal=read("sales/kit-core/KitDialog.vue")
   assert.match(modal,/modalLayer\([\s\S]+showModal\(\)[\s\S]+flush: "post"/)
   assert.match(modal,/@cancel\.prevent>/)
@@ -107,14 +107,15 @@ test("账套会话与最小权限定义页签身份，撤权关闭并释放脏�
 })
 
 test("所有主操作标记品牌色，通用悬停样式排除主按钮，出库须核齐",()=>{
-  for(const file of ["KitDesk","KitPackingCard","KitQuickCreate","KitEditor"]) {
+  for(const file of ["KitDesk","KitPackingCard","KitQuickCreate"]) {
     const buttons=core(file+".vue").match(/<button [^>]*class="[^"]*\bprimary\b[^"]*"[^>]*>/g)
     assert.ok(buttons?.length)
     for(const button of buttons) assert.match(button,/data-kind="primary"/)
   }
   assert.match(src("styles/workspace.css"),/button:not\([^\n]*\[data-kind="primary"\][^\n]*\):hover/)
   assert.match(desk,/\.primary\[data-kind=primary\]:hover:enabled\) \{ background:var\(--erp-color-primary-hover\); color:white/)
-  assert.match(desk,/checked.length!==boxes" class="uc-btn" disabled>审核出库/)
+  assert.match(core("KitEditor.vue"), /defineAction\('copyKit', .*visible: !!\(access.canCreateProduct && access.createKit\)/)
+  assert.match(desk,/defineAction\('auditShipment', .*enabled: !!totals && checked.length===boxes && !locked && !reading/)
   assert.match(core("KitPackingCard.vue"),/v-if="!done"[^>]+>确认本箱/)
 })
 

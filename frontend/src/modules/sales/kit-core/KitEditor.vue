@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ActionBar from "../../../components/ActionBar.vue"
+import { defineAction } from "../../../components/actions/actionRegistry"
 import { computed, ref, watch } from "vue";
 import FeedbackToast from "../../../components/FeedbackToast.vue";
 import KitGrid from "./KitGrid.vue";
@@ -41,12 +43,10 @@ function saved(value: Kit, focus?: string) {
       <b>{{ kit.code }}　{{ kit.name }}</b>
       <span class="kit-badge">{{ piecesPerKit(kit) }} 只/套</span>
       <span>1 套 1 箱</span>
-      <button v-if="access.canCreateProduct && access.createProduct" type="button" class="kit-link kit-end"
-        :disabled="kit.parts.length >= 64" @click="mode = 'product'">
-        <svg width="14" height="14" stroke="currentColor" fill="none" aria-hidden="true"><path d="M7 1v12M1 7h12" /></svg>快速新建物料
-      </button>
-      <button v-if="access.canCreateProduct && access.createKit" type="button" class="uc-btn primary" data-kind="primary"
-        @click="mode = 'kit'">复制建套</button>
+      <ActionBar desk :actions="[
+        defineAction('copyKit', { visible: !!(access.canCreateProduct && access.createKit), run: () => mode='kit' }),
+        defineAction('quickProduct', { visible: !!(access.canCreateProduct && access.createProduct), enabled: kit.parts.length < 64, run: () => mode='product' })
+      ]" />
     </header>
     <KitGrid scope="editor" label="套装清单" :rows="kit.parts"
       :columns="[['photo','实物图',84],['code','物料编码',105],['name','物料名称',128],['source','来源',100],
@@ -69,10 +69,9 @@ function saved(value: Kit, focus?: string) {
     <section v-if="target" aria-label="供应商报价">
       <header class="kit-bar">
         <b>{{ target.name }} · 供应商报价</b>
-        <button v-if="access.canCreateSupplier && access.createSupplier" type="button" class="kit-link kit-end"
-          :disabled="target.offers.length >= 3" @click="mode = 'supplier'">
-          <svg width="14" height="14" stroke="currentColor" fill="none" aria-hidden="true"><path d="M7 1v12M1 7h12" /></svg>快速新建供应商
-        </button>
+        <ActionBar desk :actions="[
+          defineAction('quickSupplier', { visible: !!(access.canCreateSupplier && access.createSupplier), enabled: target.offers.length < 3, run: () => mode='supplier' })
+        ]" />
       </header>
       <KitGrid v-if="target.offers.length" label="供应商报价" scope="quotes" :rows="target.offers"
         :columns="[['name','供应商名称',140],['supplierPartNo','供应商料号',124],['supplierPartName','供应商品名',139],

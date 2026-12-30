@@ -90,7 +90,7 @@ button.erp-settings-button:disabled, :is(.erp-settings-toolbar,.erp-settings-fie
 .erp-settings-shell .settings-command, :is(.accounts,.numbering-grid,.master-data-import-page) .table-core-frame,
 .erp-settings-dialog.cleanup .table-core-frame { border-radius:0; }
 .erp-settings-shell .settings-command button,
-.erp-settings-shell .rule-editor .action-bar button { height:28px; min-height:28px; }
+.erp-settings-shell .rule-editor .action-bar button { height:var(--erp-control-height-regular); min-height:var(--erp-control-height-regular); }
 .erp-settings-shell .rule-editor .action-bar { padding:0; border:0; }
 :is(.accounts,.numbering-grid,.master-data-import-page) .table-core-frame tbody td,
 .erp-settings-dialog.cleanup .table-core-frame tbody td { padding-block:0; }

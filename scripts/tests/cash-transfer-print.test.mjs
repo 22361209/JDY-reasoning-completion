@@ -630,8 +630,8 @@ test("模板监听在权限声明后同步初始化，切账套或角色清空�
   layout.table.columns.forEach(c=>c.visible=false);
   assert.match(validate(layout),/至少/);
   for (const [tag] of controls) assert.match(tag, /@(input|change)="printTemplateEdited = true"/);
-  assert.equal(app.match(/<button[^>]*:disabled="printBusy [^"]*!printTemplatesReady/g).length,4);
-  assert.equal(app.match(/enabled:!printBusy && printTemplatesReady && !printTemplateForm.isBuiltin/g).length,2);
+  assert.equal(app.match(/menuOnly: true, enabled: !printBusy && printTemplatesReady/g).length,4);
+  assert.equal(app.match(/defineAction\('(?:save|publish)', \{ .*enabled: !printBusy && printTemplatesReady && !printTemplateForm.isBuiltin/g).length,2);
   assert.equal(read("modules/print/PrintTemplateList.vue").match(/<select[^>]+:disabled="busy"/g).length,2);
   assert.match(saves,/restore \? current\?\.version/);
   assert.match(saves,/fresh\.ok \? fresh\.data : \[\]/);

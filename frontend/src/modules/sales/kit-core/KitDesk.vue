@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ActionBar from "../../../components/ActionBar.vue"
+import { defineAction } from "../../../components/actions/actionRegistry"
 import { computed,onBeforeUnmount,ref,watch } from "vue"
 import { useSessionStore } from "../../../stores/session"
 import { clientUuid } from "../../../services/clientUuid"
@@ -209,8 +211,11 @@ onBeforeUnmount(()=>{stopRead();scope.abort();emit("writing",false);emit("dirty"
     <template v-if="!kit && !accountConflict">
       <form class="kit-bar tools" @submit.prevent="list">
         <input v-model="search" placeholder="物料编码、物料名称或客户料号" aria-label="搜索套装">
-        <button class="uc-btn">{{ reading?"查询中…":"查询" }}</button><span>{{ rows.length }} 条</span>
-        <button v-if="manage" type="button" class="uc-btn primary kit-end" data-kind="primary" :disabled="locked" @click="open('recipe')">+ 新建套装</button>
+        <span>{{ rows.length }} 条</span>
+        <ActionBar desk :actions="[
+          defineAction('create', { label: '+ 新建套装', visible: manage, enabled: !locked, run: () => open('recipe') }),
+          defineAction('query', { label: reading ? '查询中…' : '查询', run: () => list() })
+        ]" />
       </form>
       <TableCore test-id="kit-list" layout-key="sales-kits" class="kit-grid list" fill-width :columns="columns" :rows="visible" :row-key="r=>r.id">
         <template #header-extra="{column}">
@@ -231,17 +236,14 @@ onBeforeUnmount(()=>{stopRead();scope.abort();emit("writing",false);emit("dirty"
       <header class="kit-bar tools">
         <strong>{{ kit.name || '新建套装' }}</strong>
         <span class="kit-badge" :class="{draft:!kit.published}">{{ kit.published?"已发布":"草稿" }}</span>
-        <button class="uc-btn kit-end" :disabled="locked" @click="back()">返回列表</button>
-        <template v-if="mode==='recipe' && manage">
-          <button class="uc-btn" :disabled="locked" @click="save(true)">发布</button>
-          <button class="uc-btn primary" data-kind="primary" :disabled="locked" @click="save(false)">保存</button>
-        </template>
-        <button v-else-if="mode==='supply'" class="uc-btn" :disabled="locked || reading" @click="history">上次拆供</button>
-        <button v-if="mode==='supply'" class="uc-btn primary" data-kind="primary" :disabled="locked || reading || !totals" @click="dialog='split'">确认拆供</button>
-        <template v-else-if="mode==='packing'">
-          <button v-if="!totals || checked.length!==boxes" class="uc-btn" disabled>审核出库</button>
-          <button v-else class="uc-btn primary" data-kind="primary" :disabled="locked || reading" @click="dialog='pack'">审核出库</button>
-        </template>
+        <ActionBar desk :actions="[
+          defineAction('save', { visible: mode==='recipe' && manage, enabled: !locked, run: () => save(false) }),
+          defineAction('publish', { visible: mode==='recipe' && manage, enabled: !locked, run: () => save(true) }),
+          defineAction('lastSplit', { visible: mode==='supply', enabled: !locked && !reading, run: () => history() }),
+          defineAction('splitSupply', { visible: mode==='supply', enabled: !locked && !reading && !!totals, run: () => dialog='split' }),
+          defineAction('auditShipment', { visible: mode==='packing', enabled: !!totals && checked.length===boxes && !locked && !reading, run: () => dialog='pack' }),
+          defineAction('showList', { label: '返回列表', enabled: !locked, run: () => back() })
+        ]" />
       </header>
       <fieldset :disabled="locked" class="scroll">
         <KitRecipe v-if="mode==='recipe'" ref="editor" :kit="kit" :refs="refs" :editable="manage" :quick="quick" @create="start" @copy="copy"/>

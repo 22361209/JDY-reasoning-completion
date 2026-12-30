@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ActionBar from "../../../components/ActionBar.vue"
+import { defineAction } from "../../../components/actions/actionRegistry"
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue"
 import TableCore from "../../../components/table/TableCore.vue"
 import { col, useSales, writeRequest, englishText } from "./salesApi"
@@ -120,8 +122,10 @@ function save() {
 <template>
   <section class="sales-pane templates">
     <header class="uc-bar"><strong>导出模板管理</strong><span>产品目录</span>
-      <button class="uc-btn push" :disabled="busy" @click="run(load)">刷新</button>
-      <button class="uc-btn" data-kind="primary" :disabled="busy" @click="edit()">+ 新建模板</button>
+      <ActionBar desk :actions="[
+        defineAction('create', { label: '+ 新建模板', enabled: !busy, run: () => edit() }),
+        defineAction('refresh', { enabled: !busy, run: () => run(load) })
+      ]" />
     </header>
     <FeedbackToast v-if="!draft" :message="error||notice" />
     <TableCore :columns="columns" :rows="rows" :row-key="row=>row.id" test-id="export-templates" layout-key="catalog-templates">

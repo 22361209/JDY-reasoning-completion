@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ActionBar from "../../../components/ActionBar.vue"
+import { defineAction } from "../../../components/actions/actionRegistry"
 import FeedbackToast from "../../../components/FeedbackToast.vue";
 import { computed, ref, watch } from "vue";
 import TableCore from "../../../components/table/TableCore.vue";
@@ -92,13 +94,13 @@ function display(row:Record<string,string>,key:string) {
   <section class="transit" aria-label="跨厂在途调拨与差异">
     <header>
       <span>请在调拨出库单中发运和打印跟车联</span>
-      <button class="refresh" @click="read(load)" :disabled="busy||blocked">刷新</button>
+      <ActionBar desk :actions="[defineAction('refresh', { enabled: !busy && !blocked, run: () => read(load) })]" />
     </header>
     <FeedbackToast v-if="!visible" :message="error || message" :attempt="attempt" :persistent="blocked" />
     <template v-if="!blocked">
       <section v-if="send" class="panel">
         <form @submit.prevent="read(load)"><h2>发运清单 <small>最近 {{records.length}} 行</small></h2>
-          <input v-model.trim="bill" placeholder="完整发运单号" aria-label="发运单号" /><button :disabled="busy">查询</button>
+          <input v-model.trim="bill" placeholder="完整发运单号" aria-label="发运单号" /><ActionBar desk :actions="[defineAction('query', { enabled: !busy, run: () => read(load) })]" />
         </form>
         <TableCore test-id="transfer-lines" fill-column="name" :columns="shipmentCols" :rows="shipments" :row-key="r=>r.lineId">
           <template #cell="{row,column}">

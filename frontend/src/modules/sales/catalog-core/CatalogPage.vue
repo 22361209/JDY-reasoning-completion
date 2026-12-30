@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ActionBar from "../../../components/ActionBar.vue"
+import { defineAction } from "../../../components/actions/actionRegistry"
 import FeedbackToast from "../../../components/FeedbackToast.vue";
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue"
 import TableCore from "../../../components/table/TableCore.vue"
@@ -238,10 +240,12 @@ async function output() {
   <section class="sales-pane" aria-label="产品目录">
     <form class="uc-bar tools" @submit.prevent="query">
       <input v-model.trim="keyword" type="search" placeholder="编码、OE、品牌号、品名、规格、品牌系列、车型" aria-label="统一搜索">
-      <button class="uc-btn" data-kind="primary" :disabled="busy">查询</button>
-      <button type="button" class="uc-btn" :aria-pressed="!english" @click="english=false">中文</button>
-      <button type="button" class="uc-btn" :aria-pressed="english" @click="english=true">English</button>
-      <button type="button" class="uc-btn" :disabled="busy || choosing || !total" @click="chooseTemplate">导出目录</button>
+      <ActionBar desk :actions="[
+        defineAction('query', { enabled: !busy, run: () => query() }),
+        defineAction('chinese', { pressed: !english, run: () => english=false }),
+        defineAction('english', { pressed: english, run: () => english=true }),
+        defineAction('export', { label: '导出目录', enabled: !busy && !choosing && !!total, run: () => chooseTemplate() })
+      ]" />
     </form>
     <FeedbackToast v-if="!edit" :message="error || notice" />
     <div v-if="!total && (!error || edit)" class="uc-bar">{{ busy?'正在查询…':'未找到符合条件的产品' }}</div>

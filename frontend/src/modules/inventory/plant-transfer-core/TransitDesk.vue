@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ActionBar from "../../../components/ActionBar.vue"
+import { defineAction } from "../../../components/actions/actionRegistry"
 import { printGuidance } from "./printGuidance";
 import { routingAccess } from "../../production/routing/routingApi";
 import { printChain,groupGuidance,type Guidance } from "../../production/routing/routingModel";
@@ -321,41 +323,38 @@ async function print() {
   <section v-else class="transfer-desk">
     <p v-if="error" role="alert">{{ error }}</p>
     <fieldset v-if="!blocked" :disabled="busy">
-      <header :class="{ 'doc-toolbar': bill }">
+      <header>
         <h2>{{ title }}{{ bill ? "" : "列表" }}</h2>
         <div v-if="bill" class="status-group">
           <span class="status-stamp" :class="bill.status==='AUDITED'?'audited':'draft'" data-testid="document-status">{{ stage(bill) }}</span>
           <span v-if="progress(bill)" class="progress">{{ progress(bill) }}</span>
         </div>
         <template v-if="!bill">
-          <button v-if="writable" class="primary" @click="read(signal=>create(home,signal))">新增</button>
           <form @submit.prevent="read(showList)">
             <input v-model="search" placeholder="单号、仓库、制单人员或备注" aria-label="查询条件">
-            <button>查询</button>
           </form>
+          <ActionBar desk :actions="[
+            defineAction('create', { visible: writable, run: () => read(signal=>create(home,signal)) }),
+            defineAction('query', { run: () => read(showList) })
+          ]" />
         </template>
         <template v-else>
-          <button v-if="incoming && !bill.id" data-action="sourceSelect" @click="read(selectSource)">选源单</button>
-          <template v-if="editing">
-            <button class="primary-action" data-action="save" @click="save()">保存</button>
-            <button data-action="create" @click="save(true)">保存并新增</button>
-          </template>
-          <span v-else-if="bill.archived">如需再次收货，请另建调拨入库单</span>
-          <template v-else-if="bill.status==='DRAFT'">
-            <button v-if="writable" @click="edit">编辑</button>
-            <button v-if="incoming || permitted('audit')" @click="mutate('AUDIT')">审核</button>
-            <button v-if="permitted('delete')" @click="mutate('DELETE_DRAFT')">删除</button>
-          </template>
-          <template v-else>
-            <button v-if="!incoming && can('inventory.transfer.receive') && !bill.progress?.endsWith('已关闭') && bill.progress!=='差异待处理'"
-              @click="read(signal=>selectSource(signal,true))">下推调拨入库单</button>
-            <button v-if="permitted('reverse')" @click="mutate('REVERSE_AUDIT')">反审核</button>
-            <button @click="print">打印{{ !incoming && permitted("audit") ? " / 跟车联" : "" }}</button>
-          </template>
-          <button v-if="!editing" @click="read(signal=>open(bill!.id!,signal))">刷新</button>
-          <button v-if="editing && !incoming" @click="read(availability)">刷新可用量</button>
-          <button v-if="editing && lease" @click="run(()=>command('LOCK'))">续租保稿</button>
-          <button @click="exit">{{ editing && bill.id ? "取消编辑" : "返回列表" }}</button>
+          <span v-if="!editing && bill.archived">如需再次收货，请另建调拨入库单</span>
+          <ActionBar desk :actions="[
+            defineAction('save', { visible: editing, run: () => save() }),
+            defineAction('saveNew', { visible: editing, run: () => save(true) }),
+            defineAction('sourceSelect', { visible: incoming && !bill.id, run: () => read(selectSource) }),
+            defineAction('edit', { visible: !editing && !bill.archived && bill.status==='DRAFT' && writable, run: () => edit() }),
+            defineAction('audit', { visible: !editing && !bill.archived && bill.status==='DRAFT' && (incoming || permitted('audit')), run: () => mutate('AUDIT') }),
+            defineAction('delete', { visible: !editing && !bill.archived && bill.status==='DRAFT' && permitted('delete'), run: () => mutate('DELETE_DRAFT') }),
+            defineAction('reverse', { visible: !editing && !bill.archived && bill.status!=='DRAFT' && permitted('reverse'), run: () => mutate('REVERSE_AUDIT') }),
+            defineAction('pushDown', { label: '下推调拨入库单', visible: !editing && !bill.archived && bill.status!=='DRAFT' && !incoming && can('inventory.transfer.receive') && !bill.progress?.endsWith('已关闭') && bill.progress!=='差异待处理', run: () => read(signal=>selectSource(signal,true)) }),
+            defineAction('print', { label: !incoming && permitted('audit') ? '打印 / 跟车联' : '打印', visible: !editing && !bill.archived && bill.status!=='DRAFT', run: () => print() }),
+            defineAction('refresh', { visible: !editing, order: 130, run: () => read(signal=>open(bill!.id!,signal)) }),
+            defineAction('refreshStock', { visible: editing && !incoming, run: () => read(availability) }),
+            defineAction('renewLease', { visible: editing && !!lease, run: () => run(()=>command('LOCK')) }),
+            defineAction('showList', { label: editing && bill.id ? '取消编辑' : '返回列表', run: () => exit() })
+          ]" />
         </template>
       </header>
       <template v-if="bill">

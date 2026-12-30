@@ -364,19 +364,16 @@
           :templates="printTemplates" :types="printDocumentOptions" :roles="printRoleOptions" :busy="printBusy"
           :message="printTemplateMessage" :designing="printDesigning" :dirty="printTemplateEdited" :title="printDesignTitle"
           @action="templateAction" @back="printDesigning=false;printTemplateEdited=false;printTemplateMessage=''">
-          <template #actions>
-              <ActionBar :actions="[
-                { key:'save', label:'保存草稿', enabled:!printBusy && printTemplatesReady && !printTemplateForm.isBuiltin && !!printTemplateForm.editLayout, testId:'print-template-save' },
-                { key:'publish', label:'发布', enabled:!printBusy && printTemplatesReady && !printTemplateForm.isBuiltin && !!printTemplateForm.hasDraft && !printTemplateEdited, testId:'print-template-publish' }
-              ]" @action="$event==='save' ? saveActivePrintTemplate() : persistPrintTemplate('publish')" />
-              <AppButton :disabled="printBusy">
-                <template #menu>
-                  <button type="button" :disabled="printBusy || !printTemplatesReady || inactivePrintRole" data-testid="print-template-copy" @click="copyActivePrintTemplate">基于当前克隆副本</button>
-                  <button type="button" :disabled="printBusy || !printTemplatesReady || printTemplateForm.isBuiltin || !printTemplateForm.enabled || printTemplateEdited" data-testid="print-template-default" @click="persistPrintTemplate('default')">设为当前范围默认</button>
-                  <button type="button" :disabled="printBusy || !printTemplatesReady || printTemplateEdited" data-testid="print-template-restore" @click="persistPrintTemplate('restore')">恢复为系统内置默认</button>
-                  <button type="button" :disabled="printBusy || !printTemplatesReady || printTemplateForm.isBuiltin" @click="persistPrintTemplate('history')">修订历史</button>
-                </template>
-              </AppButton>
+          <template #actions="{ back }">
+            <ActionBar desk :actions="[
+              defineAction('save', { label: '保存草稿', enabled: !printBusy && printTemplatesReady && !printTemplateForm.isBuiltin && !!printTemplateForm.editLayout, testId: 'print-template-save', run: () => saveActivePrintTemplate() }),
+              defineAction('publish', { enabled: !printBusy && printTemplatesReady && !printTemplateForm.isBuiltin && !!printTemplateForm.hasDraft && !printTemplateEdited, testId: 'print-template-publish', run: () => persistPrintTemplate('publish') }),
+              defineAction('showList', { label: '返回列表', enabled: !printBusy, run: () => back() }),
+              defineAction('cloneTemplate', { menuOnly: true, enabled: !printBusy && printTemplatesReady && !inactivePrintRole, testId: 'print-template-copy', run: () => copyActivePrintTemplate() }),
+              defineAction('defaultTemplate', { menuOnly: true, enabled: !printBusy && printTemplatesReady && !printTemplateForm.isBuiltin && printTemplateForm.enabled && !printTemplateEdited, testId: 'print-template-default', run: () => persistPrintTemplate('default') }),
+              defineAction('restoreTemplate', { menuOnly: true, enabled: !printBusy && printTemplatesReady && !printTemplateEdited, testId: 'print-template-restore', run: () => persistPrintTemplate('restore') }),
+              defineAction('templateHistory', { menuOnly: true, enabled: !printBusy && printTemplatesReady && !printTemplateForm.isBuiltin, run: () => persistPrintTemplate('history') })
+            ]" />
           </template>
           <PrintTemplateDesigner v-if="printTemplatesReady && !accountSetSwitching" ref="designer"
             :key="printDesignerKey"
@@ -1027,7 +1024,8 @@ import { remember, type Recent } from "../modules/workbench/model";
 import { weldingIdentity } from "../modules/production/welding-sop-core/weldingApi";
 import { clearDocumentSessionState } from "../modules/documents/useDocumentModule";
 import {renamePrintTemplate,archivePrintTemplate} from "../services/documentApi";
-import ActionBar from "../shared/ui-constitution/ActionBar.vue";
+import ActionBar from "../components/ActionBar.vue";
+import { defineAction } from "../components/actions/actionRegistry";
 import { roleChoices, roleLabel } from "../modules/print/printRoles";
 import {isPrintLayoutV2} from "../modules/print/printLayout";
 import {widths} from "../modules/print/printMillimeters";

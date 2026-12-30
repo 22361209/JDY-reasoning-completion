@@ -3,6 +3,7 @@
     <header class="document-head opening-commands" aria-label="库存期初数">
         <details class="opening-stock-activation" role="status" data-testid="opening-stock-activation" :data-state="activation?.state || 'UNKNOWN'">
           <summary><strong>{{ activationStatus }}</strong> · {{ activation?.state === 'LOCKED' ? lockReason : activation?.state === 'OPEN' ? '正式启用后永久锁定' : '请刷新确认' }}</summary>
+          <div class="activation-info">
           <p v-if="activation?.state === 'OPEN'">正式启用或首次正式库存操作成功后，期初将永久锁定。</p>
           <template v-else-if="activation?.state === 'LOCKED'">
             <p data-testid="opening-stock-lock-reason">{{ lockReason }}</p>
@@ -10,8 +11,9 @@
             <p v-if="activation.lockedAt">锁定时间：{{ activation.lockedAt }}</p>
           </template>
           <p v-else>确认当前账套的期初状态后才能编辑和保存，请等待加载或点击“刷新”重试。</p>
+          </div>
         </details>
-      <ActionBar document-mode :actions="openingStockActions" @action="handleAction" />
+      <ActionBar document-mode desk :actions="openingStockActions" @action="handleAction" />
     </header>
     <div class="opening-stock-table">
       <TableCore whole-blank-rows fill-column="remark"
@@ -376,7 +378,8 @@ async function saveRows() {
 }
 .opening-stock-page .opening-commands { display:flex; flex-wrap:nowrap; align-items:center; gap:8px; }
 .opening-commands :deep(.action-bar) { flex:none; flex-wrap:nowrap; margin-left:auto; }
-.opening-stock-activation { min-width:0; max-width:65%; color: #234569; background: var(--uc-source); }
+.activation-info { position:absolute; top:100%; left:0; width:min(500px,90vw); z-index:10; background:inherit; box-shadow:var(--erp-shadow-popover); white-space:normal; }
+.opening-stock-activation { position:relative; min-width:0; max-width:65%; color: #234569; background: var(--uc-source); }
 .opening-stock-activation[data-state="LOCKED"] { background: var(--uc-total); color: #704200; }
 .opening-stock-activation summary { line-height: 28px; height: 28px; padding-inline: 10px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .opening-stock-activation p { margin: 0; padding: 3px 12px; }

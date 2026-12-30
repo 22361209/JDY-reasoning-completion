@@ -783,6 +783,9 @@
   &.command-critical:enabled { color:var(--uc-danger); }
   &[data-action="sourceSelect"]:enabled { color:#084f9e; border-color:#3881ca; background:var(--uc-source); }
   &:disabled { opacity:1; color:var(--uc-disabled-text); background:var(--uc-disabled-bg); border-color:var(--uc-disabled-border); cursor:not-allowed; }
+  &[aria-pressed=true]:enabled { background:var(--uc-selected); color:var(--uc-primary); border-color:var(--uc-primary); }
+  &.desk-ghost { border:0; background:transparent; }
+  &.desk-ghost:disabled { background:transparent; border:0; color:#64748b; }
   &:focus-visible { outline:2px solid var(--uc-primary); outline-offset:1px; }
 }
 .doc-toolbar > [data-slot="doc-collab-action-slot"] { gap:inherit; }

@@ -3,7 +3,8 @@ import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue"
 import ActionConfirm from "../../components/ActionConfirm.vue"
 import FeedbackToast from "../../components/FeedbackToast.vue"
 import SettingsDialog from "../../components/SettingsDialog.vue"
-import ActionBar from "../../shared/ui-constitution/ActionBar.vue"
+import { defineAction } from "../../components/actions/actionRegistry"
+import ActionBar from "../../components/ActionBar.vue"
 import DocStamp from "../../shared/ui-constitution/DocStamp.vue"
 import SingleMaterialPicker from "../../shared/ui-constitution/SingleMaterialPicker.vue"
 import { useSessionStore } from "../../stores/session"
@@ -32,6 +33,7 @@ const api=qualityApi(account,signal)
 const doc=ref<Inspection>(),product=ref<Product>(),spec=ref<Spec>()
 const rows=ref<Sample[]>([]),checked=ref<string[]>([]),remark=ref("")
 const page=ref(1),focus=ref(""),filter=ref("全部"),editingKey=ref("")
+const attempt=ref(0)
 const writing=ref(false),reading=ref(false),dirty=ref(false),stale=ref(false),message=ref("")
 const confirm=ref<InstanceType<typeof ActionConfirm>>()
 const voiding=ref(false),reason=ref(""),preview=ref(false),printing=ref(false),printed=ref("")
@@ -328,7 +330,7 @@ async function act(key:string){
       return
     }
     if((key==="void" || key==="unaudit") && current){
-      if(key==="unaudit" && !await confirm.value?.ask("反审后可重新录入，未处理的不合格待办将取消。确定反审？"))return
+      if(key==="unaudit" && !await confirm.value?.ask("反审核后可重新录入，未处理的不合格待办将取消。确定反审核？"))return
       if(version!==readToken || locked.value || signal.aborted)return
       voiding.value=false;writing.value=true
       const result=await api.change(current,key,reason.value)
@@ -336,7 +338,11 @@ async function act(key:string){
       bind(result,true)
       return
     }
-    if(!spec.value || !checked.value.length)return
+    if(!spec.value || !checked.value.length){
+      attempt.value++
+      message.value=!product.value ? "请先选择物料" : !spec.value ? "该物料暂无有效检验规程" : "请至少选择一项检验项目"
+      return
+    }
     const audit=key==="audit"
     const values=collect(rows.value.filter(r=>selected.value.has(r.item.id)),audit)
     writing.value=true
@@ -353,10 +359,10 @@ async function act(key:string){
   <section class="inspection-report" data-testid="inspection-report">
     <ActionConfirm ref="confirm"/>
     <header class="ir-bar">
-      <h2>检验报告</h2><span class="ir-no">{{ doc?.reportNo || (reportId?'读取中':'自动编号') }}</span>
+      <h2>检验报告</h2><span class="ir-no" :title="doc?.reportNo">{{ doc?.reportNo || (reportId?'读取中':'自动编号') }}</span>
       <DocStamp :label="stateLabel(doc?.status)" :tone="doc?.status==='VOIDED'?'danger':!doc || doc.status==='DRAFT'?'pending':'success'"/>
       <b class="ir-result" :data-state="verdict(doc)">{{ verdict(doc) }}</b>
-      <ActionBar :actions="actions" @action="act"/>
+      <ActionBar desk :actions="actions" @action="act"/>
     </header>
     <div class="ir-fields">
       <div><span>物料编码</span>
@@ -371,7 +377,7 @@ async function act(key:string){
       <div><span>检验日期</span><output>{{ doc?.snapshot.openedAt?new Date(doc.snapshot.openedAt).toLocaleDateString("zh-CN",{timeZone:session.accountTimeZone.value}):session.accountToday.value }}</output></div>
       <label><span>单据备注</span><textarea rows="1" v-model="remark" :readonly="!editable" maxlength="500" @input="changed"></textarea></label>
     </div>
-    <FeedbackToast v-if="!pendingOpen" :message="message" :persistent="stale"/>
+    <FeedbackToast v-if="!pendingOpen" :message="message" :attempt="attempt" :persistent="stale"/>
     <div v-if="pendingOpen" class="ir-notice" role="alert">
       {{ message || "开单结果未确认，核对后可继续操作。" }}
       <button type="button" class="uc-btn" :disabled="writing || paused || !record" @click="retryOpening">核对原操作</button>
@@ -454,7 +460,7 @@ async function act(key:string){
       <header class="pt-bar erp-settings-toolbar">
         <strong>打印预览 · {{ printDoc.reportNo }} · A4</strong>
         <span v-if="dirty">仅打印上次保存的内容</span>
-        <button type="button" class="uc-btn" :disabled="printing || checkingPrint" @click="verifyPrint(true)">确定并打印</button>
+        <ActionBar desk :actions="[defineAction('print', { label: '确定并打印', enabled: !printing && !checkingPrint, run: () => verifyPrint(true) })]" />
       </header>
       <div class="print-renderer" ref="paper">
         <InspectionPaper :doc="printDoc" :company="session.tenantName.value" :zone="session.accountTimeZone.value" :printed="printed"/>

@@ -93,7 +93,7 @@ function workbench(props) {
   const exports = {}
   const load = createRequire(import.meta.url)
   compileFunction(outputText,["exports","require"])(exports,id =>
-    id.endsWith("/TableCore.vue") ? {} : load(id.startsWith(".") ? id + ".ts" : id))
+    id.endsWith("/TableCore.vue") || id.endsWith("/ActionBar.vue") ? {} : load(id.startsWith(".") ? id + ".ts" : id))
   return exports.default.setup(props,{ expose() {} })
 }
 

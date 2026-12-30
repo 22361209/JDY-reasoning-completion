@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ActionBar from "../../../components/ActionBar.vue"
+import { defineAction } from "../../../components/actions/actionRegistry"
 import FeedbackToast from "../../../components/FeedbackToast.vue";
 import { computed, ref, watch } from "vue";
 import PlantRelayKanbanView from "./PlantRelayKanbanView.vue";
@@ -61,11 +63,13 @@ function save() {
       <select :value="key" @change="changeStation" :disabled="busy||blocked" aria-label="任务与收料工位">
         <option v-for="s in stations" :key="id(s)" :value="id(s)">{{s.taskNo}} · {{s.operation}} · {{s.warehouse}}</option>
       </select>
-      <button @click="discardLimit() && run(refresh)" :disabled="busy||blocked">刷新</button>
       <form v-if="selected && !blocked" @submit.prevent="save">
         <label>开工阈值 <input v-model.trim="limit" :placeholder="selected.board.targetSets" inputmode="numeric" :disabled="busy||!can('production.task.audit')"> 套</label>
-        <button v-if="can('production.task.audit')" :disabled="busy" class="blue primary-action">保存阈值</button>
       </form>
+      <ActionBar desk :actions="[
+        defineAction('save', { label: '保存阈值', visible: !!selected && !blocked && can('production.task.audit'), enabled: !busy, run: () => save() }),
+        defineAction('refresh', { enabled: !busy && !blocked, run: () => discardLimit() && run(refresh) })
+      ]" />
     </header>
     <FeedbackToast :message="error || notice" :attempt="attempt" :persistent="blocked" />
     <nav v-if="!blocked && stations.length>1 && stations.length<=6" aria-label="工位可开工套数与目标套数">
@@ -82,7 +86,8 @@ function save() {
 header,form,nav{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
 header{background:white;border-bottom:1px solid #d2deed;padding:18px 28px}
 h2{margin:0 16px 0 0;font-size:21px}
-form{margin-left:auto}
+form{flex:none}
+header select{min-width:0;max-width:36%}
 select,button,input{padding:8px 12px;border:1px solid #94aaca;border-radius:5px;background:white;color:#134a82;font:inherit;max-width:100%}
 input{width:95px}
 button{cursor:pointer}

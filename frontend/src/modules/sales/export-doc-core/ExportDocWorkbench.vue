@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ActionBar from "../../../components/ActionBar.vue"
+import { defineAction, type ActionBarItem } from "../../../components/actions/actionRegistry"
 import { computed, ref, watch } from "vue"
 import TableCore from "../../../components/table/TableCore.vue"
 import { formatNumber } from "../../../shared/ui-constitution/numberFormat"
@@ -6,7 +8,7 @@ import { containers, inspect, payment, plan, type Container, type Measurement, t
 
 import type { Settings } from "./exportDocApi"
 
-const props = defineProps<{ source: Source; compact?:boolean; connected?: boolean; frozen?: boolean; initial?: Settings }>()
+const props = defineProps<{ source: Source; commands?: ActionBarItem[]; compact?:boolean; connected?: boolean; frozen?: boolean; initial?: Settings }>()
 const emit = defineEmits<{ change: [] }>()
 const draft = ref(props.source.lines.map(l => ({ ...l })))
 const deck = ref({ ...props.source.deck })
@@ -147,12 +149,12 @@ defineExpose({ settings })
   <section class="export-doc" aria-label="外贸单证" @input="emit('change')">
     <header>
       <slot name="identity"><h2>外贸单证</h2></slot>
-      <div class="switch">
-        <button type="button" :aria-pressed="!actual" :disabled="frozen" @click="changeMode(false)">动态拼托试算</button>
-        <button type="button" :aria-pressed="actual" :disabled="frozen" @click="changeMode(true)">已打包实货速录</button>
-      </div>
-      <slot name="actions" />
-      <button v-if="!connected" type="button" class="uc-btn" title="放弃本单手填内容，重新读取来源" @click="reload">重载来源</button>
+      <ActionBar desk :actions="[
+        defineAction('trialPallet', { pressed: !actual, enabled: !frozen, run: () => changeMode(false) }),
+        defineAction('packedEntry', { pressed: actual, enabled: !frozen, run: () => changeMode(true) }),
+        defineAction('reloadSource', { visible: !connected, title: '放弃本单手填内容，重新读取来源', run: () => reload() }),
+        ...(commands ?? [])
+      ]" />
       <strong v-if="!connected" role="status" :class="{ danger:status!=='试算预览' }">{{ status }}</strong>
     </header>
 
