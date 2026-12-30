@@ -22,7 +22,7 @@ async function sources(q:string, signal:AbortSignal, account:string, productCode
   if (response.status===409 && response.headers.get("X-Account-Conflict")==="true")
     throw Error("账套已切换，请刷新后重试")
   if (response.status===403) {
-    if (!signal.aborted) window.dispatchEvent(new Event("partner-permission-refresh"))
+    if (!signal.aborted && !window.__bldFetchWrapped) window.dispatchEvent(new Event("partner-permission-refresh"))
     throw Error("无权选择来源单据")
   }
   if (!response.ok) throw Error("读取来源入库单失败")

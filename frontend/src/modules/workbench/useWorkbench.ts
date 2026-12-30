@@ -5,7 +5,10 @@ import { clientUuid } from "../../services/clientUuid";
 class AccountConflict extends Error {}
 class VersionConflict extends Error {}
 class RequestTimeout extends Error {}
-class PermissionCheck extends Error {}
+class PermissionCheck extends Error {
+  readonly denied: boolean;
+  constructor(denied: boolean) { super(); this.denied = denied; }
+}
 
 function verifyPermissions() {
   window.dispatchEvent(new Event("partner-permission-refresh"));
@@ -43,7 +46,7 @@ export function useWorkbench(scope: () => string, account: () => string, home: (
       });
       if (response.status === 409 && response.headers?.get?.("X-Account-Conflict") === "true") throw new AccountConflict();
       if (response.status === 409 && body) throw new VersionConflict();
-      if (response.status === 400 || response.status === 403) throw new PermissionCheck();
+      if (response.status === 400 || response.status === 403) throw new PermissionCheck(response.status === 403);
       if (!response.ok) throw new Error(String(response.status));
       return response.json();
     }
@@ -54,13 +57,13 @@ export function useWorkbench(scope: () => string, account: () => string, home: (
     }
   }
 
-  function invalidateLayout() {
+  function invalidateLayout(reason?: PermissionCheck) {
     layoutRequest?.abort();
     summaryRequest?.abort();
     preferences.value = undefined;
     summary.value = undefined;
     layoutError.value = "工作台权限或设置已变化，请重新加载";
-    verifyPermissions();
+    if (!reason || (reason.denied && !window.__bldFetchWrapped)) verifyPermissions();
   }
 
   // Preferences and the summary can finish in either order, even across a role edit.
@@ -101,7 +104,7 @@ export function useWorkbench(scope: () => string, account: () => string, home: (
       }
     } catch (error) {
       if (controller === layoutRequest && (!controller.signal.aborted || error instanceof RequestTimeout)) {
-        if (error instanceof PermissionCheck) return invalidateLayout();
+        if (error instanceof PermissionCheck) return invalidateLayout(error);
         layoutError.value = message(error, body ? "工作台保存失败，请重新加载" : "工作台偏好加载失败");
       }
     } finally {
@@ -132,7 +135,7 @@ export function useWorkbench(scope: () => string, account: () => string, home: (
       }
     } catch (error) {
       if (controller === summaryRequest && (!controller.signal.aborted || error instanceof RequestTimeout)) {
-        if (error instanceof PermissionCheck) return invalidateLayout();
+        if (error instanceof PermissionCheck) return invalidateLayout(error);
         summaryError.value = message(error, "工作台数据加载失败");
       }
     }

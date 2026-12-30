@@ -107,9 +107,10 @@ async function images(list:Item[], current:number) {
 }
 let applied="", seq=0
 async function load(n=page.value, query=applied,size=pageSize.value):Promise<void> {
+  if (!catalogRead.value) return
   const current=++seq
   const result=await api<Item[]>(path+"?"+query+"&page="+n+"&size="+size)
-  if (current!==seq) return
+  if (!catalogRead.value || current!==seq) return
   if (!result.length && n>1) return load(1,query,size)
   release()
   applied=query
@@ -122,7 +123,20 @@ async function load(n=page.value, query=applied,size=pageSize.value):Promise<voi
 function query() { void run(()=>load(1,searchParams(keyword.value))) }
 onMounted(()=>{ if(catalogRead.value) query() })
 let refreshPending=false
-watch([()=>props.revision,busy], ([revision,pending],[previous])=>{
+watch(catalogRead,allowed=>{
+  refreshPending=allowed
+  if (allowed) return
+  ++seq
+  release()
+  items.value=[]
+  current.value=undefined
+  edit.value=undefined
+  exporting?.abort()
+  fitment.value=undefined
+  change(false)
+},{flush:"sync"})
+watch([()=>props.revision,busy,catalogRead], ([revision,pending,allowed],[previous])=>{
+  if (!allowed) return
   if (revision!==previous) refreshPending=true
   if (!pending && refreshPending) {
     refreshPending=false

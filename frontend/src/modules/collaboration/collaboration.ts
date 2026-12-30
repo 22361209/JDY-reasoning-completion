@@ -112,7 +112,7 @@ export function createCollaboration(allowed:(type:string)=>boolean,switching:()=
     signal.throwIfAborted();
     if(!response.ok) {
       const status=response.status;
-      if(status===403 && !signal.aborted && typeof window!=="undefined")
+      if(status===403 && !signal.aborted && typeof window!=="undefined" && !window.__bldFetchWrapped)
         window.dispatchEvent(new Event("partner-permission-refresh"));
       const conflict=status===409 && (method==="GET" || response.headers.get("X-Account-Conflict")==="true" || /账套/.test(data?.message??""));
       if(conflict)onConflict?.();

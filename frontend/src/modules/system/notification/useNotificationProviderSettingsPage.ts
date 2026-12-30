@@ -1,4 +1,4 @@
-import { onMounted, reactive, ref } from "vue";
+import { watch, reactive, ref } from "vue";
 import {
   fetchNotificationProviderSettings,
   saveNotificationProviderSettings,
@@ -25,13 +25,27 @@ export function useNotificationProviderSettingsPage(options: { canManage: () => 
     dryRun: true
   });
 
+  const defaults = { ...notificationProviderForm };
   const busy = ref(false);
-  onMounted(loadNotificationProviderSettings);
+  let revision = 0;
+  watch(options.canManage, allowed => {
+    ++revision;
+    busy.value = false;
+    if (allowed) {
+      void loadNotificationProviderSettings();
+      return;
+    }
+    notificationProviderSettings.value = null;
+    notificationProviderMessage.value = "";
+    Object.assign(notificationProviderForm, defaults);
+  }, { immediate: true, flush: "sync" });
 
   async function loadNotificationProviderSettings() {
-    if (busy.value) return;
+    if (!options.canManage() || busy.value) return;
+    const request = revision;
     busy.value=true;
     const result = await fetchNotificationProviderSettings();
+    if (request !== revision || !options.canManage()) return;
     busy.value=false;
     if (!result.ok || !result.data) {
       notificationProviderMessage.value = result.message || "通知渠道设置加载失败。";
@@ -48,6 +62,7 @@ export function useNotificationProviderSettingsPage(options: { canManage: () => 
     }
     if (busy.value) return;
     busy.value=true;
+    const request = revision;
     const result = await saveNotificationProviderSettings({
       currentPassword: notificationProviderForm.currentPassword,
       providerCode: notificationProviderForm.providerCode,
@@ -56,6 +71,7 @@ export function useNotificationProviderSettingsPage(options: { canManage: () => 
       webhookSecret: notificationProviderForm.webhookSecret,
       dryRun: notificationProviderForm.dryRun
     });
+    if (request !== revision || !options.canManage()) return;
     busy.value=false;
     notificationProviderForm.currentPassword = "";
     notificationProviderForm.webhookSecret = "";

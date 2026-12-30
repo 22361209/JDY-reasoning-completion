@@ -139,7 +139,7 @@
       <label>补产原因 <input :disabled="replenishing" v-model="requestedReason" maxlength="1000" required /></label>
       <p v-if="replenishMessage" role="alert">{{ replenishMessage }}</p>
       <button type="button" :disabled="replenishing" @click="resetReplenishment">取消</button>
-      <button type="submit" class="primary-action" :disabled="replenishing || !canReplenish" :title="!hasPermission(PERMISSIONS.PRODUCTION_TASK_CREATE) ? permissionReason(PERMISSIONS.PRODUCTION_TASK_CREATE) : '请先核实可补产数量和单据状态'">生成补产草稿</button>
+      <button type="submit" class="primary-action" :disabled="replenishing || !canReplenish" :title="replenishing ? '正在生成' : canReplenish ? undefined : !hasPermission(PERMISSIONS.PRODUCTION_TASK_CREATE) ? permissionReason(PERMISSIONS.PRODUCTION_TASK_CREATE) : '请先核实可补产数量和单据状态'">生成补产草稿</button>
     </form>
   </dialog>
   <SourceSelectorDialog

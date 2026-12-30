@@ -189,7 +189,7 @@ const numberingEditorHeadActions = computed<ActionBarItem[]>(() => [
   defineAction("save", {
     order: 70,
     label: saving.value ? "保存中…" : "保存该规则",
-    title: !canManage.value ? permissionReason(PERMISSIONS.SYSTEM_NUMBERING_RULE_MANAGE) : "请先修改编号规则",
+    title: !canManage.value ? permissionReason(PERMISSIONS.SYSTEM_NUMBERING_RULE_MANAGE) : saving.value ? "正在保存" : !dirty.value ? "请先修改编号规则" : undefined,
     enabled: canManage.value && dirty.value && !saving.value,
     testId: "numbering-save-selected"
   })

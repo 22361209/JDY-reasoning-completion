@@ -164,7 +164,7 @@ test("same-role revocation clears old deadlines on refusal and fences late summa
       await board.layout({...allowed,visibleSections:{...allowed.visibleSections,recent:false}});
       assert.equal(board.summary.value?.productionTaskDeadlines,undefined);
       assert.equal(board.summary.value?.deadlines.productionTask,undefined);
-      assert.ok(events.includes("partner-permission-refresh"));
+      assert.equal(events.includes("partner-permission-refresh"), status !== 400);
       void board.refresh();
       const stale=reads.at(-1);
       await board.layout();

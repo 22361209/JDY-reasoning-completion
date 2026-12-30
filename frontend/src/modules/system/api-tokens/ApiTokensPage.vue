@@ -83,7 +83,7 @@ function checked(response:Response,signal:AbortSignal) {
   }
   if (response.status===403 || response.status===401) {
     reset()
-    if (response.status === 403 && !life.signal.aborted) window.dispatchEvent(new Event("partner-permission-refresh"))
+    if (response.status === 403 && !life.signal.aborted && !window.__bldFetchWrapped) window.dispatchEvent(new Event("partner-permission-refresh"))
     throw new RequestError("请重新核对登录状态和系统管理员权限。")
   }
   if (!response.ok) throw new RequestError(response.status===409?"密钥状态有变化，请刷新列表。":

@@ -14,6 +14,7 @@ function fixture(read) {
   let timer, message, disposed, mount;
   const listeners = {};
   const env = {
+    watch() {},
     AbortController, AbortSignal, window: {
       removeEventListener() {}, addEventListener(name, handler) { listeners[name] = handler; }, fetch() {}
     },

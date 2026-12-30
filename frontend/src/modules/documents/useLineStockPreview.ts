@@ -115,7 +115,7 @@ export function useLineStockPreview(kind: Kind, enabled: () => boolean, document
           }
           signal.throwIfAborted();
           if (response.status === 403) {
-            window.dispatchEvent(new Event("partner-permission-refresh"));
+            if (!window.__bldFetchWrapped) window.dispatchEvent(new Event("partner-permission-refresh"));
             throw Error();
           }
           if (!response.ok) throw Error();

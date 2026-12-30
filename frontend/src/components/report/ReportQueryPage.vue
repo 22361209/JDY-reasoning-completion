@@ -151,7 +151,7 @@
         <p v-if="closeError" role="alert">{{ closeError }}</p>
         <div class="dialog-actions">
           <button type="button" :disabled="posting" @click="cancelClose">取消</button>
-          <button class="danger-action" :disabled="posting || !reason || !canClose" :title="!canClose ? permissionReason(PERMISSIONS.SALES_ORDER_AUDIT) : '请填写关闭原因'">确认关闭</button>
+          <button class="danger-action" :disabled="posting || !reason || !canClose" :title="!canClose ? permissionReason(PERMISSIONS.SALES_ORDER_AUDIT) : posting ? '正在关闭' : !reason ? '请填写关闭原因' : undefined">确认关闭</button>
         </div>
       </form>
     </dialog>

@@ -38,7 +38,7 @@ export function routingAccess() {
     signal.throwIfAborted()
     if (response.status===403) {
       revoked.value=true
-      window.dispatchEvent(new Event("partner-permission-refresh"))
+      if (!window.__bldFetchWrapped) window.dispatchEvent(new Event("partner-permission-refresh"))
       throw Error("没有工艺路线权限")
     }
     const text=await response.text()

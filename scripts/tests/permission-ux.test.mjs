@@ -8,7 +8,7 @@ import { generate, target, policy } from "../sync-permission-catalog.mjs"
 import { permissionModules } from "./permission-fixture.mjs"
 import { DOCUMENT_PERMISSION_MAP, PERMISSIONS } from "../../frontend/src/shared/standards/permissions/permissionCatalog.generated.ts"
 import { hasDocumentPermission } from "../../frontend/src/app/documentPermissions.ts"
-import { createRequire } from "node:module"
+import { createRequire, stripTypeScriptTypes } from "node:module"
 
 const path="scripts/permission-baseline.json"
 const root=new URL("../../",import.meta.url)
@@ -105,12 +105,118 @@ test("检查按钮和动作条同一层的禁用原因，业务忙态与隐藏�
     const sample=attrs=>'<template><'+tag+' :disabled="busy || !canWrite" '+attrs+'/></template>'
     assert.deepEqual(rules(sample("")),["disabled-perm-no-reason"])
     assert.deepEqual(rules(sample(':title="undefined"')),["disabled-perm-no-reason"])
-    for(const prop of [":title","title",":disabled-reason","disabled-reason"]) assert.deepEqual(rules(sample(prop+'="reason"')),[])
+    for(const prop of [":title","title",":disabled-reason","disabled-reason",":disabledReason"]) {
+      const invalid=tag==="button" && prop.includes("disabled")
+      assert.deepEqual(rules(sample(prop+'="reason"')),invalid?["disabled-perm-no-reason"]:[])
+    }
   }
   assert.deepEqual(rules('<template><button v-if="manage" :disabled="busy"/></template>'),[])
   assert.deepEqual(rules(setup("defineAction('save',{enabled:allowed, title:message})")),[])
   assert.deepEqual(rules(setup("defineAction('save',{enabled:canWrite, other:{title:'bad'}})")),["disabled-perm-no-reason"])
   assert.deepEqual(rules('<template><ActionBar :actions="[defineAction(key,{enabled:canManage})]"/></template>'),["disabled-perm-no-reason"])
+})
+test("脚本变量和别名可以跨模板引用，禁止用调用或数组拼接权限字面量",()=>{
+  const raw=["raw-permission-string"]
+  const view=expression=>'<template><div v-if="'+expression+'"/></template>'
+  assert.deepEqual(rules(setup("const rawCode='sales.order.read'")+view("session.hasPermission(rawCode)")),raw)
+  assert.deepEqual(rules(setup("const {can:read}=usePermission()")+view("read('key')")),raw)
+  assert.deepEqual(rules(setup("const {canDoc:doc}=usePermission()")+view("doc('salesOrder','read')")),[])
+  for(const call of ["can(['sales','order','read'].join('.'))","can('sales.order.'.concat('read'))",
+    "canAny([['sales','order','read'].join('.')])","session.hasPermission(prefix?.concat?.('read'))"]) {
+    assert.deepEqual(rules(setup("const ok=computed(()=>"+call+")")),raw)
+  }
+  assert.deepEqual(rules(setup("const ok=computed(()=>canAny([resolve(PERMISSIONS.X)]))")),[])
+})
+
+test("回调、导出函数与块内独立解析权限来源，不污染外层和同名业务函数",()=>{
+  for(const body of [
+    "const code='sales.order.read';return session.hasPermission(code)",
+    "const {hasPermission:hp}=useSessionStore();return hp('sales.order.read')",
+    "const auth=usePermission();const read=auth.can;return read('raw')",
+    "const session=useSessionStore();const {hasPermission:has}=session;return has('raw')"
+  ]) {
+    assert.deepEqual(rules(setup("const ok=computed(()=>{"+body+"})")),["raw-permission-string"])
+    assert.deepEqual(checkPermissions("feature.ts","export function read(){"+body+"}").map(h=>h.rule),["raw-permission-string"])
+  }
+  const exported="export function allowed(session:Session){const code='sales.order.read';return session.hasPermission(code)}"
+  assert.deepEqual(checkPermissions("feature.ts",exported).map(h=>h.rule),["raw-permission-string"])
+  const local="const code=PERMISSIONS.X;const {can:read}=usePermission();"
+  assert.deepEqual(rules(setup(local+"function f(){ {const code='bad';read(code)} return read(code)}")),["raw-permission-string"])
+  for(const business of [
+    "function f(read){return read('state')}",
+    "function can(){return true} const ok=can('state')",
+    "const {can}=useEditor();const ok=can('state')",
+    "const enabled=editor.can('undo')",
+    "const {canDoc:document}=usePermission();const ok=document('cashTransfer','audit')"
+  ]) assert.deepEqual(rules(setup(local+business)),[])
+})
+
+test("禁用原因按控件实际支持的字段检查，追踪权限来源和无参 v-bind",()=>{
+  const missing=["disabled-perm-no-reason"]
+  const button=content=>'<template><AppButton '+content+' /></template>'
+  const blocked=setup("const blocked=computed(()=>!props.canManage)")
+  assert.deepEqual(rules(blocked+button(':disabled="blocked"')),missing)
+  assert.deepEqual(rules(blocked+button('v-bind="{ disabled: blocked }"')),missing)
+  assert.deepEqual(rules(button('v-bind="{ disabled: !canManage }"')),missing)
+  assert.deepEqual(rules(button('v-bind="{ disabled: !canManage, disabledReason: why }"')),[])
+  assert.deepEqual(rules(setup("const opts={disabled:!canManage}")+button('v-bind="{...opts}"')),missing)
+  assert.deepEqual(rules('<template><button v-bind="{disabled:!canRead,disabledReason:why}"/></template>'),missing)
+  assert.deepEqual(rules(setup("defineAction('save',{enabled:canManage,disabledReason:why})")),missing)
+  assert.deepEqual(rules(setup("defineAction('save',{enabled:canManage,title:why})")),[])
+  for(const code of [
+    "const {can:check}=usePermission();const canSave=check(PERMISSIONS.X)",
+    "const {hasPermission:hp}=useSessionStore();const canSave=computed(()=>hp(PERMISSIONS.X))",
+    "const {canManage:canSave}=defineProps<{canManage:boolean}>()",
+    "const props=withDefaults(defineProps<{canManage?:boolean}>(),{canManage:false});const canSave=props.canManage"
+  ]) assert.deepEqual(rules(setup(code)+button(':disabled="!canSave"')),missing)
+  for(const code of ["","const canSave=computed(()=>dirty.value)","const can=()=>true;const canSave=can('save')"])
+    assert.deepEqual(rules(setup(code)+button(':disabled="!canSave"')),[])
+})
+
+test("可操作时清除编号、关单和补产的禁用提示，保留业务和权限说明",()=>{
+  const expression=(file,pattern)=>read("frontend/src/"+file).match(pattern)[1]
+  const title=(expr,params)=>Function("PERMISSIONS","permissionReason",...Object.keys(params),"return "+expr)(PERMISSIONS,()=>"无权",...Object.values(params))
+  const numbering=expression("modules/system/numbering/NumberingRuleSettingsPage.vue",/title: (.*请先修改编号规则.*),/)
+  const close=expression("components/report/ReportQueryPage.vue",/:title="([^"]*请填写关闭原因[^"]*)"/)
+  const create=expression("modules/production/product-in/ProductInForm.vue",/:title="([^"]*请先核实可补产数量[^"]*)"/)
+  for(const [expr,enabled,blocked,denied,reason] of [
+    [numbering,{canManage:{value:true},saving:{value:false},dirty:{value:true}},{dirty:{value:false}},{canManage:{value:false}},"请先修改编号规则"],
+    [close,{canClose:true,posting:false,reason:"已完成"},{reason:""},{canClose:false},"请填写关闭原因"],
+    [create,{canReplenish:true,replenishing:false,hasPermission:()=>true},{canReplenish:false},{canReplenish:false,hasPermission:()=>false},"请先核实可补产数量和单据状态"]
+  ]) {
+    assert.equal(title(expr,enabled),undefined)
+    assert.equal(title(expr,{...enabled,...blocked}),reason)
+    assert.equal(title(expr,{...enabled,...denied}),"无权")
+  }
+})
+test("通知渠道缺权不读写，撤权时清空表单并丢弃迟到响应",async()=>{
+  const vue=createRequire(new URL("../../frontend/package.json",import.meta.url))("vue")
+  const code=read("frontend/src/modules/system/notification/useNotificationProviderSettingsPage.ts")
+  const calls=[]
+  let finish
+  const load=()=>{calls.push("load");return new Promise(resolve=>{finish=resolve})}
+  const save=async()=>{calls.push("save");return {ok:false}}
+  const usePage=Function("watch","reactive","ref","fetchNotificationProviderSettings","saveNotificationProviderSettings",
+    stripTypeScriptTypes(code.slice(code.indexOf("export function")).replace(/^export /gm,""))+"\nreturn useNotificationProviderSettingsPage"
+  )(vue.watch,vue.reactive,vue.ref,load,save)
+  const access=vue.ref(false)
+  const page=usePage({canManage:()=>access.value})
+  await page.loadNotificationProviderSettings()
+  await page.saveNotificationProviderSettingsAction()
+  assert.deepEqual(calls,[])
+  access.value=true
+  page.notificationProviderForm.currentPassword="test"
+  access.value=false
+  finish({ok:true,data:{senderName:"旧请求"}})
+  await vue.nextTick()
+  assert.equal(page.notificationProviderSettings.value,null)
+  assert.equal(page.notificationProviderForm.currentPassword,"")
+  access.value=true
+  finish({ok:true,data:{senderName:"新请求"}})
+  await vue.nextTick()
+  assert.equal(page.notificationProviderForm.senderName,"新请求")
+  await page.saveNotificationProviderSettingsAction()
+  assert.deepEqual(calls,["load","load","save"])
 })
 test("目录、策略和唯一适配器逐字节同步，单据动作使用后端同一组",()=>{
   const java=read(policy), generated=read(target), adapter=read("frontend/src/app/documentPermissions.ts")

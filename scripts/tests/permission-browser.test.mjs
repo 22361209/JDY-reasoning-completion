@@ -12,6 +12,9 @@ const { default:vue } = await import(frontend.resolve("@vitejs/plugin-vue"))
 const fixture = `
 import {createApp,h,ref} from "vue"
 import {runOutputTransfer} from "/src/services/outputPipeline.ts"
+import {useSessionStore} from "/src/stores/session"
+import {createCollaboration} from "/src/modules/collaboration/collaboration"
+import Notification from "/src/modules/system/notification/NotificationProviderSettingsPage.vue"
 import {useShellSession} from "/src/modules/shell/useShellSession"
 import {connectNotices} from "/src/components/ui/useAppFeedback"
 import AppButton from "/src/components/ui/AppButton.vue"
@@ -41,6 +44,10 @@ window.outputDenied=()=>runOutputTransfer({url:"/api/deny",title:"出货清单",
 connectNotices(n=>window.notes.push(n))
 createApp({setup(){
   const shell=useShellSession({loginPageRef:ref(null),passwordChangeDialogRef:ref(null)})
+  window.session=useSessionStore()
+  window.collab=createCollaboration(()=>true,()=>window.session.workspaceSwitching.value)
+  window.dual=ref(false)
+  window.revision=ref(0)
   const master={account:"a",manage:true,revision:0}
   const admin={canManage:true,currentAccountSetCode:"A"}
   const panel=(id,type,props={})=>h("div",{id,style:{height:"430px"}},[h(type,{active:true,...props})])
@@ -48,17 +55,17 @@ createApp({setup(){
     h("div",{id:"denied"},[h(Opening),h(Templates,{active:true}),h(Cost,{active:true}),
       h(Fitment,master),h(Customer,master),h(Supplier,master),h(Business,{paused:false}),
       h(Accounts,{...admin,accountSets:[],isAdmin:true,tenantAdmin:true,canMaintain:true}),
-      h(Numbers,{canManage:true}),h(Security,{canManage:true}),h(Users,{...admin,initialGroups:false})]),
+      h(Numbers,{canManage:true}),h(Security,{canManage:true}),h(Users,{...admin,initialGroups:false}),h(Notification,{canManage:true})]),
     h(AppButton,{disabled:true,disabledReason:"权限不足",id:"disabled"},()=>"保存"),
-    panel("kit",Kit),panel("weld",Weld),panel("catalog",Catalog,{inCatalog:true,account:"a"}),
-    panel("photo",Photo,{account:"a",capture:true,view:false})] : null
+    panel("kit",Kit),panel("weld",Weld),panel("catalog",Catalog,{inCatalog:true,account:"a",revision:window.revision.value}),
+    panel("photo",Photo,{account:"a",capture:true,view:window.dual.value})] : null
 }}).component("AppButton",AppButton).mount("#fixture")
 `
 const viewer=[P.SALES_KIT_VIEW,P.PRODUCTION_WELDING_SOP_VIEW,P.SALES_CATALOG_READ,P.SALES_SHIPMENT_PHOTO_CAPTURE]
 let grants=[...viewer,P.SALES_KIT_MANAGE,P.SALES_KIT_PACK,P.PRODUCTION_WELDING_SOP_MANAGE,P.SALES_CATALOG_MANAGE]
 const shipment={id:"1",shipmentNo:"SP1",customer:"工厂",orderNo:"O",createdAt:"2026-12-30",status:"PENDING",isNewCustomer:true}
 const requests=[],errors=[]
-let browser,page,upload
+let browser,page,upload,holdAccountSets
 before(async()=>{
   const root=fileURLToPath(new URL("../../frontend/",import.meta.url))
   const id=root+"permission-fixture.js"
@@ -77,8 +84,13 @@ before(async()=>{
       case "/":return route.fulfill({contentType:"text/html",body:'<div id="fixture"></div>'})
       case "/api/system/session":
         if(grants===viewer) await new Promise(resolve=>setTimeout(resolve,80))
-        return respond({authenticated:true,user:{username:"x",role:"r",name:"x",permissionCodes:grants},tenant:{id:"a",code:"A",name:"工厂"}})
-      case "/api/system/account-sets":return respond({accountSets:[{id:"a",code:"A",name:"工厂",status:"READY"}]})
+        return respond({authenticated:true,user:{username:"x",role:"r",roleCode:grants===viewer?"VIEWER":"EDITOR",name:"x",permissionCodes:grants},tenant:{id:"a",code:"A",name:"工厂"}})
+      case "/api/system/account-sets": {
+        const pending=holdAccountSets
+        await pending
+        return respond({accountSets:[{id:"a",code:"A",name:pending?"已刷新":"工厂",status:"READY"}]})
+      }
+      case "/api/collaboration/test-deny":
       case "/api/deny":return route.fulfill({status:403,json:{message:"无权保存该套装"}})
       case "/api/sales/kits":return respond([{id:"k",name:"套装",code:"K",published:true,piecesWithoutPackaging:"1"}])
       case "/api/production/welding-sops/editor":return respond([{productId:"p",productCode:"P",productName:"物料",status:"PUBLISHED",hasCurrent:true}])
@@ -99,13 +111,13 @@ before(async()=>{
 after(async()=>{await browser?.close();assert.deepEqual(errors,[])})
 const reason=code=>"需要「"+PERMISSION_DETAILS[code].name+"」权限，请联系管理员"
 
-test("六个业务页和五个设置页直达不能仅凭外层授权，拒绝时不请求业务数据",async()=>{
+test("六个业务页和六个设置页直达不能仅凭外层授权，拒绝时不请求业务数据",async()=>{
   const cards=page.locator("#denied .erp-no-permission")
   await cards.last().waitFor()
   const missing=[P.INVENTORY_OPENING_STOCK_MANAGE,P.SYSTEM_PRINT_TEMPLATE_MANAGE,P.MASTER_SUPPLIER_MATERIAL_PRICE_READ,
     P.MASTER_FITMENT_READ,P.MASTER_CUSTOMER_MATERIAL_PRICE_READ,P.MASTER_SUPPLIER_MATERIAL_PRICE_READ,
     P.SYSTEM_BUSINESS_PARAMS_READ,P.SYSTEM_ACCOUNT_SET_MANAGE,P.SYSTEM_NUMBERING_RULE_MANAGE,
-    P.SYSTEM_SECURITY_MANAGE,P.SYSTEM_ROLE_PERMISSION_MANAGE]
+    P.SYSTEM_SECURITY_MANAGE,P.SYSTEM_ROLE_PERMISSION_MANAGE,P.SYSTEM_NOTIFICATION_PROVIDER_MANAGE]
   assert.deepEqual(await cards.locator("span:not(.app-button__label)").allTextContents(),missing.map(reason))
   assert.deepEqual(requests.filter(path=>/^\/api\/(system|master-data|inventory)\//.test(path)),
     ["/api/system/session","/api/system/account-sets"])
@@ -127,15 +139,34 @@ test("移动端可返回工作台，按钮尺寸、对比度和无障碍说明�
   await page.setViewportSize({width:1440,height:900})
   for(const name of ["title","aria-description"]) assert.equal(await page.locator("#disabled").getAttribute(name),"权限不足")
 })
-test("并发 403 保留业务错误，仅同步一次权限，三个工作台实时撤权",async()=>{
+test("角色切换前后并发及错峰的协作 403 每次只派发一次，合并同步和提示，三个工作台实时撤权",async()=>{
   const inline=["#kit","#weld","#catalog"].map((selector,i)=>page.locator(selector).getByText(["比价拆供","升版","目录"][i],{exact:true}))
   for(const item of inline) await item.waitFor()
   const buttons=["#kit","#weld"].map(id=>page.locator(id+' button[data-action="create"]'))
   for(const button of buttons) assert.ok(await button.isEnabled())
+  await page.clock.setFixedTime(new Date())
+  assert.equal(await page.evaluate(()=>window.session.userRoleCode.value),"EDITOR")
+  let release
+  holdAccountSets=new Promise(resolve=>{release=resolve})
+  const accountRefresh=page.waitForRequest("**/api/system/account-sets")
   grants=viewer
   const responses=await page.evaluate(()=>Promise.all([1,2,3].map(()=>fetch("/api/deny").then(r=>r.json()))))
   assert.ok(responses.every(r=>r.message==="无权保存该套装"))
   await page.waitForFunction(()=>window.notes.some(n=>n.tone==="warn"&&n.message==="权限已变更或无权执行该操作，已同步最新权限"))
+  await accountRefresh
+  assert.equal(await page.evaluate(()=>window.session.userRoleCode.value),"VIEWER")
+  const denied=()=>page.evaluate(()=>window.collab.request("collaboration/test-deny").catch(e=>e.status))
+  try {
+    assert.equal(await denied(),403)
+    assert.equal(await page.evaluate(()=>window.refreshEvents),4)
+  } finally {
+    release()
+    holdAccountSets=undefined
+  }
+  await page.waitForFunction(()=>window.session.tenantName.value==="已刷新")
+  assert.equal(await denied(),403)
+  assert.equal(await page.evaluate(()=>window.refreshEvents),5)
+  assert.equal(await page.evaluate(()=>window.notes.filter(n=>n.tone==="warn").length),1)
   assert.equal(requests.filter(p=>p==="/api/system/session").length,2)
   for(const [i,button] of buttons.entries()){
     assert.ok(await button.isDisabled())
@@ -146,6 +177,23 @@ test("并发 403 保留业务错误，仅同步一次权限，三个工作台实
 test("桌面仅拍摄角色可从列表选任务，读取并上传 JPEG 后返回",async()=>{
   const photo=page.locator("#photo")
   await photo.getByText("SP1",{exact:true}).first().click()
+  await uploadPhoto(photo)
+})
+test("桌面查看兼拍摄可独立上传，不能审核、放行或导出",async()=>{
+  const photo=page.locator("#photo")
+  await page.evaluate(()=>{window.dual.value=true})
+  const capture=photo.getByRole("button",{name:"拍照上传"})
+  await capture.waitFor()
+  await photo.getByText("SP1",{exact:true}).first().click()
+  await photo.locator(".sp-desk .sp-review").waitFor()
+  assert.equal(await photo.locator('[data-action="releasePhotos"],[data-action="photoZip"],[data-action="photoPdf"]').count(),0)
+  assert.equal(await photo.getByRole("button",{name:/通过|驳回/}).count(),0)
+  await photo.locator('[data-action="showList"]').click()
+  upload=undefined
+  await capture.click()
+  await uploadPhoto(photo)
+})
+async function uploadPhoto(photo) {
   const png=await page.evaluate(()=>{
     const canvas=document.createElement("canvas")
     canvas.getContext("2d").fillRect(1,1,30,30)
@@ -160,6 +208,35 @@ test("桌面仅拍摄角色可从列表选任务，读取并上传 JPEG 后返�
   assert.ok(upload.upload.data.startsWith("/9j/"))
   await photo.getByRole("button",{name:"返回列表"}).click()
   await photo.getByText("SP1",{exact:true}).first().waitFor()
+}
+
+test("目录撤权后外层刷新不能触发读取，重新授权后正常加载",async()=>{
+  const count=()=>requests.filter(p=>p==="/api/sales/catalog").length
+  const previous=count()
+  await page.evaluate(code=>{window.session.permissionCodes.value=window.session.permissionCodes.value.filter(c=>c!==code)},P.SALES_CATALOG_READ)
+  await page.locator("#catalog .erp-no-permission").waitFor()
+  await page.evaluate(()=>{window.revision.value++})
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))))
+  assert.equal(count(),previous)
+  const reload=page.waitForResponse("**/api/sales/catalog?*")
+  await page.evaluate(code=>{window.session.permissionCodes.value.push(code)},P.SALES_CATALOG_READ)
+  await reload
+  assert.equal(count(),previous+1)
+})
+
+test("切账套期间的 403 与焦点事件都不刷新，结束后重置冷却",async()=>{
+  const sessions=()=>requests.filter(p=>p==="/api/system/session").length
+  const previous=sessions()
+  const changes=await page.evaluate(async()=>{
+    const before=window.refreshEvents
+    window.session.workspaceSwitching.value=true
+    window.dispatchEvent(new Event("focus"))
+    const response=await fetch("/api/deny")
+    window.session.workspaceSwitching.value=false
+    return [response.status,window.refreshEvents-before]
+  })
+  assert.deepEqual(changes,[403,0])
+  assert.equal(sessions(),previous)
 })
 
 test("输出 403 在工作台只派发一次刷新，同时保留输出错误和同步提示",async()=>{

@@ -1,5 +1,6 @@
 <template>
-  <SettingsShell>
+  <AppNoPermission v-if="!canManage" :code="PERMISSIONS.SYSTEM_NOTIFICATION_PROVIDER_MANAGE" />
+  <SettingsShell v-else>
     <DocumentCommandHeader class="settings-command" title="通知渠道设置">
       <template #actions>
         <span class="settings-caption">系统通知通道 · 用于找回密码等系统消息</span>
@@ -77,6 +78,8 @@
 <script setup lang="ts">
 import { permissionReason } from "../../../shared/standards/permissions/permissionReason.ts"
 import { PERMISSIONS } from "../../../shared/standards/permissions/permissionCatalog.generated.ts"
+import AppNoPermission from "../../../components/ui/AppNoPermission.vue";
+import { usePermission } from "../../../shared/standards/permissions/usePermission";
 import SettingsShell from "../../../components/SettingsShell.vue";
 import FeedbackToast from "../../../components/FeedbackToast.vue";
 import { computed } from "vue";
@@ -89,13 +92,15 @@ const props = defineProps<{
   canManage: boolean;
 }>();
 
+const granted = usePermission().can(PERMISSIONS.SYSTEM_NOTIFICATION_PROVIDER_MANAGE);
+const canManage = computed(() => props.canManage && granted.value);
 const page = useNotificationProviderSettingsPage({
-  canManage: () => props.canManage
+  canManage: () => canManage.value
 });
 
 const notificationActions = computed<ActionBarItem[]>(() => [
   defineAction("refresh", { enabled: !page.busy.value, testId: "notification-provider-refresh" }),
-  defineAction("save", { title: props.canManage ? undefined : permissionReason(PERMISSIONS.SYSTEM_NOTIFICATION_PROVIDER_MANAGE), enabled: props.canManage && !page.busy.value, testId: "notification-provider-save" })
+  defineAction("save", { title: canManage.value ? undefined : permissionReason(PERMISSIONS.SYSTEM_NOTIFICATION_PROVIDER_MANAGE), enabled: canManage.value && !page.busy.value, testId: "notification-provider-save" })
 ]);
 
 const currentLabel = computed(() => {

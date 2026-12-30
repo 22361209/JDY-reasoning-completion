@@ -88765,7 +88765,7 @@
     },
     "scripts/tests/dbpt-session.test.mjs": {
       "count": 14,
-      "sha256": "1bf0d168da79d57ee13fa87b938e8830d49c0bb0d1b06adf9d68b92f703012a6"
+      "sha256": "742986a23a7e5e1b0e4c9e5055290a8fb48f2281ab68be858a6abe9c32efd8d4"
     },
     "scripts/tests/development-container.test.mjs": {
       "count": 6,
@@ -88805,7 +88805,7 @@
     },
     "scripts/tests/login-refresh.test.mjs": {
       "count": 5,
-      "sha256": "c7c563005f20e78b472c8755555453d45f942802ffa8416bc4a917a15188d236"
+      "sha256": "ddc50f5cd998920f1b8597f93001ab1c8e5ecb5ef841201be4c159a0f8bd4a4e"
     },
     "scripts/tests/master-data-fields.test.mjs": {
       "count": 8,
@@ -88965,7 +88965,7 @@
     },
     "scripts/tests/workbench.test.mjs": {
       "count": 15,
-      "sha256": "a4ac1d0b5f2a90534b65bdc7fbe49c3fd780554dae6c1f640505a42985d4d130"
+      "sha256": "76ef9dffd14637ebaa75cb566d73762ff362e69aaf344c955f7b3cfb528757d4"
     },
     "scripts/tests/two-step-transfer.test.mjs": {
       "count": 11,
@@ -89052,12 +89052,12 @@
       "sha256": "4593613e26907af108cc2737efb3a3bbae2d2d643736771717a75ae9eb929b1c"
     },
     "scripts/tests/permission-browser.test.mjs": {
-      "count": 5,
-      "sha256": "7508003584d783c08a780833e7165e57de9b0ea2505b4036b67e85e8bb36c0ec"
+      "count": 8,
+      "sha256": "6fc10be81c0b67240d2061d9226edf18e6619111688fb5d6b31285012b20c31a"
     },
     "scripts/tests/permission-ux.test.mjs": {
-      "count": 8,
-      "sha256": "0e593e2f10595474a24cc6176cad4a9474ef5544ba84e4e61e69891b7fc524fa"
+      "count": 13,
+      "sha256": "b17714111ec5d1c1eb51a2e1886383b51a2a34869e6bf4ccdb6a61255e51d682"
     }
   }
 }

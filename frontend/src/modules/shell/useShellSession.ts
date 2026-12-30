@@ -1,5 +1,5 @@
 import { appFeedback } from "../../components/ui/useAppFeedback.ts";
-import { nextTick, onBeforeUnmount, onMounted, ref, type Ref } from "vue";
+import { watch, nextTick, onBeforeUnmount, onMounted, ref, type Ref } from "vue";
 import {
   fetchAccountSets,
   fetchPublicAccountSetChoices,
@@ -26,8 +26,10 @@ type PasswordChangeDialogHandle = {
 const SESSION_EXPIRED_EVENT = "bld:session-expired";
 const SESSION_INVALIDATION_STORAGE_KEY = "bld:session-invalidation";
 type SessionInvalidationReason = "logout" | "password-changed" | "session-expired";
+declare global {
+  interface Window { __bldFetchWrapped?: boolean }
+}
 type SessionRuntimeWindow = Window & {
-  __bldFetchWrapped?: boolean;
   __bldOriginalFetch?: typeof window.fetch;
   __bldSessionRequestContext?: object;
 };
@@ -102,6 +104,7 @@ export function useShellSession(handles: {
 
   onBeforeUnmount(() => {
     disposed = true;
+    resetPermissionRefresh();
     loginRefresh?.abort();
     const runtimeWindow = window as SessionRuntimeWindow;
     if (runtimeWindow.__bldSessionRequestContext === sessionRequestContext) {
@@ -304,23 +307,37 @@ export function useShellSession(handles: {
     }
   }
 
+  // Role changes rotate the request context, but must not release a refresh in progress.
   let refreshing: object | undefined;
+  let nextRefreshAt = 0;
+  function resetPermissionRefresh() {
+    refreshing = undefined;
+    nextRefreshAt = 0;
+    sessionVerificationRequest++;
+  }
+  watch([session.workspaceSwitching, session.loginEpoch, session.accountSetId], resetPermissionRefresh, { flush: "sync" });
   async function refreshPermissions(event: Event) {
-    if (refreshing === sessionRequestContext) return;
-    const owner = refreshing = sessionRequestContext;
+    if (refreshing || Date.now() < nextRefreshAt || session.workspaceSwitching.value ||
+        !session.accountSetId.value || !isAuthenticated.value || sessionTransitionPending || disposed) return;
+    const owner = refreshing = {};
     try { await verifyActiveSession(event); }
-    finally { if (refreshing === owner) refreshing = undefined; }
+    finally {
+      if (refreshing === owner) {
+        refreshing = undefined;
+        nextRefreshAt = Date.now() + 1800;
+      }
+    }
   }
 
   async function verifyActiveSession(event?: Event) {
-    if (disposed || !isAuthenticated.value || sessionTransitionPending) {
+    if (disposed || !isAuthenticated.value || sessionTransitionPending || session.workspaceSwitching.value) {
       return;
     }
     const context = sessionRequestContext;
     const request = ++sessionVerificationRequest;
     const epoch = accountRefreshEpoch;
     const remoteSession = await fetchSystemSession();
-    if (!isCurrentSessionRequest(context) || request !== sessionVerificationRequest) return;
+    if (!isCurrentSessionRequest(context) || request !== sessionVerificationRequest || session.workspaceSwitching.value) return;
     if (!remoteSession) return;
     if (!remoteSession.authenticated) {
       clearLocalSession("登录状态已失效，请重新登录。", "session-expired", event?.type === SESSION_EXPIRED_EVENT);
@@ -381,6 +398,7 @@ export function useShellSession(handles: {
           ["/api/master-data/tube-sheet-costing/lookup", "/api/master-data/tube-sheet-costing/benchmarks"].includes(url.pathname));
       const owner = privateApi && !projection && ["POST","PUT","DELETE"].includes(method) ? tabs.activeTab.value : undefined;
       const account=session.accountSetId.value;
+      const switching = session.workspaceSwitching.value;
       if (owner?.documentType && (owner.externalConflict || owner.loadFailed || owner.loadingDetail)
           && !url.pathname.startsWith("/api/document-locks/") && !url.pathname.startsWith("/api/system/")) {
         return new Response(null,{status:409});
@@ -397,6 +415,7 @@ export function useShellSession(handles: {
         if (owner?.documentType) owner.pendingWrites=Math.max(0,(owner.pendingWrites ?? 1)-1);
       }
       if (privateApi && response.status === 403 && context && context === runtimeWindow.__bldSessionRequestContext
+          && Boolean(account) && !switching && !session.workspaceSwitching.value
           && account === session.accountSetId.value && !init?.signal?.aborted) {
         window.dispatchEvent(new Event("partner-permission-refresh"));
       }

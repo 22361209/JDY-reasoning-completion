@@ -32,11 +32,11 @@ const creating = ref(false)
 const query = ref<string[]>([]), status = ref(''), sourceQuery = ref<string[]>([]), error = ref('')
 const reading = ref(false), writing = ref(false), edited = ref(false)
 const visible = computed(() => rows.value.filter(r => !status.value || r.status === status.value))
-const columns = [
-  {key:'shipmentNo',title:'货照单号',width:166}, {key:'orderNo',title:'来源单号 / 批次',width:150},
+const columns = computed(() => [
+  {key:'shipmentNo',title:'货照单号',width:props.capture && props.view ? 246 : 166}, {key:'orderNo',title:'来源单号 / 批次',width:150},
   {key:'customer',title:'客户名称',width:170}, {key:'type',title:'客户类型',width:95},
   {key:'status',title:'放行状态',width:98}, {key:'createdAt',title:'创建时间',width:150}
-]
+])
 let epoch = 0
 function cancel() {
   epoch++
@@ -94,12 +94,14 @@ function toggleCreate(show:boolean) {
   emit('dirty', show)
   if (show) void load()
 }
-async function open(id:string) {
+const captureSelected = ref(false)
+async function open(id:string, capture=false) {
   if (writing.value || locked.value || (edited.value && !await appFeedback.confirm({ title: "确认操作", message: '放弃未提交的审核原因并返回列表？', danger: true }))) return
   if (unmounted || writing.value || locked.value) return
   cancel()
   edited.value = false
   emit('dirty',false)
+  captureSelected.value = capture
   shipmentId.value = id
   error.value = ''
   if (!id) void load()
@@ -123,7 +125,7 @@ async function create(input:object) {
   } catch (e) { if (!unmounted && !locked.value) fail(e) }
   finally { busy(false) }
 }
-const captureMode = computed(() => props.mobile || (props.capture && !props.view))
+const captureMode = computed(() => props.mobile || (props.capture && (!props.view || captureSelected.value)))
 const detail = computed(() => ({ api, shipmentId:shipmentId.value, accountSetId:props.account,
   manage:!!props.manage, canExport:!!props.canExport, capture:!!props.capture, active:props.active,
   role:captureMode.value ? (props.mobile ? 'capture' : 'desktopCapture') : 'review', tab:'sales-shipment-photos' }))
@@ -171,7 +173,10 @@ defineExpose({goBack(){
       <TableCore v-else class="sp-list" test-id="shipment-photo-list" layout-key="sales-shipment-photos" fill-column="customer"
         :min-width="0" :columns="columns" :rows="visible" :filter-value="shipmentFilterValue" :row-key="row => row.id">
         <template #cell="{row,column:{key}}">
-          <AppButton size="xs" variant="link" v-if="key==='shipmentNo'" @click="open(row.id)">{{ row.shipmentNo }}</AppButton>
+          <template v-if="key==='shipmentNo'">
+            <AppButton size="xs" variant="link" @click="open(row.id)">{{ row.shipmentNo }}</AppButton>
+            <AppButton v-if="capture && view" size="xs" variant="link" @click="open(row.id,true)">拍照上传</AppButton>
+          </template>
           <span v-else-if="key==='type'">{{ row.isNewCustomer ? '新客户' : '老客户' }}</span>
           <StatusBadge v-else-if="key==='status'" domain="shipment" appearance="text" :status="row.status" />
           <span v-else :title="String(row[key])">{{ row[key] }}</span>

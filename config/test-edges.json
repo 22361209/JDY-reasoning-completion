@@ -14776,6 +14776,7 @@
       "frontend/src/modules/sales/kit-core/KitDesk.vue",
       "frontend/src/modules/system/account-set/AccountSetSettingsPage.vue",
       "frontend/src/modules/system/business-params/BusinessParamsPage.vue",
+      "frontend/src/modules/system/notification/NotificationProviderSettingsPage.vue",
       "frontend/src/modules/system/numbering/NumberingRuleSettingsPage.vue",
       "frontend/src/modules/system/security/SecuritySettingsPage.vue",
       "frontend/src/modules/system/user/UserManagementPage.vue"
@@ -14792,6 +14793,7 @@
       "frontend/src/modules/sales/kit-core/KitDesk.vue",
       "frontend/src/modules/system/account-set/AccountSetSettingsPage.vue",
       "frontend/src/modules/system/business-params/BusinessParamsPage.vue",
+      "frontend/src/modules/system/notification/NotificationProviderSettingsPage.vue",
       "frontend/src/modules/system/numbering/NumberingRuleSettingsPage.vue",
       "frontend/src/modules/system/security/SecuritySettingsPage.vue",
       "frontend/src/modules/system/user/UserManagementPage.vue"
@@ -150043,6 +150045,10 @@
         [
           "frontend/src/modules/system/notification/NotificationProviderSettingsPage.vue",
           "ts:../../../components/actions/actionRegistry"
+        ],
+        [
+          "frontend/src/modules/system/notification/NotificationProviderSettingsPage.vue",
+          "ts:../../../components/ui/AppNoPermission.vue"
         ],
         [
           "frontend/src/modules/system/operation-log/OperationLogDetailDrawer.vue",
