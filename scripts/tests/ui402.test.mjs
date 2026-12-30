@@ -105,8 +105,10 @@ test('plan identity columns precede workflow metadata and use business fields', 
   assert.match(columns,/key: "rowNo"[^\n]*\n\s*\{ key: "productCode", title: "物料编码"[^\n]*\n\s*\{ key: "productName"/)
   assert.doesNotMatch(table.slice(0,table.indexOf('<script setup')), /line\.productId/)
   const preview=source('modules/production/production-plan/ProductionPreviewPanel.vue')
-  assert.match(preview, /\.preview-grid \{[^}]*overflow-x:auto/)
-  assert.match(preview, /white-space:nowrap; min-width:/)
+  assert.match(preview, /<TableCore test-id="production-netting"[^>]*fill-last/)
+  assert.match(preview, /key: "releaseQty", title: "凑模释放量", width: 344/)
+  assert.match(source("styles/workspace.css"), /\.table-core-frame \.table-core-inner \{[^}]*overflow: auto/)
+  assert.match(source("styles/base.css"), /th,\s*td \{[^}]*white-space: nowrap/)
 })
 
 test('a preferred fill column still allows complete headers beside the settings rail', () => {

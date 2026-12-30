@@ -19,7 +19,7 @@
         </form>
       </template>
       <FeedbackToast v-if="!doc" :message="error" />
-      <TableCore :key="view" fill-last :test-id="'vendor-'+view" :table-label="titles[view]" :columns="columns"
+      <TableCore :loading="busy" :key="view" fill-last :test-id="'vendor-'+view" :table-label="titles[view]" :columns="columns"
         :rows="rows" :cell-title="display" :filter-value="display" :filter-scope="view==='scraps'?'本页':'本页（导出不变）'">
         <template #cell="{row,column}">
           <span v-if="column.key==='actions'" class="vendor-actions">
@@ -42,7 +42,7 @@
           <strong v-else-if="column.key==='qtyBalance'">{{ display(row,column) }}</strong>
           <template v-else>{{ display(row,column) }}</template>
         </template>
-        <template #overlay><span v-if="!rows.length" class="query-empty"><AppSearchEmpty :terms="busy || error ? [] : keyword" @clear="searchBox?.clear()">未查到符合条件的记录</AppSearchEmpty></span></template>
+        <template #overlay><AppEmpty variant="table" v-if="!rows.length" class="query-empty"><AppSearchEmpty :terms="busy || error ? [] : keyword" @clear="searchBox?.clear()">未查到符合条件的记录</AppSearchEmpty></AppEmpty></template>
       </TableCore>
     </StandardListPage>
     <Teleport to="body">
@@ -63,10 +63,10 @@
               </form>
             </template>
             <FeedbackToast :message="flowError" />
-            <TableCore fill-last test-id="vendor-flow" table-label="明细流水" :columns="flowColumns" :rows="flows"
+            <TableCore :loading="flowBusy" fill-last test-id="vendor-flow" table-label="明细流水" :columns="flowColumns" :rows="flows"
               :filter-value="display" :cell-title="display" filter-scope="本页">
               <template #cell="{row,column}">{{ display(row,column) }}</template>
-              <template #overlay><span v-if="!flows.length && !flowBusy" class="query-empty">未查到符合条件的流水</span></template>
+              <template #overlay><AppEmpty variant="table" v-if="!flows.length && !flowBusy" class="query-empty">未查到符合条件的流水</AppEmpty></template>
             </TableCore>
           </StandardListPage>
         </aside>
@@ -108,6 +108,8 @@
 </template>
 
 <script setup lang="ts">
+import AppEmpty from "../../components/ui/AppEmpty.vue"
+import { formatDateTime } from "../../shared/ui-constitution/dateFormat"
 import { appFeedback } from "../../components/ui/useAppFeedback.ts";
 import AppSearchTagInput from "../../components/ui/AppSearchTagInput.vue"
 import AppSearchEmpty from "../../components/ui/AppSearchEmpty.vue"
@@ -231,7 +233,7 @@ const flowColumns=[col("bizDate","业务日期",106),col("txnType","类型",120)
 function display(row:Row,{key,align}:TableCoreColumn):string {
   const value=row[key];
   if(key==="txnType") return flowLabel(value);
-  if(key==="updatedAt" && value) return new Date(value).toLocaleString("zh-CN",{hour12:false});
+  if(key==="updatedAt" && value) return formatDateTime(value);
   if(key==="warehouse" && /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(value)) return "原仓库（已停用或不可选）";
   return align==="right" ? formatNumber(value) : String(value??"");
 }

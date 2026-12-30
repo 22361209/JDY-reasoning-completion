@@ -114,6 +114,7 @@ export interface EntryColumn {
   configurable?: boolean;
   visibilityLocked?: boolean;
   numeric?: boolean;
+  valueType?: import("../table/columnValue").ColumnValueType;
   bulkFillable?: boolean;
 }
 

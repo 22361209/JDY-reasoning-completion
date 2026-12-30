@@ -1,3 +1,4 @@
+import { formatDecimal } from "../../../shared/ui-constitution/numberFormat.ts"
 import { scaled, multiplyMoney, sumMoney } from "../../../app/tradeMath.ts"
 
 export type Size = { length: number; width: number; height: number }
@@ -43,7 +44,7 @@ type Carton = Part[]
 const volumeScale = 10n ** 30n
 function fixed8(value: number) {
   if (!Number.isFinite(value) || value <= 0 || value > 100000000) return 0n
-  const literal = value < 1e-6 ? value.toFixed(8) : String(value)
+  const literal = value < 1e-6 ? formatDecimal(value, "quantity", 8) : String(value)
   if (Number(literal) !== value || !/^\d+(?:\.\d{1,8})?$/.test(literal)
       || literal.replace(".", "").replace(/^0+/, "").length > 15) return 0n
   return scaled(literal,8)

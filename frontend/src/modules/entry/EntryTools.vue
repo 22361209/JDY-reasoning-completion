@@ -18,21 +18,31 @@
       </header>
       <p v-if="options?.hint">{{ options.hint }}</p>
       <p role="status">{{ notice || (ready.length < rows.length ? '仅写入就绪行，未解决行将跳过。' : '全部就绪') }}</p>
-      <div class="preview-scroll"><table><thead><tr><th>行</th><th>编码</th><th>数量</th><th v-if="hasPrice">单价<span v-if="ready.some(row=>row.price)">（按手工价写入）</span></th><th>仓库</th><th>物料</th><th>校验</th></tr></thead>
-        <tbody><tr v-for="row in visible" :key="row.rowIndex" :class="row.error ? row.error==='请选择物料'?'choose':'bad':'good'">
-          <td>{{ row.rowIndex+1 }}</td><td>{{ row.rawCode }}</td><td>{{ row.quantity }}</td><td v-if="hasPrice">{{ row.price || "—" }}</td><td>{{ row.rawWarehouse }}</td>
-          <td><select v-if="row.result.status==='CANDIDATES'" v-model="choices[row.rowIndex]" :disabled="busy">
-            <option :value="undefined">请选择</option>
-            <option v-for="p in row.result.candidates" :key="p.productId" :value="p">{{ p.code }} · {{ p.name }} {{ p.spec }}</option>
-          </select><span v-else>{{ row.item?.name }}</span>
-            <div v-if="hasPo" class="preview-po">客户订单号 {{ row.customerPoNo || "—" }}</div>
-          </td>
-          <td>{{ row.error || '就绪' }}</td>
-        </tr></tbody></table></div>
+      <div class="preview-scroll">
+        <TableCore test-id="paste-preview" table-label="粘贴预览" fill-last
+          :columns="previewColumns" :rows="visible" :row-key="row => row.rowIndex" :pad-rows="false"
+          :row-class="row => row.error ? row.error==='请选择物料'?'choose':'bad':'good'">
+          <template #header-cell="{ column }">{{ column.title }}</template>
+          <template #cell="{ row, column }">
+            <template v-if="column.key === 'rowIndex'">{{ row.rowIndex+1 }}</template>
+            <template v-else-if="column.key === 'price'">{{ row.price || "—" }}</template>
+            <template v-else-if="column.key === 'item'">
+              <select v-if="row.result.status==='CANDIDATES'" v-model="choices[row.rowIndex]" :disabled="busy">
+                <option :value="undefined">请选择</option>
+                <option v-for="p in row.result.candidates" :key="p.productId" :value="p">{{ p.code }} · {{ p.name }} {{ p.spec }}</option>
+              </select><span v-else>{{ row.item?.name }}</span>
+              <div v-if="hasPo" class="preview-po">客户订单号 {{ row.customerPoNo || "—" }}</div>
+            </template>
+            <template v-else-if="column.key === 'error'">{{ row.error || '就绪' }}</template>
+            <template v-else>{{ row[column.key] }}</template>
+          </template>
+        </TableCore>
+      </div>
     </dialog>
   </div>
 </template>
 <script setup lang="ts">
+import TableCore, { type TableCoreColumn } from "../../components/table/TableCore.vue"
 import { showLayer } from "../workspace/overlayStack";
 let releaseDialog: (() => void) | undefined;
 import ControlIcon from "../../components/ui/ControlIcon.vue";
@@ -374,6 +384,17 @@ provide("entry-validation", (message:string) => {
 });
 onMounted(()=>window.addEventListener("keydown",hotkey,true));
 onBeforeUnmount(()=>{window.removeEventListener("keydown",hotkey,true);off();close();cancelSearch();clear();});
+
+const previewColumns = computed<TableCoreColumn[]>(() => [
+  { key: "rowIndex", title: "行", width: 48 },
+  { key: "rawCode", title: "编码", width: 110 },
+  { key: "quantity", title: "数量", width: 88, valueType: "quantity" },
+  ...(hasPrice.value ? [{ key: "price", title: ready.value.some(row=>row.price) ? "单价（按手工价写入）" : "单价",
+    width: 145, valueType: "unitPrice" as const }] : []),
+  { key: "rawWarehouse", title: "仓库", width: 90 },
+  { key: "item", title: "物料", width: 154 },
+  { key: "error", title: "校验", width: 110 }
+]);
 </script>
 <style scoped>
 .preview-po{max-width:32ch;white-space:normal;overflow-wrap:anywhere}
@@ -385,9 +406,10 @@ header{display:flex;align-items:center;gap:16px}header strong{margin-right:auto}
 .paste button{padding:5px 12px;border-radius:4px;border:1px solid #ced6df}
 .paste button:last-child{background:#135fc8;color:white}
 .paste button:disabled{color:var(--uc-disabled-text);background:var(--uc-disabled-bg);border-color:var(--uc-disabled-border);opacity:1;cursor:not-allowed}
-.preview-scroll{max-height:55vh;overflow:auto}
-table{width:100%;border-collapse:collapse;text-align:left}th,td{padding:6px;border-bottom:1px solid #e6ebf0}
-.good td:last-child{color:#087344}.bad td:last-child{color:#b42318}.choose td:last-child{color:#935700}
+.preview-scroll .table-core-frame{height:min(55vh, 380px)}
+.preview-scroll :deep(td){white-space:normal;overflow-wrap:anywhere}
+.preview-scroll select{max-width:100%}
+:deep(.good td:last-child){color:#087344}:deep(.bad td:last-child){color:#b42318}:deep(.choose td:last-child){color:#935700}
 
 :deep(.entry-table tbody tr[data-testid$="-entry-row"] td),
 :deep(.entry-table tbody tr[data-entry-kind] td){padding-block:0!important;height:var(--erp-table-row-entry)!important;min-height:0!important;box-sizing:border-box;white-space:nowrap;line-height:16px}

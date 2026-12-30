@@ -55,14 +55,14 @@
           <select v-model="backupName" aria-label="选择备份" :disabled="busy">
             <option value="">选择备份</option>
             <option v-for="item in backups" :key="item.backupName" :value="item.backupName">
-              {{ new Date(item.createdAt).toLocaleString() }} · {{ item.sizeBytes.toLocaleString() }} 字节
+              {{ formatDateTime(item.createdAt) }} · {{ formatDecimal(item.sizeBytes, "integer") }} 字节
             </option>
           </select>
           <AppButton size="sm" :disabled="busy || !backupName || !canRestore" @click="restore">恢复所选备份</AppButton>
         </div>
         <p>当前账套或备份已锁定期初、有正式库存时禁止覆盖恢复。恢复期间会退出登录，请重新登录后查看任务。</p>
         <div v-for="item in backups" :key="item.backupName" class="resource">
-          {{ new Date(item.createdAt).toLocaleString() }} · {{ item.sizeBytes.toLocaleString() }} 字节
+          {{ formatDateTime(item.createdAt) }} · {{ formatDecimal(item.sizeBytes, "integer") }} 字节
           · 平台备份目录 / {{ item.backupName }}.dump
           <p>SHA256 {{ item.sha256 ? "已记录，恢复前复核" : "缺失" }}　{{ item.sha256 }}</p>
         </div>
@@ -151,6 +151,8 @@
 </template>
 
 <script setup lang="ts">
+import { formatDateTime } from "../../../shared/ui-constitution/dateFormat"
+import { formatDecimal } from "../../../shared/ui-constitution/numberFormat"
 import { readWithin } from "../../../services/readWithin";
 import { labelFor, purposeLabel } from "../../../components/list/displayLabels";
 import FeedbackToast from "../../../components/FeedbackToast.vue";

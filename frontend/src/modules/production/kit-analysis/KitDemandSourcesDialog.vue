@@ -19,7 +19,7 @@
           <ModalClose inline data-testid="kit-demand-sources-close" @close="close" />
         </header>
         <p class="kit-source-note">按任务审核时的用料逐行列出。净已领已扣除已审核退料；下表不分配库存或缺料数量。</p>
-        <div v-if="loading" class="kit-source-state" role="status" data-testid="kit-demand-sources-loading">正在加载需求来源…</div>
+        <AppLoading v-if="loading" class="kit-source-state" role="status" data-testid="kit-demand-sources-loading" label="正在加载需求来源" />
         <div v-else-if="message" class="kit-source-state kit-source-error" role="alert" data-testid="kit-demand-sources-error">
           <strong>{{ forbidden ? "无权查看需求来源" : "需求来源加载失败" }}</strong>
           <span>{{ message }}</span>
@@ -67,6 +67,7 @@
 </template>
 
 <script setup lang="ts">
+import AppLoading from "../../../components/ui/AppLoading.vue"
 import { useReadChannel } from "../../master-data/useReadChannel";
 import { modalLayer, vBackdrop } from "../../workspace/overlayStack";
 import { onBeforeUnmount, onMounted, ref, watch } from "vue";

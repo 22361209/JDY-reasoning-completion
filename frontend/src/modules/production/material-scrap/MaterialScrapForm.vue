@@ -244,8 +244,8 @@ const sourceSelectorColumns = ref<SourceSelectorColumn[]>([
   { key: "spec", title: "规格型号", width: 148, visible: true },
   { key: "unit", title: "单位", width: 76, visible: true },
   { key: "sourceWarehouseCode", title: "来源仓库", width: 116, visible: true },
-  { key: "issueQty", title: "领料数量", width: 108, visible: true },
-  { key: "availableScrapQty", title: "可报废数量", width: 118, visible: true }
+  { key: "issueQty", title: "领料数量", width: 108, visible: true, align: "right" },
+  { key: "availableScrapQty", title: "可报废数量", width: 118, visible: true, align: "right" }
 ]);
 
 const sourceSelector = useSourceSelectorLifecycle<SelectableMaterialScrapSourceLine>({

@@ -20,7 +20,7 @@
       :data-testid="`password-reset-notice-${notice.recipientUsername}-${notice.templateCode}`"
     >
       <strong>{{ notice.title }}</strong>
-      <span>{{ notice.recipientUsername }} / {{ notificationStatusLabel(notice) }} / {{ notificationReceiptLabel(notice) }} / 重试 {{ notice.retryCount ?? 0 }} 次 / {{ notice.sentAt || notice.lastAttemptAt || notice.createdAt }}</span>
+      <span>{{ notice.recipientUsername }} / {{ notificationStatusLabel(notice) }} / {{ notificationReceiptLabel(notice) }} / 重试 {{ notice.retryCount ?? 0 }} 次 / {{ formatDateTime(notice.sentAt || notice.lastAttemptAt || notice.createdAt) }}</span>
       <em>{{ notice.body }}</em>
       <em v-if="notice.failureReason">失败原因：{{ notice.failureReason }}</em>
       <div class="password-reset-notice-row__actions">
@@ -33,6 +33,7 @@
 </template>
 
 <script setup lang="ts">
+import { formatDateTime } from "../../../shared/ui-constitution/dateFormat"
 import { notificationReceiptLabel, notificationStatusLabel, useNotificationOutbox } from "./useNotificationOutbox";
 
 const props = defineProps<{

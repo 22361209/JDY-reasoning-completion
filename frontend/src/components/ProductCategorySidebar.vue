@@ -27,7 +27,7 @@
         全部物料
       </button>
       <span class="product-category-sidebar__title">物料分类</span>
-      <span v-if="loading" class="product-category-sidebar__empty">分类加载中...</span>
+      <AppLoading v-if="loading" class="product-category-sidebar__empty" label="分类加载中" />
       <button
         v-for="category in categories"
         :key="category.code || category.name"
@@ -48,6 +48,7 @@
 </template>
 
 <script setup lang="ts">
+import AppLoading from "./ui/AppLoading.vue"
 import type { ProductCategoryFacet } from "./useProductCategoryFacet";
 
 defineProps<{

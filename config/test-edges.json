@@ -4190,7 +4190,12 @@
     "frontend/src/components/ui/AppDrawer.vue": "F098",
     "frontend/src/components/ui/AppFeedbackHost.vue": "F098",
     "frontend/src/components/ui/AppInlineNotice.vue": "F098",
-    "frontend/src/components/ui/useAppFeedback.ts": "F098"
+    "frontend/src/components/ui/useAppFeedback.ts": "F098",
+    "frontend/src/components/table/ConflictLines.vue": "F098",
+    "frontend/src/components/table/columnValue.ts": "F098",
+    "frontend/src/components/ui/AppEmpty.vue": "F098",
+    "frontend/src/components/ui/AppLoading.vue": "F098",
+    "frontend/src/shared/ui-constitution/dateFormat.ts": "F098"
   },
   "callers": {
     "backend/src/main/java/com/bld/erp/system/security/CurrentSessionService.java": [
@@ -9947,6 +9952,7 @@
       "frontend/src/components/ui/AppDateInput.vue",
       "frontend/src/components/ui/AppReferenceInput.vue",
       "frontend/src/components/useMaterialCatalog.ts",
+      "frontend/src/main.ts",
       "frontend/src/modules/collaboration/collaboration.ts",
       "frontend/src/modules/documents/useDocumentModule.ts",
       "frontend/src/modules/documents/useLineStockPreview.ts",
@@ -10269,14 +10275,22 @@
     ],
     "frontend/src/shared/ui-constitution/numberFormat.ts": [
       "frontend/src/app/sourceSelectorLifecycle.ts",
+      "frontend/src/app/taxAmounts.ts",
       "frontend/src/components/DataListPage.vue",
       "frontend/src/components/EntryTable.vue",
       "frontend/src/components/MaterialScrapEntryTable.vue",
       "frontend/src/components/TradeBar.vue",
       "frontend/src/components/list/useDataListSummary.ts",
+      "frontend/src/components/table/columnValue.ts",
       "frontend/src/components/useMaterialCatalog.ts",
+      "frontend/src/modules/documents/useDocumentModule.ts",
       "frontend/src/modules/documents/useLineStockPreview.ts",
+      "frontend/src/modules/master-data/MasterDataRecordPage.vue",
+      "frontend/src/modules/master-data/import/useMasterDataImport.ts",
       "frontend/src/modules/outsourcing/VendorPool.vue",
+      "frontend/src/modules/outsourcing/outsourcingQuantities.ts",
+      "frontend/src/modules/print/PrintTemplateDesigner.vue",
+      "frontend/src/modules/print/printPagination.ts",
       "frontend/src/modules/production/material-issue/MaterialIssueForm.vue",
       "frontend/src/modules/production/material-return/MaterialReturnForm.vue",
       "frontend/src/modules/production/material-scrap/MaterialScrapForm.vue",
@@ -10289,7 +10303,11 @@
       "frontend/src/modules/sales/catalog-core/salesApi.ts",
       "frontend/src/modules/sales/export-doc-core/ExportDocPage.vue",
       "frontend/src/modules/sales/export-doc-core/ExportDocWorkbench.vue",
+      "frontend/src/modules/sales/export-doc-core/planning.ts",
+      "frontend/src/modules/sales/sales-order/SalesOrderAttachments.vue",
       "frontend/src/modules/shell/formatters.ts",
+      "frontend/src/modules/system/account-set/AccountSetSettingsPage.vue",
+      "frontend/src/modules/workspace/ReviewDrawer.vue",
       "frontend/src/shared/ui-constitution/DualTrackMaterialPicker.vue",
       "frontend/src/shared/ui-constitution/UnifiedSourcePickerModal.vue",
       "frontend/src/shared/ui-constitution/materialPickerModel.ts",
@@ -10348,6 +10366,7 @@
       "frontend/src/components/DataListPage.vue",
       "frontend/src/components/list/ListQueryBar.vue",
       "frontend/src/components/report/ReportQueryPage.vue",
+      "frontend/src/components/ui/AppEmpty.vue",
       "frontend/src/components/ui/AppInput.vue",
       "frontend/src/components/ui/AppSearchEmpty.vue",
       "frontend/src/components/ui/AppSearchTagInput.vue",
@@ -10462,9 +10481,11 @@
       "frontend/src/components/entry-table/entryFocus.ts",
       "frontend/src/components/entry-table/useEntryTableColumns.ts",
       "frontend/src/components/report/ReportQueryPage.vue",
+      "frontend/src/components/table/ConflictLines.vue",
       "frontend/src/components/table/columnWidths.ts",
       "frontend/src/components/table/useTableLayout.ts",
       "frontend/src/features/shipment-photo/ShipmentPhotoPage.vue",
+      "frontend/src/modules/entry/EntryTools.vue",
       "frontend/src/modules/inventory/opening-stock/OpeningStockPage.vue",
       "frontend/src/modules/inventory/plant-transfer-core/TransitDesk.vue",
       "frontend/src/modules/inventory/plant-transfer-core/TransitLedger.vue",
@@ -10487,12 +10508,14 @@
       "frontend/src/modules/production/bom/BomQueryPage.vue",
       "frontend/src/modules/production/kit-analysis/KitDemandSourcesDialog.vue",
       "frontend/src/modules/production/multiparent/MultiParentTaskGrid.vue",
+      "frontend/src/modules/production/production-plan/ProductionPreviewPanel.vue",
       "frontend/src/modules/production/production-task/ProductionTaskForm.vue",
       "frontend/src/modules/production/routing/RoutingDesk.vue",
       "frontend/src/modules/production/welding-sop-core/WeldingDesk.vue",
       "frontend/src/modules/purchase/LegacyPurchaseCleanup.vue",
       "frontend/src/modules/purchase/OrderTracking.vue",
       "frontend/src/modules/purchase/purchase-order/PurchaseOrderForm.vue",
+      "frontend/src/modules/purchase/purchase-plan/PurchasePlanForm.vue",
       "frontend/src/modules/purchase/purchase-requisition/PurchasePlanningEntryTable.vue",
       "frontend/src/modules/purchase/purchase-return/PurchaseReturnReplenishmentDialog.vue",
       "frontend/src/modules/quality/QualityWorkbench.vue",
@@ -10508,7 +10531,8 @@
       "frontend/src/modules/sales/kit-core/KitGrid.vue",
       "frontend/src/modules/system/account-set/AccountSetSettingsPage.vue",
       "frontend/src/modules/system/api-tokens/ApiTokensPage.vue",
-      "frontend/src/modules/system/numbering/NumberingRuleSettingsPage.vue"
+      "frontend/src/modules/system/numbering/NumberingRuleSettingsPage.vue",
+      "frontend/src/modules/workspace/ReviewDrawer.vue"
     ],
     "frontend/src/components/list/auditQuickFilter.ts": [
       "frontend/src/components/DataListPage.vue"
@@ -14394,6 +14418,94 @@
     "frontend/src/components/ui/AppDrawer.vue": [
       "frontend/src/modules/master-data/MasterDialog.vue",
       "frontend/src/modules/system/operation-log/OperationLogDetailDrawer.vue"
+    ],
+    "frontend/src/shared/ui-constitution/dateFormat.ts": [
+      "frontend/src/app/documentHeader.ts",
+      "frontend/src/components/list/displayLabels.ts",
+      "frontend/src/components/report/ReportQueryPage.vue",
+      "frontend/src/components/table/columnValue.ts",
+      "frontend/src/components/ui/accountDateTime.ts",
+      "frontend/src/features/shipment-photo/ShipmentPhotoReviewDesk.vue",
+      "frontend/src/main.ts",
+      "frontend/src/modules/inventory/opening-stock/OpeningStockPage.vue",
+      "frontend/src/modules/inventory/stock-count/StockCountForm.vue",
+      "frontend/src/modules/master-data/costing/CostCenter.vue",
+      "frontend/src/modules/master-data/partner-price/PartnerPriceAuditDrawer.vue",
+      "frontend/src/modules/master-data/useMasterDataMaintenance.ts",
+      "frontend/src/modules/outsourcing/VendorPool.vue",
+      "frontend/src/modules/print/PrintTemplateDesigner.vue",
+      "frontend/src/modules/production/welding-sop-core/WeldingDesk.vue",
+      "frontend/src/modules/purchase/purchase-return/PurchaseReturnForm.vue",
+      "frontend/src/modules/purchase/purchase-return/PurchaseReturnReplenishmentDialog.vue",
+      "frontend/src/modules/quality/InspectionPaper.vue",
+      "frontend/src/modules/quality/InspectionReport.vue",
+      "frontend/src/modules/quality/QualityWorkbench.vue",
+      "frontend/src/modules/sales/catalog-core/InquiryWorkbenchPage.vue",
+      "frontend/src/modules/sales/sales-order/SalesOrderAttachments.vue",
+      "frontend/src/modules/system/account-set/AccountSetSettingsPage.vue",
+      "frontend/src/modules/system/api-tokens/ApiTokensPage.vue",
+      "frontend/src/modules/system/notification/NotificationOutboxPanel.vue"
+    ],
+    "frontend/src/components/ui/AppLoading.vue": [
+      "frontend/src/components/DataListPage.vue",
+      "frontend/src/components/ProductCategorySidebar.vue",
+      "frontend/src/components/ProductPresetSidebar.vue",
+      "frontend/src/components/SourceSelectorDialog.vue",
+      "frontend/src/components/report/ReportQueryPage.vue",
+      "frontend/src/components/table/TableCore.vue",
+      "frontend/src/features/shipment-photo/ShipmentPhotoReviewDesk.vue",
+      "frontend/src/modules/finance/CashTransferForm.vue",
+      "frontend/src/modules/master-data/MasterDataRecordPage.vue",
+      "frontend/src/modules/master-data/costing/CostCenter.vue",
+      "frontend/src/modules/master-data/import/MasterDataImportPage.vue",
+      "frontend/src/modules/master-data/partner-price/PartnerPriceAuditDrawer.vue",
+      "frontend/src/modules/master-data/partner-price/PartnerPricePage.vue",
+      "frontend/src/modules/master-data/product/CategoryBindings.vue",
+      "frontend/src/modules/print/PrintTemplateDesigner.vue",
+      "frontend/src/modules/production/ProductionConflict.vue",
+      "frontend/src/modules/production/kit-analysis/KitDemandSourcesDialog.vue",
+      "frontend/src/modules/purchase/PurchaseConflict.vue",
+      "frontend/src/modules/purchase/purchase-plan/PurchasePlanForm.vue",
+      "frontend/src/modules/quality/InspectionReport.vue",
+      "frontend/src/modules/quality/QualityWorkbench.vue",
+      "frontend/src/modules/system/operation-log/OperationLogDetailDrawer.vue",
+      "frontend/src/modules/workspace/DocumentTabHost.vue",
+      "frontend/src/modules/workspace/ReviewDrawer.vue"
+    ],
+    "frontend/src/components/ui/AppEmpty.vue": [
+      "frontend/src/components/DataListPage.vue",
+      "frontend/src/components/SourceSelectorDialog.vue",
+      "frontend/src/components/report/ReportQueryPage.vue",
+      "frontend/src/components/table/TableCore.vue",
+      "frontend/src/features/shipment-photo/ShipmentPhotoReviewDesk.vue",
+      "frontend/src/modules/inventory/opening-stock/OpeningStockPage.vue",
+      "frontend/src/modules/master-data/costing/CostCardEditor.vue",
+      "frontend/src/modules/master-data/costing/CostCenter.vue",
+      "frontend/src/modules/master-data/fitment/FitmentEditor.vue",
+      "frontend/src/modules/master-data/fitment/ProductFitmentPage.vue",
+      "frontend/src/modules/master-data/fitment/VehicleDictionary.vue",
+      "frontend/src/modules/master-data/import/MasterDataImportPage.vue",
+      "frontend/src/modules/master-data/partner-price/PartnerPriceCompareTab.vue",
+      "frontend/src/modules/master-data/partner-price/PartnerPriceGrid.vue",
+      "frontend/src/modules/outsourcing/VendorPool.vue",
+      "frontend/src/modules/print/PrintTemplateList.vue",
+      "frontend/src/modules/production/bom/BomQueryPage.vue",
+      "frontend/src/modules/production/production-task/ProductionTaskForm.vue",
+      "frontend/src/modules/production/welding-sop-core/WeldingDesk.vue",
+      "frontend/src/modules/purchase/OrderTracking.vue",
+      "frontend/src/modules/purchase/purchase-plan/PurchasePlanForm.vue",
+      "frontend/src/modules/quality/InspectionReport.vue",
+      "frontend/src/modules/quality/QualityWorkbench.vue",
+      "frontend/src/modules/sales/catalog-core/CatalogPage.vue",
+      "frontend/src/modules/system/numbering/NumberingRuleSettingsPage.vue"
+    ],
+    "frontend/src/components/table/columnValue.ts": [
+      "frontend/src/components/entry-table/types.ts",
+      "frontend/src/components/table/TableCore.vue"
+    ],
+    "frontend/src/components/table/ConflictLines.vue": [
+      "frontend/src/modules/production/ProductionConflict.vue",
+      "frontend/src/modules/purchase/PurchaseConflict.vue"
     ]
   },
   "tables": {
@@ -28143,11 +28255,13 @@
         "frontend/src/components/settings.css",
         "frontend/src/components/table/ColumnFilterPopover.vue",
         "frontend/src/components/table/ColumnSettingsDialog.vue",
+        "frontend/src/components/table/ConflictLines.vue",
         "frontend/src/components/table/SortButton.vue",
         "frontend/src/components/table/TableCore.vue",
         "frontend/src/components/table/TableCoreFrame.vue",
         "frontend/src/components/table/TableCoreHeaderCell.vue",
         "frontend/src/components/table/columnScope.ts",
+        "frontend/src/components/table/columnValue.ts",
         "frontend/src/components/table/columnWidths.ts",
         "frontend/src/components/table/useColumnFilters.ts",
         "frontend/src/components/table/useColumnReorder.ts",
@@ -28158,10 +28272,12 @@
         "frontend/src/components/ui/AppDateInput.vue",
         "frontend/src/components/ui/AppDialog.vue",
         "frontend/src/components/ui/AppDrawer.vue",
+        "frontend/src/components/ui/AppEmpty.vue",
         "frontend/src/components/ui/AppFeedbackHost.vue",
         "frontend/src/components/ui/AppField.vue",
         "frontend/src/components/ui/AppInlineNotice.vue",
         "frontend/src/components/ui/AppInput.vue",
+        "frontend/src/components/ui/AppLoading.vue",
         "frontend/src/components/ui/AppNumberInput.vue",
         "frontend/src/components/ui/AppReferenceInput.vue",
         "frontend/src/components/ui/AppSearchEmpty.vue",
@@ -28250,6 +28366,7 @@
         "frontend/src/shared/ui-constitution/SingleMaterialPicker.vue",
         "frontend/src/shared/ui-constitution/UnifiedSourcePickerModal.vue",
         "frontend/src/shared/ui-constitution/constitution.css",
+        "frontend/src/shared/ui-constitution/dateFormat.ts",
         "frontend/src/shared/ui-constitution/materialPickerModel.ts",
         "frontend/src/shared/ui-constitution/numberFormat.ts",
         "frontend/src/shared/ui-constitution/permissionMatrixModel.ts",
@@ -28740,6 +28857,10 @@
           "flow:material-unit-oe-price"
         ],
         [
+          "frontend/src/components/table/ConflictLines.vue",
+          "flow:material-unit-oe-price"
+        ],
+        [
           "frontend/src/components/table/SortButton.vue",
           "flow:material-unit-oe-price"
         ],
@@ -28757,6 +28878,10 @@
         ],
         [
           "frontend/src/components/table/columnScope.ts",
+          "flow:material-unit-oe-price"
+        ],
+        [
+          "frontend/src/components/table/columnValue.ts",
           "flow:material-unit-oe-price"
         ],
         [
@@ -28800,6 +28925,10 @@
           "flow:material-unit-oe-price"
         ],
         [
+          "frontend/src/components/ui/AppEmpty.vue",
+          "flow:material-unit-oe-price"
+        ],
+        [
           "frontend/src/components/ui/AppFeedbackHost.vue",
           "flow:material-unit-oe-price"
         ],
@@ -28813,6 +28942,10 @@
         ],
         [
           "frontend/src/components/ui/AppInput.vue",
+          "flow:material-unit-oe-price"
+        ],
+        [
+          "frontend/src/components/ui/AppLoading.vue",
           "flow:material-unit-oe-price"
         ],
         [
@@ -29165,6 +29298,10 @@
         ],
         [
           "frontend/src/shared/ui-constitution/constitution.css",
+          "flow:material-unit-oe-price"
+        ],
+        [
+          "frontend/src/shared/ui-constitution/dateFormat.ts",
           "flow:material-unit-oe-price"
         ],
         [
@@ -52178,11 +52315,13 @@
         "frontend/src/components/settings.css",
         "frontend/src/components/table/ColumnFilterPopover.vue",
         "frontend/src/components/table/ColumnSettingsDialog.vue",
+        "frontend/src/components/table/ConflictLines.vue",
         "frontend/src/components/table/SortButton.vue",
         "frontend/src/components/table/TableCore.vue",
         "frontend/src/components/table/TableCoreFrame.vue",
         "frontend/src/components/table/TableCoreHeaderCell.vue",
         "frontend/src/components/table/columnScope.ts",
+        "frontend/src/components/table/columnValue.ts",
         "frontend/src/components/table/columnWidths.ts",
         "frontend/src/components/table/useColumnFilters.ts",
         "frontend/src/components/table/useColumnReorder.ts",
@@ -52193,10 +52332,12 @@
         "frontend/src/components/ui/AppDateInput.vue",
         "frontend/src/components/ui/AppDialog.vue",
         "frontend/src/components/ui/AppDrawer.vue",
+        "frontend/src/components/ui/AppEmpty.vue",
         "frontend/src/components/ui/AppFeedbackHost.vue",
         "frontend/src/components/ui/AppField.vue",
         "frontend/src/components/ui/AppInlineNotice.vue",
         "frontend/src/components/ui/AppInput.vue",
+        "frontend/src/components/ui/AppLoading.vue",
         "frontend/src/components/ui/AppNumberInput.vue",
         "frontend/src/components/ui/AppReferenceInput.vue",
         "frontend/src/components/ui/AppSearchEmpty.vue",
@@ -52285,6 +52426,7 @@
         "frontend/src/shared/ui-constitution/SingleMaterialPicker.vue",
         "frontend/src/shared/ui-constitution/UnifiedSourcePickerModal.vue",
         "frontend/src/shared/ui-constitution/constitution.css",
+        "frontend/src/shared/ui-constitution/dateFormat.ts",
         "frontend/src/shared/ui-constitution/materialPickerModel.ts",
         "frontend/src/shared/ui-constitution/numberFormat.ts",
         "frontend/src/shared/ui-constitution/permissionMatrixModel.ts",
@@ -52775,6 +52917,10 @@
           "flow:material-unit-oe-price"
         ],
         [
+          "frontend/src/components/table/ConflictLines.vue",
+          "flow:material-unit-oe-price"
+        ],
+        [
           "frontend/src/components/table/SortButton.vue",
           "flow:material-unit-oe-price"
         ],
@@ -52792,6 +52938,10 @@
         ],
         [
           "frontend/src/components/table/columnScope.ts",
+          "flow:material-unit-oe-price"
+        ],
+        [
+          "frontend/src/components/table/columnValue.ts",
           "flow:material-unit-oe-price"
         ],
         [
@@ -52835,6 +52985,10 @@
           "flow:material-unit-oe-price"
         ],
         [
+          "frontend/src/components/ui/AppEmpty.vue",
+          "flow:material-unit-oe-price"
+        ],
+        [
           "frontend/src/components/ui/AppFeedbackHost.vue",
           "flow:material-unit-oe-price"
         ],
@@ -52848,6 +53002,10 @@
         ],
         [
           "frontend/src/components/ui/AppInput.vue",
+          "flow:material-unit-oe-price"
+        ],
+        [
+          "frontend/src/components/ui/AppLoading.vue",
           "flow:material-unit-oe-price"
         ],
         [
@@ -53200,6 +53358,10 @@
         ],
         [
           "frontend/src/shared/ui-constitution/constitution.css",
+          "flow:material-unit-oe-price"
+        ],
+        [
+          "frontend/src/shared/ui-constitution/dateFormat.ts",
           "flow:material-unit-oe-price"
         ],
         [
@@ -139125,6 +139287,7 @@
         "backend/src/main/java/com/bld/erp/quality/QualityService.java",
         "frontend/src/modules/collaboration/Bell.vue",
         "frontend/src/modules/collaboration/collaboration.ts",
+        "frontend/src/modules/quality/InspectionPaper.vue",
         "frontend/src/modules/quality/InspectionReport.vue",
         "frontend/src/modules/quality/MobileInspectionSheet.vue",
         "frontend/src/modules/quality/QualityWorkbench.vue",
@@ -139274,6 +139437,10 @@
           "ts:../workspace/workspaceEvents"
         ],
         [
+          "frontend/src/modules/quality/InspectionPaper.vue",
+          "ts:../../shared/ui-constitution/dateFormat"
+        ],
+        [
           "frontend/src/modules/quality/InspectionReport.vue",
           "ts:../../components/ActionBar.vue"
         ],
@@ -139295,6 +139462,14 @@
         ],
         [
           "frontend/src/modules/quality/InspectionReport.vue",
+          "ts:../../components/ui/AppEmpty.vue"
+        ],
+        [
+          "frontend/src/modules/quality/InspectionReport.vue",
+          "ts:../../components/ui/AppLoading.vue"
+        ],
+        [
+          "frontend/src/modules/quality/InspectionReport.vue",
           "ts:../../components/ui/useAppFeedback.ts"
         ],
         [
@@ -139308,6 +139483,10 @@
         [
           "frontend/src/modules/quality/InspectionReport.vue",
           "ts:../../shared/ui-constitution/SingleMaterialPicker.vue"
+        ],
+        [
+          "frontend/src/modules/quality/InspectionReport.vue",
+          "ts:../../shared/ui-constitution/dateFormat"
         ],
         [
           "frontend/src/modules/quality/MobileInspectionSheet.vue",
@@ -139347,6 +139526,14 @@
         ],
         [
           "frontend/src/modules/quality/QualityWorkbench.vue",
+          "ts:../../components/ui/AppEmpty.vue"
+        ],
+        [
+          "frontend/src/modules/quality/QualityWorkbench.vue",
+          "ts:../../components/ui/AppLoading.vue"
+        ],
+        [
+          "frontend/src/modules/quality/QualityWorkbench.vue",
           "ts:../../components/ui/AppNumberInput.vue"
         ],
         [
@@ -139368,6 +139555,10 @@
         [
           "frontend/src/modules/quality/QualityWorkbench.vue",
           "ts:../../shared/ui-constitution/SingleMaterialPicker.vue"
+        ],
+        [
+          "frontend/src/modules/quality/QualityWorkbench.vue",
+          "ts:../../shared/ui-constitution/dateFormat"
         ],
         [
           "frontend/src/modules/quality/QualityWorkbench.vue",
@@ -139546,7 +139737,8 @@
       "sourcePaths": [
         "backend/src/main/java/com/bld/erp/masterdata/application/MasterDataImportService.java",
         "backend/src/main/java/com/bld/erp/masterdata/application/MasterDataImportWorkbookService.java",
-        "frontend/src/modules/master-data/import/MasterDataImportPage.vue"
+        "frontend/src/modules/master-data/import/MasterDataImportPage.vue",
+        "frontend/src/modules/master-data/import/useMasterDataImport.ts"
       ],
       "contractFields": [
         [
@@ -139587,7 +139779,19 @@
         ],
         [
           "frontend/src/modules/master-data/import/MasterDataImportPage.vue",
+          "ts:../../../components/ui/AppEmpty.vue"
+        ],
+        [
+          "frontend/src/modules/master-data/import/MasterDataImportPage.vue",
+          "ts:../../../components/ui/AppLoading.vue"
+        ],
+        [
+          "frontend/src/modules/master-data/import/MasterDataImportPage.vue",
           "ts:../../../components/ui/ControlIcon.vue"
+        ],
+        [
+          "frontend/src/modules/master-data/import/useMasterDataImport.ts",
+          "ts:../../../shared/ui-constitution/numberFormat.ts"
         ]
       ],
       "upstreamTestIds": [
@@ -140054,11 +140258,23 @@
         ],
         [
           "frontend/src/modules/print/PrintTemplateDesigner.vue",
+          "ts:../../components/ui/AppLoading.vue"
+        ],
+        [
+          "frontend/src/modules/print/PrintTemplateDesigner.vue",
           "ts:../../services/documentApi"
         ],
         [
           "frontend/src/modules/print/PrintTemplateDesigner.vue",
           "ts:../../services/readWithin"
+        ],
+        [
+          "frontend/src/modules/print/PrintTemplateDesigner.vue",
+          "ts:../../shared/ui-constitution/dateFormat"
+        ],
+        [
+          "frontend/src/modules/print/PrintTemplateDesigner.vue",
+          "ts:../../shared/ui-constitution/numberFormat"
         ],
         [
           "frontend/src/modules/print/PrintTemplateList.vue",
@@ -140067,6 +140283,10 @@
         [
           "frontend/src/modules/print/PrintTemplateList.vue",
           "ts:../../components/table/TableCore.vue"
+        ],
+        [
+          "frontend/src/modules/print/PrintTemplateList.vue",
+          "ts:../../components/ui/AppEmpty.vue"
         ],
         [
           "frontend/src/modules/print/PrintTemplateList.vue",
@@ -140091,6 +140311,10 @@
         [
           "frontend/src/modules/print/printPagination.ts",
           "ts:../../services/documentApi"
+        ],
+        [
+          "frontend/src/modules/print/printPagination.ts",
+          "ts:../../shared/ui-constitution/numberFormat.ts"
         ],
         [
           "frontend/src/modules/print/printRoles.ts",
@@ -140510,7 +140734,15 @@
         ],
         [
           "frontend/src/components/ProductCategorySidebar.vue",
+          "ts:./ui/AppLoading.vue"
+        ],
+        [
+          "frontend/src/components/ProductCategorySidebar.vue",
           "ts:./useProductCategoryFacet"
+        ],
+        [
+          "frontend/src/components/ProductPresetSidebar.vue",
+          "ts:./ui/AppLoading.vue"
         ],
         [
           "frontend/src/components/ProductPresetSidebar.vue",
@@ -140554,6 +140786,10 @@
         ],
         [
           "frontend/src/modules/master-data/MasterDataRecordPage.vue",
+          "ts:../../components/ui/AppLoading.vue"
+        ],
+        [
+          "frontend/src/modules/master-data/MasterDataRecordPage.vue",
           "ts:../../components/ui/useAppFeedback.ts"
         ],
         [
@@ -140563,6 +140799,10 @@
         [
           "frontend/src/modules/master-data/MasterDataRecordPage.vue",
           "ts:../../shared/ui-constitution/DocStamp.vue"
+        ],
+        [
+          "frontend/src/modules/master-data/MasterDataRecordPage.vue",
+          "ts:../../shared/ui-constitution/numberFormat"
         ],
         [
           "frontend/src/modules/master-data/MasterDataRecordPage.vue",
@@ -140606,6 +140846,10 @@
         ],
         [
           "frontend/src/modules/master-data/fitment/FitmentEditor.vue",
+          "ts:../../../components/ui/AppEmpty.vue"
+        ],
+        [
+          "frontend/src/modules/master-data/fitment/FitmentEditor.vue",
           "ts:../../../components/ui/useAppFeedback.ts"
         ],
         [
@@ -140619,6 +140863,10 @@
         [
           "frontend/src/modules/master-data/fitment/ProductFitmentPage.vue",
           "ts:../../../components/ui/AppButton.vue"
+        ],
+        [
+          "frontend/src/modules/master-data/fitment/ProductFitmentPage.vue",
+          "ts:../../../components/ui/AppEmpty.vue"
         ],
         [
           "frontend/src/modules/master-data/fitment/ProductFitmentPage.vue",
@@ -140643,6 +140891,10 @@
         [
           "frontend/src/modules/master-data/fitment/VehicleDictionary.vue",
           "ts:../../../components/ui/AppButton.vue"
+        ],
+        [
+          "frontend/src/modules/master-data/fitment/VehicleDictionary.vue",
+          "ts:../../../components/ui/AppEmpty.vue"
         ],
         [
           "frontend/src/modules/master-data/fitment/VehicleDictionary.vue",
@@ -140679,6 +140931,10 @@
         [
           "frontend/src/modules/master-data/product-category/CategoryReferenceField.vue",
           "ts:../../workspace/overlayStack"
+        ],
+        [
+          "frontend/src/modules/master-data/product/CategoryBindings.vue",
+          "ts:../../../components/ui/AppLoading.vue"
         ],
         [
           "frontend/src/modules/master-data/product/CategoryBindings.vue",
@@ -140735,6 +140991,10 @@
         [
           "frontend/src/modules/master-data/useMasterDataMaintenance.ts",
           "ts:../../services/listApi"
+        ],
+        [
+          "frontend/src/modules/master-data/useMasterDataMaintenance.ts",
+          "ts:../../shared/ui-constitution/dateFormat.ts"
         ],
         [
           "frontend/src/modules/master-data/useMasterLookups.ts",
@@ -141071,6 +141331,10 @@
         ],
         [
           "frontend/src/modules/production/bom/BomQueryPage.vue",
+          "ts:../../../components/ui/AppEmpty.vue"
+        ],
+        [
+          "frontend/src/modules/production/bom/BomQueryPage.vue",
           "ts:../../../components/ui/ControlIcon.vue"
         ],
         [
@@ -141285,6 +141549,14 @@
           "ts:../../../components/billCalendar"
         ],
         [
+          "frontend/src/modules/master-data/partner-price/PartnerPriceAuditDrawer.vue",
+          "ts:../../../components/ui/AppLoading.vue"
+        ],
+        [
+          "frontend/src/modules/master-data/partner-price/PartnerPriceAuditDrawer.vue",
+          "ts:../../../shared/ui-constitution/dateFormat"
+        ],
+        [
           "frontend/src/modules/master-data/partner-price/PartnerPriceCompareTab.vue",
           "ts:../../../components/ActionBar.vue"
         ],
@@ -141299,6 +141571,10 @@
         [
           "frontend/src/modules/master-data/partner-price/PartnerPriceCompareTab.vue",
           "ts:../../../components/table/TableCore.vue"
+        ],
+        [
+          "frontend/src/modules/master-data/partner-price/PartnerPriceCompareTab.vue",
+          "ts:../../../components/ui/AppEmpty.vue"
         ],
         [
           "frontend/src/modules/master-data/partner-price/PartnerPriceCompareTab.vue",
@@ -141323,6 +141599,10 @@
         [
           "frontend/src/modules/master-data/partner-price/PartnerPriceGrid.vue",
           "ts:../../../components/table/TableCore.vue"
+        ],
+        [
+          "frontend/src/modules/master-data/partner-price/PartnerPriceGrid.vue",
+          "ts:../../../components/ui/AppEmpty.vue"
         ],
         [
           "frontend/src/modules/master-data/partner-price/PartnerPriceGrid.vue",
@@ -141351,6 +141631,10 @@
         [
           "frontend/src/modules/master-data/partner-price/PartnerPricePage.vue",
           "ts:../../../components/actions/actionRegistry"
+        ],
+        [
+          "frontend/src/modules/master-data/partner-price/PartnerPricePage.vue",
+          "ts:../../../components/ui/AppLoading.vue"
         ],
         [
           "frontend/src/modules/master-data/partner-price/PartnerPricePage.vue",
@@ -142122,6 +142406,18 @@
           "ts:../../components/actions/actionRegistry"
         ],
         [
+          "frontend/src/features/shipment-photo/ShipmentPhotoReviewDesk.vue",
+          "ts:../../components/ui/AppEmpty.vue"
+        ],
+        [
+          "frontend/src/features/shipment-photo/ShipmentPhotoReviewDesk.vue",
+          "ts:../../components/ui/AppLoading.vue"
+        ],
+        [
+          "frontend/src/features/shipment-photo/ShipmentPhotoReviewDesk.vue",
+          "ts:../../shared/ui-constitution/dateFormat"
+        ],
+        [
           "frontend/src/features/shipment-photo/model.ts",
           "ts:../../modules/workspace/overlayStack.ts"
         ],
@@ -142156,6 +142452,10 @@
         [
           "frontend/src/modules/sales/catalog-core/CatalogPage.vue",
           "ts:../../../components/table/TableCore.vue"
+        ],
+        [
+          "frontend/src/modules/sales/catalog-core/CatalogPage.vue",
+          "ts:../../../components/ui/AppEmpty.vue"
         ],
         [
           "frontend/src/modules/sales/catalog-core/CatalogPage.vue",
@@ -142224,6 +142524,10 @@
         [
           "frontend/src/modules/sales/catalog-core/InquiryWorkbenchPage.vue",
           "ts:../../../services/clientUuid"
+        ],
+        [
+          "frontend/src/modules/sales/catalog-core/InquiryWorkbenchPage.vue",
+          "ts:../../../shared/ui-constitution/dateFormat"
         ],
         [
           "frontend/src/modules/sales/catalog-core/ProspectPoolDrawer.vue",
@@ -142390,6 +142694,10 @@
           "ts:../../../app/tradeMath.ts"
         ],
         [
+          "frontend/src/modules/sales/export-doc-core/planning.ts",
+          "ts:../../../shared/ui-constitution/numberFormat.ts"
+        ],
+        [
           "frontend/src/modules/sales/kit-core/KitDesk.vue",
           "ts:../../../components/ActionBar.vue"
         ],
@@ -142504,6 +142812,14 @@
         [
           "frontend/src/modules/sales/sales-order/SalesOrderAttachments.vue",
           "ts:../../../services/clientUuid"
+        ],
+        [
+          "frontend/src/modules/sales/sales-order/SalesOrderAttachments.vue",
+          "ts:../../../shared/ui-constitution/dateFormat"
+        ],
+        [
+          "frontend/src/modules/sales/sales-order/SalesOrderAttachments.vue",
+          "ts:../../../shared/ui-constitution/numberFormat"
         ],
         [
           "frontend/src/modules/sales/sales-order/SalesOrderForm.vue",
@@ -143035,6 +143351,10 @@
         ],
         [
           "frontend/src/components/report/ReportQueryPage.vue",
+          "ts:../../shared/ui-constitution/dateFormat"
+        ],
+        [
+          "frontend/src/components/report/ReportQueryPage.vue",
           "ts:../BillDate.vue"
         ],
         [
@@ -143056,6 +143376,14 @@
         [
           "frontend/src/components/report/ReportQueryPage.vue",
           "ts:../ui/AppButton.vue"
+        ],
+        [
+          "frontend/src/components/report/ReportQueryPage.vue",
+          "ts:../ui/AppEmpty.vue"
+        ],
+        [
+          "frontend/src/components/report/ReportQueryPage.vue",
+          "ts:../ui/AppLoading.vue"
         ],
         [
           "frontend/src/components/report/ReportQueryPage.vue",
@@ -143273,6 +143601,18 @@
         [
           "frontend/src/modules/purchase/purchase-plan/PurchasePlanForm.vue",
           "ts:../../../components/BillNumberCopy.vue"
+        ],
+        [
+          "frontend/src/modules/purchase/purchase-plan/PurchasePlanForm.vue",
+          "ts:../../../components/table/TableCore.vue"
+        ],
+        [
+          "frontend/src/modules/purchase/purchase-plan/PurchasePlanForm.vue",
+          "ts:../../../components/ui/AppEmpty.vue"
+        ],
+        [
+          "frontend/src/modules/purchase/purchase-plan/PurchasePlanForm.vue",
+          "ts:../../../components/ui/AppLoading.vue"
         ],
         [
           "frontend/src/modules/purchase/purchase-plan/PurchasePlanForm.vue",
@@ -143745,11 +144085,23 @@
         ],
         [
           "frontend/src/modules/purchase/OrderTracking.vue",
+          "ts:../../components/ui/AppEmpty.vue"
+        ],
+        [
+          "frontend/src/modules/purchase/OrderTracking.vue",
           "ts:../../shared/ui-constitution/numberFormat"
         ],
         [
           "frontend/src/modules/purchase/OrderTracking.vue",
           "ts:../shell/formatters"
+        ],
+        [
+          "frontend/src/modules/purchase/PurchaseConflict.vue",
+          "ts:../../components/table/ConflictLines.vue"
+        ],
+        [
+          "frontend/src/modules/purchase/PurchaseConflict.vue",
+          "ts:../../components/ui/AppLoading.vue"
         ],
         [
           "frontend/src/modules/purchase/PurchaseConflict.vue",
@@ -144468,6 +144820,10 @@
           "ts:../../../services/documentApi"
         ],
         [
+          "frontend/src/modules/purchase/purchase-return/PurchaseReturnForm.vue",
+          "ts:../../../shared/ui-constitution/dateFormat"
+        ],
+        [
           "frontend/src/modules/purchase/purchase-return/PurchaseReturnReplenishmentDialog.vue",
           "ts:../../../app/documentModel"
         ],
@@ -144478,6 +144834,10 @@
         [
           "frontend/src/modules/purchase/purchase-return/PurchaseReturnReplenishmentDialog.vue",
           "ts:../../../components/ui/AppDialog.vue"
+        ],
+        [
+          "frontend/src/modules/purchase/purchase-return/PurchaseReturnReplenishmentDialog.vue",
+          "ts:../../../shared/ui-constitution/dateFormat"
         ],
         [
           "frontend/src/modules/purchase/purchase-return/usePurchaseReturnDocument.ts",
@@ -145112,11 +145472,19 @@
         ],
         [
           "frontend/src/modules/inventory/opening-stock/OpeningStockPage.vue",
+          "ts:../../../components/ui/AppEmpty.vue"
+        ],
+        [
+          "frontend/src/modules/inventory/opening-stock/OpeningStockPage.vue",
           "ts:../../../components/ui/AppReferenceInput.vue"
         ],
         [
           "frontend/src/modules/inventory/opening-stock/OpeningStockPage.vue",
           "ts:../../../services/masterCandidateApi"
+        ],
+        [
+          "frontend/src/modules/inventory/opening-stock/OpeningStockPage.vue",
+          "ts:../../../shared/ui-constitution/dateFormat"
         ],
         [
           "frontend/src/modules/inventory/opening-stock/OpeningStockPage.vue",
@@ -145349,6 +145717,10 @@
         [
           "frontend/src/modules/inventory/stock-count/StockCountForm.vue",
           "ts:../../../services/documentApi"
+        ],
+        [
+          "frontend/src/modules/inventory/stock-count/StockCountForm.vue",
+          "ts:../../../shared/ui-constitution/dateFormat"
         ],
         [
           "frontend/src/modules/inventory/stock-count/useStockCountDocument.ts",
@@ -145918,6 +146290,14 @@
         ],
         [
           "frontend/src/modules/production/ProductionConflict.vue",
+          "ts:../../components/table/ConflictLines.vue"
+        ],
+        [
+          "frontend/src/modules/production/ProductionConflict.vue",
+          "ts:../../components/ui/AppLoading.vue"
+        ],
+        [
+          "frontend/src/modules/production/ProductionConflict.vue",
           "ts:../../services/documentApi"
         ],
         [
@@ -145935,6 +146315,10 @@
         [
           "frontend/src/modules/production/kit-analysis/KitDemandSourcesDialog.vue",
           "ts:../../../components/table/TableCore.vue"
+        ],
+        [
+          "frontend/src/modules/production/kit-analysis/KitDemandSourcesDialog.vue",
+          "ts:../../../components/ui/AppLoading.vue"
         ],
         [
           "frontend/src/modules/production/kit-analysis/KitDemandSourcesDialog.vue",
@@ -146254,6 +146638,10 @@
         ],
         [
           "frontend/src/modules/production/production-plan/ProductionPreviewPanel.vue",
+          "ts:../../../components/table/TableCore.vue"
+        ],
+        [
+          "frontend/src/modules/production/production-plan/ProductionPreviewPanel.vue",
           "ts:../../../services/readScope"
         ],
         [
@@ -146291,6 +146679,10 @@
         [
           "frontend/src/modules/production/production-task/ProductionTaskForm.vue",
           "ts:../../../components/table/TableCore.vue"
+        ],
+        [
+          "frontend/src/modules/production/production-task/ProductionTaskForm.vue",
+          "ts:../../../components/ui/AppEmpty.vue"
         ],
         [
           "frontend/src/modules/production/production-task/ProductionTaskForm.vue",
@@ -146350,6 +146742,10 @@
         ],
         [
           "frontend/src/modules/production/welding-sop-core/WeldingDesk.vue",
+          "ts:../../../components/ui/AppEmpty.vue"
+        ],
+        [
+          "frontend/src/modules/production/welding-sop-core/WeldingDesk.vue",
           "ts:../../../components/ui/AppSearchEmpty.vue"
         ],
         [
@@ -146359,6 +146755,10 @@
         [
           "frontend/src/modules/production/welding-sop-core/WeldingDesk.vue",
           "ts:../../../services/readWithin"
+        ],
+        [
+          "frontend/src/modules/production/welding-sop-core/WeldingDesk.vue",
+          "ts:../../../shared/ui-constitution/dateFormat"
         ],
         [
           "frontend/src/modules/production/welding-sop-core/WeldingDesk.vue",
@@ -146805,6 +147205,7 @@
         "backend/src/main/java/com/bld/erp/outsourcing/application/VendorPoolQuery.java",
         "frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue",
         "frontend/src/modules/outsourcing/VendorPool.vue",
+        "frontend/src/modules/outsourcing/outsourcingQuantities.ts",
         "frontend/src/services/outsourcingApi.ts"
       ],
       "contractFields": [
@@ -147014,6 +147415,10 @@
         ],
         [
           "frontend/src/modules/outsourcing/VendorPool.vue",
+          "ts:../../components/ui/AppEmpty.vue"
+        ],
+        [
+          "frontend/src/modules/outsourcing/VendorPool.vue",
           "ts:../../components/ui/AppSearchEmpty.vue"
         ],
         [
@@ -147026,11 +147431,19 @@
         ],
         [
           "frontend/src/modules/outsourcing/VendorPool.vue",
+          "ts:../../shared/ui-constitution/dateFormat"
+        ],
+        [
+          "frontend/src/modules/outsourcing/VendorPool.vue",
           "ts:../../shared/ui-constitution/numberFormat"
         ],
         [
           "frontend/src/modules/outsourcing/VendorPool.vue",
           "ts:../workspace/overlayStack"
+        ],
+        [
+          "frontend/src/modules/outsourcing/outsourcingQuantities.ts",
+          "ts:../../shared/ui-constitution/numberFormat.ts"
         ],
         [
           "frontend/src/services/outsourcingApi.ts",
@@ -147247,6 +147660,10 @@
         ],
         [
           "frontend/src/modules/finance/CashTransferForm.vue",
+          "ts:../../components/ui/AppLoading.vue"
+        ],
+        [
+          "frontend/src/modules/finance/CashTransferForm.vue",
           "ts:../../services/listApi"
         ],
         [
@@ -147393,6 +147810,10 @@
         [
           "frontend/src/modules/system/numbering/NumberingRuleSettingsPage.vue",
           "ts:../../../components/table/TableCore.vue"
+        ],
+        [
+          "frontend/src/modules/system/numbering/NumberingRuleSettingsPage.vue",
+          "ts:../../../components/ui/AppEmpty.vue"
         ]
       ],
       "upstreamTestIds": [
@@ -147730,6 +148151,10 @@
         ],
         [
           "frontend/src/modules/master-data/costing/CostCardEditor.vue",
+          "ts:../../../components/ui/AppEmpty.vue"
+        ],
+        [
+          "frontend/src/modules/master-data/costing/CostCardEditor.vue",
           "ts:../../../components/ui/useAppFeedback.ts"
         ],
         [
@@ -147746,6 +148171,14 @@
         ],
         [
           "frontend/src/modules/master-data/costing/CostCenter.vue",
+          "ts:../../../components/ui/AppEmpty.vue"
+        ],
+        [
+          "frontend/src/modules/master-data/costing/CostCenter.vue",
+          "ts:../../../components/ui/AppLoading.vue"
+        ],
+        [
+          "frontend/src/modules/master-data/costing/CostCenter.vue",
           "ts:../../../components/ui/AppSearchEmpty.vue"
         ],
         [
@@ -147759,6 +148192,10 @@
         [
           "frontend/src/modules/master-data/costing/CostCenter.vue",
           "ts:../../../services/clientUuid.ts"
+        ],
+        [
+          "frontend/src/modules/master-data/costing/CostCenter.vue",
+          "ts:../../../shared/ui-constitution/dateFormat"
         ],
         [
           "frontend/src/modules/master-data/costing/CostDialog.vue",
@@ -148146,6 +148583,7 @@
         "frontend/src/modules/system/auth/LoginPage.vue",
         "frontend/src/modules/system/auth/PasswordChangeDialog.vue",
         "frontend/src/modules/system/auth/useAuthForms.ts",
+        "frontend/src/modules/system/notification/NotificationOutboxPanel.vue",
         "frontend/src/modules/system/notification/NotificationProviderSettingsPage.vue",
         "frontend/src/modules/system/operation-log/OperationLogDetailDrawer.vue",
         "frontend/src/modules/system/permission/PermissionMatrixPage.vue",
@@ -148820,6 +149258,14 @@
           "ts:../../../services/readWithin"
         ],
         [
+          "frontend/src/modules/system/account-set/AccountSetSettingsPage.vue",
+          "ts:../../../shared/ui-constitution/dateFormat"
+        ],
+        [
+          "frontend/src/modules/system/account-set/AccountSetSettingsPage.vue",
+          "ts:../../../shared/ui-constitution/numberFormat"
+        ],
+        [
           "frontend/src/modules/system/api-tokens/ApiTokensPage.vue",
           "ts:../../../components/SettingsShell.vue"
         ],
@@ -148846,6 +149292,10 @@
         [
           "frontend/src/modules/system/api-tokens/ApiTokensPage.vue",
           "ts:../../../components/ui/accountDateTime"
+        ],
+        [
+          "frontend/src/modules/system/api-tokens/ApiTokensPage.vue",
+          "ts:../../../shared/ui-constitution/dateFormat"
         ],
         [
           "frontend/src/modules/system/api-tokens/ApiTokensPage.vue",
@@ -148876,6 +149326,10 @@
           "ts:../../../app/storageMigration"
         ],
         [
+          "frontend/src/modules/system/notification/NotificationOutboxPanel.vue",
+          "ts:../../../shared/ui-constitution/dateFormat"
+        ],
+        [
           "frontend/src/modules/system/notification/NotificationProviderSettingsPage.vue",
           "ts:../../../components/ActionBar.vue"
         ],
@@ -148902,6 +149356,10 @@
         [
           "frontend/src/modules/system/operation-log/OperationLogDetailDrawer.vue",
           "ts:../../../components/ui/AppDrawer.vue"
+        ],
+        [
+          "frontend/src/modules/system/operation-log/OperationLogDetailDrawer.vue",
+          "ts:../../../components/ui/AppLoading.vue"
         ],
         [
           "frontend/src/modules/system/operation-log/OperationLogDetailDrawer.vue",
@@ -152490,11 +152948,13 @@
         "frontend/src/components/settings.css",
         "frontend/src/components/table/ColumnFilterPopover.vue",
         "frontend/src/components/table/ColumnSettingsDialog.vue",
+        "frontend/src/components/table/ConflictLines.vue",
         "frontend/src/components/table/SortButton.vue",
         "frontend/src/components/table/TableCore.vue",
         "frontend/src/components/table/TableCoreFrame.vue",
         "frontend/src/components/table/TableCoreHeaderCell.vue",
         "frontend/src/components/table/columnScope.ts",
+        "frontend/src/components/table/columnValue.ts",
         "frontend/src/components/table/columnWidths.ts",
         "frontend/src/components/table/useColumnFilters.ts",
         "frontend/src/components/table/useColumnReorder.ts",
@@ -152505,10 +152965,12 @@
         "frontend/src/components/ui/AppDateInput.vue",
         "frontend/src/components/ui/AppDialog.vue",
         "frontend/src/components/ui/AppDrawer.vue",
+        "frontend/src/components/ui/AppEmpty.vue",
         "frontend/src/components/ui/AppFeedbackHost.vue",
         "frontend/src/components/ui/AppField.vue",
         "frontend/src/components/ui/AppInlineNotice.vue",
         "frontend/src/components/ui/AppInput.vue",
+        "frontend/src/components/ui/AppLoading.vue",
         "frontend/src/components/ui/AppNumberInput.vue",
         "frontend/src/components/ui/AppReferenceInput.vue",
         "frontend/src/components/ui/AppSearchEmpty.vue",
@@ -152597,6 +153059,7 @@
         "frontend/src/shared/ui-constitution/SingleMaterialPicker.vue",
         "frontend/src/shared/ui-constitution/UnifiedSourcePickerModal.vue",
         "frontend/src/shared/ui-constitution/constitution.css",
+        "frontend/src/shared/ui-constitution/dateFormat.ts",
         "frontend/src/shared/ui-constitution/materialPickerModel.ts",
         "frontend/src/shared/ui-constitution/numberFormat.ts",
         "frontend/src/shared/ui-constitution/permissionMatrixModel.ts",
@@ -153087,6 +153550,10 @@
           "flow:tenant-grants-routing-backup"
         ],
         [
+          "frontend/src/components/table/ConflictLines.vue",
+          "flow:tenant-grants-routing-backup"
+        ],
+        [
           "frontend/src/components/table/SortButton.vue",
           "flow:tenant-grants-routing-backup"
         ],
@@ -153104,6 +153571,10 @@
         ],
         [
           "frontend/src/components/table/columnScope.ts",
+          "flow:tenant-grants-routing-backup"
+        ],
+        [
+          "frontend/src/components/table/columnValue.ts",
           "flow:tenant-grants-routing-backup"
         ],
         [
@@ -153147,6 +153618,10 @@
           "flow:tenant-grants-routing-backup"
         ],
         [
+          "frontend/src/components/ui/AppEmpty.vue",
+          "flow:tenant-grants-routing-backup"
+        ],
+        [
           "frontend/src/components/ui/AppFeedbackHost.vue",
           "flow:tenant-grants-routing-backup"
         ],
@@ -153160,6 +153635,10 @@
         ],
         [
           "frontend/src/components/ui/AppInput.vue",
+          "flow:tenant-grants-routing-backup"
+        ],
+        [
+          "frontend/src/components/ui/AppLoading.vue",
           "flow:tenant-grants-routing-backup"
         ],
         [
@@ -153512,6 +153991,10 @@
         ],
         [
           "frontend/src/shared/ui-constitution/constitution.css",
+          "flow:tenant-grants-routing-backup"
+        ],
+        [
+          "frontend/src/shared/ui-constitution/dateFormat.ts",
           "flow:tenant-grants-routing-backup"
         ],
         [
@@ -176264,11 +176747,13 @@
         "frontend/src/components/settings.css",
         "frontend/src/components/table/ColumnFilterPopover.vue",
         "frontend/src/components/table/ColumnSettingsDialog.vue",
+        "frontend/src/components/table/ConflictLines.vue",
         "frontend/src/components/table/SortButton.vue",
         "frontend/src/components/table/TableCore.vue",
         "frontend/src/components/table/TableCoreFrame.vue",
         "frontend/src/components/table/TableCoreHeaderCell.vue",
         "frontend/src/components/table/columnScope.ts",
+        "frontend/src/components/table/columnValue.ts",
         "frontend/src/components/table/columnWidths.ts",
         "frontend/src/components/table/useColumnFilters.ts",
         "frontend/src/components/table/useColumnReorder.ts",
@@ -176279,10 +176764,12 @@
         "frontend/src/components/ui/AppDateInput.vue",
         "frontend/src/components/ui/AppDialog.vue",
         "frontend/src/components/ui/AppDrawer.vue",
+        "frontend/src/components/ui/AppEmpty.vue",
         "frontend/src/components/ui/AppFeedbackHost.vue",
         "frontend/src/components/ui/AppField.vue",
         "frontend/src/components/ui/AppInlineNotice.vue",
         "frontend/src/components/ui/AppInput.vue",
+        "frontend/src/components/ui/AppLoading.vue",
         "frontend/src/components/ui/AppNumberInput.vue",
         "frontend/src/components/ui/AppReferenceInput.vue",
         "frontend/src/components/ui/AppSearchEmpty.vue",
@@ -176371,6 +176858,7 @@
         "frontend/src/shared/ui-constitution/SingleMaterialPicker.vue",
         "frontend/src/shared/ui-constitution/UnifiedSourcePickerModal.vue",
         "frontend/src/shared/ui-constitution/constitution.css",
+        "frontend/src/shared/ui-constitution/dateFormat.ts",
         "frontend/src/shared/ui-constitution/materialPickerModel.ts",
         "frontend/src/shared/ui-constitution/numberFormat.ts",
         "frontend/src/shared/ui-constitution/permissionMatrixModel.ts",
@@ -176861,6 +177349,10 @@
           "flow:session-controller-print-import"
         ],
         [
+          "frontend/src/components/table/ConflictLines.vue",
+          "flow:session-controller-print-import"
+        ],
+        [
           "frontend/src/components/table/SortButton.vue",
           "flow:session-controller-print-import"
         ],
@@ -176878,6 +177370,10 @@
         ],
         [
           "frontend/src/components/table/columnScope.ts",
+          "flow:session-controller-print-import"
+        ],
+        [
+          "frontend/src/components/table/columnValue.ts",
           "flow:session-controller-print-import"
         ],
         [
@@ -176921,6 +177417,10 @@
           "flow:session-controller-print-import"
         ],
         [
+          "frontend/src/components/ui/AppEmpty.vue",
+          "flow:session-controller-print-import"
+        ],
+        [
           "frontend/src/components/ui/AppFeedbackHost.vue",
           "flow:session-controller-print-import"
         ],
@@ -176934,6 +177434,10 @@
         ],
         [
           "frontend/src/components/ui/AppInput.vue",
+          "flow:session-controller-print-import"
+        ],
+        [
+          "frontend/src/components/ui/AppLoading.vue",
           "flow:session-controller-print-import"
         ],
         [
@@ -177286,6 +177790,10 @@
         ],
         [
           "frontend/src/shared/ui-constitution/constitution.css",
+          "flow:session-controller-print-import"
+        ],
+        [
+          "frontend/src/shared/ui-constitution/dateFormat.ts",
           "flow:session-controller-print-import"
         ],
         [
@@ -187673,6 +188181,7 @@
         "frontend/src/components/ui/AppReferenceInput.vue",
         "frontend/src/components/ui/referenceSearch.ts",
         "frontend/src/components/useMaterialCatalog.ts",
+        "frontend/src/main.ts",
         "frontend/src/modules/documents/useDocumentModule.ts",
         "frontend/src/modules/documents/useLineStockPreview.ts",
         "frontend/src/modules/entry/EntryTools.vue",
@@ -188833,6 +189342,10 @@
         [
           "frontend/src/components/useMaterialCatalog.ts",
           "ts:../stores/session"
+        ],
+        [
+          "frontend/src/main.ts",
+          "ts:./stores/session"
         ],
         [
           "frontend/src/modules/documents/useDocumentModule.ts",

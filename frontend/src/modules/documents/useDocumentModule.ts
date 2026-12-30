@@ -1,3 +1,4 @@
+import { formatDecimal } from "../../shared/ui-constitution/numberFormat.ts"
 import { requestPaste, validBatchQuantity } from "../entry/useEntryPaste";
 import { cancelSearch, masterSearch } from "../entry/useMasterTypeahead";
 import { tabSessions, useTabStore } from "../../stores/tabs";
@@ -2678,16 +2679,16 @@ function lineLineNo(line: OrderLineForm, index: number) {
 }
 
 function formatQty(value: number | string | undefined) {
-  const qty = Number(value ?? 0);
-  if (!Number.isFinite(qty)) {
-    return "0";
-  }
-  return Number.isInteger(qty) ? String(qty) : qty.toFixed(2);
+  const raw = String(value ?? "").trim();
+  const qty = Number(raw);
+  if (!Number.isFinite(qty)) return "0";
+  return formatDecimal(/[eE]/.test(raw) ? qty : raw || "0", "quantity", undefined, false);
 }
 
 function formatAmount(value: number | string | undefined) {
-  const amount = Number(value ?? 0);
-  return Number.isFinite(amount) ? amount.toFixed(2) : "0.00";
+  const raw = String(value ?? "").trim();
+  const amount = Number(raw);
+  return Number.isFinite(amount) ? formatDecimal(/[eE]/.test(raw) ? amount : raw || "0", "amount", 2) : "0.00";
 }
 
 function backendStatusLabel(status: string | undefined) {

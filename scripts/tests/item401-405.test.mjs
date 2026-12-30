@@ -2,32 +2,13 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import vm from "node:vm";
+import * as displayLabels from "../../frontend/src/components/list/displayLabels.ts";
 
 const ROOT = process.cwd();
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), "utf8");
 
-function loadDisplayLabels() {
-  const src = read("frontend/src/components/list/displayLabels.ts")
-    .replace(/export\s+const\s+/g, "const ")
-    .replace(/export\s+function\s+/g, "function ")
-    .replace(/:\s*Record<string,\s*Record<string,\s*string>>/g, "")
-    .replace(/:\s*Record<[^>]+>/g, "")
-    .replace(/:\s*keyof typeof auditLabels/g, "")
-    .replace(/:\s*unknown/g, "")
-    .replace(/:\s*string\s*\|\s*null\s*\|\s*undefined/g, "")
-    .replace(/:\s*string/g, "")
-    .replace(/moduleCode\?/g, "moduleCode");
-  const mod = {};
-  vm.runInNewContext(
-    `${src}\nmod.auditLabels = auditLabels; mod.auditLabel = auditLabel; mod.moduleActionLabels = moduleActionLabels;`,
-    { mod }
-  );
-  return mod;
-}
-
 test("displayLabels covers SECURITY module, all 118 item-405 action codes, and module-scoped resolution", () => {
-  const { auditLabels, auditLabel } = loadDisplayLabels();
+  const { auditLabels, auditLabel } = displayLabels;
   assert.equal(auditLabel("module", "SECURITY"), "安全");
   assert.equal(auditLabel("action", "AUDIT_ISSUE", "OUTSOURCING"), "委外发料审核");
   assert.equal(auditLabel("action", "AUDIT_ISSUE", "PRODUCTION"), "领料审核");
@@ -175,7 +156,7 @@ test("BOM forward query uses bomParent, old copy is fixed, and item-401 P2 UI fi
 });
 
 test("operation log targets from Java commands, master tables, lifecycle and catalog have Chinese labels", () => {
-  const { auditLabels } = loadDisplayLabels();
+  const { auditLabels } = displayLabels;
   const dir = path.join(ROOT, "backend/src/main/java");
   const targets = new Set();
   for (const name of fs.readdirSync(dir, {recursive:true}).filter(n => n.endsWith(".java"))) {

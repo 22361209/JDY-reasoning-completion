@@ -14,14 +14,14 @@
           :data-testid="`${testPrefix}-source-selector-search`" :placeholder="searchPlaceholder" @query="submitTerms" />
         <AppButton size="sm" variant="secondary" type="button" :data-testid="`${testPrefix}-source-selector-query`" @click="applyKeyword">查询</AppButton>
         <AppButton size="sm" variant="secondary" v-if="Object.keys(columnFilters).length" type="button" @click="resetFilters">清除筛选（{{ Object.keys(columnFilters).length }}）</AppButton>
-        <strong :data-testid="`${testPrefix}-source-selector-count`">{{ loading ? "数量加载中..." : countLabel }}</strong>
+        <strong :data-testid="`${testPrefix}-source-selector-count`"><AppLoading v-if="loading" label="数量加载中" /><template v-else>{{ countLabel }}</template></strong>
       </div>
       <div class="source-selector-content" :class="{ 'has-sidebar': Boolean($slots.sidebar) }">
         <aside v-if="$slots.sidebar" class="source-selector-sidebar">
           <slot name="sidebar" />
         </aside>
         <div class="source-selector-table">
-          <TableCore fill-width :external-settings="showColumnSettings ? openSettings : undefined" :settings-id="`${testPrefix}-source-selector-column-settings`"
+          <TableCore :loading="loading" fill-width :external-settings="showColumnSettings ? openSettings : undefined" :settings-id="`${testPrefix}-source-selector-column-settings`"
             kind="list"
             :test-id="`${testPrefix}-source-selector-table-core`"
             frame-class="vxe-wrap source-selector-table-core"
@@ -78,8 +78,7 @@
               </div>
             </template>
             <template #overlay>
-              <div v-if="loading" class="list-state-panel">加载中...</div>
-              <div v-else-if="displayedRows.length === 0" class="list-state-panel"><AppSearchEmpty :terms="terms" @clear="searchBox?.clear()">{{ emptyText }}</AppSearchEmpty></div>
+              <AppEmpty variant="table" v-if="displayedRows.length === 0" class="list-state-panel"><AppSearchEmpty :terms="terms" @clear="searchBox?.clear()">{{ emptyText }}</AppSearchEmpty></AppEmpty>
             </template>
           </TableCore>
         </div>
@@ -87,7 +86,7 @@
       <FeedbackToast :message="message" tone="error" />
       <div class="source-selector-footer">
         <div v-if="!singleLookup" class="source-selector-summary" :data-testid="`${testPrefix}-source-selector-summary`">
-          <span v-if="loading" class="strong">明细加载中...</span>
+          <AppLoading v-if="loading" class="strong" label="明细加载中" />
           <template v-else>
             <span v-for="item in effectiveSummaryItems" :key="item.key" :class="{ strong: item.strong }">
               {{ item.label }}：{{ item.value }}
@@ -95,7 +94,7 @@
           </template>
         </div>
         <div class="source-selector-pagination" :data-testid="`${testPrefix}-source-selector-pagination`">
-          <span>{{ loading ? "总数加载中..." : `共 ${effectivePagination.total} 条` }}</span>
+          <span><AppLoading v-if="loading" label="总数加载中" /><template v-else>{{ `共 ${effectivePagination.total} 条` }}</template></span>
           <select
             v-model.number="localPageSize"
             :data-testid="`${testPrefix}-source-selector-page-size`"
@@ -105,7 +104,7 @@
             <option v-for="option in pageSizeOptions" :key="option" :value="option">{{ option }}条/页</option>
           </select>
           <PaginationBar mode="list" :current="effectivePagination.page" :pages="effectivePageCount" :busy="loading" @change="goPage">
-            <span>{{ loading ? "分页加载中..." : `第 ${effectivePagination.page} / ${effectivePageCount} 页` }}</span>
+            <span><AppLoading v-if="loading" label="分页加载中" /><template v-else>{{ `第 ${effectivePagination.page} / ${effectivePageCount} 页` }}</template></span>
           </PaginationBar>
         </div>
         <DialogFooter>
@@ -151,6 +150,8 @@
 </template>
 
 <script setup lang="ts">
+import AppLoading from "./ui/AppLoading.vue"
+import AppEmpty from "./ui/AppEmpty.vue"
 import FeedbackToast from "./FeedbackToast.vue"
 import AppSearchTagInput from "./ui/AppSearchTagInput.vue"
 import AppSearchEmpty from "./ui/AppSearchEmpty.vue"

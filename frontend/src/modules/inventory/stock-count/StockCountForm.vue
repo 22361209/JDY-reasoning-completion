@@ -180,6 +180,7 @@
 </template>
 
 <script setup lang="ts">
+import { formatDateTime } from "../../../shared/ui-constitution/dateFormat"
 import AppDialog from "../../../components/ui/AppDialog.vue"
 import FeedbackToast from "../../../components/FeedbackToast.vue"
 import { computed, shallowRef } from "vue";
@@ -305,8 +306,7 @@ function baselineLabel(status?: string) {
 
 function baselineTime(value?: string | null) {
   if (!value) return "未知";
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? value : date.toLocaleString("zh-CN", { hour12: false });
+  return formatDateTime(value) || "—";
 }
 
 type RecountLine = StockCountRecountPreview["lines"][number];

@@ -1,3 +1,4 @@
+import { formatDateTime } from "../../shared/ui-constitution/dateFormat.ts"
 import { computed, onBeforeUnmount, reactive, ref, watch, type Ref } from "vue";
 import { auditMasterData, deleteMasterData, fetchListRows, reverseAuditMasterData, setMasterDataStatus } from "../../services/listApi";
 import { masterDataDefinitions } from "./registry";
@@ -127,7 +128,7 @@ export function useMasterDataMaintenance(
     if (!targets.length) return blocked(`请选择要${labels[action]}的资料。`);
     const batch = reactive<MasterBatchReceipt>({
       contextKey: contextKey.value, listKey: listKey.value, type: definition.value.type,
-      action, actionLabel: action === "delete" && definition.value.type === "unit" ? "禁用（删除入口）" : labels[action], createdAt: new Date().toISOString(), message: "",
+      action, actionLabel: action === "delete" && definition.value.type === "unit" ? "禁用（删除入口）" : labels[action], createdAt: formatDateTime(new Date()), message: "",
       items: targets.map((row) => ({
         id: String(row.id), code: String(row.code), name: String(row.name ?? ""),
         originalVersion: version(row.version), originalStatus: String(row.status ?? ""),

@@ -448,7 +448,7 @@ body button:is(.primary-action, .app-button--primary):enabled:active {
 }
 
 .command-panel .app-button { text-align: left; }
-.table-core-frame .column-header-cell:not(.has-filter) { text-align: center; }
+.table-core-frame :where(th:not(.col--numeric)) .column-header-cell:not(.has-filter) { text-align: center; }
 .entry-paste-candidates tbody tr:focus-visible { outline: 2px solid var(--erp-color-primary); outline-offset: -2px; }
 
 /* Keep command labels intact. Wrap groups instead of individual glyphs. */
@@ -995,3 +995,26 @@ button:is(.master-selector__open, .selector-trigger):is(:hover, :focus, :active)
 :is(.sp-hand,.hand,.welding-desk.mobile) .desk-commands button {
   min-height:44px; min-width:44px;
 }
+
+/* One grid for headers, rows and totals. Keep the header controls and
+   editable cells at their original widths. */
+:where(.table-core-frame) :where(.col--numeric, .col--date) { font-variant-numeric: tabular-nums; }
+:where(.table-core-frame) .col--numeric,
+:where(.table-core-frame) .col--numeric :where(.column-header-title, .vxe-cell, input, output) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.table-core-frame :where(td.col--numeric:not(:has(input, .entry-cell-value, .vxe-cell))) {
+  padding-right: 9px;
+}
+.table-core-frame .table-core-header-wrapper th:where(.col--numeric:not(:has(.column-header-cell))) { padding-right: 9px; }
+:where(.table-viewport) > :where(.table-loading) {
+  position: absolute;
+  inset: var(--erp-table-row-header, 32px) 0 0;
+  z-index: 2;
+  pointer-events: none;
+}
+:where(.table-viewport.with-settings) > :where(.table-loading) { right: 34px; }
+:where(.table-viewport) > :where(.app-empty) { max-width: 95%; box-sizing: border-box; }
+.table-core-frame:where(.preview-table) { height: min(42vh, 360px); }
+.preview-table :where(th, td) { padding-inline: 6px; white-space: normal; overflow-wrap: anywhere; }

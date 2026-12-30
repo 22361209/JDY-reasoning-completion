@@ -14,7 +14,7 @@ defineSlots<{ cell?(data: { row: T; field: string; value: string }): unknown }>(
 // TableCore's filters teleport to document.body, which is inert behind a modal.
 const inDialog = inject("kit-dialog", false);
 const fields = computed<TableCoreColumn[]>(() => props.columns.map(([key, title, width]) => ({
-  key, title, width, align: ["perKit", "total", "shortage", "boxes", "available"].includes(key) ? "right" : "left",
+  key, title, width, align: ["perKit", "total", "shortage", "boxes", "available", "qty", "amount"].includes(key) ? "right" : "left",
   visibilityLocked: (props.scope==="compare" && ["0","1","2"].includes(key)) || ["check", "code", "name", "shortage", "total", "perKit", "offers"].includes(key)
 })));
 function text(row: T, field: string) {

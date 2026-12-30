@@ -9,7 +9,7 @@
       @input.capture="guardEdit" @change.capture="guardEdit" @click.capture="guardEdit">
       <div v-if="editable()" class="pt-row"><button @click="upgrade">升级为 V2 毫米版式</button></div>
       <details class="erp-settings-section" open>
-        <summary>纸张与编码 · 版心 {{ box?.innerWidth.toFixed(2) }} × {{ box?.innerHeight.toFixed(2) }} mm</summary>
+        <summary>纸张与编码 · 版心 {{ formatDecimal(box?.innerWidth, "quantity", 2) }} × {{ formatDecimal(box?.innerHeight, "quantity", 2) }} mm</summary>
         <div class="pt-grid">
           <label>纸张<select v-model="layout.page.size" data-testid="print-template-paper-size"><option>A4</option><option>A5</option></select></label>
           <label>方向<select v-model="layout.page.orientation" data-testid="print-template-orientation"><option value="PORTRAIT">纵向</option><option value="LANDSCAPE">横向</option></select></label>
@@ -30,7 +30,7 @@
         </div>
       </details>
       <details class="erp-settings-section" open>
-        <summary>明细列 · 可见合计 {{ total.toFixed(2) }}%</summary>
+        <summary>明细列 · 可见合计 {{ formatDecimal(total, "rate", 2) }}%</summary>
         <div class="pt-row">
           <label><input v-model="layout.table.repeatHead" type="checkbox" />重复表头</label>
           <button @click="balance">按比例配平至 100%</button>
@@ -63,7 +63,7 @@
       </details>
     </fieldset>
     <PrintLayoutEditor v-else-if="v2" :layout="v2" :busy="!editable()" :trade="trade" @edit="edited" />
-    <div v-else>正在加载版式</div>
+    <AppLoading v-else label="正在加载版式" />
     </div>
     <section class="pt-view">
       <div class="pt-bar erp-settings-toolbar">
@@ -86,9 +86,9 @@
       <div class="pt-bar erp-settings-toolbar"><strong>修订历史 · 只读</strong></div>
       <div class="pt-bar erp-settings-toolbar">
         <AppButton variant="secondary" v-for="r in history" :key="r.revisionNo" @click="compare(r.revisionNo)">
-          V{{ r.revisionNo }} · {{ r.publishedBy }} · {{ new Date(r.publishedAt!).toLocaleString() }} {{ r.changeSummary }}
+          V{{ r.revisionNo }} · {{ r.publishedBy }} · {{ formatDateTime(r.publishedAt!) }} {{ r.changeSummary }}
         </AppButton>
-        <span v-if="historyLoading">正在加载修订…</span>
+        <AppLoading v-if="historyLoading" label="正在加载修订" />
         <span v-else-if="!history.length && !historyError">尚无发布修订</span>
       </div>
       <p v-if="!data">预演数据不可用，请关闭历史并切回脱敏样例。</p>
@@ -100,6 +100,9 @@
 </template>
 
 <script setup lang="ts">
+import AppLoading from "../../components/ui/AppLoading.vue"
+import { formatDateTime } from "../../shared/ui-constitution/dateFormat"
+import { formatDecimal } from "../../shared/ui-constitution/numberFormat"
 import { readWithin } from "../../services/readWithin";
 import FeedbackToast from "../../components/FeedbackToast.vue";
 import SettingsDialog from "../../components/SettingsDialog.vue";

@@ -1,3 +1,4 @@
+import { formatDateTime } from "../../frontend/src/shared/ui-constitution/dateFormat.ts"
 import test from "node:test"
 import { readFileSync } from "node:fs"
 import { createRequire, stripTypeScriptTypes } from "node:module"
@@ -589,7 +590,7 @@ test("两个真实检验报告实例可同时写入，后台保存或删除不�
       snapshot:{pages:[],items:[{...bore,samples:1}]},readings:[],photos:[]}
     const bind=(data,changed)=>m.bind(tab,data,changed)
     const events={dirty:v=>tab.dirty=v,writing:v=>tab.pendingWrites=Number(v),bound:bind,removed:m.removed}
-    const env={computed,ref,watch,nextTick,onBeforeUnmount:()=>{},sampleRows,collect,judgment,reportActions,verdict,
+    const env={formatDateTime,computed,ref,watch,nextTick,onBeforeUnmount:()=>{},sampleRows,collect,judgment,reportActions,verdict,
       clearOperatorDrafts:()=>{},clientUuid:()=>crypto.randomUUID(),useSessionStore:()=>session,
       defineProps:()=>({reportId:id,signal:new AbortController().signal}),
       defineEmits:()=>((event,...args)=>events[event](...args)),
@@ -653,7 +654,7 @@ async function reportPage(t,initial,transport){
     platformRoleCode:ref("USER"),isPlatformAdmin:ref(false),hasPermission:()=>true}
   let dispose
   t.after(()=>{dispose();scope.stop()})
-  const env={computed,ref,watch,nextTick,onBeforeUnmount:fn=>{dispose=fn},sampleRows,collect,judgment,reportActions,verdict,
+  const env={formatDateTime,computed,ref,watch,nextTick,onBeforeUnmount:fn=>{dispose=fn},sampleRows,collect,judgment,reportActions,verdict,
     clientUuid:()=>crypto.randomUUID(),useSessionStore:()=>session,defineProps:()=>props,qualityApi,
     defineEmits:()=>((...event)=>events.push(event)),printSheets:(...args)=>{prints.push(args);return ()=>{}}}
   const setup=stripTypeScriptTypes(source("modules/quality/InspectionReport.vue").split('<script setup lang="ts">')[1]

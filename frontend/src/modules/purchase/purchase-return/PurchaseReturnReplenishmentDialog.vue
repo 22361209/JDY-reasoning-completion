@@ -41,7 +41,7 @@
           </template>
         </TableCore>
         <dl v-if="preview.reviewedAt || preview.reviewedBy || preview.reviewReason" class="replenishment-record" data-testid="purchase-return-replenishment-review-record">
-          <dt>复核人</dt><dd>{{ preview.reviewedBy || '—' }}</dd><dt>复核时间</dt><dd>{{ preview.reviewedAt || '—' }}</dd>
+          <dt>复核人</dt><dd>{{ preview.reviewedBy || '—' }}</dd><dt>复核时间</dt><dd>{{ formatDateTime(preview.reviewedAt) || '—' }}</dd>
           <dt>复核说明</dt><dd class="replenishment-record-reason">{{ preview.reviewReason || '—' }}</dd>
         </dl>
       </template>
@@ -59,6 +59,7 @@
 </template>
 
 <script setup lang="ts">
+import { formatDateTime } from "../../../shared/ui-constitution/dateFormat"
 import AppDialog from "../../../components/ui/AppDialog.vue"
 import { computed } from "vue";
 import type { OrderLineForm } from "../../../app/documentModel";

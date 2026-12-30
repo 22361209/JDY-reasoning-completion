@@ -20,7 +20,7 @@ const bankFields = { title:"卖方英文抬头", name:"开户银行", number:"�
 const columns = [
   {key:"selection",title:"选择",width:46}, {key:"orderNo",title:"订单编号",width:114},
   {key:"customerTitle",title:"客户名称",width:107}, {key:"code",title:"物料编码",width:98},
-  {key:"name",title:"物料名称",width:98}, {key:"qty",title:"可出运数量",width:110},
+  {key:"name",title:"物料名称",width:98}, {key:"qty",title:"可出运数量",width:110, valueType: "quantity" as const },
   {key:"owner",title:"收款主体",width:104}
 ]
 const pool = computed(() => props.options.lines.map(row => ({
@@ -94,7 +94,7 @@ function toggle(row:Origin) {
         </template>
         <template v-else>
           <div ref="poolHost" class="pool">
-            <TableCore class="doc-list" test-id="export-order-source" :overlay-target="poolHost" layout-key="export-order-source" fill-column="name"
+            <TableCore :loading="reading" class="doc-list" test-id="export-order-source" :overlay-target="poolHost" layout-key="export-order-source" fill-column="name"
               :columns="columns" :rows="pool" :row-key="row=>row.id" :row-attrs="row=>({onClick:()=>toggle(row)})">
               <template #cell="{row,column:{key}}">
                 <input v-if="key==='selection'" type="checkbox" :checked="selected.some(l=>l.id===row.id)"

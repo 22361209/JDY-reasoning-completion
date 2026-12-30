@@ -1,3 +1,4 @@
+import * as dateFormat from "../../frontend/src/shared/ui-constitution/dateFormat.ts"
 import * as registry from "../../frontend/src/components/actions/actionRegistry.ts"
 import test from "node:test"
 import assert from "node:assert/strict"
@@ -145,6 +146,7 @@ function setup(t, filename, initial, overrides = {}) {
   const unmount = []
   const modules = {
     "../../../components/ActionBar.vue": {}, "../../../components/actions/actionRegistry": registry,
+    "../../../components/ui/AppEmpty.vue":{}, "../../../shared/ui-constitution/dateFormat":dateFormat,
     "../../../components/ui/AppSearchTagInput.vue":{}, "../../../components/ui/AppSearchEmpty.vue":{},
     "./weldingApi": apiModule, "../../workspace/overlayStack": overlay,
     "../../../services/readWithin": { readWithin },

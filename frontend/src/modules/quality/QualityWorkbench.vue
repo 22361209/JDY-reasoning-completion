@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import AppLoading from "../../components/ui/AppLoading.vue"
+import AppEmpty from "../../components/ui/AppEmpty.vue"
+import { formatDateTime } from "../../shared/ui-constitution/dateFormat"
 import { appFeedback } from "../../components/ui/useAppFeedback.ts";
 import AppNumberInput from "../../components/ui/AppNumberInput.vue";
 import AppSearchTagInput from "../../components/ui/AppSearchTagInput.vue"
@@ -144,7 +147,7 @@ function historyAttrs(row:Row){
 }
 function closePhoto(){if(!busy.value)photoPreview.value=""}
 const title=computed(()=>props.engineering?"图纸与气泡规程":mode.value==="list"?"检验记录":mode.value==="detail"?"检验单详情":"检验报告")
-const formatDate=(value?:string)=>value?new Date(value).toLocaleString("zh-CN",{hour12:false}):"历史记录"
+const formatDate=(value?:string)=>value?formatDateTime(value):"历史记录"
 const error=(e:unknown)=>{ if(!scope.signal.aborted && !(e instanceof Error && e.name==="AbortError")) failure.value=e instanceof Error?e.message:"操作失败，请刷新后重试" }
 // Mobile navigation keeps the inspection sheet mounted. The draft uses props.signal,
 // while these transient requests belong only to the visible workbench.
@@ -689,7 +692,7 @@ if(!props.target && mode.value==="list")reloadHistory()
           ]" />
         </div>
       </template>
-      <TableCore fill-last test-id="quality-history" :columns="historyColumns" :table-label="canView?'检验记录':'我的草稿'"
+      <TableCore :loading="busy" fill-last test-id="quality-history" :columns="historyColumns" :table-label="canView?'检验记录':'我的草稿'"
         :rows="rows.slice(0,30)" :row-key="row=>row.id" :row-attrs="historyAttrs" filter-scope="本页"
         :cell-title="historyCell" :filter-value="historyCell">
         <template #cell="{row,column}">
@@ -702,7 +705,7 @@ if(!props.target && mode.value==="list")reloadHistory()
           <span v-else-if="column.key==='status'" :class="row.status">{{ historyCell(row,column) }}</span>
           <template v-else>{{ historyCell(row,column) }}</template>
         </template>
-        <template #overlay><span v-if="!rows.length && !busy" class="query-empty"><AppSearchEmpty :terms="historySearch" @clear="searchBox?.clear()">暂无检验单</AppSearchEmpty></span></template>
+        <template #overlay><AppEmpty variant="table" v-if="!rows.length && !busy" class="query-empty"><AppSearchEmpty :terms="historySearch" @clear="searchBox?.clear()">暂无检验单</AppSearchEmpty></AppEmpty></template>
       </TableCore>
       <!-- 记录接口以第 31 条表示还有下一页，不返回总数。 -->
       <footer class="list-pagination">
@@ -712,10 +715,11 @@ if(!props.target && mode.value==="list")reloadHistory()
         <button type="button" :disabled="busy || rows.length<=30" @click="run(()=>list(historyPage+1))">下一页</button>
       </footer>
     </StandardListPage>
-    <div v-else-if="!shown" class="qw-empty">
-      <strong>{{ busy?'正在读取物料…':!product?(engineering?'请查询物料':products.length?'请从查询结果中选择物料':'请先查询物料，再选择要检验的物料'):engineering?'该物料尚未发布图纸':'该物料尚无生效的日常检验规程' }}</strong>
+    <AppLoading v-else-if="!shown && busy" variant="form-skeleton" label="正在读取物料" />
+    <AppEmpty v-else-if="!shown" class="qw-empty">
+      <strong>{{ !product?(engineering?'请查询物料':products.length?'请从查询结果中选择物料':'请先查询物料，再选择要检验的物料'):engineering?'该物料尚未发布图纸':'该物料尚无生效的日常检验规程' }}</strong>
       <p v-if="product">{{ engineering?'支持 PDF、PNG、JPEG 原件，每份不超过 10 MiB。':'请先在「图纸与气泡规程」中发布规程。' }}</p>
-    </div>
+    </AppEmpty>
     <template v-else>
       <MobileInspectionSheet @busy="sheetBusy=$event" :embedded="embedded" :paused="paused" @discarded="sheetRemoved" :can-delete="canRemove(doc)" v-if="mode==='sheet' && doc" :key="draftKey"
         :account-set-id="account" :inspection-key="draftKey" :items="markers" :samples="1"
@@ -735,7 +739,8 @@ if(!props.target && mode.value==="list")reloadHistory()
           </div>
           <DrawingBalloonCanvas v-if="src" :page="page" :src="src" :markers="currentMarkers"
             :selected="selected" :editable="editing && !busy" @add="add" @move="move" @select="locate" @rotate="rotate"/>
-          <div v-else class="qw-empty">{{ canRead?'正在载入受控页图…':'查看页图需要图纸查看权限' }}</div>
+          <AppLoading v-else-if="canRead" class="qw-empty" variant="spinner" label="正在载入受控页图" />
+          <AppEmpty v-else class="qw-empty" kind="no-permission" title="查看页图需要图纸查看权限" />
         </section>
         <fieldset class="qw-card qw-side" :disabled="busy">
           <div class="qw-line">
@@ -746,7 +751,7 @@ if(!props.target && mode.value==="list")reloadHistory()
             <b v-else-if="doc" :class="doc.status">{{ status[doc.status] }}</b>
           </div>
           <div ref="pointList" class="qw-items">
-            <div v-if="!points.length" class="qw-empty">{{ editing?'在左侧图纸上点选第一个检验位置':'当前图版尚未编制规程' }}</div>
+            <AppEmpty v-if="!points.length" class="qw-empty">{{ editing?'在左侧图纸上点选第一个检验位置':'当前图版尚未编制规程' }}</AppEmpty>
             <div v-for="item in points" :key="item.id" class="qw-item" :class="{selected:item.id===selected}" @click="focus(item)">
               <div class="qw-line">
                 <label v-if="!engineering && !doc" class="qw-check" @click.stop>

@@ -606,6 +606,7 @@ test(type+" batch callers bind selected identity and reject audit and reverse ve
     const drift = version >= 11;
     const { api, writes } = transport({ ...row, version: drift ? version+1 : version });
     const { useMasterDataMaintenance } = compile(read("modules/master-data/useMasterDataMaintenance.ts"), {
+      "../../shared/ui-constitution/dateFormat.ts": await import("../../frontend/src/shared/ui-constitution/dateFormat.ts"),
       vue: { ...vue, onBeforeUnmount() {} }, "../../services/listApi": api,
       "./registry": { masterDataDefinitions: { [listKey]: { type, sparsePatch: true } } },
       "./auditedMaintenance": compile(read("modules/master-data/auditedMaintenance.ts"))

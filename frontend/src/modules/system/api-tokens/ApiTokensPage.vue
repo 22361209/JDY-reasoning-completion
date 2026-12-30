@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatDateTime } from "../../../shared/ui-constitution/dateFormat"
 import AppNumberInput from "../../../components/ui/AppNumberInput.vue";
 import AppDateInput from "../../../components/ui/AppDateInput.vue";
 import AppSearchTagInput from "../../../components/ui/AppSearchTagInput.vue"
@@ -57,7 +58,7 @@ let readSeq=0
 import { accountInstant } from "../../../components/ui/accountDateTime"
 import { useSessionStore } from "../../../stores/session"
 const {accountTimeZone}=useSessionStore()
-const stamp=(s:string)=>new Date(s).toLocaleString("zh-CN",{hour12:false,timeZone:accountTimeZone.value})
+const stamp=(s:string)=>formatDateTime(s, {timeZone:accountTimeZone.value})
 const headers=()=>({"X-Account-Set-Id":accountSetId.value})
 function post(body:object) {
   return {signal:AbortSignal.any([life.signal,AbortSignal.timeout(20000)]),cache:"no-store" as const,

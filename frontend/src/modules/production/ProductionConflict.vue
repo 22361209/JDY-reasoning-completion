@@ -5,17 +5,12 @@
     <dialog @cancel.prevent ref="panel" @close="!panel?.open && reset()" aria-label="对照已保存版本">
       <ModalClose @close="reset" />
       <h3>{{ billNo }} · 已保存版本 {{ latest?.document.version }}</h3>
-      <p v-if="loading">正在加载已保存版本…</p>
+      <AppLoading v-if="loading" variant="table-skeleton" label="正在加载已保存版本" />
       <p v-else-if="message">{{ message }}</p>
       <template v-if="latest">
         <p>当前编辑版本 {{ version }}，关闭窗口可继续编辑。</p>
         <p>{{ latest.document.billDate || latest.document.createdDate }}　{{ latest.document.remark }}</p>
-        <table><thead><tr><th>物料</th><th>仓库</th><th>数量</th><th>备注</th></tr></thead>
-          <tbody><tr v-for="(line, i) in latest.lines" :key="i">
-            <td>{{ line.productCode }} {{ line.productName }}</td><td>{{ line.warehouseCode }}</td>
-            <td>{{ line.qty }}</td><td>{{ line.lineRemark }}</td>
-          </tr></tbody>
-        </table>
+        <ConflictLines :lines="latest.lines" />
       </template>
       <div class="dialog-actions">
         <button type="button" @click="reset">保留编辑并关闭</button>
@@ -25,6 +20,8 @@
   </aside>
 </template>
 <script setup lang="ts">
+import AppLoading from "../../components/ui/AppLoading.vue"
+import ConflictLines from "../../components/table/ConflictLines.vue"
 import { useReadChannel } from "../master-data/useReadChannel";
 import { showLayer } from "../workspace/overlayStack";
 let releaseDialog: (() => void) | undefined;
@@ -86,6 +83,5 @@ function reload() {
 <style scoped>
 aside { position:fixed; bottom:24px; right:32px; background:white; color:#793d09; padding:12px; z-index:30; box-shadow:0 2px 12px #0002 }
 dialog { border:1px solid #ccd4dd; padding:24px; max-height:80vh }
-td, th { padding:6px 12px; text-align:left }
 button { margin:10px }
 </style>

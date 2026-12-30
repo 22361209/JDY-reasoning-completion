@@ -32,7 +32,7 @@ const labels:Record<string,string>={DRAFT:"草稿",DISPATCHED_IN_TRANSIT:"在途
 // Leave room for the permanent collaboration sidebar. TableCore gives surplus space to the fill column.
 const widths:Record<string,number>={billNo:150,dispatchQty:95,receivedQty:95};
 const columns=(extra:Record<string,string>,toolsWidth:number)=>Object.entries({billNo:"发运单号",material:"物料编码",source:"源仓",destination:"目标仓",dispatchQty:"实发",receivedQty:"实收",...extra,tools:"操作"})
-  .map(([key,title])=>({key,title,width:key==="tools"?toolsWidth:(widths[key]??126),visible:true,filterable:key!=="tools"}));
+  .map(([key,title])=>({key,title,valueType:["dispatchQty","receivedQty","shortage","variancePending","lost"].includes(key) ? "quantity" as const : undefined,width:key==="tools"?toolsWidth:(widths[key]??126),visible:true,filterable:key!=="tools"}));
 const shipmentCols=columns({name:"物料名称",stage:"流转状态"},278);
 const caseCols=columns({shortage:"短少",variancePending:"待核数量",lost:"已核损"},155);
 const shipments=computed(()=>records.value.map(r=>({...r,stage:r.expired?"票据过期":labels[r.state]})));
@@ -105,7 +105,7 @@ function display(row:Record<string,string>,key:string) {
         <form @submit.prevent="read(load)"><h2>发运清单 <small>最近 {{records.length}} 行</small></h2>
           <input v-model.trim="bill" placeholder="完整发运单号" aria-label="发运单号" /><ActionBar desk :actions="[defineAction('query', { enabled: !busy, run: () => read(load) })]" />
         </form>
-        <TableCore test-id="transfer-lines" fill-column="name" :columns="shipmentCols" :rows="shipments" :row-key="r=>r.lineId">
+        <TableCore :loading="busy" test-id="transfer-lines" fill-column="name" :columns="shipmentCols" :rows="shipments" :row-key="r=>r.lineId">
           <template #cell="{row,column}">
             <span v-if="column.key==='tools'" class="links">
               <AppButton size="xs" variant="link" v-if="!row.billNo.startsWith('DBCK')" @click="open('跟车小票',row)" :disabled="busy">跟车小票</AppButton>
@@ -120,7 +120,7 @@ function display(row:Record<string,string>,key:string) {
       </section>
       <section v-if="manage" class="panel variance">
         <h2>差异核销台 <small>待处理 {{cases.length}} 笔</small></h2>
-        <TableCore test-id="transfer-cases" fill-column="tools" :columns="caseCols" :rows="cases" :row-key="r=>r.id">
+        <TableCore :loading="busy" test-id="transfer-cases" fill-column="tools" :columns="caseCols" :rows="cases" :row-key="r=>r.id">
           <template #cell="{row,column}">
             <span v-if="column.key==='tools'" class="links"><AppButton size="xs" variant="link" :disabled="busy" @click="open('差异核销',row)">处理差异</AppButton></span>
             <strong v-else-if="column.key==='variancePending'" class="warn">{{quantity(row.variancePending)}}</strong>

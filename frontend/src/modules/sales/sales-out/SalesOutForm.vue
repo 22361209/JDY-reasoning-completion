@@ -273,12 +273,12 @@ const sourceSelectorColumns = ref<SourceSelectorColumn[]>([
   { key: "netWeight", title: "净重", width: 90, visible: true },
   { key: "grossWeight", title: "毛重", width: 90, visible: true },
   { key: "warehouseCode", title: "仓库", width: 110, visible: true },
-  { key: "pickingQty", title: "待拣", width: 90, visible: true },
-  { key: "packedQty", title: "已包待发", width: 100, visible: true },
-  { key: "sourceQty", title: "通知数量", width: 100, visible: true },
-  { key: "shippedQty", title: "已出库", width: 100, visible: true },
-  { key: "remainingQty", title: "剩余可出", width: 110, visible: true },
-  { key: "unitPrice", title: "单价", width: 190, visible: true },
+  { key: "pickingQty", title: "待拣", width: 90, visible: true, align: "right" },
+  { key: "packedQty", title: "已包待发", width: 100, visible: true, align: "right" },
+  { key: "sourceQty", title: "通知数量", width: 100, visible: true, align: "right" },
+  { key: "shippedQty", title: "已出库", width: 100, visible: true, align: "right" },
+  { key: "remainingQty", title: "剩余可出", width: 110, visible: true, align: "right" },
+  { key: "unitPrice", title: "单价", width: 190, visible: true, align: "right" },
   { key: "planDeliveryDate", title: "预计交期", width: 120, visible: true },
   { key: "lineRemark", title: "行备注", width: 160, visible: true }
 ]);

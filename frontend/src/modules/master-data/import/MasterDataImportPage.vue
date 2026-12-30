@@ -284,7 +284,7 @@
             </div>
           </div>
           <div v-else class="master-data-import-table-wrap">
-            <TableCore fill-width
+            <TableCore :loading="importState.jobLoading.value" fill-width
               :key="importState.currentJob.value?.id"
               kind="list"
               test-id="master-data-import-preview-table"
@@ -309,9 +309,9 @@
                 <span v-else>{{ previewCellValue(row, column.key) }}</span>
               </template>
               <template #overlay>
-                <div v-if="!importState.previewRows.value.length" class="list-state-panel">
-                  {{ importState.jobLoading.value ? "正在加载预览…" : "完成服务端预检后在这里查看逐行结果。" }}
-                </div>
+                <AppEmpty variant="table" v-if="!importState.previewRows.value.length" class="list-state-panel">
+                  完成服务端预检后在这里查看逐行结果。
+                </AppEmpty>
               </template>
             </TableCore>
           </div>
@@ -369,10 +369,8 @@
               <small>{{ formatDateTime(job.createdAt) }}</small>
             </span>
           </AppButton>
-          <div v-if="!importState.recentLoading.value && !importState.recentJobs.value.length" class="master-data-import-recent-empty">
-            暂无导入任务。
-          </div>
-          <div v-if="importState.recentLoading.value" class="master-data-import-recent-empty">正在加载…</div>
+          <AppEmpty v-if="!importState.recentLoading.value && !importState.recentJobs.value.length" class="master-data-import-recent-empty" title="暂无导入任务。" />
+          <AppLoading v-if="importState.recentLoading.value" class="master-data-import-recent-empty" label="正在加载" />
         </div>
         <p
           v-if="importState.recentMessage.value"
@@ -446,6 +444,8 @@
 </template>
 
 <script setup lang="ts">
+import AppLoading from "../../../components/ui/AppLoading.vue"
+import AppEmpty from "../../../components/ui/AppEmpty.vue"
 import ControlIcon from "../../../components/ui/ControlIcon.vue";
 import SettingsDialog from "../../../components/SettingsDialog.vue";
 import SettingsShell from "../../../components/SettingsShell.vue";

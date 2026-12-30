@@ -17,10 +17,10 @@
         <AppButton size="compact" v-if="manage" @click="grouped = !grouped; load()">{{ grouped ? '返回总表' : 'OE 撞码分组' }}</AppButton>
       </form>
       </template>
-      <TableCore :inert="!!selected" :key="String(grouped)" :layout-key="grouped ? 'fitment-collision' : 'fitment-grid'" test-id="fitment-grid"
+      <TableCore :loading="busy" :inert="!!selected" :key="String(grouped)" :layout-key="grouped ? 'fitment-collision' : 'fitment-grid'" test-id="fitment-grid"
         :fill-column="grouped ? 'original' : 'vehicleSummary'" :rows="rows" :columns="columns" class="results master-grid" filter-scope="本页"
         :cell-title="(row,col) => col.key==='enabled' ? (row.enabled ? '启用' : '停用') : String(row[col.key]??'')">
-        <template #overlay><span v-if="!rows.length" role="status" class="query-empty"><AppSearchEmpty :terms="error || busy ? [] : q" @clear="searchBox?.clear()">{{ error || (busy ? '查询中…' : '暂无结果') }}</AppSearchEmpty></span></template>
+        <template #overlay><AppEmpty variant="table" v-if="!rows.length" class="query-empty"><AppSearchEmpty :terms="error || busy ? [] : q" @clear="searchBox?.clear()">{{ error || '暂无结果' }}</AppSearchEmpty></AppEmpty></template>
         <template #cell="{row,column}">
           <AppButton size="xs" variant="link" v-if="column.key === 'action'" @click="selected = row">{{ manage && row.enabled ? '编辑' : '查看' }}</AppButton>
           <template v-else-if="column.key === 'enabled'">{{ row.enabled ? '启用' : '停用' }}</template>
@@ -39,6 +39,7 @@
   </section>
 </template>
 <script setup lang="ts">
+import AppEmpty from "../../../components/ui/AppEmpty.vue"
 import { appFeedback } from "../../../components/ui/useAppFeedback.ts";
 import AppSearchTagInput from "../../../components/ui/AppSearchTagInput.vue"
 import AppSearchEmpty from "../../../components/ui/AppSearchEmpty.vue"

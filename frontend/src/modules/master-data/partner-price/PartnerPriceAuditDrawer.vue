@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import AppLoading from "../../../components/ui/AppLoading.vue"
+import { formatDateTime } from "../../../shared/ui-constitution/dateFormat"
 import { normalizeDateInput } from "../../../components/billCalendar";
 import BillDate from "../../../components/BillDate.vue";
 import { ref, watch } from "vue";
@@ -22,9 +24,9 @@ watch([source,currencyCode,batchId,fromDate,toDate], () => load(), { immediate: 
     <button class="uc-btn" type="button" v-if="batchId" @click="batchId=''">清除批次筛选</button>
     <button class="uc-btn" type="button" @click="load()">查询</button>
   </fieldset>
-  <p v-if="loading">加载中…</p><p v-else-if="!history.length && !error">暂无调价记录</p>
+  <AppLoading v-if="loading" label="加载中" /><p v-else-if="!history.length && !error">暂无调价记录</p>
   <article v-for="a in history" :key="a.cursor">
-    {{ new Date(a.operated_at).toLocaleString() }} · {{ a.operator_name }} · {{ Object.hasOwn(labels,a.source) ? labels[a.source] : "其他" }} · {{ a.partner_product_code }}
+    {{ formatDateTime(a.operated_at) }} · {{ a.operator_name }} · {{ Object.hasOwn(labels,a.source) ? labels[a.source] : "其他" }} · {{ a.partner_product_code }}
     <button class="uc-btn" type="button" v-if="a.batch_id" @click="batchId=a.batch_id">{{ a.batch_no }}</button><br>
     {{ a.currency_code }} {{ a.old_unit_price === null ? "未定价" : a.old_unit_price + (a.old_tax_included ? " 含税 " : " 未税 ") + a.old_tax_rate + "%" }}
     → {{ a.new_unit_price }} {{ a.new_tax_included ? "含税" : "未税" }} {{ a.new_tax_rate }}%<br>{{ a.reason }}

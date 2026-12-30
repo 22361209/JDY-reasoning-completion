@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppLoading from "../../../components/ui/AppLoading.vue"
 import { appFeedback } from "../../../components/ui/useAppFeedback.ts";
 import ActionBar from "../../../components/ActionBar.vue"
 import { defineAction } from "../../../components/actions/actionRegistry"
@@ -263,7 +264,7 @@ void load(1);
     <aside>
       <input v-model="search" :placeholder="'搜索'+owner" @input="findOwners">
       <button :aria-pressed="!filter" @click="choose('')">全部{{ owner }}</button>
-      <p v-if="sidebarLoading" role="status">加载中…</p>
+      <AppLoading v-if="sidebarLoading" role="status" label="加载中" />
       <p v-else-if="sidebarError" role="alert">{{ sidebarError }}</p>
       <p v-else-if="!owners.length">暂无{{ owner }}</p>
       <button v-for="o in owners" :key="o.id" :title="o.code+' · '+o.name" :aria-pressed="filter===o.id" @click="choose(o.id)">{{ [o.code,o.name].filter(Boolean).join(" · ") }}</button>

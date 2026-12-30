@@ -111,7 +111,7 @@ const rows = computed(() => preview.value?.details.map(d => ({
     </fieldset>
     <template v-if="preview">
       <strong>预览 · 变更 {{ preview.changedCount }} 条 · 未变更 {{ preview.unchangedCount }} 条 · 阻断 {{ preview.blockedCount }} 条</strong>
-      <TableCore class="master-grid" test-id="adjustment-preview" fill-last :columns="columns" :rows="rows"
+      <TableCore :loading="previewing" class="master-grid" test-id="adjustment-preview" fill-last :columns="columns" :rows="rows"
         :row-key="row => row.mappingId" :cell-title="(row,col) => row[col.key]" style="flex:none;height:38vh">
         <template #cell="{row,column}">{{ row[column.key] }}</template>
       </TableCore>

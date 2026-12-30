@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import AppEmpty from "../../../components/ui/AppEmpty.vue"
+import { formatDateTime } from "../../../shared/ui-constitution/dateFormat"
 import AppSearchTagInput from "../../../components/ui/AppSearchTagInput.vue"
 import AppSearchEmpty from "../../../components/ui/AppSearchEmpty.vue"
 import ActionBar from "../../../components/ActionBar.vue"
@@ -42,7 +44,7 @@ const columns=[
 ]
 const visible=computed(()=>{
   const list=rows.value.map(r=>({...r,state:r.status==="DRAFT"?"草稿":r.status==="PUBLISHED"?"现行版":"待编制",
-    date:r.updatedAt?new Date(r.updatedAt).toLocaleString("sv-SE",{dateStyle:"short",timeStyle:"short"}):""}))
+    date:r.updatedAt?formatDateTime(r.updatedAt, {seconds:false}):""}))
   const field=sort.value.sortField as keyof typeof list[number]
   return !field?list:list.sort((a,b)=>String(a[field]).localeCompare(String(b[field]),"zh-CN",{numeric:true})*
     (sort.value.sortOrder==="asc"?1:-1))
@@ -241,9 +243,9 @@ defineExpose({goBack})
           <b>{{ row.productCode }} · {{ row.productName }}</b><br>{{ row.fixtureCode }}　现行版 V{{ row.version }}
         </button>
       </div>
-      <TableCore v-else test-id="welding-list" layout-key="welding-sop" fill-width :columns="columns" :rows="visible" :row-key="r=>r.productId">
+      <TableCore :loading="reading" v-else test-id="welding-list" layout-key="welding-sop" fill-width :columns="columns" :rows="visible" :row-key="r=>r.productId">
         <template #overlay>
-          <span v-if="!error && !rows.length" class="query-empty" role="status"><AppSearchEmpty :terms="reading ? [] : search" @clear="searchBox?.clear()">{{ reading ? "查询中…" : "未找到符合条件的物料" }}</AppSearchEmpty></span>
+          <AppEmpty variant="table" v-if="!error && !rows.length" class="query-empty"><AppSearchEmpty :terms="reading ? [] : search" @clear="searchBox?.clear()">未找到符合条件的物料</AppSearchEmpty></AppEmpty>
         </template>
         <template #header-extra="{column}">
           <SortButton v-if="column.key!=='actions'" :title="column.title" :sort="sort" :field="column.key" @sort="order(column.key)"/>

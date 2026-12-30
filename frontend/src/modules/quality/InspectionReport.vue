@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import AppEmpty from "../../components/ui/AppEmpty.vue"
+import AppLoading from "../../components/ui/AppLoading.vue"
+import { formatDate, formatDateTime } from "../../shared/ui-constitution/dateFormat"
 import { appFeedback } from "../../components/ui/useAppFeedback.ts";
 import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue"
 import ActionConfirm from "../../components/ActionConfirm.vue"
@@ -158,7 +161,7 @@ async function verifyPrint(confirming:boolean){
       throw Error("报告已变化，已停止打印。请核对最新状态，本页输入已保留")
     }
     printDoc.value=fresh
-    printed.value=new Date().toISOString()
+    printed.value=formatDateTime(new Date())
     preview.value=true
     if(!confirming)return
     await nextTick()
@@ -376,7 +379,7 @@ async function act(key:string){
       <div><span>规格型号</span><output :title="product?.spec">{{ product?.spec }}</output></div>
       <div><span>图版 / 规程</span><output><template v-if="spec">图版 V{{ spec.version }} · 规程 V{{ spec.specVersion }}</template></output></div>
       <div><span>检验员</span><output>{{ doc?doc.snapshot.inspector || '未记录':session.userName.value }}</output></div>
-      <div><span>检验日期</span><output>{{ doc?.snapshot.openedAt?new Date(doc.snapshot.openedAt).toLocaleDateString("zh-CN",{timeZone:session.accountTimeZone.value}):session.accountToday.value }}</output></div>
+      <div><span>检验日期</span><output>{{ doc?.snapshot.openedAt?formatDate(doc.snapshot.openedAt, {timeZone:session.accountTimeZone.value}):session.accountToday.value }}</output></div>
       <label><span>单据备注</span><textarea rows="1" v-model="remark" :readonly="!editable" maxlength="500" @input="changed"></textarea></label>
     </div>
     <FeedbackToast v-if="!pendingOpen" :message="message" :attempt="attempt" :persistent="stale"/>
@@ -390,14 +393,15 @@ async function act(key:string){
     </div>
     <div v-if="summary && view" class="ir-notice">协同待办　{{ summary }}</div>
     <div v-if="doc?.report?.voidReason" class="ir-notice">作废原因　{{ doc.report.voidReason }}</div>
-    <div v-if="!spec" class="ir-empty">
+    <AppLoading v-if="!spec && reading" variant="form-skeleton" label="正在读取" />
+    <AppEmpty v-else-if="!spec" class="ir-empty">
       <svg width="68" height="68" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round">
         <path d="M11 8h29l10 10v13M40 8v11h10M11 8v47h20M19 22h13M19 29h17M19 36h8"/>
         <circle cx="42" cy="42" r="11"/><path d="m50 50 9 9m-22-17 4 4 6-8"/>
       </svg>
-      <p>{{ reading?'正在读取…':reportId?'无法读取该报告，请核对权限或单据状态':product?'未加载规程，请核对物料或重新选择':'请先在上方选择物料编码，系统将自动加载工程图纸与气泡检验项' }}</p>
+      <p>{{ reportId?'无法读取该报告，请核对权限或单据状态':product?'未加载规程，请核对物料或重新选择':'请先在上方选择物料编码，系统将自动加载工程图纸与气泡检验项' }}</p>
       <button type="button" v-if="reportId && !reading" class="uc-btn" @click="reload">重新读取</button>
-    </div>
+    </AppEmpty>
     <div v-else class="ir-work">
       <div class="ir-drawing">
         <DrawingBalloonCanvas ref="canvas" v-if="image" :page="imagePage" :src="image" :markers="markers" :selected="focus" @select="locate">
@@ -405,7 +409,8 @@ async function act(key:string){
           <span>{{ page }} / {{ spec.pages.length }}</span>
           <button type="button" :disabled="page>=spec.pages.length" @click="page++">下一页</button>
         </DrawingBalloonCanvas>
-        <div v-else class="ir-empty">{{ drawing?'正在读取图纸…':'查看页图需要图纸查看权限' }}</div>
+        <AppLoading v-else-if="drawing" class="ir-empty" variant="spinner" label="正在读取图纸" />
+        <AppEmpty v-else class="ir-empty" kind="no-permission" title="查看页图需要图纸查看权限" />
       </div>
       <section class="ir-items">
         <div class="ir-progress">
@@ -436,7 +441,7 @@ async function act(key:string){
                   </button>
                 </div>
           </div>
-          <div v-if="!visible.length" class="ir-empty">当前筛选下没有检验项</div>
+          <AppEmpty v-if="!visible.length" class="ir-empty" kind="filter-empty" title="当前筛选下没有检验项" />
         </div>
         <footer class="ir-photos">
           <input hidden type="file" ref="fileInput" accept="image/*" aria-label="选择现场照片" @change="addPhoto"/>

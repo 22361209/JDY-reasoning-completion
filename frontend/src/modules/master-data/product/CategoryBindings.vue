@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppLoading from "../../../components/ui/AppLoading.vue"
 import { computed, watch } from "vue";
 import { useProductCategoryFacet } from "../../../components/useProductCategoryFacet";
 import { useSessionStore } from "../../../stores/session";
@@ -19,7 +20,7 @@ function toggle(id: string) {
 <template>
   <div class="bindings field-wide" role="group" aria-label="适用分类">
     <strong>适用分类（可多选）</strong>
-    <span v-if="loadingCategories">正在加载…</span>
+    <AppLoading v-if="loadingCategories" label="正在加载" />
     <span v-else-if="categoryMessage" role="alert">{{ categoryMessage }}</span>
     <span v-else-if="!categories.length">暂无已审核分类</span>
     <div v-else class="choices">

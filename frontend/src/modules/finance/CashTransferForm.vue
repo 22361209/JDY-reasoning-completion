@@ -38,7 +38,7 @@
       <button class="detail-retry" v-if="retryMessage" type="button" :disabled="busy" @click="loadByBillNo(form.billNo, retryMessage)">重试加载详情</button>
     </template>
     <section class="cash-transfer-form" data-testid="cash-transfer-form">
-      <p v-if="accountsLoading" class="cash-transfer-account-state" data-testid="cash-transfer-account-loading">正在加载可用资金账户…</p>
+      <AppLoading v-if="accountsLoading" class="cash-transfer-account-state" data-testid="cash-transfer-account-loading" label="正在加载可用资金账户" />
       <p v-else-if="accountsLoadError" class="cash-transfer-account-state is-error" data-testid="cash-transfer-account-error">
         <span>{{ accountsLoadError }}</span>
         <button type="button" data-testid="cash-transfer-account-retry" @click="loadAccounts">重试加载账户</button>
@@ -68,6 +68,7 @@
 </template>
 
 <script setup lang="ts">
+import AppLoading from "../../components/ui/AppLoading.vue"
 import DocumentFacts from "../../components/DocumentFacts.vue";
 import { backdateMessage, dateAllowed } from "../../app/documentHeader";
 import BillDate from "../../components/BillDate.vue";

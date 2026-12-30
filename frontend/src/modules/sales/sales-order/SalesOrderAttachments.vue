@@ -14,9 +14,9 @@
     <div v-if="files.length" class="attachment-list">
       <div v-for="f in files" :key="f.id" class="attachment-row">
         <span :title="f.fileName">{{ f.fileName }}</span>
-        <span>{{ (f.fileSize / 1024).toFixed(1) }} KB</span>
+        <span>{{ formatDecimal(f.fileSize / 1024, 'fileSize', 1) }} KB</span>
         <span>{{ f.uploadedByName }}</span>
-        <time>{{ new Date(f.createdAt).toLocaleString('zh-CN',{hour12:false}) }}</time>
+        <time>{{ formatDateTime(f.createdAt) }}</time>
         <div>
           <button v-if="previewable(f)" type="button" @click="open(f,true)">预览</button>
           <button type="button" @click="open(f,false)">下载</button>
@@ -27,6 +27,8 @@
   </section>
 </template>
 <script setup lang="ts">
+import { formatDateTime } from "../../../shared/ui-constitution/dateFormat"
+import { formatDecimal } from "../../../shared/ui-constitution/numberFormat"
 import { appFeedback } from "../../../components/ui/useAppFeedback.ts";
 import { clientUuid } from "../../../services/clientUuid";
 import { computed, ref, watch } from "vue";

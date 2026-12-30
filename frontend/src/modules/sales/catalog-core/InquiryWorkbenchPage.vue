@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatDateTime } from "../../../shared/ui-constitution/dateFormat"
 import AppNumberInput from "../../../components/ui/AppNumberInput.vue";
 import ActionBar from "../../../components/ActionBar.vue"
 import { defineAction } from "../../../components/actions/actionRegistry"
@@ -251,7 +252,7 @@ async function records() {
         {{ page }} / {{ Math.max(1,Math.ceil(rows.length/100)) }}<button :disabled="page*100>=rows.length" @click="page++">下一页</button></span>
     </div>
     <FeedbackToast v-if="!dialog" :message="error || notice" />
-    <TableCore fill-width :key="layout" test-id="inquiry-lines" :layout-key="layout" :columns="columns" :rows="visible" :row-key="r=>r.input.row">
+    <TableCore :loading="busy" fill-width :key="layout" test-id="inquiry-lines" :layout-key="layout" :columns="columns" :rows="visible" :row-key="r=>r.input.row">
       <template #cell="{row:r,column:{key}}">
         <span v-if="key==='row'">{{ r.input.row }}</span>
         <span v-else-if="key==='number'" :title="r.input.number">{{ r.input.number }}</span>
@@ -295,9 +296,9 @@ async function records() {
       <ProspectPoolDrawer v-if="dialog==='潜在客户池'" @busy="poolBusy=$event" picker :quick="quick" :selected="party.id" @choose="choose" @invalid="id=>{if(id===party.id) choose('PROSPECT')}" />
       <template v-else-if="dialog==='询价历史'">
         <p>{{ party.name || '全部客户' }} · 最近 100 条记录</p>
-        <div class="sales-grid"><TableCore test-id="sales-history" layout-key="sales-history" :columns="historyCols" :rows="history" :row-key="r=>r.id">
+        <div class="sales-grid"><TableCore :loading="busy" test-id="sales-history" layout-key="sales-history" :columns="historyCols" :rows="history" :row-key="r=>r.id">
           <template #cell="{row:r,column:{key}}">
-            <span :class="{ok:r.id===record}">{{ key==='time'?new Date(r.createdAt).toLocaleString():key==='mode'?modes[r.mode as Mode]:
+            <span :class="{ok:r.id===record}">{{ key==='time'?formatDateTime(r.createdAt):key==='mode'?modes[r.mode as Mode]:
               key==='type'?parties[r.customerType as Party['customerType']]:key==='matched'?r.matched+' / '+r.rows:r.id }}</span>
           </template>
         </TableCore></div>

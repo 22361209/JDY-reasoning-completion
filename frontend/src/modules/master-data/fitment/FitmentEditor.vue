@@ -25,7 +25,7 @@
                 @click="row.createModel = !row.createModel">{{ row.createModel ? '取消入库' : '存入字典' }}</AppButton>
             </div>
           </template>
-          <template #overlay><span v-if="!draft[kind].length" class="query-empty">暂无记录</span></template>
+          <template #overlay><AppEmpty variant="table" v-if="!draft[kind].length" class="query-empty">暂无记录</AppEmpty></template>
         </TableCore>
         <div class="suggestions" v-if="kind==='vehicles' && active && options.length">
           第 {{ draft.vehicles.indexOf(active)+1 }} 行候选
@@ -41,6 +41,7 @@
 </template>
 
 <script setup lang="ts">
+import AppEmpty from "../../../components/ui/AppEmpty.vue"
 import { appFeedback } from "../../../components/ui/useAppFeedback.ts";
 import TableCore from "../../../components/table/TableCore.vue";
 import { masterColumns } from "../masterGrid";

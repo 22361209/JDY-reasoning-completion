@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppEmpty from "../../../components/ui/AppEmpty.vue"
 import ControlIcon from "../../../components/ui/ControlIcon.vue";
 import TableCore from "../../../components/table/TableCore.vue";
 import BillNumberCopy from "../../../components/BillNumberCopy.vue";
@@ -47,7 +48,7 @@ watch(eligible, ids => {
 });
 </script>
 <template>
-  <TableCore ref="grid" fill-last class="master-grid price-grid" :test-id="supplier ? 'supplier-prices' : 'customer-prices'"
+  <TableCore :loading="loading" ref="grid" fill-last class="master-grid price-grid" :test-id="supplier ? 'supplier-prices' : 'customer-prices'"
     :columns="columns" :rows="display" :row-key="row => row.id" filter-scope="本页"
     :cell-title="(row,col) => String(row[col.key] ?? '')">
     <template #header-extra="{ column }">
@@ -73,7 +74,7 @@ watch(eligible, ids => {
       <div v-else-if="column.key==='actions'" class="grid-actions"><slot :row="row" /></div>
       <template v-else><template v-if="column.key==='partner_product_code' && row.is_default"><span class="sr-only">默认</span><ControlIcon name="star" /></template>{{ row[column.key] }}</template>
     </template>
-    <template #overlay><span v-if="!rows.length" class="query-empty">{{ loading ? "加载中…" : "暂无对照" }}</span></template>
+    <template #overlay><AppEmpty variant="table" v-if="!rows.length" class="query-empty">暂无对照</AppEmpty></template>
   </TableCore>
 </template>
 <style scoped>

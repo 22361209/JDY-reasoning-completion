@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppEmpty from "../../../components/ui/AppEmpty.vue"
 import { appFeedback } from "../../../components/ui/useAppFeedback.ts";
 import AppInput from "../../../components/ui/AppInput.vue"
 import AppNumberInput from "../../../components/ui/AppNumberInput.vue";
@@ -263,8 +264,7 @@ async function output() {
       ]" />
     </form>
     <FeedbackToast v-if="!edit" :message="error || notice" />
-    <div v-if="!total && (!error || edit)" class="uc-bar"><AppSearchEmpty :terms="busy ? [] : keyword" @clear="searchBox?.clear()">{{ busy?'正在查询…':'未找到符合条件的产品' }}</AppSearchEmpty></div>
-    <TableCore  test-id="sales-catalog" :layout-key="'sales-catalog-'+prices+manage+packEdit+priceEdit+fitmentManage"
+    <TableCore :loading="busy" test-id="sales-catalog" :layout-key="'sales-catalog-'+prices+manage+packEdit+priceEdit+fitmentManage"
       :columns="columns" :rows="rows" :row-key="r=>r.productId" :cell-title="(r,c)=>r[c.key] || ''">
       <template #cell="{row,column:{key}}">
         <template v-if="key==='photo'">
@@ -280,6 +280,7 @@ async function output() {
         <span v-else-if="['netWeightKg','grossWeightKg','unitVolumeCbm','price'].includes(key)" :class="{'sales-result':key==='price'}">{{ decimal(row[key]) || '—' }}</span>
         <span v-else :class="{bad:key==='state' && !row.enabled}">{{ row[key] || '—' }}</span>
       </template>
+      <template #empty><AppEmpty v-if="!error || edit" variant="table" class="query-empty"><AppSearchEmpty :terms="keyword" @clear="searchBox?.clear()">未找到符合条件的产品</AppSearchEmpty></AppEmpty></template>
     </TableCore>
     <form class="uc-bar pager" @submit.prevent="Number.isInteger(jump)&&jump>=1&&jump<=pageCount&&run(()=>load(jump))">
       <span>共 {{ total }} 条</span>

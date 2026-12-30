@@ -309,11 +309,11 @@ const sourceSelectorColumns = ref<SourceSelectorColumn[]>([
   { key: "netWeight", title: "净重", width: 90, visible: true },
   { key: "grossWeight", title: "毛重", width: 90, visible: true },
   { key: "warehouseCode", title: "仓库", width: 110, visible: true },
-  { key: "sourceQty", title: "申请数量", width: 100, visible: true },
-  { key: "receivedQty", title: "已转订单", width: 100, visible: true },
-  { key: "inFlightDraftQty", title: "在途草稿", width: 115, visible: true },
-  { key: "remainingQty", title: "剩余可订", width: 110, visible: true },
-  { key: "unitPrice", title: "单价", width: 190, visible: true },
+  { key: "sourceQty", title: "申请数量", width: 100, visible: true, align: "right" },
+  { key: "receivedQty", title: "已转订单", width: 100, visible: true, align: "right" },
+  { key: "inFlightDraftQty", title: "在途草稿", width: 115, visible: true, align: "right" },
+  { key: "remainingQty", title: "剩余可订", width: 110, visible: true, align: "right" },
+  { key: "unitPrice", title: "单价", width: 190, visible: true, align: "right" },
   { key: "lineRemark", title: "行备注", width: 160, visible: true }
 ]);
 const sourceSelector = useSourceSelectorLifecycle<SelectablePurchaseOrderLine>({

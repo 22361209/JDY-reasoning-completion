@@ -8,7 +8,7 @@
         </div>
       </header>
 
-      <p v-if="loading" class="detail-message">正在加载日志详情…</p>
+      <AppLoading v-if="loading" class="detail-message" label="正在加载日志详情" />
       <p v-else-if="message" class="detail-message error">{{ message }}</p>
       <template v-else-if="detail">
         <dl class="detail-grid">
@@ -40,6 +40,7 @@
 </template>
 
 <script setup lang="ts">
+import AppLoading from "../../../components/ui/AppLoading.vue"
 import AppDrawer from "../../../components/ui/AppDrawer.vue";
 import { auditLabel, displayTime } from "../../../components/list/displayLabels";
 import { computed } from "vue";

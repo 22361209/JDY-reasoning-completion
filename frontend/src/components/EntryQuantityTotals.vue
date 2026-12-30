@@ -31,7 +31,7 @@ const totals = computed(() => {
 
 <template>
   <tr v-for="values in totals" :key="values.unit" class="entry-total-row">
-    <td v-for="column in columns" :key="column.key" :style="[cellStyle(column), { textAlign: column.align }]"
+    <td v-for="column in columns" :key="column.key" :style="cellStyle(column)"
       :class="column.cellClass" :title="values[column.key]">{{ values[column.key] }}</td>
   </tr>
 </template>

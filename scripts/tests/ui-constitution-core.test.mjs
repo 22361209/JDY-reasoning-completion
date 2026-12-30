@@ -244,17 +244,11 @@ test('a current create callback selects and requests focus only once', async () 
 import { createHash } from 'node:crypto'
 import { normalizeActions } from '../../frontend/src/components/actions/actionRegistry.ts'
 
-// Legacy native tables awaiting migration, print paper layouts and guarded HTTP fallbacks.
+// Print paper layouts and guarded HTTP fallbacks.
 // Each entry pins the actual source line per occurrence. No whole-file or directory bypass.
 const legacySites = new Map([
-  ['modules/entry/EntryTools.vue', ['native-table:5ffbc78e91da5be9']],
   ['modules/print/PrintMillimeterRenderer.vue', ['native-table:db469e194e79abfb']],
   ['modules/print/PrintRenderer.vue', ['native-table:73cdbfefadebaaad']],
-  ['modules/production/ProductionConflict.vue', ['native-table:be1fb329f5829b8f']],
-  ['modules/production/production-plan/ProductionPreviewPanel.vue', ['native-table:92ad031534baf526']],
-  ['modules/purchase/PurchaseConflict.vue', ['native-table:be1fb329f5829b8f']],
-  ['modules/purchase/purchase-plan/PurchasePlanForm.vue', ['native-table:92ad031534baf526']],
-  ['modules/workspace/ReviewDrawer.vue', ['native-table:92ad031534baf526']],
   ['services/productionRetry.ts', ['secure-context-api:1889315565548a07']],
 ])
 

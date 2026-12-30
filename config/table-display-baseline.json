@@ -1,0 +1,55 @@
+{
+  "app/App.vue": [
+    "ad-hoc-empty-class:10ef4d231bcc5c45cc72",
+    "ad-hoc-empty-class:bb1a1d211404aa4e76e5",
+    "ad-hoc-empty-class:bb1a1d211404aa4e76e5"
+  ],
+  "components/DocumentForm.vue": [
+    "ad-hoc-empty-class:2db077ce09c22f210db9"
+  ],
+  "components/ProductCategorySidebar.vue": [
+    "ad-hoc-empty-class:5baf6df63319369251a9"
+  ],
+  "components/ProductionPlanEntryTable.vue": [
+    "raw-loading-text:687f9d9b68d6fbb9052e"
+  ],
+  "components/fields/FieldRenderer.vue": [
+    "raw-loading-text:c100bc04a0a4422e06e7"
+  ],
+  "modules/collaboration/Bell.vue": [
+    "raw-loading-text:7993e401f4c3ea29edbc"
+  ],
+  "modules/master-data/MasterLookupDialog.vue": [
+    "raw-loading-text:c02afa77ec02f8d1679e"
+  ],
+  "modules/master-data/product-category/CategoryReferenceField.vue": [
+    "raw-loading-text:4da09f2495b306665319",
+    "raw-loading-text:8e66c141173613c17248"
+  ],
+  "modules/mobile/MobileCatalogView.vue": [
+    "raw-loading-text:4c3aa28f89977a283a5e"
+  ],
+  "modules/production/bom/BomQueryPage.vue": [
+    "raw-loading-text:f92df8b797a9dd7eb58e"
+  ],
+  "modules/production/production-task/ProductionTaskForm.vue": [
+    "ad-hoc-empty-class:74e0de67d756f71fa18c"
+  ],
+  "modules/production/welding-sop-core/WeldingDesk.vue": [
+    "raw-loading-text:0b6739b28d9ba38c8563"
+  ],
+  "modules/sales/export-doc-core/ExportDocPage.vue": [
+    "raw-loading-text:87b913c1bf06593e2fa9"
+  ],
+  "modules/sales/kit-core/KitDesk.vue": [
+    "raw-loading-text:2e72529a7c77ece4ea83"
+  ],
+  "shared/ui-constitution/DualTrackMaterialPicker.vue": [
+    "ad-hoc-empty-class:2f96a6905d33d3608d10",
+    "ad-hoc-empty-class:c037662bbf33a0507d26"
+  ],
+  "shared/ui-constitution/UnifiedSourcePickerModal.vue": [
+    "ad-hoc-empty-class:165a512a266c9acbfd81",
+    "ad-hoc-empty-class:2f96a6905d33d3608d10"
+  ]
+}

@@ -10,25 +10,27 @@
       <button type="button" v-if="canTasks" :disabled="busy || pending || result.blockers.length > 0 || !previewToken" @click="send('tasks')">生成任务草稿</button>
       <button type="button" v-if="canBuy" :disabled="busy || pending || result.blockers.length > 0 || !previewToken || result.requisitionStatus!=='NONE'" @click="send('requisition')">生成净缺请购</button>
       <div class="preview-grid" tabindex="0" aria-label="净缺口明细">
-      <table>
-        <thead><tr><th v-for="label in labels" :key="label">{{ label }}</th><th>凑模释放量</th><th>预计剩余</th></tr></thead>
-        <tbody><tr v-for="row in result.rows" :key="row.path">
-          <td v-for="(_,key) in labels" :key="key" :class="{warn:key==='late' && Number(row.late)>0}">
-            {{ row[key] ?? '—' }}
-          </td>
-          <td><template v-if="row.adjustable"><input :disabled="pending" aria-label="凑模释放量" inputmode="decimal"
-            :value="releaseValue(row)" @input="edit(row.path,$event)" />
-            最少 {{ row.minReleaseQty }}
-            <AppButton size="xs" variant="link" type="button" :disabled="pending" @click="restore(row.path)">恢复净缺口</AppButton></template>
-            <span v-else>—</span></td><td>{{ row.projectedSurplus }}</td>
-        </tr></tbody>
-      </table>
+        <TableCore test-id="production-netting" table-label="净缺口明细" fill-last
+          :columns="columns" :rows="result.rows" :row-key="row => row.path" :pad-rows="false">
+          <template #header-cell="{ column }">{{ column.title }}</template>
+          <template #cell="{ row, column, value }">
+            <template v-if="column.key === 'releaseQty'">
+              <template v-if="row.adjustable"><input :disabled="pending" aria-label="凑模释放量" inputmode="decimal"
+                :value="releaseValue(row)" @input="edit(row.path,$event)" />
+                最少 {{ row.minReleaseQty }}
+                <AppButton size="xs" variant="link" type="button" :disabled="pending" @click="restore(row.path)">恢复净缺口</AppButton></template>
+              <span v-else>—</span>
+            </template>
+            <span v-else :class="{warn:column.key==='late' && Number(row.late)>0}">{{ value || '—' }}</span>
+          </template>
+        </TableCore>
       </div>
       <p v-if="!previewToken">释放量已改变，以上为上次结果，请重新试算。</p>
     </div>
   </section>
 </template>
 <script setup lang="ts">
+import TableCore, { type TableCoreColumn } from "../../../components/table/TableCore.vue"
 import { onBeforeUnmount, ref, watch } from "vue";
 import { readScope } from "../../../services/readScope";
 import { useSessionStore } from "../../../stores/session";
@@ -47,6 +49,14 @@ defineExpose({run,clear});
 const labels={depth:"层级",productCode:"物料",warehouse:"仓库",unit:"单位",needDate:"交期",requiredQty:"需求",pendingDraftOccupation:"前序草稿实占",
   stock:"现货分配",outsourcingDraft:"委外草稿占用",purchase:"在途分配",wip:"在制分配",late:"晚到未计",
   soft:"请购软覆盖",draftRequisition:"待审请购",decoupled:"已覆盖",netGap:"净缺口"};
+const columns: TableCoreColumn[] = [
+  ...Object.entries(labels).map(([key, title]): TableCoreColumn => ({
+    key, title, width: 132,
+    valueType: key === "needDate" ? "date" : ["productCode", "warehouse", "unit"].includes(key) ? "text" : "quantity"
+  })),
+  { key: "releaseQty", title: "凑模释放量", width: 344, valueType: "quantity" },
+  { key: "projectedSurplus", title: "预计剩余", width: 124, valueType: "quantity" }
+];
 type PreviewRow=Partial<Record<keyof typeof labels,string|number>> & {
   path:string; adjustable:boolean; releaseQty:string; minReleaseQty:string; projectedSurplus:string;
 };
@@ -112,11 +122,8 @@ onBeforeUnmount(clear);
 .preview-date { margin-right:10px }
 .preview button { margin-right:8px; padding:5px 10px; background:white; color:#0958ad; border:1px solid #9bb5ce; border-radius:6px }
 .preview button:disabled { background:#eef2f6; color:#485d73 }
-.preview-grid { margin-top:8px; overflow-x:auto; max-height:28vh }
-.preview table { width:max-content; min-width:100%; table-layout:auto; border-collapse:collapse }
-.preview :is(td,th) { white-space:nowrap; min-width:86px; padding:7px 10px; border:1px solid #dde5ee; font-variant-numeric:tabular-nums }
-.preview :is(td,th):is(:nth-child(2),:nth-child(3),:nth-child(5)) { min-width:128px }
-.preview th { position:sticky; top:0; background:#edf3f9; text-align:left }
+.preview-grid { margin-top:8px; min-width:0 }
+.preview-grid .table-core-frame { height:28vh }
 .warn,[role=alert]{color:#b42318;font-weight:600}
 input{width:90px}
 </style>

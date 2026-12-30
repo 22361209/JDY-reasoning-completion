@@ -246,13 +246,13 @@ function defaultColumns(currentMode: "requisition" | "plan"): TableCoreColumn[] 
   common.splice(index+2,0,
     {key:"partnerMaterialCode",title:"供应商料号",width:170,visible:props.mode==="requisition"},
     {key:"partnerMaterialName",title:"供应商品名",width:170,visible:false});
-  common.push({key:"unitPrice",title:"单价",width:190,visible:true},
+  common.push({key:"unitPrice",title:"单价",width:190,visible:true, valueType: "unitPrice" },
     {key:"taxIncluded",title:"税口径",width:114,headerMinWidth:108,visible:true,cellClass:"entry-number-cell"},
-    {key:"taxRate",title:"税率(%)",width:94,visible:true,cellClass:"entry-number-cell"},
-    {key:"taxInclusiveUnitPrice",title:"含税单价",width:190,visible:true,cellClass:"entry-number-cell"},
-    {key:"amount",title:"金额",width:158,visible:true,cellClass:"entry-number-cell"},
-    {key:"taxAmount",title:"税额",width:150,visible:true,cellClass:"entry-number-cell"},
-    {key:"priceTaxTotal",title:"含税金额",width:165,visible:true,cellClass:"entry-number-cell"},
+    {key:"taxRate",title:"税率(%)",width:94,visible:true,cellClass:"entry-number-cell", valueType: "percent" },
+    {key:"taxInclusiveUnitPrice",title:"含税单价",width:190,visible:true,cellClass:"entry-number-cell", valueType: "unitPrice" },
+    {key:"amount",title:"金额",width:158,visible:true,cellClass:"entry-number-cell", valueType: "amount" },
+    {key:"taxAmount",title:"税额",width:150,visible:true,cellClass:"entry-number-cell", valueType: "amount" },
+    {key:"priceTaxTotal",title:"含税金额",width:165,visible:true,cellClass:"entry-number-cell", valueType: "amount" },
     {key:"priceSource",title:"价格来源",width:210,visible:true});
   return common;
 }

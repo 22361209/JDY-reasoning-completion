@@ -138,6 +138,8 @@
 </template>
 
 <script setup lang="ts">
+import AppLoading from "../../components/ui/AppLoading.vue"
+import { formatDecimal } from "../../shared/ui-constitution/numberFormat"
 import { appFeedback } from "../../components/ui/useAppFeedback.ts";
 import RoutingGuide from "../production/routing/RoutingGuide.vue";
 import FeedbackToast from "../../components/FeedbackToast.vue";
@@ -166,7 +168,7 @@ const ProductPdfPreview = defineAsyncComponent({
   loader: () => import("./product/ProductPdfPreview.vue"),
   delay: 0,
   timeout: 20_000,
-  loadingComponent: { render: () => h("p", { "data-testid": "product-pdf-loading", role: "status" }, "正在加载图纸预览…") },
+  loadingComponent: { render: () => h(AppLoading, { "data-testid": "product-pdf-loading", variant: "spinner", label: "正在加载图纸预览" }) },
   errorComponent: { render: () => h("p", { "data-testid": "product-pdf-error", role: "alert" }, "图纸预览加载失败，请下载原文件查看。") }
 });
 
@@ -445,7 +447,7 @@ function unavailableFor(field: MasterDataField) {
 }
 
 function attachmentSize(size: number) {
-  return size < 1024 * 1024 ? `${Math.ceil(size / 1024)} KB` : `${(size / (1024 * 1024)).toFixed(2)} MB`;
+  return size < 1024 * 1024 ? `${Math.ceil(size / 1024)} KB` : `${formatDecimal(size / (1024 * 1024), "fileSize", 2)} MB`;
 }
 
 function attachmentInputDisabled(field: MasterDataField) {

@@ -7,7 +7,7 @@
       </template>
     </DocumentCommandHeader>
     <div class="numbering-grid">
-      <TableCore
+      <TableCore :loading="loading"
         kind="list"
         test-id="numbering-rule-table-core"
         layout-key="settings:numbering" table-label="单据编号规则" fill-width
@@ -32,9 +32,9 @@
           <span v-else>{{ numberingCellValue(rule, column.key) }}</span>
         </template>
         <template #overlay>
-          <div v-if="loading || !rules.length" class="list-state-panel" data-testid="numbering-empty">
-            {{ loading ? "正在加载编号规则…" : message || "暂无编号规则。" }}
-          </div>
+          <AppEmpty variant="table" v-if="loading || !rules.length" class="list-state-panel" data-testid="numbering-empty">
+            {{ message || "暂无编号规则。" }}
+          </AppEmpty>
         </template>
       </TableCore>
     </div>
@@ -111,6 +111,7 @@
 </template>
 
 <script setup lang="ts">
+import AppEmpty from "../../../components/ui/AppEmpty.vue"
 import SettingsShell from "../../../components/SettingsShell.vue";
 import SettingsDialog from "../../../components/SettingsDialog.vue";
 import { displayTime } from "../../../components/list/displayLabels";

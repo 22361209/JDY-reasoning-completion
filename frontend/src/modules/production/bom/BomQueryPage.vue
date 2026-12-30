@@ -29,11 +29,11 @@
     <MasterSelectorDialog :open="picker" type="product" :product-selection="reverse ? 'inventory' : 'bomParent'"
       title="选择物料" label="物料" :keyword="code" @close="picker = false" @select="selectMaterial" />
     <FeedbackToast :message="busy ? '查询中…' : message" />
-    <TableCore fill-last :key="tableKey" :test-id="tableKey" :columns="tableColumns" :rows="rows"
+    <TableCore :loading="busy" fill-last :key="tableKey" :test-id="tableKey" :columns="tableColumns" :rows="rows"
       :cell-title="(row,column) => displayField(column.key,display(column.key,row[column.key]))"
       :row-visible="(_,index) => !hidden.has(index)" filter-scope="本次查询">
       <template #overlay>
-        <span v-if="!rows.length && !busy" class="query-empty">{{ applied ? '没有符合条件的记录' : '输入物料编码或按 F7 选料后查询' }}</span>
+        <AppEmpty variant="table" v-if="!rows.length && !busy" class="query-empty">{{ applied ? '没有符合条件的记录' : '输入物料编码或按 F7 选料后查询' }}</AppEmpty>
       </template>
       <template #cell="{ row,column,rowIndex }">
         <span v-if="column.key === 'childProductCode' && !reverse" :style="{paddingLeft: (row.level-1)*14+'px'}">
@@ -49,6 +49,7 @@
   </StandardListPage>
 </template>
 <script setup lang="ts">
+import AppEmpty from "../../../components/ui/AppEmpty.vue"
 import ControlIcon from "../../../components/ui/ControlIcon.vue";
 import StandardListPage from "../../../components/StandardListPage.vue";
 import MasterSelectorDialog from "../../../components/MasterSelectorDialog.vue";

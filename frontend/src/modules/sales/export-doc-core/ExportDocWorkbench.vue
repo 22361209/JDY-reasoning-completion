@@ -4,7 +4,7 @@ import ActionBar from "../../../components/ActionBar.vue"
 import { defineAction, type ActionBarItem } from "../../../components/actions/actionRegistry"
 import { computed, ref, watch } from "vue"
 import TableCore from "../../../components/table/TableCore.vue"
-import { formatNumber } from "../../../shared/ui-constitution/numberFormat"
+import { formatDecimal, formatNumber } from "../../../shared/ui-constitution/numberFormat"
 import { containers, inspect, payment, plan, type Container, type Measurement, type Source } from "./planning"
 
 import type { Settings } from "./exportDocApi"
@@ -49,7 +49,7 @@ const fmt = (n:number | bigint) => {
       const [digits, exponent] = n.toExponential().split("e-")
       return "0."+"0".repeat(Number(exponent)-1)+digits.replace(".","")
     }
-    return formatNumber(n.toFixed(8))
+    return formatNumber(formatDecimal(n, "quantity", 8))
   }
   const units = n.toString().padStart(9,"0")
   return formatNumber(units.slice(0,-8)+"."+units.slice(-8))
@@ -107,7 +107,7 @@ function changeMode(value:boolean) {
 function settings() {
   const planned = result.value
   if (!planned || !fit.value || fit.value.blocked || pay.value.error || pay.value.changed) return
-  const literal = (n:number) => n < 1e-6 ? n.toFixed(8) : String(n)
+  const literal = (n:number) => n < 1e-6 ? formatDecimal(n, "quantity", 8) : String(n)
   return {
     mode:actual.value ? "actual" : "dynamic", container:type.value, mix:mix.value,
     width:literal(deck.value.width), maxBoxes:String(deck.value.maxBoxes),
@@ -187,7 +187,7 @@ defineExpose({ settings })
         <b>{{ m.label }}</b>
         <progress :aria-label="m.label" :value="m.value ?? 0" max="100"/>
         {{ fit && !fit.missing && m.amount!=null ? fmt(m.amount) : '—' }} {{ m.max ? '/ '+m.max : '' }} {{ m.unit }}
-        <b>{{ m.value!=null ? m.value.toFixed(2)+'%' : type==='LCL' ? '拼箱' : '—' }}</b>
+        <b>{{ m.value!=null ? formatDecimal(m.value, "rate", 2)+'%' : type==='LCL' ? '拼箱' : '—' }}</b>
       </div>
     </div>
 

@@ -235,7 +235,7 @@
         </template>
         <template v-if="materialLines.length === 0" #body-extra="{ columns }">
           <tr>
-            <td class="production-task-empty" :colspan="columns.length">保存生产任务单后显示 BOM 子件/材料快照。</td>
+            <td class="production-task-empty" :colspan="columns.length"><AppEmpty variant="inline" title="保存生产任务单后显示 BOM 子件/材料快照。" /></td>
           </tr>
         </template>
         <template #footer="{ columns, cellStyle, matchingCount }">
@@ -298,6 +298,7 @@
 </template>
 
 <script setup lang="ts">
+import AppEmpty from "../../../components/ui/AppEmpty.vue"
 import AppReferenceInput from "../../../components/ui/AppReferenceInput.vue";
 import { stockColumns, isStockColumn, stockTarget, useLineStockPreview } from "../../documents/useLineStockPreview";
 import DocumentFacts from "../../../components/DocumentFacts.vue";

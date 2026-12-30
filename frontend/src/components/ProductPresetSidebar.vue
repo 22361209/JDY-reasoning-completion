@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppLoading from "./ui/AppLoading.vue"
 import { computed, ref } from "vue";
 import { categoryTree } from "../modules/master-data/product/categoryTree";
 import type { MaterialDictionary, ProductFilters } from "../modules/master-data/materialNavigation";
@@ -56,7 +57,7 @@ function pick(key: Facet, value: string) {
       <button v-if="name" class="chip" @click="pick('name','')">名称：{{name}} ×</button>
       <small v-if="pinned?.pending">{{ pinned.name }} · 待核验</small>
       <small v-if="message" role="alert">{{message}}</small>
-      <small v-else-if="loading">正在加载…</small>
+      <AppLoading v-else-if="loading" label="正在加载" />
       <nav aria-label="物料分类树">
         <button :aria-pressed="!category" @click="pick('category','')">全部分类</button>
         <div v-for="{row,depth,branch,expanded} in tree" :key="row.id" class="node"

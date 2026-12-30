@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatDateTime } from "../../shared/ui-constitution/dateFormat"
 import { computed } from "vue"
 import type { Inspection } from "./qualityApi"
 import { sampleRows, standard, stateLabel, verdict } from "./reportModel"
@@ -7,7 +8,7 @@ const props=defineProps<{doc:Inspection;company:string;printed:string;zone:strin
 const spec=computed(()=>props.doc.snapshot)
 const rows=computed(()=>sampleRows(spec.value.items,props.doc.readings))
 function date(value?:string){
-  return value?new Date(value).toLocaleString("zh-CN",{hour12:false,timeZone:props.zone}):"未记录"
+  return value?formatDateTime(value, {timeZone:props.zone}):"未记录"
 }
 </script>
 <template>

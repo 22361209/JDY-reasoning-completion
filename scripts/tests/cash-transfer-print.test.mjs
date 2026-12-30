@@ -1,4 +1,5 @@
 import { assertSharedDialog } from "./dialog-contract.mjs"
+import { formatDecimal } from "../../frontend/src/shared/ui-constitution/numberFormat.ts";
 import { dateAllowed, headerOrder, todayIn } from "../../frontend/src/app/documentHeader.ts";
 import { printColumnLabel } from "../../frontend/src/app/displayMode.ts";
 import { test } from "node:test";
@@ -319,7 +320,7 @@ test("模板监听在权限声明后同步初始化，切账套或角色清空�
   }
   const src = read("modules/print/printPagination.ts").replace(/^import .*$/gm,"").replaceAll("export function","function").replace("export const widthWarning","const widthWarning");
   const {paginate,paperBox,normalizeColumnWidths,validateDraftLayoutLocally:validate} =
-    execute(src+"\nreturn {paginate,paperBox,normalizeColumnWidths,validateDraftLayoutLocally}",{printColumnLabel});
+    execute(src+"\nreturn {paginate,paperBox,normalizeColumnWidths,validateDraftLayoutLocally}",{printColumnLabel,formatDecimal});
   const layout = {
     page:{size:"A4",orientation:"PORTRAIT",marginMm:[10,10,10,10],copies:1},
     header:{fields:[],headerNote:"",companyName:"",titleOverride:""},footer:{footerNote:"备注"},summary:{visible:true,fields:[{visible:true,key:"amount",label:"合计"}]},

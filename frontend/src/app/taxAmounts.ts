@@ -1,3 +1,4 @@
+import { formatDecimal } from "../shared/ui-constitution/numberFormat.ts"
 export function taxAmounts(qty: number | string | undefined, unitPrice: number | string | undefined, taxRate: number | string | undefined) {
   const safeQty = numeric(qty);
   const safeUnitPrice = numeric(unitPrice);
@@ -13,8 +14,8 @@ export function taxAmounts(qty: number | string | undefined, unitPrice: number |
 }
 
 export function formatMoney(value: number | string | undefined) {
-  const amount = numeric(value);
-  return Number.isFinite(amount) ? amount.toFixed(2) : "0.00";
+  const raw = String(value ?? "").replace(/,/g, "").trim();
+  return formatDecimal(/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(raw) ? raw : numeric(value), "amount", 2);
 }
 
 function numeric(value: number | string | undefined) {

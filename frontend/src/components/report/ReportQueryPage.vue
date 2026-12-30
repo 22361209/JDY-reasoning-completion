@@ -57,7 +57,7 @@
 
     <FeedbackToast v-if="errorMessage" :message="errorTitle + ' · ' + errorMessage" persistent :data-kind="errorKind" data-testid="report-error" />
     <div ref="reportTableWrap" class="report-table-wrap">
-      <TableCore fill-last :table-label="definition.title" settings-id="report-column-settings"
+      <TableCore :loading="loading && !hasLoaded && !errorMessage" fill-last :table-label="definition.title" settings-id="report-column-settings"
         kind="list"
         test-id="report-result-table"
         table-class="report-result-table"
@@ -75,18 +75,18 @@
         :row-class="trackingClass"
         :cell-title="cellTitle"
       >
+        <template #loading><AppLoading class="table-loading" variant="table-skeleton" data-testid="report-loading" label="正在查询" /></template>
         <template #overlay>
-          <div v-if="errorMessage" class="query-empty">
+          <AppEmpty variant="table" v-if="errorMessage" class="query-empty" :kind="errorKind === 'forbidden' ? 'no-permission' : 'error'">
             {{ errorTitle }}
             <AppButton v-if="errorKind !== 'forbidden'" size="sm" data-testid="report-retry" @click="refresh">重试</AppButton>
-          </div>
-          <div v-else-if="loading && !hasLoaded" class="query-empty" data-testid="report-loading">正在查询…</div>
-          <div v-else-if="!errorMessage && !rows.length" class="query-empty" data-testid="report-empty">
+          </AppEmpty>
+          <AppEmpty variant="table" v-else-if="!errorMessage && !rows.length" class="query-empty" data-testid="report-empty">
             <AppSearchEmpty :terms="loading || total ? [] : terms" @clear="search?.clear()">
             <strong>暂无匹配记录</strong>
             <span>调整日期或筛选条件后重新查询。</span>
             </AppSearchEmpty>
-          </div>
+          </AppEmpty>
         </template>
         <template #header-extra="{ column }">
           <SortButton v-if="columnSortField(column.key)" :title="column.title" :field="columnSortField(column.key)"
@@ -159,6 +159,9 @@
 </template>
 
 <script setup lang="ts">
+import AppLoading from "../ui/AppLoading.vue"
+import AppEmpty from "../ui/AppEmpty.vue"
+import { formatDate, formatDateTime } from "../../shared/ui-constitution/dateFormat"
 import ControlIcon from "../ui/ControlIcon.vue";
 import SortButton from "../table/SortButton.vue";
 import StandardListPage from "../StandardListPage.vue";
@@ -308,6 +311,8 @@ const tableColumns = computed<TableCoreColumn[]>(() => props.definition.columns
   .filter(column => column.key !== "actions" || canNotify.value || canPlan.value || canClose.value)
   .map(column => ({
     ...column,
+    valueType: column.format === "date" ? "date" :
+      ["quantity", "integer", "decimal"].includes(column.format ?? "") ? "quantity" : undefined,
     headerMinWidth: Math.max(column.headerMinWidth ?? 0, column.title.length * 12 + (column.sortField ? 54 : 34)),
     visibilityLocked: column.configurable === false || props.definition.totals.groupKeys.includes(column.key),
     resizeTestId: `report-resize-${column.key}`
@@ -379,8 +384,8 @@ function cellTitle(row: ReportRow, column: TableCoreColumn) {
 
 function formatCell(row: ReportRow, key: string) {
   const value = row[key];
-  // 记账时间由服务端按上海时区统一到秒，保留原串供复制筛选。
-  if (key === "occurredAt") return displayText(value);
+  if (/At$/.test(key)) return formatTimestamp(String(value ?? ""));
+  if (props.definition.columns.find(column => column.key === key)?.format === "date") return formatDate(String(value ?? "")) || "—";
   if (key === "qtyOnHandAfter" && (value === null || value === "")) return "历史结存不可精确还原";
   if (key === "postingAction") return postingActionLabel(value);
   if (key === "traceQuality") return traceQualityLabel(value);
@@ -486,8 +491,7 @@ async function resetTotalsViewport() {
 }
 
 function formatTimestamp(value: string) {
-  const parsed = new Date(value);
-  return Number.isNaN(parsed.getTime()) ? value : parsed.toLocaleString("zh-CN", { hour12: false });
+  return formatDateTime(value) || "—";
 }
 
 function filterSummaryValue(parameter: string, value: ReportScalar) {

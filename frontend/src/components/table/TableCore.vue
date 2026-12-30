@@ -6,7 +6,7 @@
         <span v-if="activeCount && !serverFilters" role="status">{{ filterScope }}显示 {{ matchingCount }} / {{ rows.length }} 行</span>
         <button v-if="activeCount" type="button" @click="clearFilters">清除筛选（{{ activeCount }}）</button>
     </template>
-    <div ref="viewport" class="table-core-inner" :class="innerClass" @scroll="syncTotals">
+    <div ref="viewport" class="table-core-inner" :aria-busy="loading || undefined" :class="innerClass" @scroll="syncTotals">
       <div class="table-core-native-table" :data-filler="sizing.filler || undefined" :class="tableClass" :style="tableStyle">
         <div class="table-core-header-wrapper" :class="headerWrapperClass">
           <table :aria-label="tableLabel" :style="tableStyle">
@@ -83,12 +83,14 @@
                   :title="cellTitle(row, column, rowIndex)"
                   v-bind="cellAttrs(row, column, rowIndex)"
                 >
-                  <slot name="cell" :row="row" :column="column" :row-index="rowIndex" />
+                  <slot name="cell" :row="row" :column="column" :row-index="rowIndex" :value="column.valueType ? displayCell(row, column) : row?.[column.key]">
+                    {{ displayCell(row, column) }}
+                  </slot>
                 </td>
               </tr>
               <tr v-if="managed && rows.length && activeCount && !matchingCount" class="filter-empty">
                 <td :colspan="rendered.length">
-                  <span role="status">没有匹配的行。<button type="button" @click="clearFilters">清除筛选</button></span>
+                  <AppEmpty variant="inline" kind="filter-empty" title="没有匹配的行。" action-label="清除筛选" @action="clearFilters" />
                 </td>
               </tr>
               <slot name="body-extra" :columns="rendered" />
@@ -108,14 +110,19 @@
               <col v-if="sizing.filler" :style="{ width: sizing.filler + 'px' }" />
             </colgroup>
             <tfoot>
-              <slot name="footer" :matching-count="matchingCount" :columns="rendered" :cell-style="cellStyle" />
+              <slot name="footer" :matching-count="matchingCount" :columns="rendered" :cell-style="totalCellStyle" />
             </tfoot>
           </table>
         </div>
       </div>
     </div>
-    <slot name="overlay">
-      <span v-if="kind === 'list' && !rows.length" class="query-empty" role="status">暂无数据</span>
+    <slot v-if="loading && !rows.length" name="loading">
+      <AppLoading class="table-loading" variant="table-skeleton" />
+    </slot>
+    <slot v-else name="overlay">
+      <slot v-if="kind === 'list' && !rows.length" name="empty">
+        <AppEmpty variant="table" class="query-empty" />
+      </slot>
     </slot>
     <Teleport v-if="managed" :to="overlayTarget ?? hostDocument.body">
       <div v-if="reorder.draggingKey.value" class="column-drag-ghost"
@@ -135,6 +142,9 @@
 
 <script setup lang="ts">
 import { computed, inject, onBeforeUnmount, ref, shallowRef, useSlots, watch, type CSSProperties, type Ref } from "vue";
+import AppEmpty from "../ui/AppEmpty.vue";
+import AppLoading from "../ui/AppLoading.vue";
+import { columnText, columnType, numericType, type ColumnValueType } from "./columnValue";
 import TableCoreFrame from "./TableCoreFrame.vue";
 import TableCoreHeaderCell from "./TableCoreHeaderCell.vue";
 
@@ -152,6 +162,7 @@ export interface TableCoreColumn extends ColumnWidth {
   minWidth?: number;
   /** Space reserved for the header label and its controls even in a restored layout. */
   headerMinWidth?: number;
+  valueType?: ColumnValueType;
   align?: "left" | "center" | "right";
   fixed?: "" | "left" | "right";
   auxiliary?: boolean;
@@ -178,6 +189,7 @@ type Row = any;
 const props = withDefaults(defineProps<{
   kind?: "list" | "entry";
   testId: string;
+  loading?: boolean;
   tableLabel?: string;
   fillWidth?: boolean;
   fillLast?: boolean;
@@ -307,7 +319,7 @@ const {
   if (!column) return "";
   const data = row as Row;
   const value = props.filterValue ? props.filterValue(data, column, index)
-    : props.cellTitle?.(data, column, index) ?? data[key];
+    : cellTitle(data, column, index) ?? data[key];
   return value === "-" || value === "—" ? "" : String(value ?? "");
 });
 watch(() => props.filterSnapshot, snapshot => {
@@ -408,10 +420,20 @@ function columnWidth(column: TableCoreColumn) {
   return sizing.value.widths.get(column.key)!;
 }
 
+function displayCell(row: Row, column: TableCoreColumn) {
+  return columnText(row?.[column.key], columnType(column));
+}
+
+function valueClass(column: TableCoreColumn) {
+  const type = columnType(column);
+  return numericType(type) ? "col--align-right col--numeric" :
+    ["col--align-" + (column.align || "left"), { "col--date": type === "date" || type === "datetime" }];
+}
+
 function headerCellClass(column: TableCoreColumn) {
   return [
     column.headerClass,
-    `col--align-${column.align || "left"}`,
+    valueClass(column),
     { "col--fixed": column.fixed, "col--left": column.fixed === "left", "col--right": column.fixed === "right" }
   ];
 }
@@ -419,7 +441,7 @@ function headerCellClass(column: TableCoreColumn) {
 function bodyCellClass(column: TableCoreColumn) {
   return [
     column.cellClass,
-    `col--align-${column.align || "left"}`,
+    valueClass(column),
     { "col--fixed": column.fixed, "col--left": column.fixed === "left", "col--right": column.fixed === "right" }
   ];
 }
@@ -428,6 +450,14 @@ function cellStyle(column: TableCoreColumn) {
   const width = `${columnWidth(column)}px`;
   const fixedStyle = fixedCellStyle(column);
   return { width, minWidth: width, maxWidth: width, ...fixedStyle };
+}
+
+// Totals are provided by the caller and share our width and fixed offsets.
+function totalCellStyle(column: TableCoreColumn): CSSProperties {
+  const style = cellStyle(column);
+  return numericType(columnType(column))
+    ? { ...style, textAlign: "right", fontVariantNumeric: "tabular-nums", paddingRight: "9px" }
+    : style;
 }
 
 function fixedCellStyle(column: TableCoreColumn): CSSProperties {
@@ -503,7 +533,7 @@ function cellAttrs(row: Row, column: TableCoreColumn, rowIndex: number) {
 }
 
 function cellTitle(row: Row, column: TableCoreColumn, rowIndex: number) {
-  return props.cellTitle?.(row, column, rowIndex);
+  return props.cellTitle?.(row, column, rowIndex) ?? (column.valueType ? displayCell(row, column) : undefined);
 }
 
 function startColumnResize(column: TableCoreColumn, event: MouseEvent) {

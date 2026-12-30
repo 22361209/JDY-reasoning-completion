@@ -11,24 +11,30 @@
       <p>{{head.billDate || head.createdDate}} · {{status}} <span v-if="version!==undefined"> · 版本 {{version}}</span></p>
       <p>{{head.customerName || head.supplierName || head.customer || head.supplier || head.customerCode || head.supplierCode || head.department}} {{head.remark}}</p>
       <div class="details">
-        <table>
-          <thead><tr><th>物料编码</th><th>名称</th><th>规格</th><th>仓库</th><th>数量</th><th>单位</th></tr></thead>
-          <tbody><tr v-for="(line,i) in detail.lines" :key="i">
-            <td>{{line.productCode ?? line.materialCode}}</td><td>{{line.productName ?? line.materialName}}</td>
-            <td>{{line.spec}}</td><td>{{line.warehouseCode ?? line.sourceWarehouseCode}}<span v-if="line.targetWarehouseCode"> → {{line.targetWarehouseCode}}</span></td>
-            <td>{{line.scrapQty ?? line.qty ?? line.actualQty ?? line.requiredQty}}</td><td>{{line.unit}}</td>
-          </tr></tbody>
-        </table>
+        <TableCore test-id="review-lines" table-label="单据速览明细" fill-last
+          :columns="columns" :rows="detail.lines ?? []" :pad-rows="false">
+          <template #header-cell="{ column }">{{ column.title }}</template>
+          <template #cell="{ row: line, column }">
+            <template v-if="column.key === 'productCode'">{{line.productCode ?? line.materialCode}}</template>
+            <template v-else-if="column.key === 'productName'">{{line.productName ?? line.materialName}}</template>
+            <template v-else-if="column.key === 'warehouse'">{{line.warehouseCode ?? line.sourceWarehouseCode}}<span v-if="line.targetWarehouseCode"> → {{line.targetWarehouseCode}}</span></template>
+            <template v-else-if="column.key === 'qty'">{{ formatDecimal(line.scrapQty ?? line.qty ?? line.actualQty ?? line.requiredQty, "quantity") }}</template>
+            <template v-else>{{ line[column.key] }}</template>
+          </template>
+        </TableCore>
       </div>
       <footer v-if="eligible" @keydown.enter.prevent.stop>
         <button type="button" :disabled="busy" @click="approve(false)">审核通过</button>
         <button type="button" data-testid="review-next" :disabled="busy" @click="approve(true)">审核通过并跳下一待审单</button>
       </footer>
     </template>
-    <p v-else-if="!error">正在加载最新单据…</p>
+    <AppLoading v-else-if="!error" variant="table-skeleton" label="正在加载最新单据" />
   </aside>
 </template>
 <script setup lang="ts">
+import { formatDecimal } from "../../shared/ui-constitution/numberFormat"
+import AppLoading from "../../components/ui/AppLoading.vue"
+import TableCore, { type TableCoreColumn } from "../../components/table/TableCore.vue"
 import {computed,ref,watch,onMounted,onBeforeUnmount} from "vue";
 import {auditDocument,previewDocument,type DocumentType} from "../../services/documentApi";
 import {runListWrite} from "../shell/useShellSession";
@@ -127,6 +133,15 @@ async function approve(advance:boolean){
     if (epoch===token) error.value="审核结果未确认，请刷新核对。";
   } finally { submitting.value=false; emit("busy",false); }
 }
+
+const columns: TableCoreColumn[] = [
+  { key: "productCode", title: "物料编码", width: 120 },
+  { key: "productName", title: "名称", width: 150 },
+  { key: "spec", title: "规格", width: 100 },
+  { key: "warehouse", title: "仓库", width: 118 },
+  { key: "qty", title: "数量", width: 98, valueType: "quantity" },
+  { key: "unit", title: "单位", width: 62 }
+];
 </script>
 <style scoped>
 .review{position:fixed;right:0;top:var(--shell-height,52px);bottom:0;width:min(720px,65vw);z-index:260;background:white;padding:18px;
@@ -137,9 +152,7 @@ async function approve(advance:boolean){
 .review footer button:last-child{background:#185ba0;color:white;border-radius:5px}
 .review [role=alert]{background:#fff0ea;padding:10px;color:#982e10}
 .review :is(p,h3){margin:0;overflow-wrap:anywhere}
-.details{overflow:auto;flex:1}
-.details table{width:100%;min-width:0;table-layout:fixed;border-collapse:collapse;text-align:left}
-.details :is(th,td){white-space:normal;overflow-wrap:anywhere;padding:6px;border-bottom:1px solid #dde4ed}
-.details th{background:#f3f6fb;position:sticky;top:0}
-.details th:last-child { width:9%; } .details th:nth-child(2) { width:25%; }
+.details{min-height:120px;flex:1}
+.details .table-core-frame{height:100%}
+.details :deep(td){white-space:normal;overflow-wrap:anywhere}
 </style>

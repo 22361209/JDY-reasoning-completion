@@ -48,7 +48,7 @@ watch(surface, (element, _, cleanup) => {
 const columns = computed(() => [
   {key:"number",title:"单证编号",width:compact.value ? 148 : 204}, {key:"name",title:"客户英文抬头",width:compact.value ? 128 : 180},
   {key:"owner",title:"收款主体",width:compact.value ? 100 : 162}, {key:"container",title:"柜型",width:112,visible:!compact.value},
-  {key:"quantity",title:"数量",width:112,visible:!compact.value}, {key:"amount",title:"金额 (USD)",width:compact.value ? 109 : 142},
+  {key:"quantity",title:"数量",width:112,visible:!compact.value, valueType: "quantity" as const }, {key:"amount",title:"金额 (USD)",width:compact.value ? 109 : 142, valueType: "amount" as const },
   {key:"status",title:"状态",width:compact.value ? 78 : 108}
 ])
 const owner = (code:string) => code==="AGENT" ? "代理公司" : "自有美金账户"
@@ -210,7 +210,7 @@ function back() {
         ]" />
       </form>
       <AppSearchEmpty v-if="!busy && !error && !visible.length" :terms="query" @clear="searchBox?.clear()" />
-      <TableCore class="doc-list" test-id="export-doc-list" :layout-key="compact ? 'sales-export-docs-small' : 'sales-export-docs'" fill-column="name"
+      <TableCore :loading="!!reading" class="doc-list" test-id="export-doc-list" :layout-key="compact ? 'sales-export-docs-small' : 'sales-export-docs'" fill-column="name"
         :min-width="0" :columns="columns" :rows="visible" :row-key="row=>row.id">
         <template #cell="{row,column:{key}}">
           <AppButton size="xs" variant="link" v-if="key==='number'" :title="row.number" :disabled="busy" @click="open(row.id)">{{ row.number }}</AppButton>

@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import AppEmpty from "../../components/ui/AppEmpty.vue"
+import AppLoading from "../../components/ui/AppLoading.vue"
+import { formatDateTime } from "../../shared/ui-constitution/dateFormat"
 import FeedbackToast from "../../components/FeedbackToast.vue"
 import ActionBar from "../../components/ActionBar.vue"
 import { defineAction } from "../../components/actions/actionRegistry"
@@ -11,7 +14,7 @@ import './photos.css'
 
 const props = defineProps<PhotoProps>()
 const { doc, reading, writing, downloading, policy, error, save, refresh, download } = usePhotos(props)
-const localTime = (iso?:string) => iso ? new Date(iso).toLocaleString('zh-CN',{ hour12:false }) : ''
+const localTime = (iso?:string) => iso ? formatDateTime(iso) : ''
 const selection = ref('')
 const current = computed(() => doc.value?.slots.find(s => s.id === selection.value))
 const key = computed(() => doc.value && current.value ? draftKey(doc.value, current.value) : '')
@@ -123,10 +126,11 @@ async function toggle(enabled: boolean) {
             @load="imageReady" @error="failed = '图片读取失败'">
           <span>放大查看</span>
         </button>
-        <div v-else class="sp-empty">
+        <AppLoading v-else-if="!failed && manage && current.status !== 'MISSING' && current.imageUrl" class="sp-empty" variant="spinner" label="图片加载中" />
+        <AppEmpty v-else class="sp-empty">
           <button v-if="failed" class="uc-btn" type="button" @click="retry">{{ failed }}，重新加载</button>
-          <span v-else>{{ !manage ? '需审核权限查看原图' : current.status === 'MISSING' ? '等待现场拍照' : current.imageUrl ? '图片加载中' : '图片不可用，请刷新' }}</span>
-        </div>
+          <span v-else>{{ !manage ? '需审核权限查看原图' : current.status === 'MISSING' ? '等待现场拍照' : '图片不可用，请刷新' }}</span>
+        </AppEmpty>
         <div class="sp-meta" v-if="current.revision">
           第 {{ current.revision }} 版　拍摄 {{ current.photographer }}　{{ localTime(current.takenAt) }}
           <span v-if="current.reviewer">　审核 {{ current.reviewer }}　{{ localTime(current.reviewedAt) }}</span>

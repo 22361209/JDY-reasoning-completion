@@ -1,3 +1,4 @@
+import { formatDecimal } from "../../../shared/ui-constitution/numberFormat.ts"
 import { computed, onBeforeUnmount, ref, shallowRef } from "vue";
 import {
   confirmMasterDataImport,
@@ -867,8 +868,8 @@ function requestFailureLabel(failure: MasterDataImportRequestFailure) {
 
 function formatFileSize(bytes: number) {
   if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / 1024 / 1024).toFixed(2)} MB`;
+  if (bytes < 1024 * 1024) return `${formatDecimal(bytes / 1024, "fileSize", 1)} KB`;
+  return `${formatDecimal(bytes / 1024 / 1024, "fileSize", 2)} MB`;
 }
 
 function triggerBlobDownload(blob: Blob, fileName: string, testId: string) {

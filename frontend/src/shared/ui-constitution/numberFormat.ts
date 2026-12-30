@@ -62,3 +62,28 @@ export function overReceiptLabel(value: unknown) {
     item.replace(/^(\d+(?:\.\d+)?)(?=\s|$)/, qty => (isPositive(qty) ? "+" : "") + formatNumber(qty,"quantity",false))
   ).join("、");
 }
+
+// Fixed precision is opt-in for legacy fixed-scale fields and wire literals.
+// Keep decimal strings out of Number, including when a carry crosses a group.
+type DecimalKind = NumberKind | 'rate' | 'integer' | 'fileSize'
+export function formatDecimal(value: Decimal | number, kind: DecimalKind, scale?: number, group = scale === undefined): string {
+  let raw = String(value ?? '').trim()
+  if (typeof value === 'number' && /e/i.test(raw) && Number.isFinite(value)) {
+    const [coefficient, exponent] = Math.abs(value).toString().split('e')
+    const digits = coefficient.replace('.', '')
+    const point = Number(exponent) + 1
+    raw = (value < 0 ? '-' : '') + (point <= 0 ? '0.' + '0'.repeat(-point) + digits
+      : point >= digits.length ? digits.padEnd(point, '0') : digits.slice(0, point) + '.' + digits.slice(point))
+  }
+  if (scale === undefined && kind === 'integer') scale = 0
+  if (scale === undefined) return formatNumber(raw, kind === 'rate' || kind === 'fileSize' || kind === 'integer' ? 'quantity' : kind, group)
+  const parts = parse(raw)
+  if (!parts) return raw
+  if (!Number.isInteger(scale) || scale < 0 || scale > 100) throw new RangeError('小数位数无效')
+  const fraction = parts.fraction.padEnd(scale, '0')
+  const units = BigInt(parts.whole + fraction.slice(0, scale)) + (fraction[scale] >= '5' ? 1n : 0n)
+  const digits = units.toString().padStart(scale + 1, '0')
+  const whole = scale ? digits.slice(0, -scale) : digits
+  return (parts.negative && units ? '-' : '') + formatNumber(whole, 'quantity', group)
+    + (scale ? '.' + digits.slice(-scale) : '')
+}

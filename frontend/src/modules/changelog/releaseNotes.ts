@@ -13,6 +13,16 @@ export type ReleaseNote = {
 // 新版本排在最前。同一天多次发布时，末尾序号越大越新。
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    version: "2026.12.30-9",
+    date: "2026-12-30",
+    title: "表格数字更好对照，日期时间统一显示",
+    items: [
+      { tag: "improve", module: "全站表格", text: "数量、单价和金额都靠右排，数字一样宽，上下对照明细和合计更方便。" },
+      { tag: "improve", module: "日期时间", text: "日期统一用横杠分隔，时间按账套时区用 24 小时制显示，例如 2026-12-30 08:30:00。" },
+      { tag: "improve", module: "查询和列表", text: "表格加载时会先显示浅色占位条。没有结果时会提示下一步怎么查，多个搜索条件也能一键清空。" }
+    ]
+  },
+  {
     version: "2026.12.30-8",
     date: "2026-12-30",
     title: "全站弹窗和抽屉统一操作，误点也能保住草稿",

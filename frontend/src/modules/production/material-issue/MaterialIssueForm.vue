@@ -275,12 +275,12 @@ const sourceSelectorColumns = ref<SourceSelectorColumn[]>([
   { key: "warehouseCode", title: "入库仓库", width: 110, visible: true },
   { key: "bomCode", title: "BOM", width: 120, visible: true },
   { key: "bomVersionNo", title: "BOM 版本", width: 90, visible: true },
-  { key: "taskQty", title: "生产任务数量", width: 120, visible: true },
-  { key: "completedQty", title: "已完工数量", width: 110, visible: true },
-  { key: "remainingProductQty", title: "生产剩余数量", width: 120, visible: true },
-  { key: "requiredQty", title: "应领数量", width: 110, visible: true },
-  { key: "issuedQty", title: "已领数量", width: 110, visible: true },
-  { key: "remainingQty", title: "剩余可领", width: 110, visible: true }
+  { key: "taskQty", title: "生产任务数量", width: 120, visible: true, align: "right" },
+  { key: "completedQty", title: "已完工数量", width: 110, visible: true, align: "right" },
+  { key: "remainingProductQty", title: "生产剩余数量", width: 120, visible: true, align: "right" },
+  { key: "requiredQty", title: "应领数量", width: 110, visible: true, align: "right" },
+  { key: "issuedQty", title: "已领数量", width: 110, visible: true, align: "right" },
+  { key: "remainingQty", title: "剩余可领", width: 110, visible: true, align: "right" }
 ]);
 const sourceSelector = useSourceSelectorLifecycle<SelectableProductionTaskLine>({
   canUse: () => document.canEdit.value && !props.locked,

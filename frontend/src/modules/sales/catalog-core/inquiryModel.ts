@@ -23,7 +23,7 @@ export function inquiryColumns(can:(name:string)=>boolean, formal:boolean, mode:
     col("product","物料编码 / 指定候选",195),col("match","依据",100),col("brand","品牌系列",96),
     col("stock","可发库存",90,"right"),
     ...(can("sales.catalogPrice.read")?[col("catalog","含税目录价",98,"right")]:[]),
-    ...(history?[col("contract","客户合同价",148),col("history","历史单价",114)]:[]),
+    ...(history?[col("contract","客户合同价",148,"right"),col("history","历史单价",114,"right")]:[]),
     ...(costing?[col("target","目标核价",90,"right")]:[]),
     ...(mode!=="UNPRICED"?[col("price","含税单价",104,"right"),col("quote",mode==="USD"?"报价 USD":"对外单价",96,"right")]:[]),
     col("action","提醒 / 操作",186)]

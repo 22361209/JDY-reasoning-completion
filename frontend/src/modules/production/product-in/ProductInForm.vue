@@ -338,10 +338,10 @@ const sourceSelectorColumns = ref<SourceSelectorColumn[]>([
   { key: "unit", title: "单位", width: 70, visible: true },
   { key: "warehouseCode", title: "完工仓库", width: 110, visible: true },
   { key: "bomCode", title: "BOM", width: 120, visible: true },
-  { key: "taskQty", title: "任务数量", width: 100, visible: true },
+  { key: "taskQty", title: "任务数量", width: 100, visible: true, align: "right" },
   { key: "issuedSets", title: "已领套数", width: 100, visible: true },
-  { key: "completedQty", title: "已完工", width: 100, visible: true },
-  { key: "completableQty", title: "可完工", width: 100, visible: true },
+  { key: "completedQty", title: "已完工", width: 100, visible: true, align: "right" },
+  { key: "completableQty", title: "可完工", width: 100, visible: true, align: "right" },
   { key: "productLineRemark", title: "行备注", width: 180, visible: true }
 ]);
 

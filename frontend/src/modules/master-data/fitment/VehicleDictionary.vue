@@ -35,7 +35,7 @@
   </section>
   <p v-if="error" role="alert">{{ error }}</p>
   </template>
-  <TableCore class="master-grid" fill-column="aliases" filter-scope="本页" :cell-title="(row,col)=>col.key==='enabled' ? (row.enabled ? '启用' : '停用') : String(row[col.key]??'')" test-id="vehicle-grid" :columns="columns" :rows="filtered.slice((page-1)*size,page*size)">
+  <TableCore :loading="busy" class="master-grid" fill-column="aliases" filter-scope="本页" :cell-title="(row,col)=>col.key==='enabled' ? (row.enabled ? '启用' : '停用') : String(row[col.key]??'')" test-id="vehicle-grid" :columns="columns" :rows="filtered.slice((page-1)*size,page*size)">
     <template #cell="{row,column}">
       <template v-if="column.key === 'enabled'">{{ row.enabled ? '启用' : '停用' }}</template>
       <div class="grid-actions" v-else-if="column.key === 'action'">
@@ -46,11 +46,12 @@
       <template v-else-if="column.key === 'aliases'">{{ row.aliases || '—' }}</template>
       <template v-else>{{ row[column.key] }}</template>
     </template>
-    <template #overlay><span v-if="!filtered.length" class="query-empty"><AppSearchEmpty :terms="busy ? [] : keyword" @clear="searchBox?.clear()">{{busy ? '加载中…' : '暂无车型'}}</AppSearchEmpty></span></template>
+    <template #overlay><AppEmpty variant="table" v-if="!filtered.length" class="query-empty"><AppSearchEmpty :terms="busy ? [] : keyword" @clear="searchBox?.clear()">暂无车型</AppSearchEmpty></AppEmpty></template>
   </TableCore>
   </StandardListPage>
 </template>
 <script setup lang="ts">
+import AppEmpty from "../../../components/ui/AppEmpty.vue"
 import { appFeedback } from "../../../components/ui/useAppFeedback.ts";
 import AppSearchTagInput from "../../../components/ui/AppSearchTagInput.vue"
 import AppSearchEmpty from "../../../components/ui/AppSearchEmpty.vue"

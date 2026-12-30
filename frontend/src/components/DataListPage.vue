@@ -209,7 +209,7 @@
         @close="presetCreate = undefined" @created="refreshPreset" />
 
       <div class="data-list-main" :inert="documentBatchBusy">
-        <TableCore
+        <TableCore :loading="loading"
           :key="columnPreferenceKey()"
           kind="list"
           test-id="vxe-list-table"
@@ -367,26 +367,25 @@
             </div>
           </template>
           <template #overlay>
-          <div v-if="!loading && listState === 'ready' && pageFilterLabels && !displayedRows.length" class="list-state-panel" data-testid="list-page-empty">
+          <AppEmpty variant="table" v-if="!loading && listState === 'ready' && pageFilterLabels && !displayedRows.length" class="list-state-panel" data-testid="list-page-empty">
             <strong>本页没有匹配的行</strong>
             <span>可翻页继续查找，或清除本页筛选。</span>
             <AppButton size="sm" variant="secondary" type="button" @click="clearPageFilters">清除本页筛选</AppButton>
-          </div>
-          <div v-if="!loading && listState === 'empty'" class="list-state-panel" data-testid="list-empty-state">
+          </AppEmpty>
+          <AppEmpty variant="table" v-if="!loading && listState === 'empty'" class="list-state-panel" data-testid="list-empty-state">
             <AppSearchEmpty :terms="total ? [] : query.terms" @clear="queryBar?.clear()">
             <strong>{{ isKitAnalysisList ? kitEmptyState.title : "暂无数据" }}</strong>
             <span>{{ listFilters.conflict || (isKitAnalysisList ? kitEmptyState.message : "当前查询条件下没有匹配记录。") }}</span>
             </AppSearchEmpty>
-          </div>
-          <div v-if="!loading && listState === 'forbidden'" class="list-state-panel" data-testid="list-forbidden-state">
+          </AppEmpty>
+          <AppEmpty variant="table" v-if="!loading && listState === 'forbidden'" class="list-state-panel" kind="no-permission" data-testid="list-forbidden-state">
             <strong>无权查看</strong>
             <span>{{ stateMessage }}</span>
-          </div>
-          <div v-if="!loading && listState === 'error'" class="list-state-panel" data-testid="list-error-state">
+          </AppEmpty>
+          <AppEmpty variant="table" v-if="!loading && listState === 'error'" class="list-state-panel" kind="error" action-label="重试" @action="reload" data-testid="list-error-state">
             <strong>加载失败</strong>
             <span>{{ stateMessage }}</span>
-            <button type="button" @click="reload">重试</button>
-          </div>
+          </AppEmpty>
           </template>
           <template v-if="isStockReport && reportTotals.length" #footer="{ cellStyle }">
             <tr v-for="(group, index) in reportTotals" :key="index" class="vxe-footer--row list-total-row">
@@ -413,7 +412,7 @@
         </TableCore>
 
         <footer class="list-pagination">
-          <span v-if="loading" data-testid="list-total-loading">正在加载列表…</span>
+          <AppLoading v-if="loading" data-testid="list-total-loading" label="正在加载列表" />
           <span v-else-if="pageFilterLabels" data-testid="list-result-count">服务端共 {{ total }} 条，本页显示 {{ displayedRows.length }} / {{ rows.length }} 条</span>
           <span v-else data-testid="list-result-count">共 {{ total }} 条<template v-if="supportsDetailView && projectedBills">（{{ projectedBills.length }} 张）</template>，本页 {{ displayedRows.length }} 条</span>
           <span v-if="!loading && isStockReport && reportTotals.length">全量合计按币种和单位分列</span>
@@ -566,6 +565,8 @@
 </template>
 
 <script setup lang="ts">
+import AppLoading from "./ui/AppLoading.vue"
+import AppEmpty from "./ui/AppEmpty.vue"
 import { appFeedback } from "./ui/useAppFeedback.ts";
 import AppInlineNotice from "./ui/AppInlineNotice.vue"
 import AppReferenceInput from "./ui/AppReferenceInput.vue";

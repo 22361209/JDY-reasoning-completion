@@ -1,3 +1,5 @@
+import { bindAccountZone } from "./shared/ui-constitution/dateFormat";
+import { useSessionStore } from "./stores/session";
 import { createApp } from "vue";
 import ModalClose from "./components/ui/ModalClose.vue";
 import DialogFooter from "./components/ui/DialogFooter.vue";
@@ -18,6 +20,9 @@ declare module "vue" {
     AppButton: typeof AppButton;
   }
 }
+
+const { accountTimeZone } = useSessionStore();
+bindAccountZone(() => accountTimeZone.value);
 
 createApp(App)
   .component("DialogFooter", DialogFooter)

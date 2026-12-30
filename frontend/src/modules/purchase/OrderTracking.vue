@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppEmpty from "../../components/ui/AppEmpty.vue"
 import SortButton from "../../components/table/SortButton.vue";
 import FeedbackToast from "../../components/FeedbackToast.vue";
 import BillDate from "../../components/BillDate.vue";
@@ -199,7 +200,7 @@ onMounted(search);
       <AppButton variant="secondary" type="button" @click="selected=undefined">取消</AppButton>
       <AppButton type="submit" :variant="selected.lineCloseStatus === 'CLOSED' ? 'secondary' : 'danger'" :disabled="busy || !reason.trim()" :title="busy?'正在处理，请稍候':!reason.trim()?'请填写操作原因':''">确认{{ selected.lineCloseStatus==='CLOSED'?'重开':'关闭' }}</AppButton>
     </form>
-    <TableCore ref="grid" fill-last test-id="tracking-grid" table-label="采购订单执行跟踪" :legacy-hidden-key="columnsKey"
+    <TableCore :loading="busy" ref="grid" fill-last test-id="tracking-grid" table-label="采购订单执行跟踪" :legacy-hidden-key="columnsKey"
       :columns="tableColumns" :rows="rows" :row-key="row => row.orderLineId" :cell-title="(row,column) => cell(row,column.key)"
       filter-scope="本页（合计与导出不变）">
       <template #header-extra="{ column }">
@@ -222,7 +223,7 @@ onMounted(search);
         <span v-else :class="{warning: (['overReceivedQty','pendingReviewQty'].includes(c.key) && Number(r[c.key])>0) || ['CLOSED','FROZEN'].includes(r[c.key])}">{{ cell(r,c.key) }}</span>
       </template>
       <template #overlay>
-        <span v-if="!rows.length" class="query-empty">{{ busy?'查询中…':'暂无匹配订单行' }}</span>
+        <AppEmpty variant="table" v-if="!rows.length" class="query-empty">暂无匹配订单行</AppEmpty>
       </template>
     </TableCore>
     <div v-if="totals.length" class="tracking-totals" role="region" aria-label="全量分组合计" tabindex="0">

@@ -73,7 +73,7 @@ export const salesReportDefinitions: readonly ReportDefinition[] = [
       { key: "warehouseName", title: "仓库", width: 150, minWidth: 112, sortField: "warehouseName" },
       { key: "unit", title: "单位", width: 76, minWidth: 64, align: "center" },
       { key: "qty", title: "数量", width: 110, minWidth: 92, align: "right", sortField: "qty", format: "quantity" },
-      { key: "exchangeRate", title: "汇率", width: 160, minWidth: 110 },
+      { key: "exchangeRate", title: "汇率", width: 160, minWidth: 110, align: "right" },
       { key: "unitPrice", title: "单价", width: 116, minWidth: 96, align: "right", format: "decimal" },
       { key: "amount", title: "金额", width: 122, minWidth: 100, align: "right", sortField: "amount", format: "decimal" },
       { key: "taxAmount", title: "税额", width: 112, minWidth: 92, align: "right", format: "decimal" },

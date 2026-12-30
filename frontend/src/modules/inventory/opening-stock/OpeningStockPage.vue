@@ -8,7 +8,7 @@
           <template v-else-if="activation?.state === 'LOCKED'">
             <p data-testid="opening-stock-lock-reason">{{ lockReason }}</p>
             <p>所有期初保存均已停用，包括仅修改备注。后续请通过正常库存单据调整库存。</p>
-            <p v-if="activation.lockedAt">锁定时间：{{ activation.lockedAt }}</p>
+            <p v-if="activation.lockedAt">锁定时间：{{ formatDateTime(activation.lockedAt) }}</p>
           </template>
           <p v-else>确认当前账套的期初状态后才能编辑和保存，请等待加载或点击“刷新”重试。</p>
           </div>
@@ -16,7 +16,7 @@
       <ActionBar document-mode desk :actions="openingStockActions" @action="handleAction" />
     </header>
     <div class="opening-stock-table">
-      <TableCore whole-blank-rows fill-column="remark"
+      <TableCore :loading="loading" whole-blank-rows fill-column="remark"
         ref="table"
         kind="entry"
         test-id="opening-stock-table-core"
@@ -94,9 +94,9 @@
           </tr>
         </template>
         <template #overlay>
-          <div v-if="!rows.length" class="list-state-panel" data-testid="opening-stock-empty">
-            {{ loading ? "正在加载期初库存…" : "暂无期初库存。" }}
-          </div>
+          <AppEmpty variant="table" v-if="!rows.length" class="list-state-panel" data-testid="opening-stock-empty">
+            暂无期初库存。
+          </AppEmpty>
         </template>
       </TableCore>
     </div>
@@ -105,6 +105,8 @@
 </template>
 
 <script setup lang="ts">
+import { formatDateTime } from "../../../shared/ui-constitution/dateFormat"
+import AppEmpty from "../../../components/ui/AppEmpty.vue"
 import AppReferenceInput from "../../../components/ui/AppReferenceInput.vue";
 import FeedbackToast from "../../../components/FeedbackToast.vue";
 import EntryRowActions from "../../../components/EntryRowActions.vue";

@@ -1,3 +1,4 @@
+import { formatDecimal } from "../../shared/ui-constitution/numberFormat.ts"
 export function pushAvailability(kind: string, remaining: number) {
   const workOrder = kind === "workOrder";
   const receipt = kind === "receipt";
@@ -14,7 +15,7 @@ export function pushAvailability(kind: string, remaining: number) {
 export function quantityTotal(rows: readonly { remainingQty: string | number }[]) {
   let total = 0n;
   for (const { remainingQty } of rows) {
-    const text = typeof remainingQty === "number" ? remainingQty.toFixed(4) : remainingQty.trim();
+    const text = typeof remainingQty === "number" ? formatDecimal(remainingQty, "quantity", 4) : remainingQty.trim();
     if (!/^\d+(?:\.\d{1,4})?$/.test(text)) continue;
     const [whole, fraction = ""] = text.split(".");
     total += BigInt(whole) * 10000n + BigInt(fraction.padEnd(4, "0"));

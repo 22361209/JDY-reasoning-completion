@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppEmpty from "../../../components/ui/AppEmpty.vue"
 import ActionBar from "../../../components/ActionBar.vue"
 import { defineAction } from "../../../components/actions/actionRegistry"
 import AppSearchTagInput from "../../../components/ui/AppSearchTagInput.vue"
@@ -65,14 +66,14 @@ const display = computed(() => rows.value.map(r => ({
     <select v-model="basis"><option value="EXCLUDED">未税</option><option value="INCLUDED">含税</option></select>
     <select v-model="sort"><option value="ASC">升序</option><option value="DESC">降序</option></select>
   </header></template>
-  <TableCore fill-last class="master-grid" :test-id="side+'-compare'" :columns="columns" :rows="display"
+  <TableCore :loading="loading" fill-last class="master-grid" :test-id="side+'-compare'" :columns="columns" :rows="display"
     :row-key="r => r.mappingId" filter-scope="本页">
     <template #cell="{row,column}">{{ row[column.key] }}</template>
-    <template #overlay><span v-if="!rows.length" class="query-empty" role="status">
+    <template #overlay><AppEmpty variant="table" v-if="!rows.length" class="query-empty">
       <AppSearchEmpty :terms="loading || error || items.length ? [] : q" @clear="searchBox?.clear()">
-        {{ loading ? "加载中…" : error || (!product ? "请选择物料进行比价" : "暂无比价对照") }}
+        {{ error || (!product ? "请选择物料进行比价" : "暂无比价对照") }}
       </AppSearchEmpty>
-    </span></template>
+    </AppEmpty></template>
   </TableCore>
   </StandardListPage>
 </template>

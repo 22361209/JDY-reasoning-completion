@@ -109,7 +109,7 @@
       <section v-if="document.form.billNo || document.replenishmentError.value" class="purchase-return-replenishment-note" data-testid="purchase-return-replenishment-note">
         <strong data-testid="purchase-return-replenishment-status">{{ document.replenishmentStatusLabel.value }}</strong>
         <p v-if="document.replenishment.value?.message" data-testid="purchase-return-replenishment-message">{{ document.replenishment.value.message }}</p>
-        <p v-if="document.replenishment.value?.reviewedAt" data-testid="purchase-return-replenishment-record-summary">复核人：{{ document.replenishment.value.reviewedBy || '—' }} · {{ document.replenishment.value.reviewedAt }}</p>
+        <p v-if="document.replenishment.value?.reviewedAt" data-testid="purchase-return-replenishment-record-summary">复核人：{{ document.replenishment.value.reviewedBy || '—' }} · {{ formatDateTime(document.replenishment.value.reviewedAt) }}</p>
         <p v-if="document.replenishmentError.value && !document.replenishmentDialogOpen.value" class="purchase-return-replenishment-error" role="alert" data-testid="purchase-return-replenishment-panel-error">{{ document.replenishmentError.value }}</p>
         <button v-if="document.replenishmentError.value && !document.replenishmentDialogOpen.value" type="button" :disabled="document.replenishmentBusy.value" data-testid="purchase-return-replenishment-panel-retry" @click="document.refreshReplenishment">重新读取补齐状态</button>
       </section>
@@ -163,6 +163,7 @@
 </template>
 
 <script setup lang="ts">
+import { formatDateTime } from "../../../shared/ui-constitution/dateFormat"
 import PurchaseConflict from "../PurchaseConflict.vue";
 import { unitText } from "../../../app/tradeMath";
 import { snapshot, sourceError, sourceFx } from "../../../app/trade";

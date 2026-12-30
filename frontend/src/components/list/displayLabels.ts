@@ -162,13 +162,7 @@ export function auditLabel(field:keyof typeof auditLabels, value:unknown, module
   const names = {module:"模块", action:"动作", targetType:"对象", actorType:"主体"};
   return labelFor(auditLabels[field],value,"未知"+names[field]+"待核对");
 }
-// Preserve the wall time provided by the account, including PostgreSQL offset variants.
-export function displayTime(value:string | null | undefined) {
-  if (!value) return "";
-  // The numbering API can supply minute precision only. Pad seconds for consistent table alignment.
-  if (/^(\d{4}-\d\d-\d\d)[T ](\d\d:\d\d)$/.test(value)) return value.replace("T"," ") + ":00";
-  return value.replace(/^(\d{4}-\d\d-\d\d)[T ](\d\d:\d\d:\d\d)(?:\.\d+)?(?:Z|[+-]\d\d(?::?\d\d)?)?(?:\[[A-Za-z_]+\/[A-Za-z_]+\])?$/, "$1 $2");
-}
+export { formatDateTime as displayTime } from "../../shared/ui-constitution/dateFormat.ts";
 
 export function purposeLabel(value:string) {
   if (value === "TEST" || value === "测试" || value === "测试账套") return "测试账套";

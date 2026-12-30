@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppEmpty from "../../../components/ui/AppEmpty.vue"
 import { appFeedback } from "../../../components/ui/useAppFeedback.ts";
 import ActionBar from "../../../components/ActionBar.vue"
 import { defineAction } from "../../../components/actions/actionRegistry"
@@ -161,12 +162,12 @@ defineExpose({busy})
   </div>
 <small v-if="!p.operations.length">暂无工序</small></div></div>
 <div class="cost-grid"><div class="cost-bar"><strong>供应商现价对照</strong><small>人民币 · 已保存核价</small></div>
-<TableCore class="master-grid" test-id="cost-offers" fill-column="partnerName" :columns="offerColumns" :rows="offerRows"
+<TableCore :loading="busy" class="master-grid" test-id="cost-offers" fill-column="partnerName" :columns="offerColumns" :rows="offerRows"
   :row-key="row=>row.mappingId" :cell-title="(row,col)=>String(row[col.key]??'—')">
   <template #cell="{row,column}">
     <span :class="{over:['difference','rate'].includes(column.key) && high(row.difference)}">{{row[column.key]??'—'}}</span>
   </template>
-  <template #overlay><span v-if="!offers.length" class="query-empty">暂无供应商现价</span></template>
+  <template #overlay><AppEmpty variant="table" v-if="!offers.length" class="query-empty">暂无供应商现价</AppEmpty></template>
 </TableCore>
 </div>
 </template>

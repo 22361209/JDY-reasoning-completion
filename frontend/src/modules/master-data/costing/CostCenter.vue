@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import AppLoading from "../../../components/ui/AppLoading.vue"
+import AppEmpty from "../../../components/ui/AppEmpty.vue"
+import { formatDateTime } from "../../../shared/ui-constitution/dateFormat"
 import AppSearchTagInput from "../../../components/ui/AppSearchTagInput.vue"
 import AppSearchEmpty from "../../../components/ui/AppSearchEmpty.vue"
 import { matchesTerms } from "../../../components/ui/searchTerms.ts"
@@ -201,21 +204,21 @@ function savedGrade(g:Grade){gradeDialog.value="";gradeId.value=g.id;run(refresh
 <select v-model="rule.axis"><option value="STATE">状态</option><option v-if="rule.shape==='ROUND_TUBE'" value="OD">外径</option><option v-if="rule.shape==='SHEET_STAMPING'" value="SHEET_THICKNESS">板厚</option><option v-else value="WALL_THICKNESS">壁厚</option></select>
 <template v-if="rule.axis!=='STATE'"><input v-model.trim="rule.lo" placeholder="大于" size="6"><input v-model.trim="rule.hi" placeholder="不超过" size="6"></template>
 <input v-model.trim="rule.extraKg" size="8" placeholder="加价"><span><input type="checkbox" v-model="rule.enabled"> 启用</span><button @click="rule=undefined">返回基价</button></div>
-<TableCore class="master-grid" test-id="steel-rules" fill-column="range" :columns="ruleColumns" :rows="ruleRows"
+<TableCore :loading="busy" class="master-grid" test-id="steel-rules" fill-column="range" :columns="ruleColumns" :rows="ruleRows"
   :row-key="row=>row.rule.id" :cell-title="(row,col)=>row[col.key]">
   <template #cell="{row,column}">
     <AppButton size="xs" variant="link" v-if="column.key==='actions'" :disabled="!!rule || busy" @click="edit(row.rule)">调整</AppButton>
     <template v-else>{{row[column.key]}}</template>
   </template>
-  <template #overlay><span v-if="!ruleRows.length" class="query-empty">{{busy?'加载中…':'暂无加价规则'}}</span></template>
+  <template #overlay><AppEmpty variant="table" v-if="!ruleRows.length" class="query-empty">暂无加价规则</AppEmpty></template>
 </TableCore>
 </div>
 <div v-if="preview" class="cost-grid impact">
 <div class="cost-bar pinned"><strong>{{ market?.grade.code }} · {{ market?.grade.name }} · 调价影响 · {{preview.impacts.length}} 项</strong><ActionBar desk :actions="[defineAction('confirm', { label: '确认生效', enabled: !!reason && !busy, run: () => run(confirmMarket) })]" /></div>
-<TableCore class="master-grid" test-id="market-impact" fill-column="name" :columns="impactColumns" :rows="impacts"
+<TableCore :loading="busy" class="master-grid" test-id="market-impact" fill-column="name" :columns="impactColumns" :rows="impacts"
   :row-key="row=>row.productId" :cell-title="(row,col)=>row[col.key]">
   <template #cell="{row,column}"><span :class="{over:column.key==='change' && high(row.percent)}">{{row[column.key]}}</span></template>
-  <template #overlay><span v-if="!impacts.length" class="query-empty">无受影响物料</span></template>
+  <template #overlay><AppEmpty variant="table" v-if="!impacts.length" class="query-empty">无受影响物料</AppEmpty></template>
 </TableCore>
 </div></div>
 <div v-else class="cost-grid">
@@ -224,20 +227,20 @@ function savedGrade(g:Grade){gradeDialog.value="";gradeId.value=g.id;run(refresh
 <select v-model="shape"><option value="">全部形态</option><option v-for="(s,id) in shapes" :key="id" :value="id">{{s}}</option></select>
 <select v-model="filter"><option value="">全部牌号</option><option v-for="g in grades" :key="g.id" :value="g.id">{{g.code}}</option></select>
 <select v-model="status"><option value="">全部状态</option><option v-for="s in ['正常','待补行情','供应商超标','原核价异常','算重待修复']" :key="s">{{s}}</option></select><small class="end">人民币 · 元/件</small></div>
-<TableCore class="master-grid" test-id="bulk-cost" fill-column="name" :columns="bulkColumns" :rows="bulkRows"
+<TableCore :loading="busy" class="master-grid" test-id="bulk-cost" fill-column="name" :columns="bulkColumns" :rows="bulkRows"
   :row-key="row=>row.id" :row-attrs="openCard" row-class="pick" :cell-title="(row,col)=>String(row[col.key]??'')">
   <template #cell="{row,column}">
     <span :class="{over:column.key==='label' ? row.label!=='正常' : row.over && ['difference','rate'].includes(column.key)}">{{ row[column.key] }}</span>
   </template>
-  <template #overlay><span v-if="!bulkRows.length" class="query-empty"><AppSearchEmpty :terms="busy ? [] : keyword" @clear="searchBox?.clear()">{{busy?'加载中…':'暂无匹配的物料卡'}}</AppSearchEmpty></span></template>
+  <template #overlay><AppEmpty variant="table" v-if="!bulkRows.length" class="query-empty"><AppSearchEmpty :terms="busy ? [] : keyword" @clear="searchBox?.clear()">暂无匹配的物料卡</AppSearchEmpty></AppEmpty></template>
 </TableCore>
 </div>
 <GradeDialog v-if="gradeDialog" :grade="gradeDialog==='edit'?market?.grade:undefined" @close="gradeDialog=''" @saved="savedGrade"/>
 <CostDialog v-if="selected" :dirty="dirty" :busy="editor?.busy" wide title="算重与核价" @close="close"><CostCardEditor ref="editor" :product="selected.productId" :code="selected.code" :name="selected.name" :spec="selected.spec" @dirty="dirty=$event" @saved="run(refresh)"/></CostDialog>
 <CostDialog v-if="audit && rights.manage" title="调价审计" @close="closeAudit">
-<div v-if="auditLoading" role="status">加载中…</div>
+<AppLoading v-if="auditLoading" variant="spinner" />
 <div v-else-if="auditError" role="alert" class="error">{{auditError}}</div>
-<div v-for="e in audit" :key="e.revision" class="cost-box"><strong>{{e.reason}}</strong>　{{e.operator}} · {{new Date(e.operatedAt).toLocaleString()}}
+<div v-for="e in audit" :key="e.revision" class="cost-box"><strong>{{e.reason}}</strong>　{{e.operator}} · {{formatDateTime(e.operatedAt)}}
 <div v-if="e.payload?.rule">调整 {{e.payload.rule.stateCode}} · {{axes[e.payload.rule.axis]}}　{{e.payload.rule.enabled?e.payload.rule.extraKg+' 元/kg':'停用'}}</div>
 <div v-else-if="e.action==='MARKET'">{{e.before?.baseKg??'—'}} → {{e.after?.baseKg??'—'}} 元/kg</div></div>
 <div class="cost-row"><button :disabled="page===1 || auditLoading" @click="history(page-1)">上一页</button>{{page}}<button :disabled="audit.length<25 || auditLoading" @click="history(page+1)">下一页</button></div>

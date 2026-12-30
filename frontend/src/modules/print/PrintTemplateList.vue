@@ -27,7 +27,7 @@
       <AppButton variant="secondary" type="button" @click="target=undefined">取消</AppButton>
       <AppButton variant="primary" type="submit" :disabled="busy || !name.trim() || (creating && inactive)">确定</AppButton>
     </form>
-    <TableCore test-id="print-template-grid" table-label="打印模板" layout-key="settings:print-templates"
+    <TableCore :loading="busy" test-id="print-template-grid" table-label="打印模板" layout-key="settings:print-templates"
       :columns="columns" :rows="rows" :row-key="row=>row.templateCode" :filter-value="cell" fill-width :min-width="780">
       <template #cell="{ row, column }">
         <template v-if="column.key==='name'">
@@ -53,12 +53,13 @@
         <template v-else>{{ cell(row,column) }}</template>
       </template>
       <template #overlay>
-        <span v-if="!rows.length" class="query-empty" role="status">{{ busy ? "加载中…" : "当前范围暂无模板" }}</span>
+        <AppEmpty variant="table" v-if="!rows.length" class="query-empty">当前范围暂无模板</AppEmpty>
       </template>
     </TableCore>
   </StandardListPage>
 </template>
 <script setup lang="ts">
+import AppEmpty from "../../components/ui/AppEmpty.vue"
 import {computed,ref,nextTick,watch} from "vue";
 import type {PrintTemplateConfig as Template} from "../../services/documentApi";
 import StandardListPage from "../../components/StandardListPage.vue";

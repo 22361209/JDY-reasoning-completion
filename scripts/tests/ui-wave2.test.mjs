@@ -32,11 +32,11 @@ test("quantity summaries do not inherit a hidden currency, money summaries retai
   assert.equal(summary.listSummaryFooterValue("amount", group), "43.00");
 });
 
-test("list time is the recorded local time and leaves identifiers intact", () => {
+test("list time uses the account zone and leaves identifiers intact", () => {
   for (const field of ["operatedAt", "updatedAt"]) {
-    for (const zone of ["+08:00", ".987654Z", "-0600"]) {
+    for (const [zone,hour] of [["+08:00","07"], [".987654Z","15"], ["-0600","21"]]) {
       const row = { [field]: "2026-12-27T07:08:09" + zone };
-      assert.equal(cellValue(row, { field }), "2026-12-27 07:08:09");
+      assert.equal(cellValue(row, { field }), "2026-12-27 "+hour+":08:09");
       assert.equal(cellValue({code:row[field]}, {field:"code"}), row[field]);
     }
   }
