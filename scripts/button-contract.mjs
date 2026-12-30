@@ -1,13 +1,32 @@
 import { readFileSync } from "node:fs"
 
 const baseline = JSON.parse(readFileSync(new URL("../config/button-legacy-baseline.json", import.meta.url)))
-const rawExceptions = new Set([
-  "app/App.vue", "components/EntryRowActions.vue", "modules/quality/DrawingBalloonCanvas.vue",
-  "modules/production/welding-sop-core/SopPhoto.vue",
-  "modules/print/PrintLayoutEditor.vue", "modules/print/PrintTemplateDesigner.vue"
+// One exemption per existing responsibility. Never exempt an entire file, even
+// inside components/ui. ActionBar's three buttons remain in the tracked budget.
+const nativeControls = new Map([
+  ["components/ui/AppButton.vue",["app-button menu-trigger","app-button"]],
+  ["components/ui/ModalClose.vue",["modal-close"]],
+  ["components/EntryRowActions.vue",["emit('add')","emit('remove')"]],
+  ["app/App.vue",[
+    "navCollapsed = !navCollapsed","selectModule(module.name)","selectWorkTab(tab.id)",
+    "switchAccountSetFromMenu","openAccountSetSettings","closeShellMenus(); passwordChangeDialogRef?.openPasswordDialog()",
+    "switchWorkspace()","logoutCurrentUser","closeNavigation","layout()","openEntry(apiTokensEntry)",
+    "openEntry(entry)","openQueryEntry(entry)","selectWorkTab('home')","scrollTabs(-1)","selectWorkTab(tab.id)",
+    "requestTabClose(tab.id)","scrollTabs(1)","tabs.clearOverflow","tabs.cancelClose","closePendingTabWithoutSaving"
+  ]],
+  ["modules/quality/DrawingBalloonCanvas.vue",["rotate","zoom(0.75)","zoom(1.5)","fit"]],
+  ["modules/production/welding-sop-core/SopPhoto.vue",["select(i)"]],
+  ["modules/print/PrintLayoutEditor.vue",[
+    "preset(key)","rotate","p.copyLabels.splice(i,1);p.copies--;edit()","p.copyLabels.push('第 '+(++p.copies)+' 联');edit()",
+    "handle(l.header.fields,i)","handle(t.columns,i)","handle(s.slots,i)","s.slots.splice(i,1);edit()","add"
+  ]],
+  ["modules/print/PrintTemplateDesigner.vue",[
+    "emit('copy')","upgrade","handle(layout.header.fields,i)","balance","handle(layout.table.columns,i)",
+    "handle(layout.signatures.slots,i)","addSignatures","collapsed=!collapsed","load(bill)","bill=''; load('')",
+    "large=true","compare(r.revisionNo)"
+  ]]
 ])
 const legacy = /(?<![\w-])(?:uc-btn|erp-settings-button|primary-action|danger-action|qw-primary|mw-primary|sp-danger|kit-link|doc-link|grid-link)(?![\w-])/g
-const tags = /<(button|app-?button)(?=[\s/>])(?:[^>"']|"[^"]*"|'[^']*')*>/gi
 const hex = /#(?:[\da-f]{8}|[\da-f]{6}|[\da-f]{3,4})\b/gi
 function brand(value) {
   const digits = value.slice(1)
@@ -20,6 +39,64 @@ function broken(css) {
   return [...css.matchAll(/\bopacity\s*:\s*([\d.]+)(%?)/gi)].some(([,n,unit]) => +n < (unit ? 90 : .9))
 }
 
+function disabledButton(selector) {
+  const target=selector.replace(/\s+&/g,"").replace(/:(?:not|has)\([^)]*\)/gi,"")
+    .replace(/:(?:is|where)\(([^()]*)\)(:disabled|\[disabled\])?/gi,
+      (_,list,state="")=>list.split(",").map(item=>item+state).join(","))
+  return target.split(",").some(part=>{
+    if (part.includes("::placeholder")) return false
+    const disabled=part.search(/:disabled\b|\[disabled\]/i)
+    if (disabled<0) return false
+    const element=part.slice(0,disabled).trim().split(/[\s>+~]+/).at(-1)
+    return !/^(?:input|textarea|select|option|fieldset)(?![\w-])/i.test(element)
+  })
+}
+
+function attributes(tag) {
+  const attrs=new Map()
+  for (const [,key,,quoted,bare] of tag.matchAll(/\s+([^\s=/>]+)(?:\s*=\s*(?:(["'])(.*?)\2|([^\s>]+)))?/gs))
+    attrs.set(key.toLowerCase(),quoted ?? bare ?? "")
+  return attrs
+}
+
+function decode(text) {
+  return text.replace(/&times;|&#(x[\da-f]+|\d+);/gi,(_,digits)=>{
+    if (!digits) return "×"
+    const n=/^x/i.test(digits) ? parseInt(digits.slice(1),16) : Number(digits)
+    return n<=0x10ffff ? String.fromCodePoint(n) : "\ufffd"
+  })
+}
+
+// Keep the same footer object across intervening wrappers, and discard it when
+// that container closes. Attribute quotes may themselves contain '>' in Vue.
+function* buttons(text) {
+  const stack=[]
+  const elements=/<(\/?)([a-z][\w.-]*)(?=[\s/>])(?:[^>"']|"[^"]*"|'[^']*')*>/gi
+  for (const match of text.matchAll(elements)) {
+    const [tag,closing,raw]=match
+    const name=raw.toLowerCase()
+    if (closing) {
+      const index=stack.findLastIndex(frame=>frame.name===name)
+      if (index>=0) stack.length=index
+      continue
+    }
+    const parent=stack.at(-1)
+    if (/^(?:button|app-?button)$/.test(name)) {
+      const start=match.index+tag.length
+      const end=tag.endsWith("/>") ? -1 : text.indexOf("</"+raw+">",start)
+      const body=end<0 ? "" : text.slice(start,end)
+      yield {tag,body,attrs:attributes(tag),index:match.index,footer:parent?.footer,modal:parent?.modal}
+      continue
+    }
+    if (tag.endsWith("/>") || /^(?:input|br|img|hr|source|area|col|link|meta|wbr)$/.test(name)) continue
+    const attrs=attributes(tag)
+    const classes=attrs.get("class") ?? ""
+    const modal=/dialog|modal/.test(name) || /^(?:alert)?dialog$/i.test(attrs.get("role")) || /modal|dialog/i.test(classes)
+    const footer=name==="footer" || /dialog-actions|footer|modal-actions|settings-actions/i.test(classes)
+    stack.push({name,modal:modal || parent?.modal,footer:parent?.footer ?? (footer ? {} : undefined)})
+  }
+}
+
 // Only three kinds of existing debt have a budget. Every other violation fails
 // immediately, even in a file with exempt native controls.
 export function buttonContract(path, clean, report) {
@@ -30,9 +107,18 @@ export function buttonContract(path, clean, report) {
     counts[rule] = (counts[rule] ?? 0) + 1
     if (counts[rule] > (allowed[rule] ?? 0)) report(rule, match)
   }
-  if (!rawExceptions.has(file) && !file.startsWith("components/ui/")) {
-    for (const match of clean.matchAll(/<button(?=[\s/>])(?:[^>"']|"[^"]*"|'[^']*')*>|\b(?:h|createElement|createVNode)\s*\(\s*["']button["']/gi))
-      count("raw-button-tag", match)
+  const exemptions=[...(nativeControls.get(file) ?? [])]
+  const handles=new Set()
+  for (const match of clean.matchAll(/<button(?=[\s/>])(?:[^>"']|"[^"]*"|'[^']*')*>|\b(?:h|createElement|createVNode)\s*\(\s*["']button["']/gi)) {
+    const attrs=attributes(match[0])
+    const primitive=file==="components/ui/AppButton.vue" || file==="components/ui/ModalClose.vue"
+    const key=primitive ? attrs.get("class") : attrs.get("@click") ?? attrs.get("@click.stop") ?? attrs.get("v-bind")
+    const i=exemptions.indexOf(key)
+    if (i<0) count("raw-button-tag",match)
+    else {
+      exemptions.splice(i,1)
+      if (key.startsWith("handle(")) handles.add(match.index)
+    }
   }
   for (const match of clean.matchAll(legacy)) count("legacy-button-class", match)
 
@@ -54,8 +140,7 @@ export function buttonContract(path, clean, report) {
       const index = offset + match.index
       if (/(?:button|\bbtn\b|data-kind|data-action|\.primary\b|\.danger\b)/i.test(selector) || selector.match(legacy))
         colors(declarations,index)
-      const target = selector.replace(/:(?:not|has)\([^)]*\)/g,"")
-      if (!target.includes("::placeholder") && /:disabled\b|\[disabled\]/i.test(target) && broken(declarations))
+      if (broken(declarations) && disabledButton(selector))
         report("broken-disabled-style",{ index, 0:declarations })
       if (boundary === "{") parents.push(body.slice(split).trim())
       else parents.pop()
@@ -68,29 +153,31 @@ export function buttonContract(path, clean, report) {
     styles(clean,0)
   }
 
-  const lower = clean.replace(/[A-Z]/g, c => c.toLowerCase())
-  let previous
-  for (const match of clean.matchAll(tags)) {
-    const [tag,name] = match
-    const start = match.index + tag.length
-    const end = tag.endsWith("/>") ? -1 : lower.indexOf("</"+name.toLowerCase()+">",start)
-    const body = end < 0 ? "" : clean.slice(start,end)
-    const label = body.replace(/<[^>]+>/g,"").trim()
-    const whole = { index: match.index, 0: tag+body }
+  if (!/<(?:button|app-?button)(?=[\s/>])/i.test(clean)) return counts
+  for (const {tag,body,attrs,index,footer,modal} of buttons(clean)) {
+    const whole={index,0:tag+body}
+    const label=decode(body.replace(/<[^>]+>/g,"")).trim()
+    const disabled=[...attrs].some(([key,value])=>/^(?:(?:v-bind)?:)?(?:disabled|loading)$/.test(key)
+      && (!key.includes(":") || !/^(?:false|null|undefined|0)$/.test(value.trim())))
     for (const style of tag.matchAll(/\bstyle\s*=\s*(?:"[^"]*"|'[^']*')/gi))
-      colors(style[0],match.index + style.index)
-    if (/^(?:×|✕|&times;|&#(?:215|10005|x(?:d7|2715));)$/i.test(label) ||
-        /[×✕]/.test(label) && /(?:aria-label|title)=["']关闭/.test(tag))
+      colors(style[0],index + style.index)
+    for (const [key,value] of attrs) {
+      if (!disabled || !/^(?:(?:v-bind)?:)?style$/.test(key)) continue
+      const css=value.replace(/['"]/g,"").replace(/borderStyle/g,"border-style").replace(/backgroundColor/g,"background-color")
+        .replace(/\bopacity\s*:\s*[^,;{}?]+\?\s*/gi,"opacity:")
+      if (broken(css)) report("broken-disabled-style",whole)
+    }
+    const close=[...attrs].some(([key,value])=>/^(?:(?:v-bind)?:)?(?:aria-label|title)$/.test(key) && /^\s*['"\x60]?\s*关闭/.test(value))
+    const icon=/<(?:svg|img|i|[\w-]*icon)\b/i.test(body) || attrs.has("icon") || attrs.has(":icon") || !label
+    if (/^[×✕]$/.test(label) || close && (/[×✕]/.test(label) || modal && icon))
       report("handwritten-modal-close",whole)
-    const handle = /^modules\/print\/Print(?:TemplateDesigner|LayoutEditor)\.vue$/.test(file) && /\bhandle\(/.test(tag) && label==="⋮⋮"
-    if (!handle && /[⌄⌃⧉⊕⚙]|⋮⋮|\p{Extended_Pictographic}|\p{Regional_Indicator}/u.test(label))
+    if (!(handles.has(index) && label==="⋮⋮") && /[⌄⌃⧉⊕⚙]|⋮⋮|\p{Extended_Pictographic}|\p{Regional_Indicator}/u.test(label))
       report("button-glyph-icon",whole)
-    if (previous && /^(取消|关闭|我已保存)$/.test(label) &&
-        !/<\/(?:footer|div|form|dialog|section|nav)\b/i.test(clean.slice(previous.end,match.index)) &&
-        /<(?:footer\b|[^>]+\bclass=["'][^"']*(?:dialog-actions|footer|modal-actions|settings-actions))/i.test(clean.slice(0,previous.index).split(/<\/(?:footer|dialog)>/i).at(-1)))
-      report("reversed-dialog-footer",{ index:previous.index, 0:clean.slice(previous.index,start+body.length) })
-    previous = /\b(?:class|variant|data-kind)\s*=\s*["'][^"']*\b(?:primary|confirm|danger)\b/i.test(tag) || /^(?:确定|确认|保存|提交)/.test(label)
-      ? { index:match.index, end:start+body.length } : undefined
+    if (!footer) continue
+    if (footer.confirm && /^(取消|关闭|我已保存)$/.test(label))
+      report("reversed-dialog-footer",{index:footer.confirm.index,0:clean.slice(footer.confirm.index,index+whole[0].length)})
+    if (/\b(?:class|variant|data-kind)\s*=\s*["'][^"']*\b(?:primary|confirm|danger)\b/i.test(tag) || /^(?:确定|确认|保存|提交)/.test(label))
+      footer.confirm=whole
   }
   return counts
 }

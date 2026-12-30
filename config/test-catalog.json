@@ -88119,7 +88119,7 @@
     },
     "scripts/tests/ui-wave2.test.mjs": {
       "count": 87,
-      "sha256": "f3df06a2c16776b6bdbbb05bcab1aa1d002a918ca669b1eaa44602fe0768a576"
+      "sha256": "7f241b75758770e8d8bd049d2c3f5d22aeb327a9809de227a9cb8c339d815a17"
     },
     "scripts/tests/ui402.test.mjs": {
       "count": 11,
@@ -88158,12 +88158,12 @@
       "sha256": "ede047ebdaa73817a9f19036c5ac25c650243dfec7dc47eb659d46c1ac23a1da"
     },
     "scripts/tests/button-components.test.mjs": {
-      "count": 5,
-      "sha256": "26aa25dc00938cf373151e8905cb71bed91390570ce54bdb90bf0cc5f8d8d3a4"
+      "count": 7,
+      "sha256": "eba39f993783a45935b074298330bb913bf0d8819fea927020a838bce2cf8a3f"
     },
     "scripts/tests/global-button.test.mjs": {
-      "count": 7,
-      "sha256": "db9c8f68be2ae5fde1415664c64f206906e2ce0a56b29a809da2eb17507bb086"
+      "count": 12,
+      "sha256": "adfdd51ef34f2ad5e430060075bfaf4c1c7305c5d5c58078bd2baedc3af5b84d"
     }
   }
 }

@@ -1692,7 +1692,7 @@ test("mobile collaboration protects in-flight edits and reserves 44px close targ
     assert.match(bell,new RegExp('<[^>]+v-model="'+field+'"[^>]+:disabled="busy"'));
   for(const action of ["read","cancel","complete"])
     assert.ok(bell.includes(`:disabled="busy" @click="change(t,'${action}')"`));
-  assert.match(bell,/\.doc-toast\.co-toast button\s*\{[^}]*min-width:\s*44px;\s*min-height:\s*44px/);
+  assert.match(bell,/\.doc-toast\.co-toast\[data-mobile=true\] > button\.modal-close\s*\{[^}]*min-width:\s*44px;\s*min-height:\s*44px;\s*width:\s*44px;\s*height:\s*44px/);
   assert.match(bell,/\.co-panel\.co-form\[data-mobile=true\] button.modal-close.modal-close\s*\{[^}]*min-height:\s*44px;\s*padding:\s*0/);
 });
 

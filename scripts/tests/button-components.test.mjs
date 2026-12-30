@@ -16,12 +16,17 @@ import ControlIcon from "/src/components/ui/ControlIcon.vue"
 import DialogFooter from "/src/components/ui/DialogFooter.vue"
 import PaginationBar from "/src/components/ui/PaginationBar.vue"
 import ModalClose from "/src/components/ui/ModalClose.vue"
+import Bell from "/src/modules/collaboration/Bell.vue"
+import { collaborationKey } from "/src/modules/collaboration/collaboration"
+import StandardDocPage from "/src/components/StandardDocPage.vue"
 import ActionConfirm from "/src/components/ActionConfirm.vue"
 import "/src/styles/tokens.css"
 import "/src/styles/base.css"
 import "/src/styles/workspace.css"
 import "/src/styles/shell.css"
 import "/src/modules/production/welding-sop-core/welding.css"
+const message = ref(""), sequence = ref({current:1,total:3,busy:false,go:n=>sequence.value.current=n})
+window.notify = () => message.value="已发送"
 const app = createApp({
   setup() {
     const current = ref(1), dialog = ref()
@@ -39,12 +44,19 @@ const app = createApp({
       }),
       ...["list","record"].map(mode=>h(PaginationBar,{mode,current:current.value,pages:3,onChange:n=>current.value=n},()=>String(current.value))),
       h(ActionConfirm,{ref:dialog}),
+      h(Bell,{user:"fixture",account:"fixture",mobile:true}),
+      h(StandardDocPage,{title:"测试单据",statusLabel:"草稿",statusClass:"",dirty:false}),
       ...["primary","danger"].map(v=>button("secondary","打开"+v,{onClick:()=>dialog.value.ask("操作",true,v)})),
       h("div",{class:"welding"},[h("section",button("secondary","正文")),h("div",{class:"action-bar doc-toolbar"},[button("primary","保存")])])
     ]
   }
 })
-for (const [name,component] of Object.entries({AppButton,ControlIcon,DialogFooter,ModalClose})) app.component(name,component)
+app.provide("recordSequence",sequence)
+app.provide(collaborationKey,{
+  count:ref(0),drawer:ref(false),compose:ref(false),link:ref(),message,candidates:ref([]),
+  pending:ref(false),writing:ref(false),revision:ref(0),scope:ref("fixture")
+})
+for (const [name,component] of Object.entries({AppButton,ControlIcon,DialogFooter,ModalClose,PaginationBar})) app.component(name,component)
 app.mount("#fixture")
 `
 let browser, page
@@ -57,7 +69,7 @@ before(async()=>{
   browser = await chromium.launch()
   page = await browser.newPage()
   page.setDefaultTimeout(2500)
-  await page.setContent('<main class="erp-shell"><section class="workbench content-area" id="fixture"></section></main>')
+  await page.setContent('<main class="erp-shell"><aside></aside><section class="workbench content-area" id="fixture"></section></main>')
   await page.addStyleTag({content:output.find(item=>item.fileName.endsWith(".css")).source})
   await page.addScriptTag({content:output.find(item=>item.type==="chunk").code})
 })
@@ -105,7 +117,7 @@ test("DialogFooter 固定辅助、取消、确认，ActionConfirm 复用原因�
 })
 
 test("PaginationBar 列表及连续翻页共享边界、页码与跳转事件",async()=>{
-  const get = name=>page.getByRole("button",{name,exact:true})
+  const get = name=>page.locator("#fixture > .pagination-controls").getByRole("button",{name,exact:true})
   for (const name of ["上一页","上一张","首张"]) assert.ok(await get(name).isDisabled())
   await get("下一页").click()
   assert.ok(await get("上一张").isEnabled())
@@ -119,5 +131,28 @@ test("焊接正文仅窄屏使用触屏尺寸，动作条始终 32px",async()=>{
   for (const width of [1440,640]) {
     await page.setViewportSize({width,height:800})
     assert.deepEqual(await page.locator(".welding button").evaluateAll(nodes=>nodes.map(n=>n.offsetHeight)),[width===640?44:32,32])
+  }
+})
+
+test("手机协同提示 Teleport 到 body 后关闭热区保持 44×44",async()=>{
+  await page.setViewportSize({width:390,height:844})
+  await page.evaluate(()=>window.notify())
+  const close=page.locator("body > .co-toast > button.modal-close")
+  assert.deepEqual(await close.evaluate(el=>[el.offsetWidth,el.offsetHeight]),[44,44])
+  await close.click()
+  await close.waitFor({state:"detached"})
+})
+
+test("单据顶栏首末张禁用翻页按钮高 32px、透明无框且保留禁用光标",async()=>{
+  await page.setViewportSize({width:1440,height:900})
+  const pager=page.locator(".standard-doc .document-command-actions > .uc-pager")
+  for (const labels of [["首张","上一张"],["下一张","末张"]]) {
+    await pager.evaluate(el=>Promise.all(el.getAnimations({subtree:true}).map(a=>a.finished)))
+    const actual=await pager.locator("button:disabled").evaluateAll(nodes=>nodes.map(el=>{
+      const style=getComputedStyle(el)
+      return [el.ariaLabel,el.offsetHeight,style.backgroundColor,style.borderWidth,style.color,style.cursor]
+    }))
+    assert.deepEqual(actual,labels.map(label=>[label,32,"rgba(0, 0, 0, 0)","0px","rgb(100, 116, 139)","not-allowed"]))
+    await pager.getByRole("button",{name:labels[0]==="首张"?"末张":"首张"}).click()
   }
 })

@@ -341,7 +341,7 @@ async function jump(t:Task,origin:TaskSection=box.value){
       <button :disabled="pending||(!l.eligible&&!l.watching)" @click="c.toggle(l)">{{stateName(l)}}{{l.watching?' · 取消':''}}</button></article>
   </div>
 </div>
-<div v-if="message" role="status" class="doc-toast co-toast" @click.stop>
+<div v-if="message" role="status" class="doc-toast co-toast" :data-mobile="mobile" @click.stop>
   {{ message }} <ModalClose inline aria-label="关闭提示" @close="message=''" />
 </div>
 </Teleport>
@@ -372,7 +372,7 @@ async function jump(t:Task,origin:TaskSection=box.value){
 .people small{margin-left:auto}
 .quiet{padding:24px;text-align:center}
 .doc-toast.co-toast{z-index:5200;pointer-events:auto;box-sizing:border-box;left:50%;transform:translateX(-50%)}
-.doc-toast.co-toast button{min-width:44px;min-height:44px;cursor:pointer}
+.doc-toast.co-toast[data-mobile=true] > button.modal-close{min-width:44px;min-height:44px;width:44px;height:44px}
 .co-list article .remark{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere;white-space:pre-wrap}
 .co-list article .remark.expanded{display:block;max-height:10em;overflow:auto;overscroll-behavior:contain}
 .co-list article button.co-expand{
