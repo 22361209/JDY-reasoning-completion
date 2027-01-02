@@ -565,7 +565,8 @@ class ImportHttpTest extends HttpSecurityFixture {
         mvc.perform(delete(legacy).param("expectedId",legacyId).param("expectedVersion",legacyVersion.toString()).session(other).header(HEADER,targetId)).andExpect(status().isOk());
         assertThat(raw.queryForObject("SELECT count(*) FROM md_product_oe WHERE oe_no='OLD-1'",Integer.class)).isZero();
         assertThat(raw.queryForObject("SELECT count(*) FROM sales_catalog_profile",Integer.class)).isZero();
-        String fit="/api/master-data/fitment/products/"+raw.queryForObject("select id from md_product where code='CP-001'",UUID.class);
+        var fitProductId=raw.queryForObject("select id from md_product where code='CP-001'",UUID.class);
+        String fit="/api/master-data/fitment/products/"+fitProductId;
         mvc.perform(get(fit)).andExpect(status().isUnauthorized());
         mvc.perform(get(fit).session(other)).andExpect(status().isConflict()).andExpect(header().string("X-Account-Conflict","true"));
         mvc.perform(get(fit).session(other).header(HEADER,id)).andExpect(status().isConflict());
@@ -610,7 +611,7 @@ class ImportHttpTest extends HttpSecurityFixture {
         mvc.perform(put(fit).session(other).header(HEADER,targetId).contentType("application/json").content(data))
             .andExpect(status().isConflict());
         String patchUrl="/api/master-data/product/CP-001";
-        String promote="{\"version\":1,\"changes\":{\"oeNo\":\"００Ｂ\"}}";
+        String promote="{\"expectedId\":\""+fitProductId+"\",\"version\":1,\"changes\":{\"oeNo\":\"００Ｂ\"}}";
         String grant="UPDATE sys_permission SET enabled=? WHERE permission_code='master.fitment.manage' AND role_id=(SELECT id FROM sys_role WHERE code='ADMIN')";
         try {
             platform.update(grant,false);
@@ -1034,7 +1035,9 @@ class ImportHttpTest extends HttpSecurityFixture {
                 .content(json.writeValueAsString(Map.of("code","\t" + code + " ")))).andExpect(status().isCreated());
             assertThat(db.queryForObject("SELECT code FROM md_unit WHERE code=?",String.class,code)).isEqualTo(code);
         }
-        partnerWrite(user,account,"/api/master-data/unit/a","{\"version\":0,\"changes\":{\"decimalPlaces\":3}}",200);
+        var unitId=db.queryForObject("SELECT id FROM md_unit WHERE code='a'",UUID.class);
+        partnerWrite(user,account,"/api/master-data/unit/a",json.writeValueAsString(
+            Map.of("expectedId",unitId,"version",0,"changes",Map.of("decimalPlaces",3))),200);
         assertThat(db.queryForList("SELECT decimal_places FROM md_unit WHERE code IN ('a','A') ORDER BY decimal_places",
             Integer.class)).containsExactly(0,3);
         assertThat(db.queryForObject("SELECT oe_key_v1('ａ-１')",String.class)).isEqualTo("A1");

@@ -892,8 +892,10 @@ class ProductPresetGovernanceTest extends BomTestFixture {
         rejects(400,()->master.delete("warehouse","W391",null));
         rejects(409,()->master.delete("warehouse","W391",1L,id(warehouse)));
         master.delete("warehouse","W391",0L,id(warehouse));
+        assertThat(str("SELECT count(*) FROM md_warehouse WHERE code='W391'")).isEqualTo("0");
         assertThat(str("SELECT count(*) FROM sys_operation_log WHERE action_code='DELETE' AND target_no='W391' AND success")).isEqualTo("1");
         var replacement=master.create("warehouse",Map.of("code","W391","name","同码新仓"));
+        assertThat(str("SELECT count(*) FROM md_warehouse WHERE code='W391'")).isEqualTo("1");
         rejects(400,()->master.delete("warehouse","W391",0L));
         rejects(409,()->master.delete("warehouse","W391",0L,id(warehouse)));
         assertThat(str("SELECT id::text FROM md_warehouse WHERE code='W391'")).isEqualTo(id(replacement));
@@ -901,7 +903,6 @@ class ProductPresetGovernanceTest extends BomTestFixture {
         var original=master.create("productCategory",Map.of("code","521","name","原名校验"));
         when(session.currentAccountSet()).thenReturn(firstTenant);
         when(session.isAuthenticated()).thenReturn(true);
-        assertThat(str("SELECT count(*) FROM md_warehouse WHERE code='W391'")).isEqualTo("0");
         TenantContext.clear();
         var conflict=http.perform(patch("/api/master-data/productCategory/521").header("X-Account-Set-Id",firstTenant.get("id"))
             .sessionAttr(CurrentSessionService.SESSION_USERNAME,user).contentType("application/json")

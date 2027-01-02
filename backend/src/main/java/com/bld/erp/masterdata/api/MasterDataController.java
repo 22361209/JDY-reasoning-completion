@@ -344,7 +344,7 @@ public class MasterDataController {
     private Map<String, Object> updateProductName(String code, JsonNode body) {
         // Legacy PUT goes through the same draft-only, versioned update as the editor.
         var request = CREATE_REQUEST_MAPPER.createObjectNode();
-        request.set("expectedId", body.get("expectedId"));
+        if (body.has("expectedId")) request.set("expectedId", body.get("expectedId"));
         request.set("version", body.has("expectedVersion") ? body.get("expectedVersion") : body.get("version"));
         var changes = request.putObject("changes");
         changes.set("name", body.get("name"));

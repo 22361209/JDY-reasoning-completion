@@ -92,25 +92,27 @@ class BusinessParamsTest extends HttpSecurityFixture {
     }
 
     private void patchProduct(String value,int expected) throws Exception {
-        var version=db.queryForObject("select version from md_product where code='CP-001'",Long.class);
+        var target=db.queryForMap("select id,version from md_product where code='CP-001'");
         mvc.perform(patch(PRODUCT).session(session).header(HEADER,id).contentType("application/json").content("""
-            {"version":%d,"changes":{"purchaseOverReceiptPctOverride":%s,"productionOverCompletionPctOverride":%s}}
-            """.formatted(version,value,value))).andExpect(status().is(expected));
+            {"expectedId":"%s","version":%d,"changes":{"purchaseOverReceiptPctOverride":%s,"productionOverCompletionPctOverride":%s}}
+            """.formatted(target.get("id"),target.get("version"),value,value))).andExpect(status().is(expected));
     }
 
     @Test void ordinaryRoleEvenWithGrantsAndRetiredWarehouseKeys() throws Exception {
         db.update("update md_warehouse set audit_status='DRAFT' where code='CK-001'");
         db.update("INSERT INTO md_employee(code,name,audit_status) VALUES ('BP-K','仓管员','AUDITED')");
         var warehouse="/api/master-data/warehouse/CK-001";
+        var warehouseId=db.queryForObject("select id from md_warehouse where code='CK-001'",UUID.class);
         var version=db.queryForObject("select version from md_warehouse where code='CK-001'",Long.class);
         mvc.perform(patch(warehouse).session(session).header(HEADER,id).contentType("application/json").content("""
-            {"version":%d,"changes":{"manager":"仓管员"}}
-            """.formatted(version))).andExpect(status().isOk());
+            {"expectedId":"%s","version":%d,"changes":{"manager":"仓管员"}}
+            """.formatted(warehouseId,version))).andExpect(status().isOk());
         assertThat(db.queryForObject("select manager from md_warehouse where code='CK-001'",String.class)).isEqualTo("仓管员");
         for (String key:List.of("stockPolicy","allowNegativeStock")) {
             purchasePost("/api/master-data/warehouse","{\"code\":\"W1\",\"name\":\"W1\",\""+key+"\":true}",400);
             mvc.perform(patch(warehouse).session(session).header(HEADER,id)
-                .contentType("application/json").content("{\"version\":"+(version+1)+",\"changes\":{\""+key+"\":false}}")).andExpect(status().isBadRequest());
+                .contentType("application/json").content(json.writeValueAsString(
+                    Map.of("expectedId",warehouseId,"version",version+1,"changes",Map.of(key,false))))).andExpect(status().isBadRequest());
         }
         assertThatThrownBy(()->db.update("update md_warehouse set allow_negative_stock=true"))
             .isInstanceOf(org.springframework.dao.DataIntegrityViolationException.class);

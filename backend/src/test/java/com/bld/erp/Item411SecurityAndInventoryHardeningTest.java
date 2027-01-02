@@ -357,9 +357,10 @@ class Item411SecurityAndInventoryHardeningTest extends HttpSecurityFixture {
             call(post(base+"import/jobs/"+preview.required("id").asText()+"/confirm"),409);
             assertThat(db.queryForList("SELECT code FROM md_employee WHERE code='IMP482'")).isEmpty();
             send(post(base+"employee"),Map.of("code","YG483","name","员工乙","department",name),400);
-            send(patch(base+"employee/YG482"),Map.of("version",0,"changes",Map.of("position","操作员","department",name)),200);
-            send(patch(base+"employee/YG482"),Map.of("version",1,"changes",Map.of("department","未建档")),400);
-            send(patch(base+"employee/YG482"),Map.of("version",1,"changes",Map.of("department","")),200);
+            var employeeId=db.queryForObject("SELECT id::text FROM md_employee WHERE code='YG482'",String.class);
+            send(patch(base+"employee/YG482"),Map.of("expectedId",employeeId,"version",0,"changes",Map.of("position","操作员","department",name)),200);
+            send(patch(base+"employee/YG482"),Map.of("expectedId",employeeId,"version",1,"changes",Map.of("department","未建档")),400);
+            send(patch(base+"employee/YG482"),Map.of("expectedId",employeeId,"version",1,"changes",Map.of("department","")),200);
 
             var warehouse=Map.of("code","W482","name","试验仓","manager","YG482");
             send(post(base+"warehouse"),warehouse,400);
@@ -380,19 +381,21 @@ class Item411SecurityAndInventoryHardeningTest extends HttpSecurityFixture {
                 "managerCode",workshopManager.required("code").asText()),201).required("manager").asText())
                 .isEqualTo("李师傅").isEqualTo(db.queryForObject("SELECT manager FROM md_production_department WHERE code='CJ482'",String.class));
             db.update("UPDATE md_production_department SET manager='YG482' WHERE code='CJ482'");
-            send(patch(base+"productionDepartment/CJ482"),Map.of("version",0,"changes",Map.of("managerCode","李师傅")),400);
-            send(patch(base+"productionDepartment/CJ482"),Map.of("version",0,"changes",Map.of("managerCode","YG482")),200);
+            var workshopId=db.queryForObject("SELECT id::text FROM md_production_department WHERE code='CJ482'",String.class);
+            send(patch(base+"productionDepartment/CJ482"),Map.of("expectedId",workshopId,"version",0,"changes",Map.of("managerCode","李师傅")),400);
+            send(patch(base+"productionDepartment/CJ482"),Map.of("expectedId",workshopId,"version",0,"changes",Map.of("managerCode","YG482")),200);
             String managerSql="SELECT manager FROM md_production_department WHERE code='CJ482'";
             assertThat(db.queryForObject(managerSql,String.class)).isEqualTo("李师傅");
-            send(patch(base+"productionDepartment/CJ482"),Map.of("version",1,"changes",Map.of("remark","只改备注")),200);
+            send(patch(base+"productionDepartment/CJ482"),Map.of("expectedId",workshopId,"version",1,"changes",Map.of("remark","只改备注")),200);
             assertThat(db.queryForObject(managerSql,String.class)).isEqualTo("李师傅");
             db.update("INSERT INTO md_employee(code,name,audit_status) VALUES ('YG483','李师傅','AUDITED')");
-            send(patch(base+"productionDepartment/CJ482"),Map.of("version",2,"changes",Map.of("manager","YG482")),400);
+            send(patch(base+"productionDepartment/CJ482"),Map.of("expectedId",workshopId,"version",2,"changes",Map.of("manager","YG482")),400);
             db.update("UPDATE md_warehouse SET manager='历史名称' WHERE code='W482'");
-            send(patch(base+"warehouse/W482"),Map.of("version",0,"changes",Map.of("manager","历史名称","remark","记录")),200);
+            var warehouseId=db.queryForObject("SELECT id::text FROM md_warehouse WHERE code='W482'",String.class);
+            send(patch(base+"warehouse/W482"),Map.of("expectedId",warehouseId,"version",0,"changes",Map.of("manager","历史名称","remark","记录")),200);
             for (String invalid:List.of("李师傅","无此员工"))
-                send(patch(base+"warehouse/W482"),Map.of("version",1,"changes",Map.of("manager",invalid)),400);
-            send(patch(base+"warehouse/W482"),Map.of("version",1,"changes",Map.of("manager","")),200);
+                send(patch(base+"warehouse/W482"),Map.of("expectedId",warehouseId,"version",1,"changes",Map.of("manager",invalid)),400);
+            send(patch(base+"warehouse/W482"),Map.of("expectedId",warehouseId,"version",1,"changes",Map.of("manager","")),200);
         } finally {
             platform.update("UPDATE sys_user SET department_id=? WHERE username=?",prior,owner);
             platform.update("DELETE FROM sys_department WHERE id=?",department);

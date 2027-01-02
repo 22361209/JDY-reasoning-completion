@@ -459,12 +459,13 @@ class SalesCatalogAndInquiryTest extends HttpSecurityFixture {
         send(post(P),Map.of("shortName","x".repeat(121),"countryRegion","FR","contactInfo","Jean"),400);
         send(post("/api/master-data/customer"),Map.of("code","C-DUP","name","newco"),409);
         String customers="/api/master-data/customer";
-        send(post(customers),Map.of("name","Unrelated","code","C-OK","phone","1234"),201);
+        var contactCustomer=send(post(customers),Map.of("name","Unrelated","code","C-OK","phone","1234"),201);
         for (String field:List.of("contact","phone")) {
             String same="Ｐ i e r r e";
             assertThat(send(post(customers),Map.of("name","Different","code","C-X",field,same),409)
                 .path("message").asText()).contains("联系方式");
-            assertThat(send(patch(customers+"/C-OK"),Map.of("version",0,"changes",Map.of(field,same)),409)
+            assertThat(send(patch(customers+"/C-OK"),Map.of("expectedId",contactCustomer.required("id").asText(),
+                "version",0,"changes",Map.of(field,same)),409)
                 .path("message").asText()).contains("联系方式");
         }
         assertThat(db.queryForObject("SELECT phone FROM md_customer WHERE code='C-OK'",String.class)).isEqualTo("1234");

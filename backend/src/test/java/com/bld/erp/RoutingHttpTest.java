@@ -110,7 +110,7 @@ class RoutingHttpTest extends HttpSecurityFixture {
         String workshop="/api/master-data/productionDepartment/GY-W";
         assertThat(call(post(workshop+"/reverse"),409).path("message").asText()).contains("工艺路线");
         String workshopId=db.queryForObject("UPDATE md_production_department SET audit_status='DRAFT' WHERE code='GY-W' RETURNING id::text",String.class);
-        assertThat(call(patch(workshop).content("{\"version\":0,\"changes\":{\"name\":\"新西厂\"}}"),409)
+        assertThat(call(patch(workshop).content("{\"expectedId\":\""+workshopId+"\",\"version\":0,\"changes\":{\"name\":\"新西厂\"}}"),409)
             .path("message").asText()).contains("工艺路线");
         call(delete(workshop+"?expectedVersion=0&expectedId="+workshopId),409);
         db.update("UPDATE md_production_department SET audit_status='AUDITED' WHERE code='GY-W'");
