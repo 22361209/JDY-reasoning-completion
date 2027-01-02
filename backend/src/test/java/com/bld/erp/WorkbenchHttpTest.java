@@ -11,7 +11,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 class WorkbenchHttpTest extends HttpSecurityFixture {
     private JdbcTemplate account(String code) throws Exception {
-        var target = NativeFixture.create(lifecycle, platform, owner, code);
+        return open(code, NativeFixture.create(lifecycle, platform, owner, code));
+    }
+
+    private JdbcTemplate open(String code, java.util.Map<String,Object> target) throws Exception {
         var raw = new JdbcTemplate(new DriverManagerDataSource(
             NativeFixture.tenantUrl(target.get("databaseName").toString()),
             System.getenv("BLD_MAINTENANCE_DB_USERNAME"), System.getenv("BLD_MAINTENANCE_DB_PASSWORD")));
@@ -20,6 +23,36 @@ class WorkbenchHttpTest extends HttpSecurityFixture {
         platform.update("UPDATE sys_account_set SET initialized=true WHERE id=?::uuid", id);
         session = loginAccount(code);
         return raw;
+    }
+
+    @Test void newAccountHasSystemDefaultsAndOnlyItsOwnWorkshops() throws Exception {
+        String code="WS622";
+        var db=open(code,NativeFixture.createEmpty(lifecycle,platform,owner,code));
+        for (var table:java.util.List.of("inv_safety_stock_setting","md_product_name","md_product","md_customer",
+                "md_supplier","md_warehouse","md_production_department","md_unit","md_product_category"))
+            assertThat(db.queryForObject("SELECT count(*) FROM "+table,Integer.class)).as(table).isZero();
+        int group=0;
+        for (var table:java.util.List.of("md_product","md_customer","md_supplier","md_warehouse","md_production_department",
+                "md_employee","md_financial_account"))
+            assertThat(db.queryForObject("SELECT last_value FROM "+table+"_system_no_seq WHERE NOT is_called",Long.class))
+                .isEqualTo(++group*100000000L+1);
+        assertThat(db.queryForObject("SELECT count(*) FROM document_number_sequence WHERE last_number<>0",Integer.class)).isZero();
+        assertThat(db.queryForObject("SELECT default_time_zone FROM sys_business_params WHERE id=1 AND version=0 AND allow_direct_purchase_in",
+            String.class)).isEqualTo("Asia/Shanghai");
+        assertThat(db.queryForList("SELECT document_type FROM sys_print_template WHERE enabled AND is_default",String.class))
+            .containsExactlyInAnyOrder("sales-order","purchase-order","sales-out","purchase-in","material-issue","product-in");
+        assertThat(db.queryForList("SELECT language FROM export_template",String.class)).containsExactlyInAnyOrder("zh","en");
+        assertThat(db.queryForList("SELECT prefix FROM document_number_sequence WHERE enabled",String.class)).contains("WWTL","WWHX");
+        assertThat(db.queryForObject("SELECT count(*) FROM md_cost_revision",Integer.class)).isOne();
+        assertThat(com.bld.erp.shared.application.DocumentFxCalculator.Currency.values())
+            .extracting(Enum::name).containsExactlyInAnyOrder("CNY","USD","EUR","HKD","JPY","GBP");
+        assertThat(platform.queryForObject("SELECT count(*) FROM sys_permission_catalog",Integer.class)).isEqualTo(120);
+        mvc.perform(get("/api/workbench/summary").session(session).header(HEADER,id))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.productionTaskDeadlines.workshops").isEmpty());
+        db.update("INSERT INTO md_production_department(code,name,enabled,audit_status) VALUES ('WS-A','一车间',true,'AUDITED')");
+        mvc.perform(get("/api/workbench/summary").session(session).header(HEADER,id))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.productionTaskDeadlines.workshops.length()").value(1))
+            .andExpect(jsonPath("$.productionTaskDeadlines.workshops[0].workshopName").value("一车间"));
     }
 
     @Test void preferencesUseSessionAndAccount() throws Exception {

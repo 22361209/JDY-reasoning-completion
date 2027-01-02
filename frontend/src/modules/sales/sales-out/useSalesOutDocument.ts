@@ -2,7 +2,7 @@ import { PERMISSIONS } from "../../../shared/standards/permissions/permissionCat
 import { computed } from "vue";
 import { initialSalesOutForm, type OrderLineForm, type PendingPushLine } from "../../../app/documentModel";
 import { hasDocumentPermission } from "../../../app/documentPermissions";
-import { sourceError, sourceFx, snapshot } from "../../../app/trade";
+import { appendTradeSources, sourceError, sourceFx, snapshot } from "../../../app/trade";
 import type { SelectableDeliveryNoticeLine } from "../../../services/salesOrderApi";
 import { useDocumentModule } from "../../documents/useDocumentModule";
 
@@ -50,10 +50,7 @@ export function useSalesOutDocument(options: Parameters<typeof useDocumentModule
     form.partyCode = first.customerCode;
     form.partyName = first.customer || form.partyName || "";
     Object.assign(form, sourceFx(first));
-    const lines = selectedLines.map(selectableLineToFormLine);
-    const starter = form.lines[0];
-    if (form.lines.length === 1 && !starter.sourceDeliveryNoticeNo && (!starter.productCode || starter.productCode === "CP-001" && starter.unitPrice == null)) form.lines = lines;
-    else form.lines.push(...lines);
+    form.lines = appendTradeSources(form.lines, selectedLines.map(selectableLineToFormLine));
     message.value = `已追加 ${selectedLines.length} 行发货通知剩余可出明细`;
     document.markDirty();
     return true;
@@ -88,7 +85,7 @@ function selectableLineToFormLine(line: SelectableDeliveryNoticeLine): OrderLine
     unit: String(line.unit ?? ""),
     netWeight: String(line.netWeight ?? ""),
     grossWeight: String(line.grossWeight ?? ""),
-    warehouseCode: String(line.warehouseCode ?? "CK-001"),
+    warehouseCode: String(line.warehouseCode ?? ""),
     sourceOrderNo: String(line.sourceOrderNo ?? ""),
     sourceLineNo: normalizedOptionalInt(line.sourceLineNo),
     sourceDeliveryNoticeNo: String(line.billNo ?? ""),

@@ -3509,7 +3509,7 @@ async function openOutboundFromDeliveryNotice(row: Record<string, unknown>) {
       productCode: String(line.productCode ?? ""),
       productName: String(line.productName ?? ""),
       spec: String(line.spec ?? ""),
-      warehouseCode: String(line.warehouseCode ?? "CK-001"),
+      warehouseCode: String(line.warehouseCode ?? ""),
       sourceOrderNo: String(line.sourceOrderNo ?? ""),
       sourceLineNo: Number(line.sourceLineNo ?? line.lineNo ?? 0),
       unit: line.unit, customerMaterialCode: line.customerMaterialCode, customerPoNo: line.customerPoNo, customerOrderNo: line.customerOrderNo,
@@ -3643,7 +3643,7 @@ function toPendingPushLine(line: { lineNo?: number | string; productId?: string;
     productCode: String(line.productCode ?? ""),
     productName: String(line.productName ?? ""),
     spec: String(line.spec ?? ""),
-    warehouseCode: String(line.warehouseCode ?? "CK-001"),
+    warehouseCode: String(line.warehouseCode ?? ""),
     sourceLineNo: normalizedOptionalInt(line.lineNo),
     sourceQty,
     executedQty,
@@ -3806,20 +3806,18 @@ async function openMasterRecord(
   }
 }
 
-// Leave the configured default alone if this account has no approved 件, or the user has started editing it.
+// Only approved, enabled candidates from the current account may supply a default.
 const touchedUnits = new WeakSet<MasterRecordState>();
 async function preferPieceUnit(record: MasterRecordState) {
   const account = session.accountSetId.value;
   const identity = session.masterDataSessionKey.value;
-  const result = await fetchMasterCandidates("unit-master-list", {
-    keyword:"", page:1, pageSize:2, columnFilters:{code:{operator:"等于",value:"件"}}
-  });
+  const result = await fetchMasterCandidates("unit-master-list", { keyword:"", page:1, pageSize:100 });
   if (account !== session.accountSetId.value || identity !== session.masterDataSessionKey.value ||
       masterRecords[record.id] !== record || record.originalCode || record.saving || touchedUnits.has(record) ||
       record.form.unit !== record.originalForm.unit) return;
-  if (result.ok && result.data?.rows.some(row => row.code === "件")) {
-    record.originalForm.unit = record.form.unit = "件";
-  }
+  const units = result.ok ? result.data?.rows : undefined;
+  const preferred = units?.find(row => row.code === "件") ?? units?.[0];
+  if (preferred?.code) record.originalForm.unit = record.form.unit = String(preferred.code);
 }
 
 function masterRecordTabId(listKey: string, code: string) {
@@ -4343,6 +4341,8 @@ async function deleteActiveMasterRecord() {
   delete masterRecords[record.id];
   tabs.closeNow(record.id);
   if (focused) tabs.activeTabId.value = record.listKey;
+  refreshImportedList(record.listKey);
+  appFeedback.success(`已删除${record.type === "unit" ? "单位" : record.title}：${target.code}`);
 }
 
 function buildMasterDataPatch(record: MasterRecordState) {

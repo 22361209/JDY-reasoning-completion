@@ -259,7 +259,7 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
                    COALESCE(l.product_unit_snapshot, p.unit, '') AS unit,
                    trim_scale(COALESCE(l.net_weight_snapshot, p.net_weight))::text AS "netWeight",
                    trim_scale(COALESCE(l.gross_weight_snapshot, p.gross_weight))::text AS "grossWeight",
-                   COALESCE(w.code, 'CK-001') AS "warehouseCode",
+                   COALESCE(w.code, default_w.code, '') AS "warehouseCode",
                    l.qty AS "sourceQty",
                    l.currency_code AS "currencyCode", l.exchange_rate AS "exchangeRate", l.fx_status AS "fxStatus",
                    l.base_amount AS "baseAmount", l.base_net_amount AS "baseNetAmount", l.base_tax_amount AS "baseTaxAmount",
@@ -280,7 +280,9 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
             JOIN md_customer c ON c.id = sq.customer_id
             JOIN sales_quote_line l ON l.quote_id = sq.id
             JOIN md_product p ON p.id = l.product_id
-            LEFT JOIN md_warehouse w ON w.id = l.warehouse_id
+            LEFT JOIN md_warehouse w ON w.id = l.warehouse_id AND w.enabled AND w.audit_status='AUDITED'
+            LEFT JOIN md_warehouse default_w ON default_w.id=p.default_warehouse_id
+              AND default_w.enabled AND default_w.audit_status='AUDITED'
             WHERE sq.status = 'AUDITED'
               AND sq.enabled = TRUE
               AND sq.valid_until >= CURRENT_DATE

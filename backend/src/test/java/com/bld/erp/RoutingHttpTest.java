@@ -107,6 +107,13 @@ class RoutingHttpTest extends HttpSecurityFixture {
     @Test void productEligibilityAndReferenceGuards() throws Exception {
         initialize();
         String path=create(draft);
+        String workshop="/api/master-data/productionDepartment/GY-W";
+        assertThat(call(post(workshop+"/reverse"),409).path("message").asText()).contains("工艺路线");
+        String workshopId=db.queryForObject("UPDATE md_production_department SET audit_status='DRAFT' WHERE code='GY-W' RETURNING id::text",String.class);
+        assertThat(call(patch(workshop).content("{\"version\":0,\"changes\":{\"name\":\"新西厂\"}}"),409)
+            .path("message").asText()).contains("工艺路线");
+        call(delete(workshop+"?expectedVersion=0&expectedId="+workshopId),409);
+        db.update("UPDATE md_production_department SET audit_status='AUDITED' WHERE code='GY-W'");
         String part=db.queryForObject("""
             INSERT INTO md_product(code,name,unit,unit_id,product_category_id,audit_status,enabled)
             SELECT 'GY-P','新配件',unit,unit_id,product_category_id,'DRAFT',true FROM md_product WHERE id=?::uuid RETURNING id::text
@@ -119,7 +126,7 @@ class RoutingHttpTest extends HttpSecurityFixture {
         String master="/api/master-data/product/GY-P";
         assertThat(call(post(master+"/reverse"),409).path("message").asText()).contains("引用");
         db.update("UPDATE md_product SET audit_status='DRAFT' WHERE id=?::uuid",part);
-        assertThat(call(delete(master+"?expectedVersion=0"),409).path("message").asText()).contains("引用");
+        assertThat(call(delete(master+"?expectedVersion=0&expectedId="+part),409).path("message").asText()).contains("引用");
         db.update("UPDATE md_product SET enabled=false,audit_status='AUDITED' WHERE id=?::uuid",part);
         assertThat(call(get(API+"/products?q=GY-P"),200)).isEmpty();
         assertThat(call(get(API+"/products?bound="+key(path)),200).at("/0/productId").asText()).isEqualTo(part);

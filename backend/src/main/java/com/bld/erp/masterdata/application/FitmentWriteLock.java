@@ -7,7 +7,7 @@ public final class FitmentWriteLock {
     private FitmentWriteLock() {}
 
     public static boolean requiredFor(String type) {
-        return java.util.Set.of("product","productCategory","productName","customer","supplier","warehouse","productionDepartment","employee").contains(type);
+        return java.util.Set.of("product","unit","productCategory","productName","customer","supplier","warehouse","productionDepartment","employee").contains(type);
     }
 
     public static void acquire(TenantJdbc db) {

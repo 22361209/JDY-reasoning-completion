@@ -594,3 +594,17 @@ test("贸易 PDF 拒绝图片且保留打印次数，HTML 与 CSV 只下载",asy
   assert.deepEqual([opened,closed,navigated],[1,1,0])
   assert.deepEqual(files.map(file=>file.split(".").at(-1)),["html","csv"])
 })
+
+test("选源只替换唯一空行，保留同码实填行及仅填仓库、数量、备注的行",()=>{
+  const {appendTradeSources}=load("trade")
+  const selected=[{productCode:"SOURCE"}],blank={productCode:"",warehouseCode:"",qty:0,unitPrice:null,taxRate:13}
+  assert.equal(appendTradeSources([blank],selected),selected)
+  for(const input of [{productCode:"CP-001",warehouseCode:"CK-001"},{productCode:"CP-001"},{warehouseCode:"W"},
+    {lineRemark:"待核"},{qty:"1"},{qty:"-"},{unitPrice:0},{sourceNoticeLineId:"id"},{customerPoNo:"PO"}]){
+    const line={...blank,...input}
+    const result=appendTradeSources([line],selected)
+    assert.equal(result.length,2)
+    assert.equal(result[0],line)
+    assert.equal(result[1],selected[0])
+  }
+})

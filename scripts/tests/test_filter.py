@@ -81,6 +81,8 @@ class FilterTest(unittest.TestCase):
             RoutingHttpTest StockSnapshotQueryTest OpenApiTest
             AccountSetModernizationTest QualityPhase7aTest quality.InspectionDeletionTest CollaborationTest CostHttpTest FixturePasswordHashTest DocumentPermissionPolicyTest ImportDrainRaceTest
             masterdata.application.MasterDataFieldsTest masterdata.application.PartnerPriceWriterTest
+            masterdata.application.UnitDeletionTest production.application.WorkshopNettingTest
+            sales.application.QuoteWarehouseTest system.tenant.NewTenantTest
             masterdata.application.ProductFitmentTest system.api.SystemHealthControllerTest
             system.application.AccountTargetTest system.security.RegressionOwnedRuntimeContextTest
             system.tenant.BackupFileTest PrintRoleOptionsTest reports.application.PrintLayoutValidatorTest

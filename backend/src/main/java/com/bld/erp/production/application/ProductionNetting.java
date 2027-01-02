@@ -110,10 +110,10 @@ final class ProductionNetting {
             }
             var lots=pool.computeIfAbsent(k,x->new ArrayList<>());
             if ("stock".equals(kind)) lots.add(new Lot("outsourcingDraft",null,of((BigDecimal)s.get("occupied"))));
-            if ("wip".equals(kind) && !Boolean.TRUE.equals(s.get("stamping"))) {
+            if ("wip".equals(kind) && s.get("workshop_id")==null) {
                 supplyIssues.add(new BoundIssue(
                     s.get("plan_id"),s.get("batch_root"),k.product,k.warehouse,k.unit,
-                    "WIP_NON_STAMPING","在制车间非冲压或未配置，未计入"));
+                    "WIP_WORKSHOP_UNAVAILABLE","在制任务车间未配置、未审核或已停用，未计入"));
                 continue;
             }
             if (s.containsKey("valid") && !Boolean.TRUE.equals(s.get("valid"))) {
@@ -200,7 +200,7 @@ final class ProductionNetting {
                 var edge=byEdge.get(r.get("source_id"));
                 boolean linked=!Integer.valueOf(1).equals(r.get("policy_version")) && !Boolean.TRUE.equals(r.get("has_child")) && edge!=null
                     && Objects.equals(edge.get("material_id"),key.product) && edge.get("revision").equals(r.get("bom_revision"));
-                allocate(key,of(qty),path,edge,linked?edge.get("child"):null,linked && Boolean.TRUE.equals(edge.get("stamping")));
+                allocate(key,of(qty),path,edge,linked?edge.get("child"):null);
             }
         }
         if (!consumedBatches.equals(batches.keySet()) || !found || !used.equals(overrides.keySet())) throw new IllegalStateException("计划或释放路径已变化");
@@ -248,7 +248,7 @@ final class ProductionNetting {
                 child=null;
             }
             allocate(new Key(tenant,e.get("material_id"),e.get("warehouse_id"),e.get("unit")),qty,
-                path+"/"+e.get("edge"),e,child,Boolean.TRUE.equals(e.get("stamping")));
+                path+"/"+e.get("edge"),e,child);
         }
         ancestors.remove(product);
     }
@@ -259,7 +259,7 @@ final class ProductionNetting {
         return qty;
     }
 
-    private void allocate(Key key,Fraction need,String path,Map<String,Object> edge,Object child,boolean stamping) {
+    private void allocate(Key key,Fraction need,String path,Map<String,Object> edge,Object child) {
         if (quantities.size()>=50000) throw new IllegalStateException("队列过大");
         quantities.put(path,need);
         if (selected) touched.add(key.product);
@@ -297,7 +297,7 @@ final class ProductionNetting {
         var priorDraft=draftUsage.getOrDefault(key,ZERO);
         if (!selected && "DRAFT".equals(root.get("kind"))) draftUsage.merge(key,minus(need,gap),Fraction::plus);
         var release=gap;
-        boolean adjustable=child!=null && stamping && compare(gap,ZERO)>0;
+        boolean adjustable=child!=null && edge.get("workshop_id")!=null && compare(gap,ZERO)>0;
         if (selected && adjustable && overrides.containsKey(path)) {
             release=of(overrides.get(path));
             if (compare(release,gap)<0) throw new IllegalArgumentException("释放量不足");
@@ -339,7 +339,7 @@ final class ProductionNetting {
                         anomalies.add(si.message);
                     }
                 }
-                case "SUPPLY_UNUSABLE", "WIP_NON_STAMPING", "WIP_INVALID" -> {
+                case "SUPPLY_UNUSABLE", "WIP_WORKSHOP_UNAVAILABLE", "WIP_INVALID" -> {
                     if (si.plan!=null && si.batch!=null
                             && si.plan.equals(targetPlan) && si.batch.equals(targetBatch)
                             && Objects.equals(si.warehouse,key.warehouse) && Objects.equals(si.unit,key.unit)) {

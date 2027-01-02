@@ -115,6 +115,8 @@ export function useMasterDataMaintenance(
     const unknown = count("unknown");
     const pending = count("pending");
     batch.message = `${batch.actionLabel}：成功 ${succeeded}，确定失败 ${failed}，结果未确认 ${unknown}，待执行 ${pending}。`;
+    if (batch.type === "unit" && batch.action === "delete" && succeeded === batch.items.length)
+      batch.message = `已删除单位：${batch.items.length === 1 ? batch.items[0]!.code : succeeded + " 项"}`;
     return { ok: succeeded === batch.items.length, attempted: batch.items.filter((item) => item.attempts > 0).length, succeeded, failed, message: batch.message };
   }
   function blocked(message: string): MasterDataMaintenanceResult {
@@ -124,11 +126,12 @@ export function useMasterDataMaintenance(
     if (!canStart.value || !allowed(action) || !definition.value) return blocked("请先处理或结束当前批次；执行期间不能重复提交。");
     if (action === "delete" && !canDelete.value) return blocked("当前资料不支持删除。");
     const targets = actionRows();
+    if (action === "delete" && !targets.every(isSavedMasterDraft)) return blocked("请先反审核后再删除。");
     if (action === "audit" && !targets.every(isSavedMasterDraft)) return blocked("请只勾选版本有效的未审核记录。");
     if (!targets.length) return blocked(`请选择要${labels[action]}的资料。`);
     const batch = reactive<MasterBatchReceipt>({
       contextKey: contextKey.value, listKey: listKey.value, type: definition.value.type,
-      action, actionLabel: action === "delete" && definition.value.type === "unit" ? "禁用（删除入口）" : labels[action], createdAt: formatDateTime(new Date()), message: "",
+      action, actionLabel: labels[action], createdAt: formatDateTime(new Date()), message: "",
       items: targets.map((row) => ({
         id: String(row.id), code: String(row.code), name: String(row.name ?? ""),
         originalVersion: version(row.version), originalStatus: String(row.status ?? ""),
@@ -157,7 +160,7 @@ export function useMasterDataMaintenance(
     return current[0]!;
   }
   function targetReached(batch: MasterBatchReceipt, row: Record<string, unknown> | null) {
-    if (batch.action === "delete" && batch.type !== "unit") return row === null;
+    if (batch.action === "delete") return row === null;
     if (!row) return false;
     if (batch.action === "audit") return isMasterDataAudited(row.auditStatus);
     if (batch.action === "reverse") return ["草稿", "未审核", "DRAFT"].includes(String(row.auditStatus ?? ""));
@@ -193,12 +196,15 @@ export function useMasterDataMaintenance(
           continue;
         }
         if (!validView(batch, epoch)) { item.state = state; item.reason = "页面或账号已切换，本项未提交"; break; }
-        const physicalDelete = batch.action === "delete" && batch.type !== "unit";
-        const statusAction = ["enable", "disable"].includes(batch.action) || (batch.action === "delete" && !physicalDelete);
+        const physicalDelete = batch.action === "delete";
+        const statusAction = ["enable", "disable"].includes(batch.action);
         if ((resume || statusAction || physicalDelete) && targetReached(batch, current)) {
           item.state = "success"; item.verified = true; item.reason = "只读核实：目标已达成，未重复提交"; continue;
         }
         if (!current) { item.state = "fail"; item.reason = "原资料已不存在，本项未提交"; continue; }
+        if (physicalDelete && !isSavedMasterDraft(current)) {
+          item.state = "fail"; item.reason = "请先反审核后再删除。"; continue;
+        }
         if (batch.action === "audit" && (!isSavedMasterDraft(current) || version(current.version) !== item.originalVersion)) {
           item.state = "fail"; item.reason = "待审资料已变化，请刷新后重新选择"; continue;
         }

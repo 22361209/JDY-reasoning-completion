@@ -209,7 +209,7 @@ class ProductPresetGovernanceTest extends BomTestFixture {
         rejects(409, () -> master.patch("productName", "NAME", mapper.readTree("""
             {"version":1,"changes":{"name":"非法改名"}}
             """)));
-        rejects(409, () -> master.delete("productName", "NAME", 1L));
+        rejects(409, () -> master.delete("productName", "NAME", 1L, str("SELECT id::text FROM md_product_name WHERE code='NAME'")));
         rejects(409, () -> master.reverseAudit("productName", "NAME", 1L));
         rejects(409, () -> master.patch("product", "MAT04", mapper.readTree("""
             {"version":0,"changes":{"name":"未登记"}}
@@ -637,7 +637,7 @@ class ProductPresetGovernanceTest extends BomTestFixture {
         rejects(400, () -> master.reverseAudit("productName", "NAME", null));
         rejects(409, () -> master.audit("productName", "NAME", 0L));
         rejects(409, () -> master.reverseAudit("productName", "NAME", 0L));
-        rejects(409, () -> master.delete("productName", "NAME", 0L));
+        rejects(409, () -> master.delete("productName", "NAME", 0L, str("SELECT id::text FROM md_product_name WHERE code='NAME'")));
         for (var status : List.of("启用", "禁用"))
             rejects(409, () -> master.updateStatus("productName", "NAME", Map.of("status", status), 0L));
         master.reverseAudit("productName", "NAME", 1L);
@@ -656,7 +656,7 @@ class ProductPresetGovernanceTest extends BomTestFixture {
             {"name":"改名","expectedVersion":4}
             """)));
         rejects(409, () -> master.reverseAudit("productName", "NAME", 4L));
-        rejects(409, () -> master.delete("productName", "NAME", 4L));
+        rejects(409, () -> master.delete("productName", "NAME", 4L, str("SELECT id::text FROM md_product_name WHERE code='NAME'")));
         rejects(409, () -> master.updateStatus("productName", "NAME", Map.of("status", "禁用"), 4L));
         assertThat(str("select name from md_product_name where version=4 and enabled and audit_status='AUDITED'")).isEqualTo("球销");
     }
@@ -867,9 +867,9 @@ class ProductPresetGovernanceTest extends BomTestFixture {
         master.audit("productCategory","518",0L,id(row));
         rejects(409,()->master.delete("productCategory","518",1L,id(row)));
         master.reverseAudit("productCategory","518",1L,id(row));
-        master.create("warehouse",Map.of("code","W391","name","测试仓391"));
+        var warehouse=master.create("warehouse",Map.of("code","W391","name","测试仓391"));
         db.update("UPDATE md_product_category SET default_warehouse_code='W391' WHERE code='518'");
-        assertThatThrownBy(()->master.delete("warehouse","W391",0L)).isInstanceOfSatisfying(
+        assertThatThrownBy(()->master.delete("warehouse","W391",0L,id(warehouse))).isInstanceOfSatisfying(
             org.springframework.web.server.ResponseStatusException.class, failure->{
                 assertThat(failure.getStatusCode().value()).isEqualTo(409);
                 assertThat(failure.getReason()).contains("该资料已被业务引用，无法删除，请改用停用");
@@ -877,9 +877,13 @@ class ProductPresetGovernanceTest extends BomTestFixture {
         master.delete("productCategory","518",2L,id(row));
         assertThat(str("SELECT count(*) FROM md_product_category WHERE code='518'")).isEqualTo("0");
         rejects(400,()->master.delete("warehouse","W391",null));
-        rejects(409,()->master.delete("warehouse","W391",1L));
-        master.delete("warehouse","W391",0L);
+        rejects(409,()->master.delete("warehouse","W391",1L,id(warehouse)));
+        master.delete("warehouse","W391",0L,id(warehouse));
         assertThat(str("SELECT count(*) FROM sys_operation_log WHERE action_code='DELETE' AND target_no='W391' AND success")).isEqualTo("1");
+        var replacement=master.create("warehouse",Map.of("code","W391","name","同码新仓"));
+        rejects(400,()->master.delete("warehouse","W391",0L));
+        rejects(409,()->master.delete("warehouse","W391",0L,id(warehouse)));
+        assertThat(str("SELECT id::text FROM md_warehouse WHERE code='W391'")).isEqualTo(id(replacement));
         master.create("productCategory",Map.of("code","520","name","同名校验"));
         var original=master.create("productCategory",Map.of("code","521","name","原名校验"));
         when(session.currentAccountSet()).thenReturn(firstTenant);

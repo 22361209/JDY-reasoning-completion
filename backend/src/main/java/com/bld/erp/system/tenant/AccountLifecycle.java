@@ -547,6 +547,35 @@ public class AccountLifecycle implements SmartInitializingSingleton {
         return row;
     }
 
+    // CREATE only. Claim the empty database before touching any seed rows. A restore or
+    // an existing tenant already has a runtime identity and cannot pass this insert.
+    static void initializeNewTenant(TenantJdbc tenant, UUID account, UUID database, String code) {
+        var manager = new org.springframework.jdbc.datasource.DataSourceTransactionManager(
+            Objects.requireNonNull(tenant.getDataSource()));
+        new TransactionTemplate(manager).executeWithoutResult(tx -> {
+            check(tenant.update("""
+                INSERT INTO tenant_runtime_state(account_set_id,database_id,account_set_code)
+                SELECT ?,?,? WHERE current_database()=? AND NOT EXISTS (SELECT FROM tenant_runtime_state)
+                """, account, database, code, name(database)) == 1);
+            if ("FIRST".equals(code)) return;
+            tenant.update("DELETE FROM inv_safety_stock_setting");
+            tenant.update("DELETE FROM md_product");
+            tenant.update("DELETE FROM md_product_name");
+            tenant.update("DELETE FROM md_customer");
+            tenant.update("DELETE FROM md_supplier");
+            tenant.update("DELETE FROM md_warehouse");
+            tenant.update("DELETE FROM md_production_department");
+            tenant.update("DELETE FROM md_product_category");
+            tenant.update("DELETE FROM md_unit");
+            // RESTART uses each sequence's own START WITH and rolls back with the deletes.
+            tenant.execute("ALTER SEQUENCE md_product_system_no_seq RESTART");
+            tenant.execute("ALTER SEQUENCE md_customer_system_no_seq RESTART");
+            tenant.execute("ALTER SEQUENCE md_supplier_system_no_seq RESTART");
+            tenant.execute("ALTER SEQUENCE md_warehouse_system_no_seq RESTART");
+            tenant.execute("ALTER SEQUENCE md_production_department_system_no_seq RESTART");
+        });
+    }
+
     private void provision(Route r,UUID actor,String backup) throws Exception {
         UUID account=r.account();
         UUID database=backup==null?r.database():UUID.randomUUID();
@@ -569,8 +598,7 @@ public class AccountLifecycle implements SmartInitializingSingleton {
                 if (ops.compensate(target,oid)) throw new Compensated();
                 throw ex;
             }
-            tenant.update("INSERT INTO tenant_runtime_state(account_set_id,database_id,account_set_code) VALUES (?,?,?)",
-                account,database,r.code());
+            initializeNewTenant(tenant,account,database,r.code());
         } else {
             var row=verifiedBackup(account,backup);
             try (var pinned=new BackupFile(Path.of(row.get("artifact_location").toString())); var channel=pinned.open(false)) {

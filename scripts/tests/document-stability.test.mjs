@@ -2,7 +2,7 @@ import test, { before, after } from "node:test"
 import assert from "node:assert/strict"
 import { createRequire, stripTypeScriptTypes } from "node:module"
 import { fileURLToPath } from "node:url"
-import { readFileSync } from "node:fs"
+import { readFileSync, readdirSync } from "node:fs"
 import { runInNewContext } from "node:vm"
 import { chromium } from "playwright-core"
 
@@ -542,4 +542,52 @@ test("多排主操作均避让，矮屏保留提示下界",async t=>{
   await page.evaluate(()=>document.querySelector(".desk-commands").remove())
   await settle(page)
   assert.ok((await host.boundingBox()).y<220)
+})
+
+test("生产代码不再写死演示车间和仓库编码",()=>{
+  for(const dir of [root+"src/",root+"../backend/src/main/java/"])
+    for(const path of readdirSync(dir,{recursive:true}).filter(s=>/\.(ts|vue|js|java)$/.test(s)))
+      assert.doesNotMatch(readFileSync(dir+path,"utf8"),/["'` ](?:CY|CK-00[12])["'`]/,path)
+})
+
+test("计量单位列表拦截已审核删除，保留引用冲突行，草稿删除后消失", async t=>{
+  const {page,start}=await mount(t)
+  const rows=["已审","引用","草稿"].map((code,i)=>({id:"u"+i,code,name:code,status:"启用",auditStatus:i?"草稿":"已审核",version:2}))
+  const writes=[]
+  await page.route("**/api/lists/unit-master-list?*",async route=>{
+    const query=decodeURIComponent(route.request().url())
+    const found=rows.filter(row=>query.includes(row.code))
+    const result=found.length?found:rows
+    await route.fulfill({json:{rows:result,total:result.length,page:1,pageSize:200}})
+  })
+  await page.route("**/api/master-data/unit/**",async route=>{
+    const req=route.request(),url=new URL(req.url())
+    writes.push([req.method(),url.search])
+    if(url.searchParams.get("expectedId")==="u1")
+      return route.fulfill({status:409,json:{message:"该单位已被物料或业务单据引用，不可删除；如需不再使用请点击停用"}})
+    await route.fulfill({json:rows.pop()})
+  })
+  await start()
+  await page.evaluate(()=>state.key="unit-master-list")
+  const select=page.getByRole("checkbox",{name:"选择列表行"})
+  const del=page.getByTestId("batch-delete")
+  const reveal=async()=>{if(!await del.isVisible()) await page.getByRole("button",{name:"更多",exact:true}).first().click()}
+  await select.first().click()
+  await reveal()
+  assert.equal(await del.isDisabled(),true)
+  await select.first().click()
+  for(const index of [2,1]){
+    await select.nth(index).click()
+    await reveal()
+    await del.click()
+    await page.getByTestId("batch-confirm-dialog").getByText("确定",{exact:true}).click()
+    if(index===2){
+      await page.getByText("已删除单位：草稿",{exact:true}).first().waitFor()
+      assert.equal(await select.count(),2)
+      await page.getByTestId("master-batch-dismiss").click()
+    }
+  }
+  await page.getByText(/该单位已被物料或业务单据引用/).first().waitFor()
+  assert.equal(await select.count(),2)
+  assert.deepEqual(writes,[["DELETE","?expectedVersion=2&expectedId=u2"],["DELETE","?expectedVersion=2&expectedId=u1"]])
 })

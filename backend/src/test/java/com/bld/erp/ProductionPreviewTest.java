@@ -642,6 +642,10 @@ class ProductionPreviewTest {
         var changed=call(PREVIEW,request,200).get("rows");
         assertThat(changed.get(0).get("projectedSurplus").asText()).isEqualTo("1200.0000");
         assertThat(changed.get(1).get("requiredQty").asText()).isEqualTo("751.0000");
+        // Same approved workshop identity with an arbitrary account-specific code.
+        raw.update("UPDATE md_production_department SET code='STMP-01' WHERE code='CY'");
+        assertThat(call(PREVIEW,request,200).get("rows")).isEqualTo(changed);
+        raw.update("UPDATE md_production_department SET code='CY' WHERE code='STMP-01'");
         request.remove("releaseOverrides");
         raw.update("update inv_stock_balance set qty_available=1199");
         call(PREVIEW,request.deepCopy().put("previewToken",token),409);
@@ -1670,6 +1674,7 @@ class ProductionPreviewTest {
         assertThat(raw.queryForObject("SELECT enabled FROM md_production_department WHERE code='R2D'",Boolean.class)).isFalse();
         raw.update("UPDATE md_production_department SET audit_status='DRAFT' WHERE code='R2D'");
         mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete("/api/master-data/productionDepartment/R2D")
+            .param("expectedId",raw.queryForObject("SELECT id::text FROM md_production_department WHERE code='R2D'",String.class))
             .param("expectedVersion","1").session(session).header(HEADER,id)).andExpect(status().isConflict());
         raw.update("UPDATE production_plan_line SET department_code='HJ' WHERE line_no=2");
         raw.update("""

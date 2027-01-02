@@ -78,7 +78,6 @@ export interface DocumentModuleOptions {
   showTaxColumns?: boolean;
   showStockColumns?: boolean;
   stockColumnMode?: "all" | "availableOnly";
-  defaultTargetWarehouseCode?: string;
   qtyLabel?: string;
   stockAvailableLabel?: string;
   showExecutedQtyColumn?: boolean;
@@ -256,6 +255,9 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   const draftDepartment = () => makerDepartment ? session.userDepartment?.value ?? "" : manufacturing ? "" : config.defaultDepartment;
   const form = reactive<OrderForm & { confirmedCustomerCode?: string }>({
     ...config.initialForm,
+    billDate: session.accountToday.value,
+    validUntil: config.documentType === "salesQuote" ? defaultSalesQuoteValidUntil() : undefined,
+    ownerName: runtime.userName(),
     department: draftDepartment(),
     ...(usesStockCountProtocol ? { expectedAccountSetId: session.accountSetId.value } : {}),
     lines: config.initialForm.lines.map((line) => ({ ...line }))
@@ -266,7 +268,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   const message = ref("");
   const receipt = useDraftReceipt(message);
   provide("document-save-for-new", (afterSave:()=>void)=>save(false,afterSave));
-  const batchWarehouseCode = ref("CK-001");
+  const batchWarehouseCode = ref("");
   const batchPlanDeliveryDate = ref(defaultPlanDeliveryDate());
   const activeSelector = ref("");
   const selectorOptions = ref<MasterOption[]>([]);
@@ -646,8 +648,8 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
         unit: String(line.unit ?? ""),
         netWeight: String(line.netWeight ?? ""),
         grossWeight: String(line.grossWeight ?? ""),
-        warehouseCode: String(line.warehouseCode ?? (manufacturing || config.documentType === "purchaseOrder" || line.sourceRequisitionLineId ? "" : "CK-001")),
-        targetWarehouseCode: String(line.targetWarehouseCode ?? config.defaultTargetWarehouseCode ?? "CK-002"),
+        warehouseCode: String(line.warehouseCode ?? ""),
+        targetWarehouseCode: String(line.targetWarehouseCode ?? ""),
         lineNo: normalizedOptionalInt(line.lineNo),
         sourceOrderNo: String(line.sourceOrderNo ?? ""),
         materialLineId: line.materialLineId,
@@ -720,7 +722,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
         planDeliveryDate: String(line.planDeliveryDate ?? "") || defaultPlanDeliveryDateForDocument(),
         downstreamDocs: normalizeDownstreamDocs(line.downstreamDocs)
       }))
-      : config.sourceLockedLines ? [] : [defaultLine()];
+      : config.sourceLockedLines ? [] : [blankLine()];
     if (config.saveType === "salesOut") syncNoticeCustomer(form.partyCode);
     hasPersistedDraft.value = true;
     receipt.needsDetail.value = false;
@@ -930,7 +932,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       unit: String(line.unit ?? ""),
       netWeight: String(line.netWeight ?? ""),
       grossWeight: String(line.grossWeight ?? ""),
-      warehouseCode: String(line.warehouseCode ?? "CK-001"),
+      warehouseCode: String(line.warehouseCode ?? ""),
       sourceOrderNo: line.sourceOrderNo || draft.sourceOrderNo,
       ...salesBinding(line), pickingQty: line.pickingQty, packedQty: line.packedQty,
       materialLineId: line.materialLineId,
@@ -1615,9 +1617,6 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       const line = form.lines[index];
       if (!line) return;
       line.warehouseCode = warehouseCode;
-      if (showTargetWarehouseColumn.value && !line.targetWarehouseCode) {
-        line.targetWarehouseCode = config.defaultTargetWarehouseCode ?? "CK-002";
-      }
     });
     activeSelector.value = "";
     markDocumentDirty();
@@ -1662,7 +1661,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     const isCurrent = captureStockCountRequest("create", false);
     requestPaste(event, {
       documentType:config.documentType, partnerId:form.partyId, partyCode:form.tradeType ? form.partyCode : undefined,
-      fallback:batchWarehouseCode.value.trim() || "CK-001",
+      fallback:batchWarehouseCode.value.trim(),
       apply(lines) {
         if (!isCurrent() || requestSeq!==entryPasteRequestSeq || !canEdit.value || form.lines[startIndex]!==targetLine) return "分录已变化，请重新粘贴";
         const targets=resolveTargets(form.lines,lines.length);
@@ -2367,27 +2366,6 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     entryPasteCandidateTestId
   };
 
-  function defaultLine(warehouseCode = "CK-001"): OrderLineForm {
-      return {
-        productCode: "",
-        productId: "",
-        unit: "",
-        netWeight: "",
-        grossWeight: "",
-        warehouseCode,
-      targetWarehouseCode: config.showTargetWarehouseColumn ? config.defaultTargetWarehouseCode ?? "CK-002" : undefined,
-      qty: 0,
-      unitPrice: form.tradeType ? null : 0,
-      taxRate: 13,
-      lineRemark: "",
-      customerMaterialCode: "",
-      supplierMaterialCode: "",
-      customerPoNo: "",
-      customerOrderNo: "",
-      planDeliveryDate: defaultPlanDeliveryDateForDocument()
-    };
-  }
-
   function blankLine(): OrderLineForm {
     return {
       productCode: "",
@@ -2728,11 +2706,11 @@ function entryLineProductCode(line: OrderLineForm) {
 }
 
 function entryLineWarehouseCode(line: OrderLineForm) {
-  return String(line.warehouseCode ?? "").trim() || "CK-001";
+  return String(line.warehouseCode ?? "").trim();
 }
 
 function entryLineTargetWarehouseCode(line: OrderLineForm) {
-  return String(line.targetWarehouseCode ?? "").trim() || "CK-002";
+  return String(line.targetWarehouseCode ?? "").trim();
 }
 
 function zeroEntryWarnings(lines: OrderLineForm[], allowZeroQty = false): ZeroEntryWarning[] {

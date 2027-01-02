@@ -172,7 +172,7 @@ import { packingRecipients, reportPacking } from "../../../services/documentApi"
 import PackingReportDialog from "../lean3doc-core/PackingReportDialog.vue";
 import { packingRequests, type PackInput, type Recipient } from "../lean3doc-core/lean3docModel";
 import { unitText, scaled } from "../../../app/tradeMath";
-import { snapshot, sourceError, sourceFx } from "../../../app/trade";
+import { appendTradeSources, snapshot, sourceError, sourceFx } from "../../../app/trade";
 import { hasDocumentPermission } from "../../../app/documentPermissions";
 import { computed } from "vue";
 import DocumentDialogs from "../../../components/DocumentDialogs.vue";
@@ -346,17 +346,11 @@ function confirmSourceSelector() {
   document.form.partyCode = first.customerCode;
   document.form.partyName = first.customer || document.form.partyName || "";
 
-  appendSourceLines(selectedLines.map(selectableLineToFormLine));
+  document.form.lines = appendTradeSources(document.form.lines, selectedLines.map(selectableLineToFormLine));
   sourceSelector.commitLocalAllocation();
   sourceSelector.close();
   document.message.value = `已追加 ${selectedLines.length} 行销售订单剩余可通知明细`;
   document.markDirty();
-}
-
-function appendSourceLines(lines: OrderLineForm[]) {
-  const currentLines = document.form.lines;
-  const shouldReplaceStarter = currentLines.length === 1 && isBlankOrStarterLine(currentLines[0]);
-  document.form.lines = shouldReplaceStarter ? lines : [...currentLines, ...lines];
 }
 
 function selectableLineToFormLine(line: SelectableSalesOrderLine): OrderLineForm {
@@ -368,7 +362,7 @@ function selectableLineToFormLine(line: SelectableSalesOrderLine): OrderLineForm
     unit: String(line.unit ?? ""),
     netWeight: line.netWeight ?? "",
     grossWeight: line.grossWeight ?? "",
-    warehouseCode: String(line.warehouseCode ?? "CK-001"),
+    warehouseCode: String(line.warehouseCode ?? ""),
     sourceOrderId: line.sourceOrderId, sourceOrderLineId: line.sourceOrderLineId, sourceVersion: line.sourceVersion,
     sourceOrderNo: String(line.billNo ?? ""),
     sourceLineNo: normalizedOptionalInt(line.lineNo),
@@ -435,25 +429,9 @@ function sourceLineKey(billNo: unknown, lineNo: unknown) {
   return `${String(billNo ?? "")}:${String(lineNo ?? "")}`;
 }
 
-function normalizedQty(value: number | string | undefined) {
-  const qty = Number(value ?? 0);
-  return Number.isFinite(qty) ? qty : 0;
-}
-
 function normalizedOptionalInt(value: number | string | undefined) {
   const parsed = Number(value);
   return Number.isInteger(parsed) && parsed > 0 ? parsed : undefined;
-}
-
-function isBlankOrStarterLine(line: OrderLineForm | undefined) {
-  if (!line) {
-    return true;
-  }
-  const hasSource = Boolean(line.sourceOrderNo || line.sourceLineNo);
-  const hasText = [line.productName, line.spec, line.lineRemark].some((value) => String(value ?? "").trim());
-  const isStarter = !hasSource && String(line.productCode ?? "") === "CP-001" && String(line.warehouseCode ?? "") === "CK-001";
-  const isBlank = !hasSource && !String(line.productCode ?? "").trim() && !String(line.warehouseCode ?? "").trim() && !hasText && normalizedQty(line.qty) === 0 && normalizedQty(line.unitPrice ?? 0) === 0;
-  return isStarter || isBlank;
 }
 
 function loadByBillNo(billNo: string) {

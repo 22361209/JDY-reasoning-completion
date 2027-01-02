@@ -454,7 +454,8 @@ test("name lifecycle uses the displayed version, including zero, without changin
   await api.auditMasterData("productName", "A", 0);
   await api.reverseAuditMasterData("productName", "A", 1);
   await api.setMasterDataStatus("productName", "A", false, 2);
-  await api.deleteMasterData("productName", "A", 3);
+  assert.equal((await api.deleteMasterData("productName", "A", 3)).status,400);
+  await api.deleteMasterData("productName", "A", 3, "name-id");
   for (const version of [null, -1, 1.5]) {
     const rejected = await api.deleteMasterData("product", "P", version);
     assert.equal(rejected.status, 400);
@@ -468,7 +469,7 @@ test("name lifecycle uses the displayed version, including zero, without changin
   await api.reverseAuditMasterData("productCategory", "A", 5, "id");
   assert.deepEqual(calls.map(([url]) => url), [
     "/api/master-data/productName/A/audit?expectedVersion=0", "/api/master-data/productName/A/reverse?expectedVersion=1",
-    "/api/master-data/productName/A/status?expectedVersion=2", "/api/master-data/productName/A?expectedVersion=3",
+    "/api/master-data/productName/A/status?expectedVersion=2", "/api/master-data/productName/A?expectedVersion=3&expectedId=name-id",
     "/api/master-data/productCategory/A/audit?expectedVersion=4&expectedId=id",
     "/api/master-data/productCategory/A/reverse?expectedVersion=5&expectedId=id"
   ]);
@@ -517,7 +518,7 @@ function transport(row) {
       if (url.split("?")[0].endsWith("/audit")) row.auditStatus = "已审核";
       if (url.split("?")[0].endsWith("/reverse")) row.auditStatus = "草稿";
       if (body?.status) row.status = body.status;
-      if (request.method === "DELETE") row.status = "禁用";
+      if (request.method === "DELETE") return Response.json(row);
       row.version++;
       return Response.json(row);
     }
@@ -556,7 +557,7 @@ function editor(type, fields, editing = true, overrides = {}) {
     ...compile(read("modules/master-data/useReadChannel.ts"), {vue}),
     documentTypeByFormTabId: () => undefined, isMasterFieldVisible: () => true, isMasterFieldRequired: () => false,
     ...compile(read("modules/master-data/auditedMaintenance.ts")), clearInactiveMasterFields() {},
-    markActiveDirty() {}, updateMasterTabTitle() {}, appFeedback: { confirm: async () => true },
+    markActiveDirty() {}, updateMasterTabTitle() {}, refreshImportedList() {}, appFeedback: { confirm: async () => true, success() {} },
     productAttachmentGroup: () => null, isProductReferencePriceField: () => false,
     overrideFields, overrideValue, serializeCreateOverrides, canSetOverrides:{value:true}, ...overrides
   }, "updateActiveMasterField,saveActiveMasterRecord,auditActiveMasterRecord,reverseAuditActiveMasterRecord,toggleActiveMasterStatus,deleteActiveMasterRecord"));
@@ -576,7 +577,7 @@ test("App saves the displayed name version then uses each returned version for t
   assert.deepEqual(writes[0].body, { version: 0, changes: { remark: "更新" } });
   assert.deepEqual(writes.map(w => [w.method, w.url.split("/productName/A")[1]]), [
     ["PATCH", ""], ["POST", "/audit?expectedVersion=1"], ["POST", "/reverse?expectedVersion=2"],
-    ["PATCH", "/status?expectedVersion=3"], ["PATCH", "/status?expectedVersion=4"], ["DELETE", "?expectedVersion=5"]
+    ["PATCH", "/status?expectedVersion=3"], ["PATCH", "/status?expectedVersion=4"], ["DELETE", "?expectedVersion=5&expectedId=row-id"]
   ]);
 });
 
@@ -605,7 +606,7 @@ test(type+" batch callers bind selected identity and reject audit and reverse ve
     ["submitDelete", undefined, "", "启用", 10], ["submitAudit", true, "/audit", "启用", 11],
     ["submitAudit", false, "/reverse", "启用", 12]
   ]) {
-    const row = { code: "A", id: "id", version, status, auditStatus: arg ? "草稿" : "已审核" };
+    const row = { code: "A", id: "id", version, status, auditStatus: arg || action === "submitDelete" ? "草稿" : "已审核" };
     const drift = version >= 11;
     const { api, writes } = transport({ ...row, version: drift ? version+1 : version });
     const { useMasterDataMaintenance } = compile(read("modules/master-data/useMasterDataMaintenance.ts"), {
@@ -626,7 +627,7 @@ test(type+" batch callers bind selected identity and reject audit and reverse ve
     assert.equal(selected.value.length,1);
     const result = await maintenance[action](arg);
     assert.equal(result.ok, !drift, JSON.stringify(maintenance.receipt.value));
-    const identity = type==="productCategory" ? "&expectedId=id" : "";
+    const identity = type==="productCategory" || action==="submitDelete" ? "&expectedId=id" : "";
     assert.deepEqual(writes.map(w => w.url), drift ? [] : [`/api/master-data/${type}/A${suffix}?expectedVersion=${version}${identity}`]);
     if (drift) {
       assert.equal(result.attempted,0);
@@ -2419,3 +2420,24 @@ test("category grid, selector and preset candidate display the parent name inste
     {computed:vue.computed,matches:vue.ref({rows:[row]}),category:vue.ref(true)},"options");
   assert.equal(options.value[0].secondary,"紧固件");
 });
+
+test("单位详情禁用启用独立，删除绑定版本和身份并反馈刷新", async () => {
+  const messages=[], refresh=[]
+  const { actions, writes, target, tabs, masterRecords, scope } = editor("unit", [{name:"code"}], true, {
+    appFeedback:{confirm:async()=>true,success:message=>messages.push(message)},refreshImportedList:key=>refresh.push(key)
+  })
+  try {
+    tabs.tabs.value[0].dirty=false
+    await actions.toggleActiveMasterStatus()
+    await actions.toggleActiveMasterStatus()
+    await actions.deleteActiveMasterRecord()
+    assert.deepEqual(writes.map(w=>[w.method,w.url]),[
+      ["PATCH","/api/master-data/unit/A/status?expectedVersion=0&expectedId=row-id"],
+      ["PATCH","/api/master-data/unit/A/status?expectedVersion=1&expectedId=row-id"],
+      ["DELETE","/api/master-data/unit/A?expectedVersion=2&expectedId=row-id"]
+    ])
+    assert.deepEqual(messages,["已删除单位：A"])
+    assert.deepEqual(refresh,["unit-master-list"])
+    assert.equal(masterRecords[target.id],undefined)
+  } finally { scope.stop() }
+})

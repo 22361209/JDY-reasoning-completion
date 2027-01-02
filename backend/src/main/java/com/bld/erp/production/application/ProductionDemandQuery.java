@@ -10,7 +10,6 @@ public class ProductionDemandQuery {
     private final TenantJdbc db;
     public ProductionDemandQuery(TenantJdbc db) { this.db=db; }
 
-    static final String STAMPING = "d.code='CY' AND d.enabled AND d.audit_status='AUDITED'";
     private static final String HEADERS = """
         SELECT b.id,b.code bom_code,b.product_id,b.version_no,b.is_current,%s revision,
           EXISTS(SELECT FROM prod_bom_line m WHERE m.bom_id=b.id AND m.issue_strategy='ISSUE'
@@ -66,7 +65,7 @@ public class ProductionDemandQuery {
             SELECT b.*,l.id edge,l.line_no edge_no,l.issue_strategy,l.material_id,coalesce(l.issue_warehouse_id,p.default_warehouse_id) warehouse_id,
               l.material_qty,l.product_qty,coalesce(l.unit_qty,l.qty) legacy,l.qty_numerator,l.qty_denominator,
               l.loss_rate,l.fixed_loss_qty,l.child_bom_id,c.id child,l.child_bom_version_no,l.child_bom_code_snapshot,c.version_no child_version,
-              (%s) stamping,p.unit,p.code
+              d.id workshop_id,p.unit,p.code
             FROM headers b JOIN prod_bom_line l ON l.bom_id=b.id
             JOIN md_product p ON p.id=l.material_id
             LEFT JOIN md_production_department d ON d.id=p.default_workshop_id AND d.enabled AND d.audit_status='AUDITED'
@@ -74,7 +73,7 @@ public class ProductionDemandQuery {
               (c.id=l.child_bom_id OR (l.child_bom_id IS NULL AND l.child_bom_version_no IS NULL
                 AND l.child_bom_code_snapshot IS NULL AND p.is_produce AND c.is_current))
             WHERE l.issue_strategy='ISSUE' ORDER BY b.id,l.line_no,l.id
-            """.formatted(HEADERS,STAMPING));
+            """.formatted(HEADERS));
         return new Demand(db.queryForList(HEADERS+" ORDER BY b.id"),queue,edges,db.queryForList("""
             SELECT DISTINCT link.source_plan_id,r.status,r.version,r.id FROM purchase_requisition r
             LEFT JOIN purchase_requisition_line l ON l.requisition_id=r.id

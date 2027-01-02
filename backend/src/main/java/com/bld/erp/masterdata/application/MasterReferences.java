@@ -7,6 +7,62 @@ import org.springframework.web.server.ResponseStatusException;
 
 /** Call with master records already locked. Resolve foreign keys once per batch. */
 public record MasterReferences(TenantJdbc jdbcTemplate) {
+    // Routing stores the resolved workshop name (including when selected by code).
+    public void requireWorkshopOutsideRoutes(String code) {
+        if (Boolean.TRUE.equals(jdbcTemplate.queryForObject("""
+            SELECT EXISTS (SELECT FROM prod_routing_step s JOIN md_production_department d
+              ON s.workshop=btrim(d.name) WHERE s.exec_mode='IN_HOUSE' AND d.code=?)
+            """,Boolean.class,code)))
+            throw new ResponseStatusException(HttpStatus.CONFLICT,"该车间已被工艺路线引用，请先调整责任车间");
+    }
+
+    public boolean customerHasExportTitle(UUID id) {
+        return Boolean.TRUE.equals(jdbcTemplate.queryForObject(
+            "SELECT EXISTS (SELECT FROM sales_export_consignee WHERE customer_id=?)",Boolean.class,id));
+    }
+
+    // Only two references are foreign keys. Frozen document units survive a later
+    // product edit, so they must also be checked against the locked unit code.
+    public boolean unitReferenced(UUID id) {
+        return Boolean.TRUE.equals(jdbcTemplate.queryForObject("""
+            SELECT EXISTS (
+                SELECT FROM md_product WHERE unit_id=u.id OR u.code IN (unit,sale_unit,purchase_unit,bom_unit)
+                UNION ALL SELECT FROM md_product_category WHERE default_unit_code=u.code
+                UNION ALL SELECT FROM inv_transfer_item WHERE unit=u.code
+                UNION ALL SELECT FROM delivery_notice_line WHERE product_unit_snapshot=u.code
+                UNION ALL SELECT FROM other_stock_in_line WHERE product_unit_snapshot=u.code
+                UNION ALL SELECT FROM other_stock_out_line WHERE product_unit_snapshot=u.code
+                UNION ALL SELECT FROM outsourcing_material_issue_line WHERE product_unit_snapshot=u.code
+                UNION ALL SELECT FROM outsourcing_receipt_line WHERE product_unit_snapshot=u.code
+                UNION ALL SELECT FROM outsourcing_return_line WHERE product_unit_snapshot=u.code
+                UNION ALL SELECT FROM outsourcing_scrap_line WHERE product_unit_snapshot=u.code
+                UNION ALL SELECT FROM outsourcing_work_order_component WHERE product_unit_snapshot=u.code
+                UNION ALL SELECT FROM outsourcing_work_order_line WHERE product_unit_snapshot=u.code
+                UNION ALL SELECT FROM production_completion_line WHERE product_unit_snapshot=u.code
+                UNION ALL SELECT FROM production_material_issue_line WHERE product_unit_snapshot=u.code
+                UNION ALL SELECT FROM production_material_return_line WHERE product_unit_snapshot=u.code
+                UNION ALL SELECT FROM production_material_scrap_line WHERE product_unit_snapshot=u.code
+                UNION ALL SELECT FROM production_plan WHERE product_unit_snapshot=u.code
+                UNION ALL SELECT FROM production_plan_line WHERE product_unit_snapshot=u.code
+                UNION ALL SELECT FROM production_task WHERE product_unit_snapshot=u.code
+                UNION ALL SELECT FROM production_task_material_snapshot WHERE product_unit_snapshot=u.code
+                UNION ALL SELECT FROM purchase_in_line WHERE product_unit_snapshot=u.code
+                UNION ALL SELECT FROM purchase_order_line WHERE product_unit_snapshot=u.code
+                UNION ALL SELECT FROM purchase_plan_line WHERE product_unit_snapshot=u.code
+                UNION ALL SELECT FROM purchase_requisition_line WHERE product_unit_snapshot=u.code
+                UNION ALL SELECT FROM purchase_return_line WHERE product_unit_snapshot=u.code
+                UNION ALL SELECT FROM sales_order_line WHERE product_unit_snapshot=u.code
+                UNION ALL SELECT FROM sales_out_line WHERE product_unit_snapshot=u.code
+                UNION ALL SELECT FROM sales_quote_line WHERE product_unit_snapshot=u.code
+                UNION ALL SELECT FROM sales_return_line WHERE product_unit_snapshot=u.code
+                UNION ALL SELECT FROM stock_count_gain_line WHERE product_unit_snapshot=u.code
+                UNION ALL SELECT FROM stock_count_line WHERE product_unit_snapshot=u.code
+                UNION ALL SELECT FROM stock_count_loss_line WHERE product_unit_snapshot=u.code
+                UNION ALL SELECT FROM stock_transfer_line WHERE product_unit_snapshot=u.code
+            ) FROM md_unit u WHERE u.id=?
+            """, Boolean.class, id));
+    }
+
     public Set<UUID> referenced(String targetTable, Collection<UUID> ids) {
         var results = new HashSet<UUID>();
         for (var reference : referenceColumns(targetTable)) {

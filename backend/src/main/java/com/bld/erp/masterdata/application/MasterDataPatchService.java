@@ -198,6 +198,9 @@ public class MasterDataPatchService {
                 && changes.keySet().stream().allMatch(key -> "name".equals(key) || ProductPresetRules.DEFAULTS.contains(key)))) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "资料已审核，请先正式反审核后再编辑");
         }
+        if ("productionDepartment".equals(type) && changes.containsKey("name")
+                && !Objects.equals(current.get("name"),changes.get("name")==null ? null : changes.get("name").asText()))
+            new MasterReferences(jdbcTemplate).requireWorkshopOutsideRoutes(normalizedCode);
         if ("productCategory".equals(type) && changes.containsKey("parentCode")) {
             var node = changes.get("parentCode");
             ProductPresetRules.validateCategoryParent(jdbcTemplate, normalizedCode, node == null ? null : node.asText(null), identity.expectedParentId(), true);

@@ -558,10 +558,11 @@ class ImportHttpTest extends HttpSecurityFixture {
         String legacy="/api/master-data/product/FIT-OLD";
         mvc.perform(post(legacy+"/reverse").session(other).header(HEADER,targetId)).andExpect(status().isOk());
         var legacyVersion=raw.queryForObject("SELECT version FROM md_product WHERE code='FIT-OLD'",Long.class);
+        var legacyId=raw.queryForObject("SELECT id::text FROM md_product WHERE code='FIT-OLD'",String.class);
         mvc.perform(delete(legacy).session(other).header(HEADER,targetId)).andExpect(status().isBadRequest());
-        mvc.perform(delete(legacy).param("expectedVersion",Long.toString(legacyVersion+1)).session(other).header(HEADER,targetId))
+        mvc.perform(delete(legacy).param("expectedId",legacyId).param("expectedVersion",Long.toString(legacyVersion+1)).session(other).header(HEADER,targetId))
             .andExpect(status().isConflict());
-        mvc.perform(delete(legacy).param("expectedVersion",legacyVersion.toString()).session(other).header(HEADER,targetId)).andExpect(status().isOk());
+        mvc.perform(delete(legacy).param("expectedId",legacyId).param("expectedVersion",legacyVersion.toString()).session(other).header(HEADER,targetId)).andExpect(status().isOk());
         assertThat(raw.queryForObject("SELECT count(*) FROM md_product_oe WHERE oe_no='OLD-1'",Integer.class)).isZero();
         assertThat(raw.queryForObject("SELECT count(*) FROM sales_catalog_profile",Integer.class)).isZero();
         String fit="/api/master-data/fitment/products/"+raw.queryForObject("select id from md_product where code='CP-001'",UUID.class);
@@ -895,7 +896,7 @@ class ImportHttpTest extends HttpSecurityFixture {
         raw.update("DELETE FROM sales_order WHERE bill_no='FIT-ORDER'");
         mvc.perform(post(product+"/reverse").session(other).header(HEADER,targetId)).andExpect(status().isOk());
         var versionToDelete=raw.queryForObject("SELECT version FROM md_product WHERE id=?",Long.class,pid);
-        mvc.perform(delete(product).param("expectedVersion",versionToDelete.toString()).session(other).header(HEADER,targetId)).andExpect(status().isOk());
+        mvc.perform(delete(product).param("expectedId",pid.toString()).param("expectedVersion",versionToDelete.toString()).session(other).header(HEADER,targetId)).andExpect(status().isOk());
         for (String table:List.of("md_product_vehicle","md_product_oe"))
             assertThat(raw.queryForObject("SELECT count(*) FROM "+table+" WHERE product_id=?",Integer.class,pid)).isZero();
         for (var field:List.of("fitment","oeNo","brand")) {

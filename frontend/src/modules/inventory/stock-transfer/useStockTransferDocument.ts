@@ -23,7 +23,6 @@ export function useStockTransferDocument(
     defaultPartyCode: "",
     defaultUnitPrice: 0,
     showTargetWarehouseColumn: true,
-    defaultTargetWarehouseCode: "CK-002",
     reversible: false,
     initialForm: initialStockTransferForm,
     riskySummaryTitle: "调拨单",

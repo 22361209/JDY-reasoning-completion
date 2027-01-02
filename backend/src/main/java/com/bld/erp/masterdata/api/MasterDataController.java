@@ -13,6 +13,7 @@ import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.bld.erp.masterdata.application.FitmentWriteLock;
+import com.bld.erp.masterdata.application.MasterReferences;
 import com.bld.erp.masterdata.application.ProductPresetRules;
 import com.bld.erp.masterdata.application.MasterDataCreateService;
 import com.bld.erp.masterdata.application.MasterDataFields;
@@ -294,34 +295,41 @@ public class MasterDataController {
         }
         if (expectedVersion == null || expectedVersion < 0)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"请提供资料版本 expectedVersion");
-        if (!Set.of("product","warehouse","customer","supplier","productionDepartment","productCategory","productName").contains(type)) {
-            var current = lockMasterData(type, code);
-            if (((Number) current.get("version")).longValue() != expectedVersion)
-                throw new ResponseStatusException(HttpStatus.CONFLICT, "资料已变化，请刷新后重试");
-            return setEnabled(type, code, false, expectedVersion, expectedId);
-        }
         var row = lockLifecycleTarget(type, code, expectedId);
+        ProductPresetRules.checkIdentity(expectedId, row.get("id"), "资料");
         if (!"DRAFT".equals(row.get("audit_status")))
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "仅草稿可删除，请先反审核");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "仅草稿可删除，请先反审核后再删除");
         if (((Number)row.get("version")).longValue() != expectedVersion)
             throw new ResponseStatusException(HttpStatus.CONFLICT, "资料已变化，请刷新后重试");
         var table = tableName(type);
         var id = row.get("id").toString();
+        var references = new MasterReferences(jdbcTemplate);
+        if ("unit".equals(type) && references.unitReferenced(UUID.fromString(id))) throw unitReferenced();
+        if ("customer".equals(type) && references.customerHasExportTitle(UUID.fromString(id)))
+            throw new ResponseStatusException(HttpStatus.CONFLICT,"该客户已被外贸单证抬头引用，无法删除，请改用停用");
         try {
-            if (!"product".equals(type)) assertNotReferencedByProduct(type, code, "删除");
+            if (!Set.of("product","unit").contains(type)) assertNotReferencedByProduct(type, code, "删除");
             if ("productCategory".equals(type) && Boolean.TRUE.equals(jdbcTemplate.queryForObject(
                 "SELECT EXISTS(SELECT FROM md_product_category WHERE parent_code=?)", Boolean.class, code)))
                 throw referenced();
             if ("productName".equals(type))
                 jdbcTemplate.update("DELETE FROM md_product_name_category WHERE name_id=?::uuid", id);
-            if (referenceCount(table, id) != 0) throw referenced();
-            var deleted=updateAndReturn("DELETE FROM " + table + " WHERE id=?::uuid AND audit_status='DRAFT' RETURNING " + returningFor(type), id);
+            if (!"unit".equals(type) && referenceCount(table, id) != 0) throw referenced();
+            var deleted=updateAndReturn("DELETE FROM " + table + " WHERE id=?::uuid AND audit_status='DRAFT' AND version=? RETURNING " + returningFor(type), id, expectedVersion);
             logMasterDataChange("DELETE",type,row,masterState("DRAFT",Boolean.TRUE.equals(row.get("enabled"))),Map.of(),null);
             return deleted;
+        } catch (DataIntegrityViolationException ex) {
+            if ("unit".equals(type) && ex.getMostSpecificCause() instanceof java.sql.SQLException sql
+                    && "23503".equals(sql.getSQLState())) throw unitReferenced();
+            throw ex;
         } catch (ResponseStatusException ex) {
-            if (ex.getStatusCode().value() == 409) throw referenced();
+            if (!"unit".equals(type) && ex.getStatusCode().value() == 409) throw referenced();
             throw ex;
         }
+    }
+
+    private static ResponseStatusException unitReferenced() {
+        return new ResponseStatusException(HttpStatus.CONFLICT, "该单位已被物料或业务单据引用，不可删除；如需不再使用请点击停用");
     }
 
     private static ResponseStatusException referenced() {
@@ -397,6 +405,8 @@ public class MasterDataController {
     }
 
     private void assertNotReferencedByProduct(String type, String code, String action) {
+        if ("productionDepartment".equals(type))
+            new MasterReferences(jdbcTemplate).requireWorkshopOutsideRoutes(code);
         if ("productionDepartment".equals(type) && !"禁用".equals(action) && Boolean.TRUE.equals(jdbcTemplate.queryForObject("""
             SELECT EXISTS(SELECT FROM production_plan WHERE department_code=?)
                 OR EXISTS(SELECT FROM production_plan_line WHERE department_code=?)
@@ -450,6 +460,8 @@ public class MasterDataController {
         var current = lockMasterData(type, code);
         if ("productCategory".equals(type))
             ProductPresetRules.checkIdentity(expectedId, current.get("id"), "物料分类");
+        if ("unit".equals(type) && expectedId != null)
+            ProductPresetRules.checkIdentity(expectedId, current.get("id"), "单位");
         return current;
     }
 
@@ -461,7 +473,7 @@ public class MasterDataController {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "资料已变化，请刷新后重试");
         var beforeEnabled = Boolean.TRUE.equals(current.get("enabled"));
         var beforeAuditStatus = String.valueOf(current.get("audit_status"));
-        if (!enabled && !"supplier".equals(type)) {
+        if (!enabled && !"supplier".equals(type) && !"unit".equals(type)) {
             assertNotReferencedByProduct(type, code, "禁用");
         }
         var table = tableName(type);
@@ -535,7 +547,7 @@ public class MasterDataController {
     }
 
     private long referenceCount(String targetTable, String targetId) {
-        return new com.bld.erp.masterdata.application.MasterReferences(jdbcTemplate)
+        return new MasterReferences(jdbcTemplate)
             .referenced(targetTable, List.of(UUID.fromString(targetId))).size();
     }
 

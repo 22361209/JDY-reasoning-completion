@@ -298,55 +298,55 @@ export const defaultPrintTemplateForm: PrintTemplateConfig = {
 export const initialSalesOrderForm: OrderForm = {
   billNo: "",
   partyCode: "",
-  billDate: "2026-06-23",
+  billDate: "",
   currency: "CNY",
   department: "销售部",
-  ownerName: "本地管理员",
+  ownerName: "",
   status: "DRAFT",
-  lines: [{ productCode: "CP-001", warehouseCode: "CK-001", qty: 20, unitPrice: null, taxRate: 13 }]
+  lines: [{ productCode: "", warehouseCode: "", qty: 0, unitPrice: null, taxRate: 13 }]
 };
 
 export const initialSalesQuoteForm: OrderForm = {
   billNo: "",
   partyCode: "",
-  billDate: "2026-06-23",
-  validUntil: "2026-07-23",
+  billDate: "",
+  validUntil: "",
   department: "销售部",
-  ownerName: "本地管理员",
+  ownerName: "",
   status: "DRAFT",
-  lines: [{ productCode: "CP-001", warehouseCode: "CK-001", qty: 0, unitPrice: null, taxRate: 13 }]
+  lines: [{ productCode: "", warehouseCode: "", qty: 0, unitPrice: null, taxRate: 13 }]
 };
 
 export const initialPurchaseOrderForm: OrderForm = {
   billNo: "",
   partyCode: "",
-  billDate: "2026-06-23",
+  billDate: "",
   currency: "CNY",
   department: "采购部",
-  ownerName: "本地管理员",
+  ownerName: "",
   status: "DRAFT",
-  lines: [{ productCode: "CP-001", warehouseCode: "CK-001", qty: 50, unitPrice: null, taxRate: 13 }]
+  lines: [{ productCode: "", warehouseCode: "", qty: 0, unitPrice: null, taxRate: 13 }]
 };
 
 export const initialPurchaseInForm: OrderForm = {
   billNo: "",
   sourceOrderNo: "",
   partyCode: "",
-  billDate: "2026-06-23",
+  billDate: "",
   currency: "CNY",
   department: "采购部",
-  ownerName: "本地管理员",
+  ownerName: "",
   status: "DRAFT",
-  lines: [{ productCode: "CP-001", warehouseCode: "CK-001", qty: 10, unitPrice: null, taxRate: 13 }]
+  lines: [{ productCode: "", warehouseCode: "", qty: 0, unitPrice: null, taxRate: 13 }]
 };
 
 export const initialPurchaseReturnForm: OrderForm = {
   billNo: "",
   sourceOrderNo: "",
   partyCode: "",
-  billDate: "2026-06-23",
+  billDate: "",
   department: "采购部",
-  ownerName: "本地管理员",
+  ownerName: "",
   status: "DRAFT",
   lines: [{ productCode: "", warehouseCode: "", qty: 0, unitPrice: null, taxRate: 13 }]
 };
@@ -356,10 +356,10 @@ export const initialSalesReturnForm: OrderForm = {
   version: undefined,
   sourceOrderNo: "",
   partyCode: "",
-  billDate: "2026-06-23",
+  billDate: "",
   currency: undefined,
   department: "销售部",
-  ownerName: "本地管理员",
+  ownerName: "",
   status: "DRAFT",
   lines: []
 };
@@ -368,112 +368,106 @@ export const initialSalesOutForm: OrderForm = {
   billNo: "",
   sourceOrderNo: "",
   partyCode: "",
-  billDate: "2026-06-23",
+  billDate: "",
   currency: "CNY",
   department: "销售部",
-  ownerName: "本地管理员",
+  ownerName: "",
   status: "DRAFT",
-  lines: [{ productCode: "CP-001", warehouseCode: "CK-001", qty: 5, unitPrice: null, taxRate: 13 }]
+  lines: [{ productCode: "", warehouseCode: "", qty: 0, unitPrice: null, taxRate: 13 }]
 };
 
 export const initialDeliveryNoticeForm: OrderForm = {
   billNo: "",
   sourceOrderNo: "",
   partyCode: "",
-  billDate: "2026-06-26",
+  billDate: "",
   currency: "CNY",
   department: "销售部",
-  ownerName: "本地管理员",
+  ownerName: "",
   status: "DRAFT",
-  lines: [{ productCode: "CP-001", warehouseCode: "CK-001", qty: 5, unitPrice: null, taxRate: 13 }]
+  lines: [{ productCode: "", warehouseCode: "", qty: 0, unitPrice: null, taxRate: 13 }]
 };
 
 export const initialMaterialIssueForm: OrderForm = {
   billNo: "",
   sourceOrderNo: "",
   partyCode: "",
-  billDate: "2026-06-23",
+  billDate: "",
   department: "生产部",
-  ownerName: "本地管理员",
+  ownerName: "",
   status: "AUDITED",
-  lines: [{ productCode: "WL-001", warehouseCode: "CK-001", qty: 2, unitPrice: 1 }]
+  lines: [{ productCode: "", warehouseCode: "", qty: 0, unitPrice: 0 }]
 };
 
 export const initialProductInForm: OrderForm = {
   billNo: "",
   sourceOrderNo: "",
   partyCode: "",
-  billDate: "2026-06-23",
+  billDate: "",
   department: "生产部",
-  ownerName: "本地管理员",
+  ownerName: "",
   status: "AUDITED",
-  lines: [{ productCode: "CP-001", warehouseCode: "CK-001", qty: 1, unitPrice: 1 }]
+  lines: [{ productCode: "", warehouseCode: "", qty: 0, unitPrice: 0 }]
 };
 
 export const initialOtherStockInForm: OrderForm = {
   billNo: "",
   partyCode: "",
-  billDate: "2026-06-25",
+  billDate: "",
   department: "仓储部",
-  ownerName: "本地管理员",
+  ownerName: "",
   status: "DRAFT",
-  lines: [{ productCode: "CP-001", warehouseCode: "CK-001", qty: 10, unitPrice: 0 }]
+  lines: [{ productCode: "", warehouseCode: "", qty: 0, unitPrice: 0 }]
 };
 
 export const initialOtherStockOutForm: OrderForm = {
   billNo: "",
   partyCode: "",
-  billDate: "2026-06-25",
+  billDate: "",
   department: "仓储部",
-  ownerName: "本地管理员",
+  ownerName: "",
   status: "DRAFT",
-  lines: [{ productCode: "CP-001", warehouseCode: "CK-001", qty: 5, unitPrice: 0 }]
+  lines: [{ productCode: "", warehouseCode: "", qty: 0, unitPrice: 0 }]
 };
 
 export const initialStockTransferForm: OrderForm = {
   billNo: "",
   partyCode: "",
-  billDate: "2026-06-25",
+  billDate: "",
   department: "仓储部",
-  ownerName: "本地管理员",
+  ownerName: "",
   status: "DRAFT",
-  lines: [{ productCode: "CP-001", warehouseCode: "CK-001", targetWarehouseCode: "CK-002", qty: 5, unitPrice: 0 }]
+  lines: [{ productCode: "", warehouseCode: "", targetWarehouseCode: "", qty: 0, unitPrice: 0 }]
 };
 
 export const initialStockCountForm: OrderForm = {
   billNo: "",
   partyCode: "",
-  billDate: "2026-06-26",
+  billDate: "",
   department: "仓储部",
-  ownerName: "本地管理员",
+  ownerName: "",
   status: "DRAFT",
-  lines: [{ productCode: "CP-001", warehouseCode: "CK-001", qty: 10, unitPrice: 0 }]
+  lines: [{ productCode: "", warehouseCode: "", qty: 0, unitPrice: 0 }]
 };
 
 export const initialStockCountGainForm: OrderForm = {
   billNo: "",
   sourceOrderNo: "",
   partyCode: "",
-  billDate: "2026-06-26",
+  billDate: "",
   department: "仓储部",
-  ownerName: "本地管理员",
+  ownerName: "",
   status: "DRAFT",
-  lines: [{ productCode: "CP-001", warehouseCode: "CK-001", sourceLineNo: 1, qty: 1, unitPrice: 0 }]
+  lines: [{ productCode: "", warehouseCode: "", qty: 0, unitPrice: 0 }]
 };
 
 export const initialStockCountLossForm: OrderForm = {
   billNo: "",
   sourceOrderNo: "",
   partyCode: "",
-  billDate: "2026-06-26",
+  billDate: "",
   department: "仓储部",
-  ownerName: "本地管理员",
+  ownerName: "",
   status: "DRAFT",
-  lines: [{ productCode: "CP-001", warehouseCode: "CK-001", sourceLineNo: 1, qty: 1, unitPrice: 0 }]
+  lines: [{ productCode: "", warehouseCode: "", qty: 0, unitPrice: 0 }]
 };
-
-export const knownProductOptions: MasterOption[] = [
-  { code: "CP-001", name: "控制臂总成", spec: "左前 / 黑色", unit: "只", netWeight: "1.20", grossWeight: "1.35" },
-  { code: "CP-T413874", name: "验收商品总成", spec: "左前 / 蓝色", unit: "只", netWeight: "1.10", grossWeight: "1.25" },
-  { code: "PJ-014", name: "衬套", spec: "65mm / 加强", unit: "件", netWeight: "0.08", grossWeight: "0.10" }
-];

@@ -9,7 +9,7 @@ export const unitInteger = { ...integer, requiredWhenEditing: true } satisfies P
 
 // The form sends explicit values. An omitted HTTP flag can have a different legacy fallback.
 export const productDefaults = {
-  unit: "PCS",
+  unit: "",
   isSale: "true",
   isPurchase: "false",
   isInventory: "true",

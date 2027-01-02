@@ -177,6 +177,7 @@ class Item401And405HttpTest extends HttpSecurityFixture {
 
         // 2. Unit DELETE enforces expectedVersion (400/409/200)
         raw.update("INSERT INTO md_unit(code, name, decimal_places, enabled, audit_status, version) VALUES ('U405', 'U405', 0, true, 'DRAFT', 2)");
+        var unitId=raw.queryForObject("SELECT id::text FROM md_unit WHERE code='U405'",String.class);
         for (var suppliedVersion:List.of("", "1")) {
             var req=org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch("/api/master-data/unit/U405/status")
                 .session(userSession).header(HEADER, accountId).contentType("application/json").content("{\"status\":\"禁用\"}");
@@ -185,12 +186,44 @@ class Item401And405HttpTest extends HttpSecurityFixture {
         }
         mvc.perform(delete("/api/master-data/unit/U405").session(userSession).header(HEADER, accountId))
             .andExpect(status().isBadRequest());
-        mvc.perform(delete("/api/master-data/unit/U405").param("expectedVersion", "1")
+        mvc.perform(delete("/api/master-data/unit/U405").param("expectedId",unitId).param("expectedVersion", "1")
                 .session(userSession).header(HEADER, accountId))
             .andExpect(status().isConflict());
-        mvc.perform(delete("/api/master-data/unit/U405").param("expectedVersion", "2")
+        mvc.perform(delete("/api/master-data/unit/U405").param("expectedId",unitId).param("expectedVersion", "2")
                 .session(userSession).header(HEADER, accountId))
             .andExpect(status().isOk());
+
+        assertThat(raw.queryForObject("SELECT count(*) FROM md_unit WHERE code='U405'",Integer.class)).isZero();
+        assertThat(raw.queryForObject("SELECT count(*) FROM sys_operation_log WHERE target_type='md_unit' AND action_code='DELETE' AND success",Integer.class)).isOne();
+        mvc.perform(delete("/api/master-data/unit/PCS").param("expectedId",raw.queryForObject("SELECT id::text FROM md_unit WHERE code='PCS'",String.class)).param("expectedVersion","0")
+            .session(userSession).header(HEADER,accountId)).andExpect(status().isConflict());
+        raw.update("UPDATE md_unit SET audit_status='DRAFT' WHERE code IN ('只','PCS')");
+        raw.update("UPDATE md_product_category SET default_unit_code='PCS' WHERE code='001'");
+        // Snapshot-only reference: changing the material later must not orphan the original sales unit.
+        raw.update("INSERT INTO sales_order(bill_no,customer_id,status,bill_date) SELECT 'U622',id,'DRAFT',current_date FROM md_customer LIMIT 1");
+        raw.update("""
+            INSERT INTO sales_order_line(order_id,line_no,product_id,product_code_snapshot,product_name_snapshot,qty,unit_price,amount)
+            SELECT o.id,1,p.id,p.code,p.name,1,1,1 FROM sales_order o,md_product p WHERE o.bill_no='U622' AND p.code='PJ-014'
+            """);
+        raw.update("UPDATE md_product SET unit='只',unit_id=(SELECT id FROM md_unit WHERE code='只') WHERE code='PJ-014'");
+        raw.update("UPDATE md_unit SET audit_status='DRAFT' WHERE code='件'");
+        assertThat(raw.queryForObject("SELECT product_unit_snapshot FROM sales_order_line WHERE order_id=(SELECT id FROM sales_order WHERE bill_no='U622')",String.class)).isEqualTo("件");
+        for (var unit:List.of("只","PCS","件")) {
+            mvc.perform(delete("/api/master-data/unit/{code}",unit).param("expectedVersion","0")
+                .param("expectedId",raw.queryForObject("SELECT id::text FROM md_unit WHERE code=?",String.class,unit))
+                .session(userSession).header(HEADER,accountId)).andExpect(status().isConflict());
+            for (var change:List.of("禁用","启用")) {
+                mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch("/api/master-data/unit/{code}/status",unit)
+                    .param("expectedVersion",change.equals("禁用")?"0":"1").session(userSession).header(HEADER,accountId)
+                    .contentType("application/json").content("{\"status\":\""+change+"\"}")).andExpect(status().isOk());
+            }
+        }
+
+        var customerId=raw.queryForObject("UPDATE md_customer SET audit_status='DRAFT' WHERE code='KH-001' RETURNING id",UUID.class);
+        raw.update("INSERT INTO sales_export_consignee VALUES (gen_random_uuid(),?,'BRANCH','{}',1)",customerId);
+        mvc.perform(delete("/api/master-data/customer/KH-001").param("expectedVersion","0").param("expectedId",customerId.toString())
+            .session(userSession).header(HEADER,accountId)).andExpect(status().isConflict())
+            .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("外贸单证抬头")));
 
         // 3. Role & Department missing targets return 404 after authorization
         mvc.perform(delete("/api/system/roles/NO_SUCH_ROLE_405").param("expectedVersion", "0")

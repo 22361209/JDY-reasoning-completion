@@ -667,22 +667,22 @@ test("新物料优先采用本账套的件，保留字典缺失、用户改动�
   assert.match(app,/options.mode === "create" && definition.type === "product"[^]*?preferPieceUnit\(masterRecords\[tabId\]\)/);
   const source=app.slice(app.indexOf("async function preferPieceUnit"),app.indexOf("function masterRecordTabId"))
     .replace("record: MasterRecordState","record");
-  for(const scenario of ["approved","missing","changed","reopened","switch","saving"]) {
-    const record={id:"new",form:{unit:"PCS"},originalForm:{unit:"PCS"}};
+  for(const scenario of ["approved","custom","missing","changed","reopened","switch","saving"]) {
+    const record={id:"new",form:{unit:""},originalForm:{unit:""}};
     const records={new:record}, touched=new WeakSet();
     const session={accountSetId:{value:"a"},masterDataSessionKey:{value:"alice"}};
     const lookup=async (list,query)=>{
       assert.equal(list,"unit-master-list");
-      assert.deepEqual(query.columnFilters.code,{operator:"等于",value:"件"});
+      assert.equal(query.keyword,"");
       if(scenario==="changed") touched.add(record);
       if(scenario==="reopened") records.new={...record};
       if(scenario==="switch") session.accountSetId.value="b";
       if(scenario==="saving") record.saving=true;
-      return {ok:true,data:{rows:scenario==="missing"?[]:[{code:"件"}]}};
+      return {ok:true,data:{rows:scenario==="missing"?[]:scenario==="custom"?[{code:"卷"}]:[{code:"卷"},{code:"件"}]}};
     };
     const prefer=Function("session","masterRecords","touchedUnits","fetchMasterCandidates",source+";return preferPieceUnit")(session,records,touched,lookup);
     await prefer(record);
-    assert.equal(record.form.unit,scenario==="approved"?"件":"PCS");
+    assert.equal(record.form.unit,scenario==="approved"?"件":scenario==="custom"?"卷":"");
     assert.equal(record.form.unit,record.originalForm.unit);
   }
 });

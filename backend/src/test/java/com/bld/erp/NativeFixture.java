@@ -41,6 +41,33 @@ final class NativeFixture {
     }
 
     static Map<String,Object> create(AccountLifecycle lifecycle, PlatformJdbc db,String user,String code) {
+        var created=createEmpty(lifecycle,db,user,code);
+        // Historical suites deliberately use the V1 sample rows. Rebuild them only
+        // in this owned test database, adapting V17 generated weights and V31/V34 visibility.
+        var source=new org.springframework.jdbc.datasource.DriverManagerDataSource(
+            tenantUrl(created.get("databaseName").toString()), System.getenv("BLD_MAINTENANCE_DB_USERNAME"),
+            System.getenv("BLD_MAINTENANCE_DB_PASSWORD"));
+        var raw=new org.springframework.jdbc.core.JdbcTemplate(source);
+        new org.springframework.transaction.support.TransactionTemplate(
+            new org.springframework.jdbc.datasource.DataSourceTransactionManager(source)).executeWithoutResult(tx -> {
+            try (var stream=NativeFixture.class.getResourceAsStream("/db/tenant/migration/V1__tenant_baseline.sql")) {
+                int category=0;
+                for (var sql:new String(Objects.requireNonNull(stream).readAllBytes(),java.nio.charset.StandardCharsets.UTF_8).lines().toList()) {
+                    if (sql.startsWith("SELECT pg_catalog.setval('public.md_")) raw.execute(sql);
+                    if (!sql.startsWith("INSERT INTO public.md_") && !sql.startsWith("INSERT INTO public.inv_safety_stock_setting ")) continue;
+                    if (sql.startsWith("INSERT INTO public.md_product_category "))
+                        sql=sql.replaceFirst("('[a-f0-9-]{36}', )'[^']+'", "$1'%03d'".formatted(++category));
+                    raw.execute(sql.replace("net_weight, gross_weight,", "net_weight_kg, gross_weight_kg,"));
+                }
+                assertThat(category).isEqualTo(15);
+                raw.update("UPDATE md_product_category SET default_catalog_visible=true WHERE code='001'");
+                raw.update("UPDATE md_product SET catalog_visible=true WHERE product_category_id IN (SELECT catalog_default_categories())");
+            } catch (java.io.IOException error) { throw new AssertionError(error); }
+        });
+        return created;
+    }
+
+    static Map<String,Object> createEmpty(AccountLifecycle lifecycle, PlatformJdbc db,String user,String code) {
         var actor=actor(db,user);
         var scope = OwnedTenantCleanup.current();
         var request=UUID.randomUUID().toString();

@@ -17,6 +17,19 @@ const sourceIdentity = ["sourceDocNo", "sourceLineId", "sourceOutNo", "sourceOrd
   "sourcePurchasePlanId", "sourcePurchasePlanLineId", "sourcePurchasePlanNo"] as const;
 export const sourceLocked = (line: OrderLineForm) => line.priceSource === "SOURCE" ||
   sourceIdentity.some(key => String(line[key] ?? "").trim() !== "");
+// Source selection can replace a single untouched row, never partial manual input.
+export function appendTradeSources(current: OrderLineForm[], selected: OrderLineForm[]) {
+  const line = current[0];
+  if (current.length === 1 && line && !sourceLocked(line) && !line.sourceLineNo && !line.sourceDeliveryLineNo
+      && !line.sourcePurchasePlanLineNo && !line.taxIncluded && Number(line.qty) === 0
+      && (line.unitPrice == null || line.unitPrice === "") && Number(line.taxRate ?? 13) === 13
+      && ![line.productId, line.productCode, line.productName, line.spec, line.unit, line.warehouseCode,
+        line.targetWarehouseCode, line.lineRemark, line.customerMaterialCode, line.supplierMaterialCode,
+        line.customerPoNo, line.customerOrderNo, line.pendingPartnerCode, line.partnerMappingId,
+        line.partnerMaterialCode, line.partnerMaterialName, line.lineId].some(value => String(value ?? "").trim()))
+    return selected;
+  return [...current, ...selected];
+}
 export const priceLocked=(line:OrderLineForm)=>sourceLocked(line) && !line.openSourcePrice;
 export const bulkEligible=(line:OrderLineForm)=>!sourceLocked(line) && !line.mappingRequired && !["MAPPING","MANUAL"].includes(line.priceSource??"");
 const controllers=new WeakMap<object,AbortController>();

@@ -525,7 +525,8 @@
         <h3>操作确认</h3>
         <template v-if="pendingAction === '删除'">
           <p>确定要删除已选中的 {{ pendingActionTargetCount }} 条数据吗？</p>
-          <p class="danger-text">删除不可逆，草稿单据删除后不会再出现在普通业务列表中，编号不复用。</p>
+          <p v-if="isMasterList" class="danger-text">删除后无法恢复。已引用的资料请改用停用。</p>
+          <p v-else class="danger-text">删除不可逆，草稿单据删除后不会再出现在普通业务列表中，编号不复用。</p>
         </template>
         <p v-else>确定要{{ pendingAction }}已选中的 {{ pendingActionTargetCount }} 条数据吗？</p>
         <label v-if="pendingActionRequiresReason" class="batch-confirm-field">
@@ -1444,7 +1445,7 @@ const listMoreActions = computed<ActionBarItem[]>(() => [
       ? supportsBatchDelete.value && hasListDocumentAction("delete")
       : isMasterList.value && allowedMasterAction("delete") && canDeleteMaster.value,
     enabled: isMasterList.value
-      ? masterMaintenance.canStart.value && selectedRows.value.length > 0 && !selectedContainsLockedRow.value && (props.listKey === "unit-master-list" || selectedRows.value.every(isSavedMasterDraft))
+      ? masterMaintenance.canStart.value && selectedRows.value.length > 0 && !selectedContainsLockedRow.value && selectedRows.value.every(isSavedMasterDraft)
       : canBatchDelete.value,
     testId: "batch-delete"
   })
