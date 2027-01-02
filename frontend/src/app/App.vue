@@ -417,6 +417,7 @@
         <VendorPool ref="poolRef" v-else-if="['outsourcing-vendor-pool','outsourcing-material-return-list'].includes(tabs.activeTabId.value)"
           :returns="tabs.activeTabId.value === 'outsourcing-material-return-list'" />
         <DataListPage ref="directList"
+          :refresh-revision="importRevisions[tabs.activeTabId.value]"
           @query-bom="openBomQuery"
           v-else-if="tabs.activeTab.value.kind === 'list' || tabs.activeTab.value.kind === 'report' || Boolean(documentTypeByListTabId(tabs.activeTabId.value))"
           :list-key="tabs.activeTabId.value"
@@ -3467,7 +3468,7 @@ async function openDeliveryNoticeFromSalesOrder(row: Record<string, unknown>) {
     billDate: dateText,
     ...sourceFx(result.data.order),
     department: result.data.order.department || "销售部",
-    ownerName: session.userName.value || result.data.order.ownerName || "本地管理员",
+    ownerName: session.userName.value || result.data.order.ownerName || "",
     lines
   });
   formMessage.value = `已由销售订单 ${sourceBillNo} 按剩余数量生成发货通知单草稿`;
@@ -3545,7 +3546,7 @@ async function openOutboundFromDeliveryNotice(row: Record<string, unknown>) {
     billDate: dateText,
     ...sourceFx(result.data.document),
     department: result.data.document.department || "销售部",
-    ownerName: session.userName.value || result.data.document.ownerName || "本地管理员",
+    ownerName: session.userName.value || result.data.document.ownerName || "",
     lines
   });
   formMessage.value = `已由发货通知单 ${sourceBillNo} 生成销售出库单草稿`;
@@ -3617,7 +3618,7 @@ async function openPurchaseInFromPurchaseOrder(row: Record<string, unknown>, not
     billDate: dateText,
     ...sourceFx(result.data.document),
     department: result.data.document.department || "采购部",
-    ownerName: session.userName.value || result.data.document.ownerName || "本地管理员",
+    ownerName: session.userName.value || result.data.document.ownerName || "",
     lines
   });
   formMessage.value = `已由采购订单 ${sourceBillNo} 按剩余数量生成采购入库单草稿`;
@@ -3811,13 +3812,21 @@ const touchedUnits = new WeakSet<MasterRecordState>();
 async function preferPieceUnit(record: MasterRecordState) {
   const account = session.accountSetId.value;
   const identity = session.masterDataSessionKey.value;
-  const result = await fetchMasterCandidates("unit-master-list", { keyword:"", page:1, pageSize:100 });
-  if (account !== session.accountSetId.value || identity !== session.masterDataSessionKey.value ||
-      masterRecords[record.id] !== record || record.originalCode || record.saving || touchedUnits.has(record) ||
-      record.form.unit !== record.originalForm.unit) return;
-  const units = result.ok ? result.data?.rows : undefined;
-  const preferred = units?.find(row => row.code === "件") ?? units?.[0];
-  if (preferred?.code) record.originalForm.unit = record.form.unit = String(preferred.code);
+  const current = () => account === session.accountSetId.value && identity === session.masterDataSessionKey.value &&
+    masterRecords[record.id] === record && !record.originalCode && !record.saving && !touchedUnits.has(record) &&
+    record.form.unit === record.originalForm.unit;
+  const first = { keyword:"", page:1, pageSize:1 };
+  const exact = await fetchMasterCandidates("unit-master-list", {
+    ...first, columnFilters:{code:{operator:"等于", value:"件"}}
+  });
+  if (!current() || !exact.ok) return;
+  if (exact.data?.rows.some(row => row.code === "件")) {
+    record.originalForm.unit = record.form.unit = "件";
+    return;
+  }
+  const fallback = await fetchMasterCandidates("unit-master-list", first);
+  const code = fallback.ok && fallback.data?.rows[0]?.code;
+  if (current() && code) record.originalForm.unit = record.form.unit = String(code);
 }
 
 function masterRecordTabId(listKey: string, code: string) {
@@ -4041,13 +4050,13 @@ async function saveActiveMasterRecord() {
 }
 
 function captureMasterTarget(record: MasterRecordState, action: "audit" | "delete" | "write" = "write") {
-  const { id, type, originalCode } = record;
+  const { id, type, originalCode, productId } = record;
   const tab = tabs.tabs.value.find(item => item.id === id);
   const context = masterMaintenanceContext.value;
   const revision = masterMaintenanceRevision;
   const sameRecord = () => tab && tab.id === id && tabs.tabs.value.includes(tab)
     && masterRecords[id] === record && record.id === id && record.type === type
-    && record.originalCode === originalCode;
+    && record.originalCode === originalCode && record.productId === productId;
   const valid = () => sameRecord() && !documentAppUnmounted && !!context && masterMaintenanceContext.value === context
     && masterMaintenanceRevision === revision && !accountSetSwitching.value && canActOnMaster(record, action)
     && record.recordSession === session.masterDataSessionKey.value && record.recordAccount === session.accountSetId.value;
@@ -4090,8 +4099,9 @@ async function performMasterRecordSave(record: MasterRecordState, focused: () =>
       }
       result = await patchMasterData(record.type, record.originalCode, {
         version: record.version,
-        ...(record.type === "productCategory" ? { expectedId: record.productId,
-          ...("parentCode" in patch.changes ? { expectedParentId: record.form.expectedParentId } : {}) } : {}),
+        expectedId: record.productId,
+        ...(record.type === "productCategory" && "parentCode" in patch.changes
+          ? { expectedParentId: record.form.expectedParentId } : {}),
         changes: patch.changes
       });
     } else {
@@ -4124,6 +4134,11 @@ async function performMasterRecordSave(record: MasterRecordState, focused: () =>
   if (!valid && (!identityCreate || !target.sameRecord() || documentAppUnmounted
     || record.recordSession !== session.masterDataSessionKey.value || record.recordAccount !== session.accountSetId.value)) return;
   const savedRow = result.data?.rows[0] ?? {};
+  if (record.editing && record.sparsePatch && (!record.productId || savedRow.id !== record.productId ||
+      savedRow.code !== record.originalCode)) {
+    record.error = "资料身份已变化，请关闭此页并刷新列表后重新打开。";
+    return;
+  }
   const savedCode = String(savedRow.code ?? record.form.code ?? record.originalCode).trim();
   if (!savedCode || (target.type === "productName" && String(savedRow.code ?? "").trim() !== expectedNameCode)) {
     if (identityCreate) record.readOnly = true;
@@ -4150,7 +4165,7 @@ async function performMasterRecordSave(record: MasterRecordState, focused: () =>
     if (field.reference) delete record.form[field.name + "Code"];
   }
   record.attachmentDirtyGroups = [];
-  if (typeof savedRow.id === "string") record.productId = savedRow.id;
+  if (!record.editing && typeof savedRow.id === "string") record.productId = savedRow.id;
   record.originalCode = savedCode;
   record.editing = true;
   record.readOnly = !valid;
@@ -4233,7 +4248,7 @@ async function auditMasterRecord(record: MasterRecordState) {
     record.error = result.message || "审核失败。";
     return;
   }
-  mergeMasterLifecycleResponse(record, result.data?.rows[0]);
+  if (!mergeMasterLifecycleResponse(record, result.data?.rows[0])) return;
   record.readOnly = true;
   record.editing = false;
   updateMasterTabTitle(record.id, record.title);
@@ -4265,7 +4280,7 @@ async function reverseAuditActiveMasterRecord() {
     record.error = result.message || "反审核失败。";
     return;
   }
-  mergeMasterLifecycleResponse(record, result.data?.rows[0]);
+  if (!mergeMasterLifecycleResponse(record, result.data?.rows[0])) return;
   record.editing = canMaintainMasterRecord(record);
   record.readOnly = !record.editing;
   record.originalForm = { ...record.form };
@@ -4295,7 +4310,7 @@ async function toggleActiveMasterStatus() {
     const responseVersion = parseMasterVersion(responseRow?.version);
     const baselineChanged = record.sparsePatch
       && (baselineVersion === null || responseVersion !== baselineVersion + 1 || record.version !== baselineVersion);
-    mergeMasterLifecycleResponse(record, responseRow);
+    if (!mergeMasterLifecycleResponse(record, responseRow)) return;
     record.originalForm = { ...record.form };
     if (baselineChanged) {
       // A status response is not a complete field snapshot. Never give stale fields a newer edit version.
@@ -4471,9 +4486,14 @@ function mergeMasterDataResponse(record: MasterRecordState, row: Record<string, 
 }
 
 function mergeMasterLifecycleResponse(record: MasterRecordState, row: Record<string, unknown> | undefined) {
+  if (!record.productId || row?.id !== record.productId || row.code !== record.originalCode) {
+    record.error = "资料身份已变化，请关闭此页并刷新列表后重新打开。";
+    return false;
+  }
   record.form.auditStatus = normalizeMasterAuditStatus(row?.auditStatus);
   if (row?.status !== undefined) record.form.status = normalizeMasterStatus(row.status);
-  if (record.sparsePatch) record.version = parseMasterVersion(row?.version);
+  if (record.sparsePatch) record.version = parseMasterVersion(row.version);
+  return true;
 }
 
 function isMasterRecordDirty(record: MasterRecordState) {

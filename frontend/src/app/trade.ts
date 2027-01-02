@@ -22,6 +22,7 @@ export function appendTradeSources(current: OrderLineForm[], selected: OrderLine
   const line = current[0];
   if (current.length === 1 && line && !sourceLocked(line) && !line.sourceLineNo && !line.sourceDeliveryLineNo
       && !line.sourcePurchasePlanLineNo && !line.taxIncluded && Number(line.qty) === 0
+      && (line.planDeliveryDate ?? "") === (line.initialPlanDeliveryDate ?? "")
       && (line.unitPrice == null || line.unitPrice === "") && Number(line.taxRate ?? 13) === 13
       && ![line.productId, line.productCode, line.productName, line.spec, line.unit, line.warehouseCode,
         line.targetWarehouseCode, line.lineRemark, line.customerMaterialCode, line.supplierMaterialCode,

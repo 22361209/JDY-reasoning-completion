@@ -131,6 +131,8 @@ export interface OrderLineForm extends SalesBinding {
   priceTaxTotal?: number | string;
   lineRemark?: string;
   planDeliveryDate?: string;
+  /** Initial draft value, never submitted. */
+  initialPlanDeliveryDate?: string;
   downstreamDocs?: DownstreamDocumentRef[];
   stockOnHand?: number | string;
   stockReserved?: number | string;

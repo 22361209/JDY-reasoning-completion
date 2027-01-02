@@ -219,6 +219,12 @@ public class MasterDataCreateService {
         var values = new LinkedHashMap<String, Object>();
         values.put("category", new MasterReference(category.id(), category.code(), category.name()));
         values.put("unit", unit);
+        for (var field : ProductPresetRules.AUXILIARY_UNITS) {
+            var code = optional(payload, field);
+            if (code != null && !code.equals(unit.code()))
+                ProductPresetRules.checkReference(jdbcTemplate, field, code, lockReferences);
+            values.put(field, code == null ? unit.code() : code);
+        }
         values.put("defaultWarehouse", defaultWarehouse);
         values.put("defaultSupplier", defaultSupplier);
         values.put("defaultWorkshop", defaultWorkshop);
@@ -389,9 +395,9 @@ public class MasterDataCreateService {
             defaultWarehouse.idOrNull(),
             defaultWorkshop.nameOrNull(),
             defaultWorkshop.idOrNull(),
-            valueOrDefault(payload, "saleUnit", unit.code()),
-            valueOrDefault(payload, "purchaseUnit", unit.code()),
-            valueOrDefault(payload, "bomUnit", unit.code()),
+            values.get("saleUnit"),
+            values.get("purchaseUnit"),
+            values.get("bomUnit"),
             defaultSupplier.codeOrNull(),
             defaultSupplier.idOrNull(),
             optional(payload, "issueWarehouseCode"),

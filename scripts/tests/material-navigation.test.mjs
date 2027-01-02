@@ -540,7 +540,7 @@ function editor(type, fields, editing = true, overrides = {}) {
     sparsePatch: true, version: 0, originalCode: editing ? "A" : "", allowDelete: true });
   const tabs = { tabs: vue.ref([{ id, dirty: true }]), activeTabId: vue.ref(id),
     onBeforeClose(handler) { this.closeNow=tabId=>handler({id:tabId}); } };
-  const { api, writes } = transport({ code: "A", version: 0, status: "启用", auditStatus: "草稿" });
+  const { api, writes } = transport({ id: editing ? "row-id" : "saved", code: "A", version: 0, status: "启用", auditStatus: "草稿" });
   const scope = vue.effectScope();
   const masterRecords = vue.reactive({ [id]: target });
   const accountSetSwitching = vue.ref(false);
@@ -574,10 +574,10 @@ test("App saves the displayed name version then uses each returned version for t
   await actions.toggleActiveMasterStatus();
   await actions.deleteActiveMasterRecord();
   assert.equal(target.error, "");
-  assert.deepEqual(writes[0].body, { version: 0, changes: { remark: "更新" } });
+  assert.deepEqual(writes[0].body, { version: 0, expectedId:"row-id", changes: { remark: "更新" } });
   assert.deepEqual(writes.map(w => [w.method, w.url.split("/productName/A")[1]]), [
-    ["PATCH", ""], ["POST", "/audit?expectedVersion=1"], ["POST", "/reverse?expectedVersion=2"],
-    ["PATCH", "/status?expectedVersion=3"], ["PATCH", "/status?expectedVersion=4"], ["DELETE", "?expectedVersion=5&expectedId=row-id"]
+    ["PATCH", ""], ["POST", "/audit?expectedVersion=1&expectedId=row-id"], ["POST", "/reverse?expectedVersion=2&expectedId=row-id"],
+    ["PATCH", "/status?expectedVersion=3&expectedId=row-id"], ["PATCH", "/status?expectedVersion=4&expectedId=row-id"], ["DELETE", "?expectedVersion=5&expectedId=row-id"]
   ]);
 });
 
@@ -598,7 +598,7 @@ test("App binds all category lifecycle actions to the identity from the opened r
   } finally { scope.stop(); }
 });
 
-for (const [type,listKey] of [["productName","product-name-list"],["productCategory","product-category-list"]])
+for (const [type,listKey] of [["productName","product-name-list"],["productCategory","product-category-list"],["unit","unit-master-list"]])
 test(type+" batch callers bind selected identity and reject audit and reverse version drift", async () => {
   for (const [action, arg, suffix, status, version] of [
     ["submitAudit", true, "/audit", "启用", 0], ["submitAudit", false, "/reverse", "启用", 7],
@@ -627,8 +627,9 @@ test(type+" batch callers bind selected identity and reject audit and reverse ve
     assert.equal(selected.value.length,1);
     const result = await maintenance[action](arg);
     assert.equal(result.ok, !drift, JSON.stringify(maintenance.receipt.value));
-    const identity = type==="productCategory" || action==="submitDelete" ? "&expectedId=id" : "";
-    assert.deepEqual(writes.map(w => w.url), drift ? [] : [`/api/master-data/${type}/A${suffix}?expectedVersion=${version}${identity}`]);
+    const query = type==="unit" && action==="submitAudit" ? "?expectedId=id" :
+      "?expectedVersion="+version+"&expectedId=id";
+    assert.deepEqual(writes.map(w => w.url), drift ? [] : [`/api/master-data/${type}/A${suffix}${query}`]);
     if (drift) {
       assert.equal(result.attempted,0);
       assert.equal(maintenance.receipt.value.items[0].beforeVersion,version);
@@ -1557,8 +1558,8 @@ test("367 R3 unrelated grant changes during POST and GET preserve the same read,
     await audit;
     assert.equal(creates.length,1);
     assert.deepEqual(writes.map(w=>w.method),["PATCH","POST"]);
-    assert.deepEqual(writes[0].body,{version:0,changes:{remark:"回查后修改"}});
-    assert.equal(writes[1].url,"/api/master-data/"+type+"/A/audit");
+    assert.deepEqual(writes[0].body,{version:0,expectedId:"saved",changes:{remark:"回查后修改"}});
+    assert.equal(writes[1].url,"/api/master-data/"+type+"/A/audit?expectedId=saved");
     assert.equal(target.form.auditStatus,"已审核");
     assert.equal(target.version,2);
     scope.stop();
@@ -1684,7 +1685,7 @@ test("367 view audit writes once, preserves read-only fields and changes the sta
   tabs.tabs.value[0].dirty=false;
   await actions.auditActiveMasterRecord();
   assert.equal(writes.length,1);
-  assert.match(writes[0].url,/productName\/A\/audit\?expectedVersion=0$/);
+  assert.match(writes[0].url,/productName\/A\/audit\?expectedVersion=0&expectedId=row-id$/);
   assert.equal(target.form.auditStatus,"已审核");
   assert.equal(target.readOnly,true);
   assert.equal(target.editing,false);
@@ -2428,16 +2429,61 @@ test("单位详情禁用启用独立，删除绑定版本和身份并反馈刷�
   })
   try {
     tabs.tabs.value[0].dirty=false
+    await actions.auditActiveMasterRecord()
+    await actions.reverseAuditActiveMasterRecord()
     await actions.toggleActiveMasterStatus()
     await actions.toggleActiveMasterStatus()
     await actions.deleteActiveMasterRecord()
     assert.deepEqual(writes.map(w=>[w.method,w.url]),[
-      ["PATCH","/api/master-data/unit/A/status?expectedVersion=0&expectedId=row-id"],
-      ["PATCH","/api/master-data/unit/A/status?expectedVersion=1&expectedId=row-id"],
-      ["DELETE","/api/master-data/unit/A?expectedVersion=2&expectedId=row-id"]
+      ["POST","/api/master-data/unit/A/audit?expectedId=row-id"],
+      ["POST","/api/master-data/unit/A/reverse?expectedId=row-id"],
+      ["PATCH","/api/master-data/unit/A/status?expectedVersion=2&expectedId=row-id"],
+      ["PATCH","/api/master-data/unit/A/status?expectedVersion=3&expectedId=row-id"],
+      ["DELETE","/api/master-data/unit/A?expectedVersion=4&expectedId=row-id"]
     ])
     assert.deepEqual(messages,["已删除单位：A"])
     assert.deepEqual(refresh,["unit-master-list"])
     assert.equal(masterRecords[target.id],undefined)
+  } finally { scope.stop() }
+})
+
+test("同码重建后旧详情保存被拒，异常成功回包也不能替换八类主档身份或删除新档", async () => {
+  for (const type of ["product","productCategory","productName","unit","warehouse","productionDepartment","customer","supplier"]) {
+    for (const conflict of [true,false]) {
+      const requests=[]
+      const {actions,target,tabs,writes,scope}=editor(type,[{name:"remark"}],true,{
+        patchMasterData:async (kind,code,body)=>{
+          requests.push([kind,code,body])
+          return conflict ? {ok:false,status:409,message:"资料已变化"} :
+            {ok:true,data:{rows:[{id:"new-id",version:1,code,auditStatus:"草稿"}]}}
+        }
+      })
+      try {
+        actions.updateActiveMasterField("remark","旧页")
+        await actions.saveActiveMasterRecord()
+        assert.deepEqual(requests,[[type,"A",{version:0,expectedId:"row-id",changes:{remark:"旧页"}}]])
+        assert.match(target.error,/变化/)
+        assert.equal(target.productId,"row-id")
+        assert.equal(target.version,0)
+        assert.equal(tabs.tabs.value[0].dirty,true)
+        await actions.deleteActiveMasterRecord()
+        assert.equal(writes.length,0)
+      } finally { scope.stop() }
+    }
+  }
+})
+
+test("详情删除触发当前列表重载，切换列表时交由原列表上下文加载",()=>{
+  assert.match(app,/:refresh-revision="importRevisions\[tabs.activeTabId.value\]"/)
+  const props=vue.reactive({listKey:"unit-master-list",refreshRevision:0})
+  let reloads=0
+  const scope=vue.effectScope()
+  try {
+    scope.run(()=>drive(section(list,"watch([() => props.listKey, () => props.refreshRevision]", "onMounted(loadCurrentList)"),
+      {props,reload:()=>reloads++,watch:(sources,cb)=>vue.watch(sources,cb,{flush:"sync"})},""))
+    props.refreshRevision++
+    assert.equal(reloads,1)
+    props.listKey="warehouse-master-list"
+    assert.equal(reloads,1)
   } finally { scope.stop() }
 })

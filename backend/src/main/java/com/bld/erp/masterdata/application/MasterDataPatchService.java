@@ -42,11 +42,11 @@ public class MasterDataPatchService {
         return patch(type,code,expectedVersion,changes,null,null);
     }
 
-    public record CategoryIdentity(String expectedId, String expectedParentId) {}
+    public record PatchIdentity(String expectedId, String expectedParentId) {}
 
     @TenantTransactional
     public PatchResult patch(String type,String code,long expectedVersion,Map<String,JsonNode> changes,
-                             String confirmation, CategoryIdentity identity) {
+                             String confirmation, PatchIdentity identity) {
         return apply(type,code,expectedVersion,changes,confirmation,false,false,identity);
     }
 
@@ -120,7 +120,7 @@ public class MasterDataPatchService {
     }
 
     private PatchResult apply(String type,String code,long expectedVersion,Map<String,JsonNode> changes,
-                              String confirmation,boolean batch,boolean referenced,CategoryIdentity identity) {
+                              String confirmation,boolean batch,boolean referenced,PatchIdentity identity) {
         var definition = DEFINITIONS.get(type);
         if (definition == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Unsupported master data type");
@@ -175,8 +175,11 @@ public class MasterDataPatchService {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "主数据不存在");
         }
         var current = currentRows.getFirst();
-        if ("productCategory".equals(type))
-            ProductPresetRules.checkIdentity(identity == null ? null : identity.expectedId(),current.get("id"),"物料分类");
+        // A batch already locked its targets by UUID, before resolving codes.
+        var expectedId = identity == null ? null : identity.expectedId();
+        if (!batch && (expectedId != null || !Set.of("employee","financialAccount").contains(type)))
+            ProductPresetRules.checkIdentity(expectedId, current.get("id"),
+                "productCategory".equals(type) ? "物料分类" : "资料");
         var auditStatus = String.valueOf(current.get("audit_status"));
         var currentVersion = ((Number) current.get("version")).longValue();
         if (currentVersion != expectedVersion) {
@@ -242,7 +245,8 @@ public class MasterDataPatchService {
         }
         changes.forEach((field, node) -> {
             if ("productName".equals(type) && ProductPresetRules.SCOPE.contains(field)) return;
-            if ("productCategory".equals(type) && Set.of("defaultUnitCode","defaultWarehouseCode").contains(field))
+            if (("productCategory".equals(type) && Set.of("defaultUnitCode","defaultWarehouseCode").contains(field))
+                    || ("product".equals(type) && ProductPresetRules.AUXILIARY_UNITS.contains(field)))
                 ProductPresetRules.checkReference(jdbcTemplate,field,node == null ? null : node.asText(null),true);
             if (hasOe && "oeNo".equals(field)) {
                 if (node!=null && !node.isNull() && !node.isTextual()) throw badRequest("OE 号必须为文本");
@@ -332,6 +336,7 @@ public class MasterDataPatchService {
         // Check the effective pair, including unchanged fields, before committing the patch.
         if ("product".equals(type)) requireProductPresets(normalizedCode);
         var updated = normalizedRow(type, normalizedCode);
+        ProductPresetRules.checkIdentity(current.get("id").toString(),updated.get("id"),"资料");
         var changedFields = changes.keySet().stream().sorted().toList();
         return new PatchResult(
             updated,

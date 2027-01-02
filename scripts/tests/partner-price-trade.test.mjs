@@ -599,7 +599,9 @@ test("选源只替换唯一空行，保留同码实填行及仅填仓库、数�
   const {appendTradeSources}=load("trade")
   const selected=[{productCode:"SOURCE"}],blank={productCode:"",warehouseCode:"",qty:0,unitPrice:null,taxRate:13}
   assert.equal(appendTradeSources([blank],selected),selected)
+  assert.equal(appendTradeSources([{...blank,initialPlanDeliveryDate:"2027-01-02",planDeliveryDate:"2027-01-02"}],selected),selected)
   for(const input of [{productCode:"CP-001",warehouseCode:"CK-001"},{productCode:"CP-001"},{warehouseCode:"W"},
+    {planDeliveryDate:"2027-02-01"},{initialPlanDeliveryDate:"2027-01-02",planDeliveryDate:""},
     {lineRemark:"待核"},{qty:"1"},{qty:"-"},{unitPrice:0},{sourceNoticeLineId:"id"},{customerPoNo:"PO"}]){
     const line={...blank,...input}
     const result=appendTradeSources([line],selected)

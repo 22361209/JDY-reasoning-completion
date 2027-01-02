@@ -975,7 +975,7 @@ class ImportHttpTest extends HttpSecurityFixture {
         long deadlocks=raw.queryForObject("SELECT deadlocks FROM pg_stat_database WHERE datname=current_database()",Long.class);
         var edit=field.equals("fitment")
             ? put("/api/master-data/fitment/products/"+product).content("{\"expectedVersion\":0,\"oes\":[{\"oeNo\":\"EDIT\"}]}")
-            : patch("/api/master-data/product/"+code).content("{\"version\":0,\"changes\":{\""+field+"\":\"EDIT\"}}");
+            : patch("/api/master-data/product/"+code).content("{\"expectedId\":\""+product+"\",\"version\":0,\"changes\":{\""+field+"\":\"EDIT\"}}");
         try (var pool=java.util.concurrent.Executors.newFixedThreadPool(2);
              var gate=raw.getDataSource().getConnection(); var statement=gate.createStatement()) {
             gate.setAutoCommit(false);

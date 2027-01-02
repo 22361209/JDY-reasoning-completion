@@ -300,7 +300,7 @@ class SalesCatalogAndInquiryTest extends HttpSecurityFixture {
         assertThat(json.readTree(call(get(C).param("q","CP001"),200)).size()).isZero();
         assertThat(json.readTree(call(get(I+"/products").param("q","CP-001"),200)).size()).isOne();
         call(get(C+"/"+product+"/image"),404);
-        send(patch("/api/master-data/product/CP-001"),Map.of("version",1,"changes",Map.of("catalogVisible",true)),200);
+        send(patch("/api/master-data/product/CP-001"),Map.of("expectedId",product,"version",1,"changes",Map.of("catalogVisible",true)),200);
         db.update("INSERT INTO md_product_oe(product_id,oe_no,number_kind) VALUES(?,'ABC-987 654','BRAND')",product);
         assertThat(json.readTree(call(get(C).param("q","abc98-76 54"),200)).size()).isOne();
         db.update("""

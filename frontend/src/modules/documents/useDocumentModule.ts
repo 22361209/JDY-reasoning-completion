@@ -552,7 +552,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     form.partyName = "";
     applyConfiguredParty();
     form.department = draftDepartment();
-    form.ownerName = runtime.userName() || "本地管理员";
+    form.ownerName = runtime.userName() || "";
     form.remark = "";
     form.validUntil = config.documentType === "salesQuote" ? defaultSalesQuoteValidUntil() : undefined;
     form.status = "DRAFT";
@@ -2367,6 +2367,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   };
 
   function blankLine(): OrderLineForm {
+    const initialPlanDeliveryDate = defaultPlanDeliveryDateForDocument();
     return {
       productCode: "",
       productId: "",
@@ -2383,7 +2384,8 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       supplierMaterialCode: "",
       customerPoNo: "",
       customerOrderNo: "",
-      planDeliveryDate: defaultPlanDeliveryDateForDocument(),
+      planDeliveryDate: initialPlanDeliveryDate,
+      initialPlanDeliveryDate,
       ...(config.newLineDefaults?.(form) ?? {}),
       lineNo: undefined
     };

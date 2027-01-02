@@ -288,7 +288,8 @@ class SpecConsistencyTest {
         var bill = receipts.saveDraft(new PurchaseInAppService.PurchaseInDraftRequest(null, order, "S", date,
             null, null, "CNY", null, List.of(in))).get("billNo").toString();
         receipts.audit(bill);
-        assertThatThrownBy(() -> masters.patch("product","P",0,Map.of("spec",json.getNodeFactory().textNode("changed"))))
+        assertThatThrownBy(() -> masters.patch("product","P",0,Map.of("spec",json.getNodeFactory().textNode("changed")),
+            null,new MasterDataPatchService.PatchIdentity(str("select id::text from md_product where code='P'"),null)))
             .hasMessageContaining("已审核物料");
         assertThat(str("select product_spec_snapshot from purchase_order_line")).isEqualTo("蓝色-65");
         var detail = json.valueToTree(receipts.detail(bill)).at("/lines/0");

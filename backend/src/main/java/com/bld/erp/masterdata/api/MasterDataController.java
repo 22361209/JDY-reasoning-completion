@@ -184,7 +184,7 @@ public class MasterDataController {
         var request = patchRequest(type, requestBody);
         var result = masterDataPatchService.patch(type, code, request.version(), request.changes(),
             requestBody.path("fitmentConfirmation").textValue(),
-            new MasterDataPatchService.CategoryIdentity(requestBody.path("expectedId").textValue(),
+            new MasterDataPatchService.PatchIdentity(requestBody.path("expectedId").textValue(),
                 requestBody.path("expectedParentId").textValue()));
         logPatch(result);
         return result.body();
@@ -305,8 +305,13 @@ public class MasterDataController {
         var id = row.get("id").toString();
         var references = new MasterReferences(jdbcTemplate);
         if ("unit".equals(type) && references.unitReferenced(UUID.fromString(id))) throw unitReferenced();
-        if ("customer".equals(type) && references.customerHasExportTitle(UUID.fromString(id)))
-            throw new ResponseStatusException(HttpStatus.CONFLICT,"该客户已被外贸单证抬头引用，无法删除，请改用停用");
+        if ("customer".equals(type)) {
+            var customerId = UUID.fromString(id);
+            if (references.customerHasExportTitle(customerId))
+                throw new ResponseStatusException(HttpStatus.CONFLICT,"该客户已被外贸单证抬头引用，无法删除，请改用停用");
+            if (references.customerHasShipmentPhotoTask(customerId))
+                throw new ResponseStatusException(HttpStatus.CONFLICT,"该客户已被出货货照任务引用，无法删除，请改用停用");
+        }
         try {
             if (!Set.of("product","unit").contains(type)) assertNotReferencedByProduct(type, code, "删除");
             if ("productCategory".equals(type) && Boolean.TRUE.equals(jdbcTemplate.queryForObject(
@@ -339,6 +344,7 @@ public class MasterDataController {
     private Map<String, Object> updateProductName(String code, JsonNode body) {
         // Legacy PUT goes through the same draft-only, versioned update as the editor.
         var request = CREATE_REQUEST_MAPPER.createObjectNode();
+        request.set("expectedId", body.get("expectedId"));
         request.set("version", body.has("expectedVersion") ? body.get("expectedVersion") : body.get("version"));
         var changes = request.putObject("changes");
         changes.set("name", body.get("name"));
@@ -460,8 +466,8 @@ public class MasterDataController {
         var current = lockMasterData(type, code);
         if ("productCategory".equals(type))
             ProductPresetRules.checkIdentity(expectedId, current.get("id"), "物料分类");
-        if ("unit".equals(type) && expectedId != null)
-            ProductPresetRules.checkIdentity(expectedId, current.get("id"), "单位");
+        else if (expectedId != null)
+            ProductPresetRules.checkIdentity(expectedId, current.get("id"), "资料");
         return current;
     }
 
@@ -666,8 +672,9 @@ public class MasterDataController {
         requestBody.fieldNames().forEachRemaining(field -> {
             if ("fitmentConfirmation".equals(field) && requestBody.path("changes").has("oeNo") &&
                 requestBody.path(field).isTextual()) return;
-            if ("productCategory".equals(type) && ("expectedId".equals(field)
-                    || "expectedParentId".equals(field) && requestBody.path("changes").has("parentCode"))) return;
+            if ("expectedId".equals(field) && requestBody.path(field).isTextual()) return;
+            if ("productCategory".equals(type) && "expectedParentId".equals(field)
+                    && requestBody.path("changes").has("parentCode")) return;
             if (!Set.of("version", "changes").contains(field)) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "请求外层不允许字段: " + field);
             }

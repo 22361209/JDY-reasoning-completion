@@ -24,12 +24,12 @@ class NewTenantTest {
 
     @Test void onlyBusinessRowsRemovedInOneTransaction() throws Exception {
         setup(1);
-        AccountLifecycle.initializeNewTenant(tenant,account,database,"NEW");
+        AccountLifecycle.initializeNewTenant(tenant,account,database,"FIRST",false);
         var order=inOrder(connection,tenant);
         order.verify(connection).setAutoCommit(false);
-        order.verify(tenant).update(contains("INSERT INTO tenant_runtime_state"),eq(account),eq(database),eq("NEW"),anyString());
+        order.verify(tenant).update(contains("INSERT INTO tenant_runtime_state"),eq(account),eq(database),eq("FIRST"),anyString());
         for (var table:List.of("inv_safety_stock_setting","md_product","md_product_name","md_customer","md_supplier",
-                "md_warehouse","md_production_department","md_product_category","md_unit"))
+                "md_product_category","md_warehouse","md_production_department","md_unit"))
             order.verify(tenant).update("DELETE FROM "+table);
         for (var table:List.of("md_product","md_customer","md_supplier","md_warehouse","md_production_department"))
             order.verify(tenant).execute("ALTER SEQUENCE "+table+"_system_no_seq RESTART");
@@ -39,11 +39,11 @@ class NewTenantTest {
 
     @Test void existingIdentityRejectsAndFirstKeepsSeeds() throws Exception {
         setup(0);
-        assertThatThrownBy(()->AccountLifecycle.initializeNewTenant(tenant,account,database,"OLD"))
+        assertThatThrownBy(()->AccountLifecycle.initializeNewTenant(tenant,account,database,"OLD",false))
             .isInstanceOf(ResponseStatusException.class);
         verify(connection).rollback();
         setup(1);
-        AccountLifecycle.initializeNewTenant(tenant,account,database,"FIRST");
+        AccountLifecycle.initializeNewTenant(tenant,account,database,"FIRST_1",true);
         verify(connection).commit();
         verify(tenant,never()).update(anyString());
         verify(tenant,never()).execute(anyString());
@@ -52,7 +52,7 @@ class NewTenantTest {
     @Test void cleanupFailureRollsBackIdentityAndAllDeletes() throws Exception {
         setup(1);
         when(tenant.update("DELETE FROM md_unit")).thenThrow(new IllegalStateException());
-        assertThatThrownBy(()->AccountLifecycle.initializeNewTenant(tenant,account,database,"NEW"))
+        assertThatThrownBy(()->AccountLifecycle.initializeNewTenant(tenant,account,database,"FIRST",false))
             .isInstanceOf(IllegalStateException.class);
         verify(connection).rollback();
         verify(connection,never()).commit();

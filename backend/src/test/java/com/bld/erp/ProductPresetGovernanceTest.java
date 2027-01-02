@@ -180,15 +180,15 @@ class ProductPresetGovernanceTest extends BomTestFixture {
             rejects(400, () -> master.create("unit", Map.of("code", "BAD", "decimalPlaces", bad)));
         }
         for (var bad : List.of("null", "-1", "1.5", "2147483648", "true", "\"2\"")) {
-            rejects(400, () -> master.patch("unit", "U04", mapper.readTree(
+            rejects(400, () -> patchCurrent("unit", "U04", mapper.readTree(
                 "{\"version\":0,\"changes\":{\"decimalPlaces\":" + bad + "}}")));
         }
         for (var key : List.of("code", "status", "systemNo", "unknown", "sortNo")) {
             var change = mapper.createObjectNode().put("version", 0);
             change.putObject("changes").putNull(key);
-            rejects(400, () -> master.patch("unit", "U04", change));
+            rejects(400, () -> patchCurrent("unit", "U04", change));
         }
-        master.patch("unit", "U04", mapper.readTree("""
+        patchCurrent("unit", "U04", mapper.readTree("""
             {"version":0,"changes":{"decimalPlaces":3}}
             """));
         assertThat(str("select decimal_places from md_unit where code='U04'")).isEqualTo("3");
@@ -206,18 +206,30 @@ class ProductPresetGovernanceTest extends BomTestFixture {
     @Test void referencedDictionaryAndProductChangesRemainProtected() throws Exception {
         presets();
         product("MAT04");
-        rejects(409, () -> master.patch("productName", "NAME", mapper.readTree("""
+        rejects(409, () -> patchCurrent("productName", "NAME", mapper.readTree("""
             {"version":1,"changes":{"name":"非法改名"}}
             """)));
         rejects(409, () -> master.delete("productName", "NAME", 1L, str("SELECT id::text FROM md_product_name WHERE code='NAME'")));
         rejects(409, () -> master.reverseAudit("productName", "NAME", 1L));
-        rejects(409, () -> master.patch("product", "MAT04", mapper.readTree("""
+        rejects(409, () -> patchCurrent("product", "MAT04", mapper.readTree("""
             {"version":0,"changes":{"name":"未登记"}}
             """)));
-        rejects(400, () -> master.patch("product", "MAT04", mapper.readTree("""
+        rejects(400, () -> patchCurrent("product", "MAT04", mapper.readTree("""
             {"version":0,"changes":{"categoryCode":"NO_SUCH_CATEGORY"}}
             """)));
         assertThat(str("select name from md_product where code='MAT04'")).isEqualTo("球销");
+    }
+
+    private Map<String,Object> patchCurrent(String type,String code,com.fasterxml.jackson.databind.JsonNode body) {
+        var sql=switch(type) {
+            case "unit" -> "SELECT id::text FROM md_unit WHERE code=?";
+            case "productName" -> "SELECT id::text FROM md_product_name WHERE code=?";
+            case "product" -> "SELECT id::text FROM md_product WHERE code=?";
+            default -> throw new IllegalArgumentException(type);
+        };
+        var request=(com.fasterxml.jackson.databind.node.ObjectNode)body;
+        request.put("expectedId",db.queryForObject(sql,String.class,code));
+        return master.patch(type,code,request);
     }
 
     private String categoryId(String code) {
@@ -293,18 +305,18 @@ class ProductPresetGovernanceTest extends BomTestFixture {
         var a=str("select id from md_product_category where code='515'");
         var b=category("506","515");
         product("LEGACY");
-        rejects(409,()->master.patch("productName","NAME",mapper.valueToTree(Map.of("version",1,
+        rejects(409,()->patchCurrent("productName","NAME",mapper.valueToTree(Map.of("version",1,
             "changes",Map.of("isUniversal",false,"categoryIds",List.of(b))))));
-        var row=master.patch("productName","NAME",mapper.valueToTree(Map.of("version",1,
+        var row=patchCurrent("productName","NAME",mapper.valueToTree(Map.of("version",1,
             "changes",Map.of("isUniversal",false,"categoryIds",List.of(a,b)))));
         assertThat(row).containsEntry("isUniversal",false);
         assertThat(row.get("categoryIds").toString().split(",")).containsExactlyInAnyOrder(a,b);
-        rejects(409,()->master.patch("productName","NAME",mapper.valueToTree(Map.of("version",2,"changes",Map.of("categoryIds",List.of(b))))));
-        rejects(409,()->master.patch("productName","NAME",mapper.valueToTree(Map.of("version",1,"changes",Map.of("isUniversal",true)))));
-        master.patch("productName","NAME",mapper.valueToTree(Map.of("version",2,"changes",Map.of("isUniversal",true))));
+        rejects(409,()->patchCurrent("productName","NAME",mapper.valueToTree(Map.of("version",2,"changes",Map.of("categoryIds",List.of(b))))));
+        rejects(409,()->patchCurrent("productName","NAME",mapper.valueToTree(Map.of("version",1,"changes",Map.of("isUniversal",true)))));
+        patchCurrent("productName","NAME",mapper.valueToTree(Map.of("version",2,"changes",Map.of("isUniversal",true))));
         assertThat(str("select count(*) from md_product_name_category")).isEqualTo("0");
         master.create("productName",Map.of("code","OLD","name","兼容档","isUniversal","false","categoryIds",b));
-        var kept=master.patch("productName","OLD",mapper.valueToTree(Map.of("version",0,"changes",Map.of("remark","仅改备注"))));
+        var kept=patchCurrent("productName","OLD",mapper.valueToTree(Map.of("version",0,"changes",Map.of("remark","仅改备注"))));
         assertThat(kept).containsEntry("categoryIds",b).containsEntry("isUniversal",false);
         rejects(400,()->master.create("productName",Map.of("code","BAD","name","无范围","isUniversal","false")));
         rejects(400,()->master.create("productName",Map.of("code","BAD","name","错误分类","isUniversal","false","categoryIds",UUID.randomUUID().toString())));
@@ -316,13 +328,13 @@ class ProductPresetGovernanceTest extends BomTestFixture {
         var b=category("506","515");
         var pending=preview("506");
         assertThat(pending.validRows()).as(pending.rows().toString()).isOne();
-        master.patch("productName","NAME",mapper.valueToTree(Map.of("version",1,"changes",
+        patchCurrent("productName","NAME",mapper.valueToTree(Map.of("version",1,"changes",
             Map.of("isUniversal",false,"categoryIds",List.of(a)))));
         rejects(409,()->imports.confirm(pending.id(),1,20));
         assertThat(preview("506").errorRows()).isOne();
         rejects(400,()->master.create("product",Map.of("code","BAD","unit","PCS","categoryId",b,"category","分类506","name","球销")));
         product("GOOD");
-        rejects(400,()->master.patch("product","GOOD",mapper.valueToTree(Map.of("version",0,"changes",
+        rejects(400,()->patchCurrent("product","GOOD",mapper.valueToTree(Map.of("version",0,"changes",
             Map.of("categoryId",b,"category","分类506")))));
         assertThat(str("select category from md_product where code='GOOD'")).isEqualTo("球销");
     }
@@ -398,10 +410,10 @@ class ProductPresetGovernanceTest extends BomTestFixture {
         master.create("productName",Map.of("code","UNIV","name","测试范围","isUniversal","false","categoryIds",id+","+id));
         rejects(400,()->master.update("productName","UNIV",mapper.valueToTree(Map.of(
             "version",0,"name","测试范围","isUniversal",true,"categoryCodes","513"))));
-        rejects(400,()->master.patch("productName","UNIV",mapper.valueToTree(Map.of("version",0,
+        rejects(400,()->patchCurrent("productName","UNIV",mapper.valueToTree(Map.of("version",0,
             "changes",Map.of("isUniversal",true,"categoryIds",List.of(id))))));
         assertThat(str("select count(*) from md_product_name_category")).isEqualTo("1");
-        master.patch("productName","UNIV",mapper.valueToTree(Map.of("version",0,"changes",Map.of("isUniversal",true))));
+        patchCurrent("productName","UNIV",mapper.valueToTree(Map.of("version",0,"changes",Map.of("isUniversal",true))));
         assertThat(str("select count(*) from md_product_name_category")).isEqualTo("0");
     }
 
@@ -418,9 +430,9 @@ class ProductPresetGovernanceTest extends BomTestFixture {
             var succeeded=new java.util.concurrent.atomic.AtomicInteger();
             parallel(i -> { // BomTestFixture.parallel enters two tenant sessions through a CyclicBarrier.
                 try {
-                    if (i==0) master.patch("productName",code,mapper.valueToTree(Map.of("version",1,
+                    if (i==0) patchCurrent("productName",code,mapper.valueToTree(Map.of("version",1,
                         "changes",Map.of("isUniversal",false,"categoryIds",List.of(allowed)))));
-                    else if (patch) master.patch("product",code,mapper.valueToTree(Map.of("version",0,
+                    else if (patch) patchCurrent("product",code,mapper.valueToTree(Map.of("version",0,
                         "changes",Map.of("categoryId",other,"category","球销"))));
                     else master.create("product",Map.of("code",code,"name",name,"unit","PCS","categoryId",other,"category","球销"));
                     succeeded.incrementAndGet();
@@ -488,9 +500,9 @@ class ProductPresetGovernanceTest extends BomTestFixture {
         assertThat(str("SELECT remark FROM md_product WHERE code='WEIGHT' AND tax_rate=0 AND unit_volume_cbm=0.12345678 AND default_sale_price=100.000001"))
             .isEqualTo("原样保留");
         for (String bad:List.of("1e99999999","0.123456789","0.001"))
-            rejects(400,()->master.patch("product","WEIGHT",mapper.valueToTree(Map.of("version",0,"changes",Map.of("grossWeight",bad)))));
-        master.patch("product","WEIGHT",mapper.readTree("{\"version\":0,\"changes\":{\"netWeight\":\"0.00000001\"}}"));
-        master.patch("product","WEIGHT",mapper.valueToTree(Map.of("version",1,"changes",
+            rejects(400,()->patchCurrent("product","WEIGHT",mapper.valueToTree(Map.of("version",0,"changes",Map.of("grossWeight",bad)))));
+        patchCurrent("product","WEIGHT",mapper.readTree("{\"version\":0,\"changes\":{\"netWeight\":\"0.00000001\"}}"));
+        patchCurrent("product","WEIGHT",mapper.valueToTree(Map.of("version",1,"changes",
             Map.of("unitVolumeCbm","0.00000001","remark","调整体积","defaultSalePrice","0.000001"))));
         assertThat(str("SELECT remark FROM md_product WHERE code='WEIGHT' AND unit_volume_cbm=0.00000001 AND default_sale_price=0.000001"))
             .isEqualTo("调整体积");
@@ -558,11 +570,11 @@ class ProductPresetGovernanceTest extends BomTestFixture {
         assertThat(created).containsEntry("categoryId", id).containsEntry("category", "602");
         for (var fields : List.of(Map.of("category", "602"), Map.of("categoryId", id, "category", "其他"),
             Map.of("categoryId", id, "categoryCode", "602"), Map.of("categoryId", "", "category", "其他"))) {
-            rejects(400, () -> master.patch("product", "MAN", mapper.valueToTree(Map.of("version", 0, "changes", fields))));
+            rejects(400, () -> patchCurrent("product", "MAN", mapper.valueToTree(Map.of("version", 0, "changes", fields))));
         }
-        master.patch("product", "MAN", mapper.valueToTree(Map.of("version", 0, "changes", Map.of("category", "其他"))));
+        patchCurrent("product", "MAN", mapper.valueToTree(Map.of("version", 0, "changes", Map.of("category", "其他"))));
         assertThat(str("select category from md_product where code='MAN'")).isEqualTo("其他");
-        master.patch("product", "MAN", mapper.valueToTree(Map.of("version", 1, "changes",
+        patchCurrent("product", "MAN", mapper.valueToTree(Map.of("version", 1, "changes",
             Map.of("categoryId", id, "category", "602"))));
         master.audit("product", "MAN", null);
         assertThat(imports.confirm(preview("601").id(), 1, 20).committedRows()).isOne();
@@ -573,7 +585,7 @@ class ProductPresetGovernanceTest extends BomTestFixture {
     @Test void sameTextDistinctDictionaries() throws Exception {
         presets();
         product("MAN");
-        master.patch("product", "MAN", mapper.readTree("""
+        patchCurrent("product", "MAN", mapper.readTree("""
             {"version":0,"changes":{"category":"球销","name":"球销","spec":"S"}}
             """));
         var job = preview();
@@ -619,8 +631,8 @@ class ProductPresetGovernanceTest extends BomTestFixture {
                 var changedField = table.equals("md_product_name") ? "name" : "category";
                 var patch = mapper.createObjectNode().put("version", 0);
                 patch.putObject("changes").put(changedField, "球销");
-                rejects(changedField.equals("name") ? 409 : 400, () -> master.patch("product", "MAN", patch));
-                rejects(409, () -> master.patch("product", "MAN", mapper.readTree("""
+                rejects(changedField.equals("name") ? 409 : 400, () -> patchCurrent("product", "MAN", patch));
+                rejects(409, () -> patchCurrent("product", "MAN", mapper.readTree("""
                     {"version":0,"changes":{"spec":"bad"}}
                     """)));
                 rejects(409, () -> master.audit("product", "MAN", null));
@@ -642,19 +654,19 @@ class ProductPresetGovernanceTest extends BomTestFixture {
             rejects(409, () -> master.updateStatus("productName", "NAME", Map.of("status", status), 0L));
         master.reverseAudit("productName", "NAME", 1L);
         rejects(409, () -> master.update("productName", "NAME", mapper.readTree("""
-            {"name":"改名","expectedVersion":1}
-            """)));
-        rejects(409, () -> master.patch("productName", "NAME", mapper.readTree("""
+            {"name":"改名","expectedVersion":1,"expectedId":"%s"}
+            """.formatted(str("SELECT id::text FROM md_product_name WHERE code='NAME'")))));
+        rejects(409, () -> patchCurrent("productName", "NAME", mapper.readTree("""
             {"version":1,"changes":{"remark":"旧修改"}}
             """)));
-        master.patch("productName", "NAME", mapper.readTree("""
+        patchCurrent("productName", "NAME", mapper.readTree("""
             {"version":2,"changes":{"remark":"当前修改"}}
             """));
         master.audit("productName", "NAME", 3L);
         product("MAN");
         rejects(409, () -> master.update("productName", "NAME", mapper.readTree("""
-            {"name":"改名","expectedVersion":4}
-            """)));
+            {"name":"改名","expectedVersion":4,"expectedId":"%s"}
+            """.formatted(str("SELECT id::text FROM md_product_name WHERE code='NAME'")))));
         rejects(409, () -> master.reverseAudit("productName", "NAME", 4L));
         rejects(409, () -> master.delete("productName", "NAME", 4L, str("SELECT id::text FROM md_product_name WHERE code='NAME'")));
         rejects(409, () -> master.updateStatus("productName", "NAME", Map.of("status", "禁用"), 4L));
@@ -777,11 +789,12 @@ class ProductPresetGovernanceTest extends BomTestFixture {
 
     @Test void httpLifecycleChecksDisplayedVersion() throws Exception {
         presets();
+        var nameId=str("SELECT id::text FROM md_product_name WHERE code='NAME'");
         when(session.currentAccountSet()).thenReturn(firstTenant);
         when(session.isAuthenticated()).thenReturn(true);
         TenantContext.clear();
         var path = "/api/master-data/productName/NAME";
-        for (var request : List.of(post(path + "/reverse"), post(path + "/audit"), delete(path),
+        for (var request : List.of(post(path + "/reverse"), post(path + "/audit"), delete(path).param("expectedId",nameId),
             patch(path + "/status").contentType("application/json").content("{\"status\":\"禁用\"}"))) {
             assertThat(http.perform(request.header("X-Account-Set-Id",session.currentAccountSet().get("id")).sessionAttr(CurrentSessionService.SESSION_USERNAME, user)
                 .param("expectedVersion", "0")).andReturn().getResponse().getStatus()).isEqualTo(409);

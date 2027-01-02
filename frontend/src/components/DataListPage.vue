@@ -672,6 +672,7 @@ import KitDemandSourcesDialog from "../modules/production/kit-analysis/KitDemand
 
 const props = defineProps<{
   listKey: string;
+  refreshRevision?: number;
   savedProductFilters?: ProductFilters;
   locked?: boolean;
   lockedObjectId?: string;
@@ -1856,6 +1857,9 @@ async function loadCurrentList() {
   void reload();
 }
 watch(listContext, loadCurrentList);
+watch([() => props.listKey, () => props.refreshRevision], ([key], [previous]) => {
+  if (key === previous) void reload();
+});
 onMounted(loadCurrentList);
 
 watch(canViewOperationLogPlatformScopes, (allowed) => {

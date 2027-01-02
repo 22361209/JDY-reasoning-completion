@@ -64,7 +64,7 @@ const app=createApp({setup(){
   return ()=>[h(Host),h("div",{class:"erp-shell"},[h("aside"),h("main",{class:"workbench"},[
     h("header",{class:"global-bar"},[h("div",{id:"shell-topbar-collab-slot"})]),
     h("section",{class:"content-area"},[
-      state.view==="list"?h(List,{listKey:state.key}):
+      state.view==="list"?h(List,{listKey:state.key,refreshRevision:state.refreshRevision}):
       ["sales","purchase","count"].includes(state.view)?h({sales:Sales,purchase:Purchase,count:Count}[state.view],{
         ...shared,...(state.view==="count"?{variant:"count"}:{}),locked:state.locked,onOverrideLock:()=>state.locked=false,
         userName:"tester",hasPermission:session.hasPermission,ref:sales}):
@@ -590,4 +590,35 @@ test("计量单位列表拦截已审核删除，保留引用冲突行，草稿�
   await page.getByText(/该单位已被物料或业务单据引用/).first().waitFor()
   assert.equal(await select.count(),2)
   assert.deepEqual(writes,[["DELETE","?expectedVersion=2&expectedId=u2"],["DELETE","?expectedVersion=2&expectedId=u1"]])
+})
+
+test("计量单位列表审核反审按原身份提交，详情删除通知刷新后行消失",async t=>{
+  const {page,start}=await mount(t)
+  const row={id:"unit-id",code:"卷",name:"卷",status:"启用",auditStatus:"草稿",version:0}
+  let rows=[row]
+  const writes=[]
+  await page.route("**/api/lists/unit-master-list?*",route=>route.fulfill({json:{rows,total:rows.length,page:1,pageSize:200}}))
+  await page.route("**/api/master-data/unit/**",async route=>{
+    const req=route.request(),url=new URL(req.url())
+    writes.push([req.method(),decodeURIComponent(url.pathname)+url.search])
+    row.auditStatus=url.pathname.endsWith("/audit")?"已审核":"草稿"
+    row.version++
+    await route.fulfill({json:row})
+  })
+  await start()
+  await page.evaluate(()=>state.key="unit-master-list")
+  const select=page.getByRole("checkbox",{name:"选择列表行"})
+  for(const action of ["audit","reverse"]) {
+    if(!await select.isChecked()) await select.click()
+    const button=page.getByTestId(action==="audit"?"master-audit":"master-reverse-audit")
+    if(!await button.isVisible()) await page.getByRole("button",{name:"更多",exact:true}).first().click()
+    await button.click()
+    await page.getByTestId("master-batch-dismiss").click()
+  }
+  assert.deepEqual(writes,[["POST","/api/master-data/unit/卷/audit?expectedId=unit-id"],
+    ["POST","/api/master-data/unit/卷/reverse?expectedId=unit-id"]])
+  rows=[]
+  await page.evaluate(()=>state.refreshRevision=1)
+  await select.waitFor({state:"detached"})
+  assert.equal(await select.count(),0)
 })

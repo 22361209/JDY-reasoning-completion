@@ -95,7 +95,7 @@ public class AccountLifecycle implements SmartInitializingSingleton {
             int failed=db.queryForObject("SELECT count(*) FROM sys_account_set",Integer.class);
             String period=java.time.YearMonth.now().toString();
             var first=create(actor,"bootstrap-"+actor+"-"+failed,failed==0?"FIRST":"FIRST_"+failed,
-                "首个账套","正式",period,period);
+                "首个账套","正式",period,period,true);
             check("SUCCEEDED".equals(first.get("status")));
         }
     }
@@ -228,10 +228,15 @@ public class AccountLifecycle implements SmartInitializingSingleton {
     }
 
     public Map<String,Object> create(UUID actor,String request,String code,String label,String environment,String accounting,String business) {
+        return create(actor,request,code,label,environment,accounting,business,false);
+    }
+
+    private Map<String,Object> create(UUID actor,String request,String code,String label,String environment,
+                                      String accounting,String business,boolean bootstrap) {
         requireAdmin(actor);
         var id=UUID.randomUUID();
         var database=UUID.randomUUID();
-        return submit(actor,request,id,"CREATE",null,() -> db.update("""
+        return submit(actor,request,id,"CREATE",null,bootstrap,() -> db.update("""
             INSERT INTO sys_account_set(id,code,name,environment,database_id,database_name,attachment_prefix,
               redis_key_prefix,accounting_period,business_period,enabled)
             VALUES (?,?,?,?,?,?,?,?,?,?,false)
@@ -264,7 +269,7 @@ public class AccountLifecycle implements SmartInitializingSingleton {
         authorize(actor,id);
         check(Set.of("BACKUP","RESTORE","ARCHIVE","DELETE").contains(type));
         if(!type.equals("DELETE")) requirePortableBackup(identity(route(id)));
-        return submit(actor,request,id,type,argument,() -> {
+        return submit(actor,request,id,type,argument,false,() -> {
             if("ARCHIVE".equals(type)) guardRemainingAdmin(id);
             var r=route(id);
             check(("DELETE".equals(type) ? "ARCHIVED" : "READY").equals(r.status()));
@@ -283,7 +288,7 @@ public class AccountLifecycle implements SmartInitializingSingleton {
             """,Boolean.class,actor,account)) throw new ResponseStatusException(HttpStatus.FORBIDDEN);
     }
 
-    private synchronized Map<String,Object> submit(UUID actor,String request,UUID account,String type,String argument,Runnable prepare) {
+    private synchronized Map<String,Object> submit(UUID actor,String request,UUID account,String type,String argument,boolean bootstrap,Runnable prepare) {
         check(ops.enabled() && request!=null && request.matches("[a-zA-Z0-9_-]{8,120}"));
         var existing=db.queryForList("SELECT id FROM sys_account_set_job WHERE request_id=? AND job_type=? AND (?='CREATE' OR account_set_id=?)",
             UUID.class,request,type,type,account);
@@ -302,13 +307,13 @@ public class AccountLifecycle implements SmartInitializingSingleton {
         }
         owned.add(id);
         try {
-            if (type.equals("CREATE") && request.startsWith("bootstrap-"+actor+"-")) {
-                try { execute(id,actor,account,type,argument); }
+            if (bootstrap) {
+                try { execute(id,actor,account,type,argument,bootstrap); }
                 finally { owned.remove(id); }
                 return job(id,actor);
             }
             executor.execute(() -> {
-                try { execute(id,actor,account,type,argument); }
+                try { execute(id,actor,account,type,argument,bootstrap); }
                 finally { owned.remove(id); }
             });
         } catch (RejectedExecutionException rejected) {
@@ -332,20 +337,20 @@ public class AccountLifecycle implements SmartInitializingSingleton {
         }
     }
 
-    private void execute(UUID job,UUID actor,UUID account,String type,String argument) {
+    private void execute(UUID job,UUID actor,UUID account,String type,String argument,boolean bootstrap) {
         try {
             check(db.update("UPDATE sys_account_set_job SET status='RUNNING',started_at=now(),phase=? WHERE id=? AND status='PENDING'",type,job)==1);
             var r=route(account);
             if (type.equals("CREATE")) requireAdmin(actor); else authorize(actor,account);
             switch(type) {
-                case "CREATE" -> provision(r,actor,null);
+                case "CREATE" -> provision(r,actor,null,bootstrap);
                 case "BACKUP" -> backup(r,actor,job);
                 case "RESTORE" -> {
                     verifiedBackup(account,argument);
                     guard(identity(r));
                     registry.evictAndClose(account.toString());
                     guard(identity(r));
-                    provision(r,actor,argument);
+                    provision(r,actor,argument,false);
                 }
                 case "ARCHIVE" -> {
                     requirePortableBackup(identity(r));
@@ -549,7 +554,7 @@ public class AccountLifecycle implements SmartInitializingSingleton {
 
     // CREATE only. Claim the empty database before touching any seed rows. A restore or
     // an existing tenant already has a runtime identity and cannot pass this insert.
-    static void initializeNewTenant(TenantJdbc tenant, UUID account, UUID database, String code) {
+    static void initializeNewTenant(TenantJdbc tenant, UUID account, UUID database, String code, boolean bootstrap) {
         var manager = new org.springframework.jdbc.datasource.DataSourceTransactionManager(
             Objects.requireNonNull(tenant.getDataSource()));
         new TransactionTemplate(manager).executeWithoutResult(tx -> {
@@ -557,15 +562,15 @@ public class AccountLifecycle implements SmartInitializingSingleton {
                 INSERT INTO tenant_runtime_state(account_set_id,database_id,account_set_code)
                 SELECT ?,?,? WHERE current_database()=? AND NOT EXISTS (SELECT FROM tenant_runtime_state)
                 """, account, database, code, name(database)) == 1);
-            if ("FIRST".equals(code)) return;
+            if (bootstrap) return;
             tenant.update("DELETE FROM inv_safety_stock_setting");
             tenant.update("DELETE FROM md_product");
             tenant.update("DELETE FROM md_product_name");
             tenant.update("DELETE FROM md_customer");
             tenant.update("DELETE FROM md_supplier");
+            tenant.update("DELETE FROM md_product_category");
             tenant.update("DELETE FROM md_warehouse");
             tenant.update("DELETE FROM md_production_department");
-            tenant.update("DELETE FROM md_product_category");
             tenant.update("DELETE FROM md_unit");
             // RESTART uses each sequence's own START WITH and rolls back with the deletes.
             tenant.execute("ALTER SEQUENCE md_product_system_no_seq RESTART");
@@ -576,7 +581,7 @@ public class AccountLifecycle implements SmartInitializingSingleton {
         });
     }
 
-    private void provision(Route r,UUID actor,String backup) throws Exception {
+    private void provision(Route r,UUID actor,String backup,boolean bootstrap) throws Exception {
         UUID account=r.account();
         UUID database=backup==null?r.database():UUID.randomUUID();
         String target=name(database);
@@ -598,7 +603,7 @@ public class AccountLifecycle implements SmartInitializingSingleton {
                 if (ops.compensate(target,oid)) throw new Compensated();
                 throw ex;
             }
-            initializeNewTenant(tenant,account,database,r.code());
+            initializeNewTenant(tenant,account,database,r.code(),bootstrap);
         } else {
             var row=verifiedBackup(account,backup);
             try (var pinned=new BackupFile(Path.of(row.get("artifact_location").toString())); var channel=pinned.open(false)) {

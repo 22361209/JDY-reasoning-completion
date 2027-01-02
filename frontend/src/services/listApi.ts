@@ -84,7 +84,7 @@ export interface ListFetchOptions {
 export type MasterDataPatchValue = string | number | boolean | null;
 
 export interface MasterDataPatchRequest {
-  expectedId?: string;
+  expectedId: string;
   expectedParentId?: string;
   version: number;
   changes: Record<string, MasterDataPatchValue>;
@@ -509,10 +509,10 @@ export async function deleteMasterData(type: string, code: string, version: numb
 
 async function writeMasterData(url: string, method: string, payload: object, account?: string,
   lifecycle?: {type:string; expectedId?:string}): Promise<ListFetchResult> {
-  if (lifecycle && (lifecycle.type === "productCategory" || lifecycle.type === "unit" || method === "DELETE")) {
+  if (lifecycle && (lifecycle.expectedId !== undefined || lifecycle.type === "productCategory" || lifecycle.type === "unit" || method === "DELETE")) {
     if (!lifecycle.expectedId?.trim()) return { ok:false, status:400, forbidden:false, writeOutcome:"rejected",
       message:"资料缺少身份信息，请刷新后重试", data:null };
-    url += "&expectedId=" + encodeURIComponent(lifecycle.expectedId);
+    url += (url.includes("?") ? "&" : "?") + "expectedId=" + encodeURIComponent(lifecycle.expectedId);
   }
   let status = 0;
   try {

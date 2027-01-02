@@ -16,6 +16,11 @@ public record MasterReferences(TenantJdbc jdbcTemplate) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,"该车间已被工艺路线引用，请先调整责任车间");
     }
 
+    public boolean customerHasShipmentPhotoTask(UUID id) {
+        return Boolean.TRUE.equals(jdbcTemplate.queryForObject(
+            "SELECT EXISTS (SELECT FROM shipment_photo_task WHERE customer_id=?)",Boolean.class,id));
+    }
+
     public boolean customerHasExportTitle(UUID id) {
         return Boolean.TRUE.equals(jdbcTemplate.queryForObject(
             "SELECT EXISTS (SELECT FROM sales_export_consignee WHERE customer_id=?)",Boolean.class,id));

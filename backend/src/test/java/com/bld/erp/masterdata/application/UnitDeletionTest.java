@@ -76,10 +76,68 @@ class UnitDeletionTest {
         }
         var patch=new MasterDataPatchService(db,null,null);
         assertThatThrownBy(()->patch.patch("productionDepartment","A",2L,
-            Map.of("name",new com.fasterxml.jackson.databind.node.TextNode("新车间")))).hasMessageContaining("工艺路线");
+            Map.of("name",new com.fasterxml.jackson.databind.node.TextNode("新车间")),
+            null,new MasterDataPatchService.PatchIdentity(id.toString(),null))).hasMessageContaining("工艺路线");
         assertThatThrownBy(()->controller.updateStatus("productionDepartment","A",Map.of("status","禁用"),2L))
             .hasMessageContaining("工艺路线");
         verify(db,never()).queryForList(startsWith("DELETE"),any(Object[].class));
+    }
+
+    @Test void staleEditorCannotPatchOrDeleteRecreatedDraft() {
+        var patch=new MasterDataPatchService(db,null,null);
+        var api=new MasterDataController(db,null,patch,null);
+        var oldId=UUID.randomUUID().toString();
+        var body=new com.fasterxml.jackson.databind.ObjectMapper().createObjectNode().put("version",0);
+        body.putObject("changes").put("remark","旧页面");
+        var current=Map.<String,Object>of("id",id.toString(),"code","A","version",0L,"audit_status","DRAFT");
+        when(db.queryForList(contains("FOR UPDATE"),eq("A"))).thenReturn(List.of(current));
+        for (var type:List.of("product","productName","productCategory","unit","warehouse","supplier","customer","productionDepartment")) {
+            body.remove("expectedId");
+            assertThat(catchThrowableOfType(()->api.patch(type,"A",body),ResponseStatusException.class)
+                .getStatusCode().value()).as(type).isEqualTo(400);
+            body.put("expectedId",oldId);
+            assertThat(catchThrowableOfType(()->api.patch(type,"A",body),ResponseStatusException.class)
+                .getStatusCode().value()).as(type).isEqualTo(409);
+            assertThat(catchThrowableOfType(()->api.updateStatus(type,"A",Map.of("status","禁用"),0L,oldId),ResponseStatusException.class)
+                .getStatusCode().value()).as(type).isEqualTo(409);
+            assertThat(catchThrowableOfType(()->api.delete(type,"A",0L,oldId),ResponseStatusException.class)
+                .getStatusCode().value()).as(type).isEqualTo(409);
+        }
+        verify(db,never()).queryForList(contains("UPDATE md_"),any(Object[].class));
+        verify(db,never()).queryForList(startsWith("DELETE"),any(Object[].class));
+    }
+
+    @Test void shipmentPhotosBlockDeletionWithoutExportTitle() {
+        var row=Map.<String,Object>of("id",id.toString(),"code","K","audit_status","DRAFT","version",0L);
+        when(db.queryForList(contains("FOR UPDATE"),eq("K"))).thenReturn(List.of(row));
+        when(db.queryForObject(contains("shipment_photo_task WHERE customer_id=?"),eq(Boolean.class),eq(id))).thenReturn(true);
+        var error=catchThrowableOfType(()->controller.delete("customer","K",0L,id.toString()),ResponseStatusException.class);
+        assertThat(error.getStatusCode().value()).isEqualTo(409);
+        assertThat(error.getReason()).isEqualTo("该客户已被出货货照任务引用，无法删除，请改用停用");
+        verify(db,never()).queryForList(startsWith("DELETE"),any(Object[].class));
+    }
+
+    @Test void auxiliaryUnitsMustStillExistUnderShareLockAtCreateAndPatch() {
+        var create=new MasterDataCreateService(db,null);
+        var patch=new MasterDataPatchService(db,null,null);
+        var row=Map.<String,Object>of("id",id.toString(),"code","P","name","零件","enabled",true,
+            "audit_status","AUDITED","version",0L);
+        when(db.queryForList(contains("FROM md_product_category"),eq("C"))).thenReturn(List.of(row));
+        when(db.queryForList(contains("FROM md_unit"),eq("件"),eq("件"),eq("件"))).thenReturn(List.of(row));
+        var draft=new HashMap<>(row);
+        draft.put("audit_status","DRAFT");
+        when(db.queryForList(contains("FOR UPDATE"),eq("P"))).thenReturn(List.of(draft));
+        var sql="SELECT id FROM md_unit WHERE code=? AND enabled AND audit_status='AUDITED' FOR SHARE";
+        for (String field:List.of("saleUnit","purchaseUnit","bomUnit")) {
+            var code="已删"+field;
+            var label=MasterDataFields.product(field).label();
+            assertThatThrownBy(()->create.create("product",Map.of("code","P","name","零件","categoryId","C",
+                "unit","件",field,code))).hasMessageContaining(label);
+            assertThatThrownBy(()->patch.patch("product","P",0,Map.of(field,new com.fasterxml.jackson.databind.node.TextNode(code)),
+                null,new MasterDataPatchService.PatchIdentity(id.toString(),null))).hasMessageContaining(label);
+            verify(db,times(2)).queryForList(eq(sql),eq(code));
+        }
+        verify(db,never()).queryForList(contains("UPDATE md_product"),any(Object[].class));
     }
 
     @Test void explicitStatusChangesDoNotDeleteReferencedUnits() {

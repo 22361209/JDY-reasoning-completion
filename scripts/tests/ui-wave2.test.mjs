@@ -671,17 +671,25 @@ test("新物料优先采用本账套的件，保留字典缺失、用户改动�
     const record={id:"new",form:{unit:""},originalForm:{unit:""}};
     const records={new:record}, touched=new WeakSet();
     const session={accountSetId:{value:"a"},masterDataSessionKey:{value:"alice"}};
+    let calls=0;
+    const units=Array.from({length:120},(_,i)=>({code:i?"U"+i:"卷"}));
+    if(scenario!=="custom") units.push({code:"件"});
+    if(scenario==="missing") units.length=0;
     const lookup=async (list,query)=>{
+      if (++calls===1) assert.deepEqual(query.columnFilters,{code:{operator:"等于",value:"件"}});
+      else assert.equal(query.columnFilters,undefined);
       assert.equal(list,"unit-master-list");
       assert.equal(query.keyword,"");
       if(scenario==="changed") touched.add(record);
       if(scenario==="reopened") records.new={...record};
       if(scenario==="switch") session.accountSetId.value="b";
       if(scenario==="saving") record.saving=true;
-      return {ok:true,data:{rows:scenario==="missing"?[]:scenario==="custom"?[{code:"卷"}]:[{code:"卷"},{code:"件"}]}};
+      const candidates=query.columnFilters ? units.filter(row=>row.code===query.columnFilters.code.value) : units;
+      return {ok:true,data:{rows:candidates.slice(0,query.pageSize)}};
     };
     const prefer=Function("session","masterRecords","touchedUnits","fetchMasterCandidates",source+";return preferPieceUnit")(session,records,touched,lookup);
     await prefer(record);
+    assert.equal(calls,["custom","missing"].includes(scenario)?2:1);
     assert.equal(record.form.unit,scenario==="approved"?"件":scenario==="custom"?"卷":"");
     assert.equal(record.form.unit,record.originalForm.unit);
   }

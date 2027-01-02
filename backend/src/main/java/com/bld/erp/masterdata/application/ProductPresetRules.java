@@ -44,14 +44,17 @@ public final class ProductPresetRules {
         };
     }
 
+    static final List<String> AUXILIARY_UNITS = List.of("saleUnit", "purchaseUnit", "bomUnit");
+
     static void checkReference(TenantJdbc db, String field, String code, boolean lock) {
         if (code == null || code.isBlank()) return;
-        boolean unit = field.equals("defaultUnitCode");
+        boolean unit = field.equals("defaultUnitCode") || AUXILIARY_UNITS.contains(field);
         String sql = unit
             ? "SELECT id FROM md_unit WHERE code=? AND enabled AND audit_status='AUDITED'"
             : "SELECT id FROM md_warehouse WHERE code=? AND enabled AND audit_status='AUDITED'";
         if (db.queryForList(sql + (lock ? " FOR SHARE" : ""), code.trim()).isEmpty())
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,(unit ? "默认单位" : "默认仓库")+"必须是已审核且启用的编码");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,(AUXILIARY_UNITS.contains(field) ? MasterDataFields.product(field).label() : unit ? "默认单位" : "默认仓库")
+                + "必须是已审核且启用的编码");
     }
 
     record Scope(boolean universal, List<UUID> ids) {
